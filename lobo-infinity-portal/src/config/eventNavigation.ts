@@ -97,23 +97,16 @@ const mobileNavTargets: Partial<Record<EventCapability, string>> = {
 }
 
 export const currentEventNavigation: EventNavigationConfig = {
-  capabilities: [
-    'overview',
-    'registration',
-    'standings',
-    'schedule',
-    'rules',
-  ],
-  id: 'event-current-league',
-  label: 'July 2026 League',
-  registrationUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSerLRnrnHyT7O0euglu_drx1yFzfvU2OdlidMXCDIt0ZYOp6Q/viewform?usp=dialog',
-  routeOverrides: {
-    schedule: '/event/:eventId/schedule',
-  },
+  id: 'event-league-season-2',
+  label: 'January 2027 League',
   type: 'League',
+  capabilities: ['overview', 'registration', 'players', 'bracket', 'results'],
+  registrationUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeXnlzg3auYe5K4eEeSteSjbGcemnpKREhMSSJjNE5wjqgt2w/viewform',
+  routeOverrides: { players: '/event/:eventId/players', results: '/event/:eventId/results' },
 }
 
 export const eventNavigation: EventNavigationConfig[] = [
+  { id: 'event-current-league', label: 'July 2026 League', type: 'League', capabilities: ['overview', 'standings', 'schedule', 'rules'], routeOverrides: { schedule: '/event/:eventId/schedule' } },
   {
     capabilities: [
       'overview',

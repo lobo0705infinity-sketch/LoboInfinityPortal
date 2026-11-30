@@ -130,7 +130,7 @@ function AuthShell() {
                 <Route path="/community" element={<MeasuredRoute name="Players"><Players /></MeasuredRoute>} />
                 <Route path="/players" element={<MeasuredRoute name="Players"><Players /></MeasuredRoute>} />
                 <Route path="/rivalries" element={<Navigate replace to="/compare" />} />
-                <Route path="/match-finder" element={<Navigate replace to="/event/event-current-league" />} />
+                <Route path="/match-finder" element={<Navigate replace to="/event/event-league-season-2" />} />
                 <Route path="/compare" element={<MeasuredRoute name="PlayerComparison"><PlayerComparison /></MeasuredRoute>} />
                 <Route path="/players/:playerName" element={<MeasuredRoute name="PlayerProfile"><PlayerProfile /></MeasuredRoute>} />
                 <Route path="/player/:playerName" element={<MeasuredRoute name="PlayerProfile"><PlayerProfile /></MeasuredRoute>} />

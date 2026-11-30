@@ -17,7 +17,8 @@ function readStoredEventId() {
   }
 
   try {
-    return window.sessionStorage.getItem(selectedEventStorageKey) || ''
+    const stored = window.sessionStorage.getItem(selectedEventStorageKey)
+    return stored === 'event-current-league' ? currentEventNavigation.id : stored || ''
   } catch {
     return ''
   }
