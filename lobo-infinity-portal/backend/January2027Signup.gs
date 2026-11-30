@@ -12,6 +12,7 @@ function installJanuary2027Signup() {
 
 function onJanuary2027Signup(event) {
   importJanuary2027Signup_(event.response);
+  publishJanuary2027Roster();
 }
 
 function importJanuary2027Signup_(response) {
@@ -33,6 +34,25 @@ function importJanuary2027Signup_(response) {
       upsertEventRegistrationRow(eventId, {leaguePlayer: player, playerDisplayName: existing && existing[cols.displayName] || player}, {}, "Registered");
       invalidateEventRegistrationCaches();
     }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function publishJanuary2027Roster() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const id = "event-league-season-2";
+    const event = getEventByIdSnapshot(id);
+    const players = getEventRegistrationRows(id).filter(row => row.status === "Registered").map(row => row.player);
+    const token = PropertiesService.getScriptProperties().getProperty(PUBLIC_SNAPSHOT_PUBLISH_TOKEN_PROPERTY);
+    const response = UrlFetchApp.fetch(PUBLIC_SNAPSHOT_TOP40_PUBLISH_URL + "?event=january-2027", {
+      method: "post", contentType: "application/json", headers: {Authorization: "Bearer " + token},
+      payload: JSON.stringify({status: event.status, players: players})
+    });
+    if (!JSON.parse(response.getContentText()).success) throw new Error("January roster publication failed.");
+    console.log("Published January status " + event.status + " and " + players.length + " registrations.");
   } finally {
     lock.releaseLock();
   }

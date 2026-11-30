@@ -15,6 +15,17 @@ export default async function handler(request, response) {
     return response.status(401).json({ error: 'Snapshot publication authentication is required.', success: false })
   }
   try {
+    if (request.query?.event === 'january-2027') {
+      const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body
+      if (!Array.isArray(body?.players) || !body.players.every(name => typeof name === 'string' && name.trim() && name.length <= 100) ||
+          !['Planning', 'Registration Open', 'Registration Closed', 'Active', 'Completed', 'Archived'].includes(body.status)) {
+        throw new Error('Invalid January registration update.')
+      }
+      await put('public-events/january-2027-registration.json', JSON.stringify({
+        players: [...new Set(body.players)], status: body.status, generatedAt: new Date().toISOString()
+      }), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 })
+      return response.status(200).json({ success: true })
+    }
     const result = await publishTop40RegistrationSnapshot(request.body, { headObject: head, putObject: put })
     return response.status(200).json({ success: true, ...result })
   } catch (error) {

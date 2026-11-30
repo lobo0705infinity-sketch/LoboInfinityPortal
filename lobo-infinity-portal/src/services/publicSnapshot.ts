@@ -80,7 +80,7 @@ export function getPublicSnapshotDataset<T>(
     if (envelope.snapshotId !== pointer.snapshotId) {
       throw new Error(`Public snapshot generation mismatch: ${dataset}.json`)
     }
-    return dataset === 'events' ? normalizeEventNames(envelope.data) : envelope.data
+    return dataset === 'events' ? applyJanuaryRegistration(normalizeEventNames(envelope.data), pointer.sourceCutoff) : envelope.data
   })
   cache.set(dataset, pending)
   pending.catch(() => cache.delete(dataset))
@@ -143,4 +143,24 @@ function normalizeEventNames<T>(data: T): T {
     ...event, name: archivedEventEditions[event.id]?.name || eventDisplayName(event.id, event.name),
     ...(archivedEventEditions[event.id] ? { status: 'Archived', lifecycleStage: 'Archived' } : {}),
   })) as T
+}
+
+async function applyJanuaryRegistration<T>(events: T, cutoff: string): Promise<T> {
+  if (!Array.isArray(events)) return events
+  try {
+    const response = await fetch(PUBLIC_BLOB_ORIGIN + 'public-events/january-2027-registration.json', { cache: 'no-cache' })
+    if (!response.ok) return events
+    const roster = await response.json() as { status: string; players: string[]; generatedAt: string }
+    if (!Array.isArray(roster.players) || Date.parse(roster.generatedAt) < Date.parse(cutoff)) return events
+    return events.map(event => {
+      if (event.id !== 'event-league-season-2') return event
+      const participants = roster.players.map(player => ({
+        ...event.participants?.find((entry: { player: string }) => entry.player === player),
+        player, displayName: player, status: 'Registered'
+      }))
+      return { ...event, status: roster.status, lifecycleStage: roster.status, registrationOpen: roster.status === 'Registration Open', participants, registeredCount: participants.length }
+    }) as T
+  } catch {
+    return events
+  }
 }
