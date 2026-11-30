@@ -102,7 +102,7 @@ export const currentEventNavigation: EventNavigationConfig = {
   type: 'League',
   capabilities: ['overview', 'registration', 'players', 'standings', 'schedule', 'rules', 'bracket', 'results'],
   registrationUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeXnlzg3auYe5K4eEeSteSjbGcemnpKREhMSSJjNE5wjqgt2w/viewform',
-  routeOverrides: { schedule: '/event/:eventId/rounds', rules: '/event/:eventId/rules', players: '/event/:eventId/players', results: '/event/:eventId/results' },
+  routeOverrides: { schedule: '/event/:eventId/rounds', players: '/event/:eventId/players', results: '/event/:eventId/results' },
 }
 
 export const eventNavigation: EventNavigationConfig[] = [
