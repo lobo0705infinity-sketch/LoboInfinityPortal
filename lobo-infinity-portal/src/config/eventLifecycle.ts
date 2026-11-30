@@ -4,6 +4,7 @@
 export type EventLifecycle = 'Upcoming' | 'Registration Open' | 'In Progress' | 'Completed' | 'Archived'
 export type LifecycleEvent = { id: string; status?: string; lifecycleStage?: string; startDate?: string; endDate?: string }
 export const archivedEventEditions: Record<string, { name: string; completed: string }> = {
+  'event-current-league': { name: 'July 2026 League', completed: '2026-11-29' },
   'event-august-2026-team-tournament': { name: 'August 2026 Team Tournament', completed: '2026-10-29' },
 }
 
