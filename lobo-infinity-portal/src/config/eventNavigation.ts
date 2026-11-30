@@ -100,9 +100,9 @@ export const currentEventNavigation: EventNavigationConfig = {
   id: 'event-league-season-2',
   label: 'January 2027 League',
   type: 'League',
-  capabilities: ['overview', 'registration', 'players', 'bracket', 'results'],
+  capabilities: ['overview', 'registration', 'players', 'standings', 'schedule', 'rules', 'bracket', 'results'],
   registrationUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeXnlzg3auYe5K4eEeSteSjbGcemnpKREhMSSJjNE5wjqgt2w/viewform',
-  routeOverrides: { players: '/event/:eventId/players', results: '/event/:eventId/results' },
+  routeOverrides: { schedule: '/event/:eventId/rounds', rules: '/event/:eventId/rules', players: '/event/:eventId/players', results: '/event/:eventId/results' },
 }
 
 export const eventNavigation: EventNavigationConfig[] = [
