@@ -40,7 +40,7 @@ function importJanuary2027Signup_(response) {
 }
 
 function publishJanuary2027Roster() {
-  const lock = LockService.getScriptLock();
+  const lock = LockService.getDocumentLock();
   lock.waitLock(30000);
   try {
     const id = "event-league-season-2";
