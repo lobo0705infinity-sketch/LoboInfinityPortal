@@ -19,7 +19,6 @@ const season2: Rulebook = {
           'Round 5 · February 26–March 11',
           'Makeup games · March 12–31',
         ] },
-        { type: 'paragraph', text: 'You and your opponents may arrange multiple games in a week. Complete all four matches by March 31. Promotion and relegation use the final standings for the whole division.' },
       ],
     }
     if (section.id === 'mission-selection') return {
