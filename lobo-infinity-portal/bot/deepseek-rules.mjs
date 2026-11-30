@@ -87,6 +87,11 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   // Activate every controlling clause for the interactions whose individual
   // fragments are easily confused by lexical retrieval.
   const interactionTerms = new Set()
+  if (/\b(?:my|our|your|own|allied|friendly)\b/i.test(question)
+    && /\b(?:mines?|repeaters?|deployables?)\b/i.test(question)
+    && /\b(?:attack|target|shoot|kill|destroy|template|blast|missile)\b/i.test(question)) {
+    for (const term of ['attack', 'alignment', 'ally', 'deployable', 'template weapons and equipment', 'area of effect']) interactionTerms.add(term)
+  }
   if (/\bcover\b/i.test(question) && /height|elevat|higher|high ground|roof|platform|prone/i.test(question)) {
     ;['cover', 'partial cover', 'line of fire', 'prone state', 'no cover', 'climb'].forEach(term => interactionTerms.add(term))
   }

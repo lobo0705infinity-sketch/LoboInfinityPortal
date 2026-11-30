@@ -3574,6 +3574,94 @@
         }
       ],
       "exactOnly": true
+    },
+    {
+      "id": "new-topic-2-540",
+      "category": "REPORTED_RULES_INTERACTIONS",
+      "canonicalQuestion": "Can I declare a BS Attack against my own Deployable Repeater?",
+      "approvedAnswer": "No. Your Mine or Deployable Repeater is an allied game element. The Attack label prohibits declaring attacks against allies. An enemy can attack your deployable; you cannot choose it as the Main Target of your own damaging attack.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "NO",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Labels — Attack",
+          "url": "https://infinitythewiki.com/Labels#Attack"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Alignment — Ally",
+          "url": "https://infinitythewiki.com/Alignment#Ally"
+        }
+      ],
+      "reviewStatus": "APPROVED",
+      "queryVariants": [
+        {
+          "id": "new-topic-2-540-q1",
+          "question": "Can I shoot my own mine?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "new-topic-2-540-q2",
+          "question": "Can you target your own repeater with a missile?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "new-topic-2-540-q3",
+          "question": "Can I destroy my own deployable equipment by shooting it?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ],
+      "exactOnly": true
+    },
+    {
+      "id": "new-topic-2-541",
+      "category": "REPORTED_RULES_INTERACTIONS",
+      "canonicalQuestion": "Can you kill your deployable equipment like mines, repeaters with your blast template?",
+      "approvedAnswer": "No is the recommended ruling. If your damaging template would affect your own Mine or Deployable Repeater, cancel that shot, even when the Main Target is an enemy. The deployable is an allied game element and the blast also attacks secondary targets. The Attack label prohibits attacks against allies. The template cancellation paragraph expressly names Troopers; applying it to deployables is an interpretation of those rules together.",
+      "approvedCertainty": "EVIDENCE-BOUNDED INTERPRETATION",
+      "approvedConclusion": "NO",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Labels — Attack",
+          "url": "https://infinitythewiki.com/Labels#Attack"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Alignment — Ally",
+          "url": "https://infinitythewiki.com/Alignment#Ally"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Template Weapons and Equipment — Area of Effect",
+          "url": "https://infinitythewiki.com/Template_Weapons_and_Equipment#Area_of_Effect"
+        }
+      ],
+      "reviewStatus": "APPROVED",
+      "queryVariants": [
+        {
+          "id": "new-topic-2-541-q1",
+          "question": "Can my blast hit my own mine?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "new-topic-2-541-q2",
+          "question": "Can I clip my own repeater with a missile template aimed at an enemy?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "new-topic-2-541-q3",
+          "question": "Can a template destroy my own deployable repeater as collateral damage?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "new-topic-2-541-q4",
+          "question": "Can I fire a missile at an enemy if the blast also covers my mine?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ],
+      "exactOnly": true
     }
   ]
 }

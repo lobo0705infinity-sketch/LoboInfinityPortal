@@ -5,7 +5,7 @@ import { findApprovedRulesAnswer } from '../bot/rules-benchmark.mjs'
 
 const document = JSON.parse(await readFile(new URL('../data/infinity-rules/rules-benchmark-approved-updates-2026-09-15.json', import.meta.url)))
 let checked = 0
-for (const id of ['new-topic-2-533', 'new-topic-2-534']) {
+for (const id of ['new-topic-2-533', 'new-topic-2-534', 'new-topic-2-540', 'new-topic-2-541']) {
   const item = document.cases.find(item => item.id === id)
   for (const question of [item.canonicalQuestion, ...item.queryVariants.map(variant => variant.question)]) {
     const result = await retrieveRulesReference({ question, deepSeek: async () => { throw new Error('Reported question must bypass the AI provider') } })
@@ -13,7 +13,7 @@ for (const id of ['new-topic-2-533', 'new-topic-2-534']) {
     assert.equal(result.benchmark.id, id, question)
     assert.equal(result.deepSeek.conclusion, 'NO', question)
     assert.equal(result.deepSeek.certainty, item.approvedCertainty)
-    assert.equal(result.deepSeek.interpretationRequired, id.endsWith('533'))
+    assert.equal(result.deepSeek.interpretationRequired, ['new-topic-2-533', 'new-topic-2-541'].includes(id))
     assert.ok(result.deepSeek.sources.every(source => source.url.startsWith('https://infinitythewiki.com/')))
     assert.ok(result.deepSeek.sources.every(source => source.page === undefined))
     const payload = formatRulesDiscordResponse(result)
