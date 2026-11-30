@@ -19,7 +19,10 @@ for (const id of ['new-topic-2-533', 'new-topic-2-534', 'new-topic-2-540', 'new-
     const payload = formatRulesDiscordResponse(result)
     const answer = payload.embeds[0].fields.find(field => field.name === 'ANSWER').value
     assert.ok(answer.length <= 1024)
-    if (id.endsWith('533')) {
+    if (id.endsWith('540') || id.endsWith('541')) {
+      assert.match(answer, /allied game element/i)
+      assert.match(JSON.stringify(payload), /Labels#Attack/)
+    } else if (id.endsWith('533')) {
       assert.match(answer, /not an explicit official FAQ ruling/)
       assert.match(answer, /opponent or tournament organizer/)
       assert.doesNotMatch(answer, /EXPLICIT RULES ANSWER/)
