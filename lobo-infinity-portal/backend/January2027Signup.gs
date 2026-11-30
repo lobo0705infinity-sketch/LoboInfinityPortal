@@ -1,0 +1,39 @@
+function installJanuary2027Signup() {
+  const form = FormApp.openById("1sOQuI1IG6Aik8_8XeIpfn1xsQHR28FbJo1hig45siqc");
+  const question = form.getItems(FormApp.ItemType.TEXT)[0].asTextItem();
+  question.setTitle("Player name / handle").setHelpText("Already in the Portal? Use your existing handle. New player? Choose the public name you want to use for games.").setRequired(true);
+  question.setValidation(FormApp.createTextValidation().requireTextMatchesPattern("^[^=+@\\s\\-][^\\r\\n]{0,79}$").setHelpText("Enter a player handle of up to 80 characters, starting with a letter, number or nickname character.").build());
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "onJanuary2027Signup" && t.getTriggerSourceId() === form.getId())) {
+    ScriptApp.newTrigger("onJanuary2027Signup").forForm(form).onFormSubmit().create();
+  }
+  for (const response of form.getResponses()) importJanuary2027Signup_(response);
+  console.log("January signup is connected. Reviewed " + form.getResponses().length + " existing responses.");
+}
+
+function onJanuary2027Signup(event) {
+  importJanuary2027Signup_(event.response);
+}
+
+function importJanuary2027Signup_(response) {
+  const answer = response.getItemResponses()[0];
+  if (!answer) return;
+  const handle = String(answer.getResponse()).trim();
+  if (!handle || /^[=+@-]/.test(handle) || handle.length > 80) throw new Error("Signup requires a valid player handle.");
+  const eventId = "event-league-season-2";
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sheet = lifGetTargetSpreadsheet_().getSheetByName(CONFIG.SHEETS.PLAYERS);
+    const rows = sheet.getDataRange().getDisplayValues();
+    const cols = getPlayerRegistryColumns(rows[0]);
+    const existing = rows.slice(1).find(row => String(row[cols.player]).trim().toLowerCase() === handle.toLowerCase());
+    const player = existing ? existing[cols.player] : handle;
+    if (!existing) createCanonicalPlayer(player);
+    if (!getEventRegistrationForPlayer(eventId, player)) {
+      upsertEventRegistrationRow(eventId, {leaguePlayer: player, playerDisplayName: existing && existing[cols.displayName] || player}, {}, "Registered");
+      invalidateEventRegistrationCaches();
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
