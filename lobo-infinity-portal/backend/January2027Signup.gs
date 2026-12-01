@@ -6,8 +6,29 @@ function installJanuary2027Signup() {
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "onJanuary2027Signup" && t.getTriggerSourceId() === form.getId())) {
     ScriptApp.newTrigger("onJanuary2027Signup").forForm(form).onFormSubmit().create();
   }
-  for (const response of form.getResponses()) importJanuary2027Signup_(response);
-  console.log("January signup is connected. Reviewed " + form.getResponses().length + " existing responses.");
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "reconcileJanuary2027Signups")) {
+    ScriptApp.newTrigger("reconcileJanuary2027Signups").timeBased().everyHours(1).create();
+  }
+  reconcileJanuary2027Signups();
+}
+
+function reconcileJanuary2027Signups() {
+  const form = FormApp.openById("1sOQuI1IG6Aik8_8XeIpfn1xsQHR28FbJo1hig45siqc");
+  const known = new Set(getEventRegistrationRows("event-league-season-2").map(row => String(row.player).trim().toLowerCase()));
+  const failures = [];
+  for (const response of form.getResponses()) {
+    const answer = response.getItemResponses()[0];
+    const handle = answer && String(answer.getResponse()).trim().toLowerCase();
+    if (!handle || known.has(handle)) continue;
+    try {
+      importJanuary2027Signup_(response);
+      known.add(handle);
+    } catch (err) {
+      failures.push(String(err));
+    }
+  }
+  publishJanuary2027Roster();
+  if (failures.length) throw new Error("January signup reconciliation: " + failures.join(", "));
 }
 
 function onJanuary2027Signup(event) {
@@ -34,6 +55,7 @@ function importJanuary2027Signup_(response) {
       upsertEventRegistrationRow(eventId, {leaguePlayer: player, playerDisplayName: existing && existing[cols.displayName] || player}, {}, "Registered");
       invalidateEventRegistrationCaches();
     }
+    SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
   }
