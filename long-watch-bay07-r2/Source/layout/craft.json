@@ -1,0 +1,1 @@
+[{"model": "boarding-launch", "origin": [0.0, 13.8, 2.25], "material": "trim", "vertices": 8947, "faces": 16110, "colliders": 10}, {"model": "capture-clamps", "origin": [1.0, 10.6, 1.8], "material": "trim", "vertices": 736, "faces": 1376, "colliders": 8}]

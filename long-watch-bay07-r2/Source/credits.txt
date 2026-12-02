@@ -1,0 +1,11 @@
+LONG WATCH / BAY 07
+Unofficial Infinity and Halo fan-made tabletop terrain.
+The human pressure hull, deck frames, docking collar, boarding craft, hoist, tug, sled, power cable, panel atlas and terrain layout were made for this section.
+Deck steel and tread use photographs by Rob Tuytel, distributed by Poly Haven under CC0, with color, scale and surface adaptations.
+https://polyhaven.com/a/metal_plate
+https://polyhaven.com/a/metal_plate_02
+Scale crew based on Cesium Man. Copyright 2017 Cesium, Creative Commons Attribution 4.0 International. Adaptations include posed geometry, revised UV layout, scale and 25 mm base. The Cesium logo belongs to Cesium.
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan
+https://creativecommons.org/licenses/by/4.0/
+The approved console is the original 40 mm Micro Art Studio model painted by MiG, referenced from its public Steam asset.
+The map drawer, sideboards and order counter come from the approved Kestrel Lunar Base R2 play table.

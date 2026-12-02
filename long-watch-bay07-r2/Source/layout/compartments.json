@@ -1,0 +1,1 @@
+[{"model": "archive-bulkhead", "origin": [-10.55, -6.49, 0.0], "material": "trim", "vertices": 2060, "faces": 3636, "colliders": 28}, {"model": "coolant-manifold", "origin": [11.72, -5.47, 0.0], "material": "trim", "vertices": 2531, "faces": 5042, "colliders": 27}]
