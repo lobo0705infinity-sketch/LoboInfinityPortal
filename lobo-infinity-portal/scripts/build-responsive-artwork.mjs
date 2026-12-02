@@ -10,8 +10,20 @@ const extraImports=extra.map((item,index)=>`import extraArtwork${index} from '..
 const imports=[...dimensions.matchAll(/import artwork\d+ from '[^']+'/g)].map(m=>m[0]).join('\n')+'\n'+extraImports
 await mkdir('public/assets/responsive-artwork',{recursive:true})
 let original=0,optimized=0,cacheHits=0,generated=0;const entries=[];const cssMap={}
-for(const item of [...imported,...publicFiles,...extra]){
- const bytes=await readFile(item.source),hash=createHash('sha256').update(bytes).digest('hex').slice(0,10)
+
+const januaryBanners = [
+  ['overview', 91, 159],
+  ['registration', 80, 248],
+  ['standings', 95, 186],
+].map(([section, left, top]) => ({
+  key: JSON.stringify(`/assets/january-2027-${section}.webp`),
+  source: `src/assets/current-league-${section}-hero.png`,
+  overlay: { input: `src/assets/january-2027-${section}-label.png`, left, top },
+}))
+for(const item of [...imported,...publicFiles,...extra,...januaryBanners]){
+ const source = await readFile(item.source)
+ const bytes = item.overlay ? await sharp(source).composite([item.overlay]).png().toBuffer() : source
+ const hash=createHash('sha256').update(bytes).digest('hex').slice(0,10)
  const variants=[];original+=bytes.length
  for(const width of [640,1024,1600]){
   const path=`/assets/responsive-artwork/${hash}-${width}.webp`
@@ -23,7 +35,7 @@ for(const item of [...imported,...publicFiles,...extra]){
  }
  if(extra.includes(item))entries.push(`[extraArtwork${extra.indexOf(item)}]: {src:${JSON.stringify(variants[2])},compact:${JSON.stringify(variants[0])},srcSet:${JSON.stringify(variants.map((p,i)=>`${p} ${[640,1024,1600][i]}w`).join(', '))}}`)
  entries.push(`${item.key}: {src:${JSON.stringify(variants[2])},compact:${JSON.stringify(variants[0])},srcSet:${JSON.stringify(variants.map((p,i)=>`${p} ${[640,1024,1600][i]}w`).join(', '))}}`)
- if(item.source.startsWith('src/assets/'))cssMap[`../assets/${item.source.split('/').at(-1)}`]=variants[2]
+ if(!item.overlay && item.source.startsWith('src/assets/'))cssMap[`../assets/${item.source.split('/').at(-1)}`]=variants[2]
 }
 await writeFile('src/config/responsiveArtwork.ts',`${imports}\nconst artwork:Record<string,{src:string;compact:string;srcSet:string}>={\n${entries.join(',\n')}\n}\nexport function responsiveArtwork(src:string){return artwork[src]??{src,compact:src,srcSet:undefined}}\n`)
 for(const file of ['src/public/SnapshotPublicApp.css','src/pages/SubmitResult.css']){
