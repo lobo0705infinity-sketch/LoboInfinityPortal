@@ -68,14 +68,36 @@ function publishJanuary2027Roster() {
     const id = "event-league-season-2";
     const event = getEventByIdSnapshot(id);
     const players = getEventRegistrationRows(id).filter(row => row.status === "Registered").map(row => row.player);
+    const preferences = january2027FormPreferences_();
     const token = PropertiesService.getScriptProperties().getProperty(PUBLIC_SNAPSHOT_PUBLISH_TOKEN_PROPERTY);
     const response = UrlFetchApp.fetch(PUBLIC_SNAPSHOT_TOP40_PUBLISH_URL + "?event=january-2027", {
       method: "post", contentType: "application/json", headers: {Authorization: "Bearer " + token},
-      payload: JSON.stringify({status: event.status, players: players})
+      payload: JSON.stringify({status: event.status, players: players, preferences: preferences})
     });
     if (!JSON.parse(response.getContentText()).success) throw new Error("January roster publication failed.");
     console.log("Published January status " + event.status + " and " + players.length + " registrations.");
   } finally {
     lock.releaseLock();
   }
+}
+
+function january2027FormPreferences_() {
+  const form = FormApp.openById("1sOQuI1IG6Aik8_8XeIpfn1xsQHR28FbJo1hig45siqc");
+  const preferences = new Map();
+  for (const response of form.getResponses()) {
+    const answers = response.getItemResponses();
+    if (!answers.length) continue;
+    const handle = String(answers[0].getResponse()).trim();
+    if (!handle) continue;
+    const key = handle.toLowerCase();
+    const entry = preferences.get(key) || { player: handle };
+    for (const item of answers) {
+      const id = item.getItem().getId();
+      const choice = item.getResponse();
+      if (id === 2080802448 && (choice === "Americas" || choice === "Rest of the World")) entry.region = choice;
+      if (id === 1717887981 && (choice === "Yes" || choice === "No")) entry.combinedLeague = choice === "Yes";
+    }
+    if (entry.region || typeof entry.combinedLeague === "boolean") preferences.set(key, entry);
+  }
+  return Array.from(preferences.values());
 }

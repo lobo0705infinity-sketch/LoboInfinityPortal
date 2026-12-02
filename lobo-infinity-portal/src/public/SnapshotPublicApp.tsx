@@ -1,3 +1,5 @@
+import { januaryPreference, regions } from './januaryLeagueRegions'
+import './JanuaryLeaguePlayers.css'
 import { indexPlayerProfiles, playerNameKey } from './playerDirectory'
 import PlayerRatings, { PlayerRating } from './PlayerRatings'
 import Top40PublicationStatus from './Top40PublicationStatus'
@@ -483,42 +485,48 @@ function Events() {
   }}</DataGate>
 }
 
+function CombinedLeagueMark() {
+  return <span className="jan-rings" role="img" aria-label="Would play in a combined league" title="Would play in a combined league" />
+}
+
 function JanuaryLeaguePlayers({ event, tabs }: { event: PublicEvent; tabs: string[] }) {
   const profiles = useSnapshotData<PublicPlayer[]>('players')
+  const [query, setQuery] = useState('')
   if (!profiles.data) return <DataGate states={[profiles]}>{() => null}</DataGate>
   const byId = indexPlayerProfiles(profiles.data)
-  const roster = eventPlayerEntries(event, byId).sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base', numeric: true }))
-  const groups = new Map<string, typeof roster>()
-  const assignments = new Map(event.participants.map(row => {
-    const division = participantText(row, 'divisionLabel') || participantText(row, 'division')
-    const subdivision = participantText(row, 'subdivisionLabel') || participantText(row, 'subdivision')
-    return [participantText(row, 'player'), subdivision ? [division, subdivision].filter(Boolean).join(' · ') : '']
-  }))
-  for (const entry of roster) {
-    const group = assignments.get(entry.player) || ''
-    const members = groups.get(group) ?? []
-    members.push(entry)
-    groups.set(group, members)
-  }
+  const participants = new Map(event.participants.map(row => [playerNameKey(row.player), row]))
+  const roster = eventPlayerEntries(event, byId).map(entry => {
+    const participant = participants.get(playerNameKey(entry.player))
+    const subdivision = participant?.subdivisionLabel || participant?.subdivision
+    const division = participant?.divisionLabel || participant?.division
+    return { ...entry, ...januaryPreference(entry.player, participant),
+      subdivision: subdivision ? [division, subdivision].filter(Boolean).join(' · ') : '' }
+  }).sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base', numeric: true }))
+  const term = playerNameKey(query)
+  const visible = roster.filter(entry => [entry.player, entry.displayName, entry.profile?.player].some(name => playerNameKey(name).includes(term)))
+
   return <main className="portal-shell snapshot-public-page snapshot-event-page january-roster">
-    <style>{`
-      .january-roster header { display:flex; align-items:baseline; flex-wrap:wrap; gap:.5rem 1rem }
-      .january-roster h1 { margin:0 }
-      .january-roster header span { color:#8bd8ea; font-weight:600 }
-      .january-roster ul { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.75rem }
-      .january-roster li { padding:.7rem .25rem; border-bottom:1px solid #334651; overflow-wrap:anywhere }
-      @media(max-width:700px) { .january-roster ul { grid-template-columns:1fr } }
-    `}</style>
-    <header><h1>January 2027 League Players</h1><span>{roster.length} registered</span></header>
+    <header className="jan-hero"><h1>January 2027<br/>League</h1><span>{roster.length} registered</span></header>
     <PublicTabs eventId={event.id} items={tabs}/>
-    {[...groups].sort(([a], [b]) => a && b ? a.localeCompare(b, undefined, { numeric: true }) : Number(!a) - Number(!b)).map(([group, members]) =>
-      <section className="panel" key={group} aria-label={group || 'Registered players'}>
-        {(group || groups.size > 1) && <h2>{group || 'Awaiting subdivision'}</h2>}
-        <ul>{members.map(entry => <li key={entry.key}>{entry.profile
-          ? <Link to={`/players/${encodeURIComponent(entry.profile.player)}`}>{entry.player}</Link>
-          : entry.player}</li>)}</ul>
-      </section>)}
-    {!roster.length && <PublicEmptyState message="No players have registered yet."/>}
+    <div className="jan-tools"><h2>Players</h2><input type="search" aria-label="Find a player" placeholder="Find a player" value={query} onChange={event => setQuery(event.target.value)}/></div>
+    <div className="jan-regions">{regions.map((region, index) => {
+      const members = visible.filter(entry => entry.region === region)
+      if (!members.length) return null
+      return <section key={region} className={`jan-region jan-region-${index}`} aria-label={region}>
+        <h3>{region} <span>{members.length}</span></h3>
+        <ul>{members.map(entry => {
+          const content = <><span className="jan-monogram" aria-hidden="true">{entry.player.slice(0, 1).toUpperCase()}</span>
+            <span className="jan-name">{entry.player}{entry.subdivision && <small>{entry.subdivision}</small>}</span>
+            {entry.combinedLeague && <CombinedLeagueMark/>}
+            {entry.profile && <span className="jan-arrow" aria-hidden="true">›</span>}</>
+          return <li key={entry.key}>{entry.profile
+            ? <Link to={`/players/${encodeURIComponent(entry.profile.player)}`}>{content}</Link>
+            : <span className="jan-row">{content}</span>}</li>
+        })}</ul>
+      </section>
+    })}</div>
+    {visible.length ? <p className="jan-legend"><CombinedLeagueMark/> Would play in a combined league</p>
+      : <PublicEmptyState message={roster.length ? 'No players match your search.' : 'No players have registered yet.'}/>}
   </main>
 }
 

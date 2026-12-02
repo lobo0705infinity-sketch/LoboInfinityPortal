@@ -21,8 +21,14 @@ export default async function handler(request, response) {
           !['Planning', 'Registration Open', 'Registration Closed', 'Active', 'Completed', 'Archived'].includes(body.status)) {
         throw new Error('Invalid January registration update.')
       }
+      const handles = new Set(body.players.map(name => name.trim().toLowerCase()))
+      const preferences = (body.preferences ?? []).filter(pref => typeof pref?.player === 'string' && handles.has(pref.player.trim().toLowerCase())).map(pref => ({
+        player: pref.player.trim(),
+        ...(['Americas', 'Rest of the World'].includes(pref.region) ? { region: pref.region } : {}),
+        ...(typeof pref.combinedLeague === 'boolean' ? { combinedLeague: pref.combinedLeague } : {}),
+      }))
       await put('public-events/january-2027-registration.json', JSON.stringify({
-        players: [...new Set(body.players)], status: body.status, generatedAt: new Date().toISOString()
+        players: [...new Set(body.players)], preferences, status: body.status, generatedAt: new Date().toISOString()
       }), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 })
       return response.status(200).json({ success: true })
     }

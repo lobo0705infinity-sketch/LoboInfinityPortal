@@ -154,7 +154,7 @@ function normalizeEventNames<T>(data: T): T {
   })) as T
 }
 
-type JanuaryRegistration = { status: string; players: string[]; generatedAt: string }
+type JanuaryRegistration = { status: string; players: string[]; generatedAt: string; preferences?: { player: string; region?: string; combinedLeague?: boolean }[] }
 let januaryRegistration: Promise<JanuaryRegistration | null> | undefined
 
 function getJanuaryRegistration(cutoff: string) {
@@ -178,13 +178,14 @@ function applyJanuaryRegistration<T>(events: T, roster: JanuaryRegistration | nu
     if (event.id !== 'event-league-season-2') return event
     const previous = new Map<string, Record<string, unknown>>()
     for (const row of event.participants ?? []) previous.set(januaryRegistrationKey(row.player), row)
+    const preferences = new Map((roster.preferences ?? []).map(pref => [januaryRegistrationKey(pref.player), pref]))
     const seen = new Set<string>()
     const participants = roster.players.flatMap(name => {
       const player = name.trim()
       const key = januaryRegistrationKey(player)
       if (seen.has(key)) return []
       seen.add(key)
-      return [{ ...previous.get(key), player, displayName: player, status: 'Registered' }]
+      return [{ ...previous.get(key), ...preferences.get(key), player, displayName: player, status: 'Registered' }]
     })
     return { ...event, status: roster.status, lifecycleStage: roster.status, registrationOpen: roster.status === 'Registration Open', participants, registeredCount: participants.length }
   }) as T
