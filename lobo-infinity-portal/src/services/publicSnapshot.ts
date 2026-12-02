@@ -83,10 +83,11 @@ export function getPublicSnapshotDataset<T>(
       throw new Error(`Public snapshot generation mismatch: ${dataset}.json`)
     }
     if (dataset === 'players' || dataset === 'events') {
-      const roster = await getJanuaryRegistration(pointer.sourceCutoff)
+      const roster = await getJanuaryRegistration()
+      const current = !!roster && Date.parse(roster.generatedAt) >= Date.parse(pointer.sourceCutoff)
       return dataset === 'players'
-        ? includeRegisteredPlayers(envelope.data as PublicPlayer[], roster?.players ?? [])
-        : applyJanuaryRegistration(normalizeEventNames(envelope.data), roster)
+        ? includeRegisteredPlayers(envelope.data as PublicPlayer[], current ? roster.players : [])
+        : applyJanuaryRegistration(normalizeEventNames(envelope.data), roster, current)
     }
     return envelope.data
   })
@@ -157,7 +158,7 @@ function normalizeEventNames<T>(data: T): T {
 type JanuaryRegistration = { status: string; players: string[]; generatedAt: string; preferences?: { player: string; region?: string; combinedLeague?: boolean }[] }
 let januaryRegistration: Promise<JanuaryRegistration | null> | undefined
 
-function getJanuaryRegistration(cutoff: string) {
+function getJanuaryRegistration() {
   // The roster and directory must use the same publication within a pinned session.
   januaryRegistration ??= fetch(PUBLIC_BLOB_ORIGIN + 'public-events/january-2027-registration.json', {
     cache: 'no-cache', signal: globalThis.AbortSignal?.timeout?.(8000),
@@ -165,20 +166,26 @@ function getJanuaryRegistration(cutoff: string) {
     if (!response.ok) return null
     const roster: JanuaryRegistration = await response.json()
     const timestamp = Date.parse(roster.generatedAt)
-    if (!Number.isFinite(timestamp) || timestamp < Date.parse(cutoff) || typeof roster.status !== 'string'
+    if (!Number.isFinite(timestamp) || typeof roster.status !== 'string'
       || !Array.isArray(roster.players) || !roster.players.every(name => typeof name === 'string' && name.trim())) return null
     return roster
   }).catch(() => null)
   return januaryRegistration
 }
 
-function applyJanuaryRegistration<T>(events: T, roster: JanuaryRegistration | null): T {
+function applyJanuaryRegistration<T>(events: T, roster: JanuaryRegistration | null, current: boolean): T {
   if (!Array.isArray(events) || !roster) return events
   return events.map(event => {
     if (event.id !== 'event-league-season-2') return event
     const previous = new Map<string, Record<string, unknown>>()
     for (const row of event.participants ?? []) previous.set(januaryRegistrationKey(row.player), row)
     const preferences = new Map((roster.preferences ?? []).map(pref => [januaryRegistrationKey(pref.player), pref]))
+    // A newer event snapshot controls membership. The signup publication is
+    // still the source of form preferences for players present in that snapshot.
+    if (!current) return { ...event, participants: (event.participants ?? []).map((row: Record<string, unknown>) => {
+      const pref = preferences.get(januaryRegistrationKey(row.player))
+      return pref ? { ...pref, ...row } : row
+    }) }
     const seen = new Set<string>()
     const participants = roster.players.flatMap(name => {
       const player = name.trim()

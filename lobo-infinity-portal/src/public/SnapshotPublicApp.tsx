@@ -503,7 +503,8 @@ function JanuaryLeaguePlayers({ event, tabs }: { event: PublicEvent; tabs: strin
       subdivision: subdivision ? [division, subdivision].filter(Boolean).join(' · ') : '' }
   }).sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base', numeric: true }))
   const term = playerNameKey(query)
-  const visible = roster.filter(entry => [entry.player, entry.displayName, entry.profile?.player].some(name => playerNameKey(name).includes(term)))
+  const signupNames: Record<string, string> = { retrofuturist: 'Brayden', erichagz: 'Erichags' }
+  const visible = roster.filter(entry => [entry.player, entry.displayName, entry.profile?.player, signupNames[playerNameKey(entry.player)]].some(name => playerNameKey(name).includes(term)))
 
   return <main className="portal-shell snapshot-public-page snapshot-event-page january-roster">
     <header className="jan-hero"><h1>January 2027<br/>League</h1><span>{roster.length} registered</span></header>
