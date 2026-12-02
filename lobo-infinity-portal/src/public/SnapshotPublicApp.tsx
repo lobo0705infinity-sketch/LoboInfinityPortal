@@ -1,7 +1,8 @@
 import { januaryPreference, regions } from './januaryLeagueRegions'
 import './JanuaryLeaguePlayers.css'
-import { indexPlayerProfiles, playerNameKey } from './playerDirectory'
-import PlayerRatings, { PlayerRating } from './PlayerRatings'
+import { januaryReturningDivisions } from './januaryLeaguePlacement'
+import { indexPlayerProfiles, januaryRegistrationKey, playerNameKey } from './playerDirectory'
+import PlayerRatings, { PlayerRating, useRatings } from './PlayerRatings'
 import Top40PublicationStatus from './Top40PublicationStatus'
 import Top40MapPage from './Top40MapPage'
 import { eventEditionName, eventLifecycle, isPastEvent } from '../config/eventLifecycle'
@@ -489,17 +490,26 @@ function CombinedLeagueMark() {
   return <span className="jan-rings" role="img" aria-label="Would play in a combined league" title="Would play in a combined league" />
 }
 
-function JanuaryLeaguePlayers({ event, tabs }: { event: PublicEvent; tabs: string[] }) {
+function JanuaryLeaguePlayers({ event, tabs, previousStandings }: { event: PublicEvent; tabs: string[]; previousStandings: PublicStandingsDivision[] }) {
+  const ratings = useRatings()
   const profiles = useSnapshotData<PublicPlayer[]>('players')
   const [query, setQuery] = useState('')
   if (!profiles.data) return <DataGate states={[profiles]}>{() => null}</DataGate>
   const byId = indexPlayerProfiles(profiles.data)
+  const returning = januaryReturningDivisions(previousStandings)
+  const elo = new Map(ratings.value?.leaderboard.map(row => [januaryRegistrationKey(row.player), row.elo]))
   const participants = new Map(event.participants.map(row => [playerNameKey(row.player), row]))
   const roster = eventPlayerEntries(event, byId).map(entry => {
     const participant = participants.get(playerNameKey(entry.player))
     const subdivision = participant?.subdivisionLabel || participant?.subdivision
     const division = participant?.divisionLabel || participant?.division
-    return { ...entry, ...januaryPreference(entry.player, participant),
+    const key = januaryRegistrationKey(entry.profile?.player || entry.player)
+    const carryover = returning.get(key)
+    const januaryDivision = carryover && (typeof division === 'string' && division.trim() ? division : carryover)
+    const rating = elo.get(key)
+    const badge = januaryDivision || (rating != null ? `ELO ${rating}`
+      : ratings.value ? 'ELO 1500 · Starting' : ratings.error ? 'ELO unavailable' : 'Loading ELO…')
+    return { ...entry, ...januaryPreference(entry.player, participant), badge, januaryDivision,
       subdivision: subdivision ? [division, subdivision].filter(Boolean).join(' · ') : '' }
   }).sort((a, b) => a.player.localeCompare(b.player, undefined, { sensitivity: 'base', numeric: true }))
   const term = playerNameKey(query)
@@ -516,7 +526,8 @@ function JanuaryLeaguePlayers({ event, tabs }: { event: PublicEvent; tabs: strin
       return <section key={region} className={`jan-region jan-region-${index}`} aria-label={region}>
         <h3>{region} <span>{members.length}</span></h3>
         <ul>{members.map(entry => {
-          const content = <><span className="jan-monogram" aria-hidden="true">{entry.player.slice(0, 1).toUpperCase()}</span>
+          const content = <>
+            <span className="jan-placement" title={entry.januaryDivision ? 'January division after July promotions and relegations' : 'Portal ELO'}>{entry.badge}</span>
             <span className="jan-name">{entry.player}{entry.subdivision && <small>{entry.subdivision}</small>}</span>
             {entry.combinedLeague && <CombinedLeagueMark/>}
             {entry.profile && <span className="jan-arrow" aria-hidden="true">›</span>}</>
@@ -531,7 +542,7 @@ function JanuaryLeaguePlayers({ event, tabs }: { event: PublicEvent; tabs: strin
   </main>
 }
 
-function EventPage(){const {eventId:routeEventId='',section='overview'}=useParams();const eventId=resolveEventId(routeEventId);const events=useSnapshotData<PublicEvent[]>('events');const games=useSnapshotData<PublicGame[]>('games');const standings=useSnapshotData<PublicStandingsDivision[]>('standings');const schedule=useSnapshotData<PublicSchedule[]>('schedule');return <DataGate states={[events,games,standings,schedule]}>{()=>{const event=events.data!.find(e=>e.id===eventId);if(!event)return <Missing label="Event"/>;const eventGames=games.data!.filter(g=>g.eventId===event.id);const isLeague=event.id==='event-current-league';const isLeagueRegistration=isLeague&&section==='registration';const isLeagueSchedule=isLeague&&section==='schedule';const isTeam=/team tournament/i.test(event.type);const isTop40=event.id==='event-lobo-s-american-top-40';const isTeamOverview=isTeam&&section==='overview';const isTeamStandings=isTeam&&section==='standings';const isTeamResults=isTeam&&section==='results';const currentLeagueDivisions=standings.data!.filter(division=>division.eventId==='event-current-league');if(isLeague&&section==='standings'&&!isPastEvent(event))return <CurrentLeagueStandings divisions={currentLeagueDivisions}/>;const nav=isLeague?['overview','registration','standings','schedule','rules']:isTeam?['overview','standings','results','rules']:isTop40?['overview','registration','bracket','results','rules']:['overview','players','bracket','rounds','missions','results','registration'];if(event.id==='event-league-season-2'&&section==='players')return <JanuaryLeaguePlayers event={event} tabs={isPastEvent(event)?nav.filter(item=>item!=='registration'):nav}/>;const registrationUrl=isPastEvent(event)?undefined:getEventNavigationConfig(event.id)?.registrationUrl;return <main className="portal-shell snapshot-public-page snapshot-event-page" data-event={isLeague&&section==='overview'?'current-league-overview':isLeagueRegistration?'current-league-registration':isLeagueSchedule?'current-league-schedule':isTeamOverview?'team-tournament-overview':isTeamStandings?'team-tournament-standings':isTeamResults?'team-tournament-results':undefined}>{isTeamStandings?<TeamTournamentStandingsHero/>:isTeamOverview?<TeamTournamentOverviewHero/>:isTeamResults?<TeamTournamentResultsHero/>:<EventHero event={event}/>}<PublicTabs eventId={event.id} items={isPastEvent(event)?nav.filter(item=>item!=='registration'):nav} teamTournament={isTeam}/>{isPastEvent(event)?<EventArchiveSummary event={event} standings={standings.data!} games={eventGames}/>:null}{!isLeagueRegistration&&!isLeagueSchedule&&!isTeamOverview&&!isTeamStandings&&!isTeamResults?<MetricGrid items={[['Status',event.status||event.lifecycleStage],['Registered',event.registeredCount??event.participants?.length??0],['Completed Games',event.completedGames??eventGames.length],['Start',formatDate(event.startDate)],['End',formatDate(event.endDate)]]}/>:null}<EventSection section={section} event={event} games={eventGames} standings={standings.data!} schedule={schedule.data!} registrationUrl={registrationUrl}/></main>}}</DataGate>}
+function EventPage(){const {eventId:routeEventId='',section='overview'}=useParams();const eventId=resolveEventId(routeEventId);const events=useSnapshotData<PublicEvent[]>('events');const games=useSnapshotData<PublicGame[]>('games');const standings=useSnapshotData<PublicStandingsDivision[]>('standings');const schedule=useSnapshotData<PublicSchedule[]>('schedule');return <DataGate states={[events,games,standings,schedule]}>{()=>{const event=events.data!.find(e=>e.id===eventId);if(!event)return <Missing label="Event"/>;const eventGames=games.data!.filter(g=>g.eventId===event.id);const isLeague=event.id==='event-current-league';const isLeagueRegistration=isLeague&&section==='registration';const isLeagueSchedule=isLeague&&section==='schedule';const isTeam=/team tournament/i.test(event.type);const isTop40=event.id==='event-lobo-s-american-top-40';const isTeamOverview=isTeam&&section==='overview';const isTeamStandings=isTeam&&section==='standings';const isTeamResults=isTeam&&section==='results';const currentLeagueDivisions=standings.data!.filter(division=>division.eventId==='event-current-league');if(isLeague&&section==='standings'&&!isPastEvent(event))return <CurrentLeagueStandings divisions={currentLeagueDivisions}/>;const nav=isLeague?['overview','registration','standings','schedule','rules']:isTeam?['overview','standings','results','rules']:isTop40?['overview','registration','bracket','results','rules']:['overview','players','bracket','rounds','missions','results','registration'];if(event.id==='event-league-season-2'&&section==='players')return <JanuaryLeaguePlayers event={event} previousStandings={currentLeagueDivisions} tabs={isPastEvent(event)?nav.filter(item=>item!=='registration'):nav}/>;const registrationUrl=isPastEvent(event)?undefined:getEventNavigationConfig(event.id)?.registrationUrl;return <main className="portal-shell snapshot-public-page snapshot-event-page" data-event={isLeague&&section==='overview'?'current-league-overview':isLeagueRegistration?'current-league-registration':isLeagueSchedule?'current-league-schedule':isTeamOverview?'team-tournament-overview':isTeamStandings?'team-tournament-standings':isTeamResults?'team-tournament-results':undefined}>{isTeamStandings?<TeamTournamentStandingsHero/>:isTeamOverview?<TeamTournamentOverviewHero/>:isTeamResults?<TeamTournamentResultsHero/>:<EventHero event={event}/>}<PublicTabs eventId={event.id} items={isPastEvent(event)?nav.filter(item=>item!=='registration'):nav} teamTournament={isTeam}/>{isPastEvent(event)?<EventArchiveSummary event={event} standings={standings.data!} games={eventGames}/>:null}{!isLeagueRegistration&&!isLeagueSchedule&&!isTeamOverview&&!isTeamStandings&&!isTeamResults?<MetricGrid items={[['Status',event.status||event.lifecycleStage],['Registered',event.registeredCount??event.participants?.length??0],['Completed Games',event.completedGames??eventGames.length],['Start',formatDate(event.startDate)],['End',formatDate(event.endDate)]]}/>:null}<EventSection section={section} event={event} games={eventGames} standings={standings.data!} schedule={schedule.data!} registrationUrl={registrationUrl}/></main>}}</DataGate>}
 function EventArchiveSummary({ event, standings, games }: { event: PublicEvent; standings: PublicStandingsDivision[]; games: PublicGame[] }) {
   const teams = orderPublicTeamTournamentStandings(event.standings || [])
   const champion = teams[0]

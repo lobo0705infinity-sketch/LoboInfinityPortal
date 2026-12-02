@@ -28,7 +28,7 @@ function loadRatings() {
   }).finally(() => { pending = undefined })
   return pending
 }
-function useRatings() {
+export function useRatings() {
   const [value, setValue] = useState<Ratings | undefined>(cached)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
