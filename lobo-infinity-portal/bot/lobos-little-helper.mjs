@@ -20,6 +20,7 @@ import { createBuildListAutocompleteHandler, createBuildListInteractionHandler }
 import { createRandomListAutocompleteHandler, createRandomListInteractionHandler } from './random-list-command.mjs'
 import { createMissionInteractionHandler, ensureMissionCommand } from './mission-command.mjs'
 import { createInfIdInteractionHandler } from './inf-id-command.mjs'
+import { rulesPageImages } from './rules-page-images.mjs'
 import { createRulesInteractionHandler, ensureRulesCommand } from './rules-command.mjs'
 import { createAroCounterAutocompleteHandler, createAroVsInteractionHandler } from './aro-vs-command.mjs'
 import { createWorkbenchInteractionHandler } from './matchup-interactive.mjs'
@@ -142,7 +143,7 @@ export function createLobosLittleHelper() {
   const handleRandomListAutocomplete = createRandomListAutocompleteHandler()
   const handleMission = createMissionInteractionHandler()
   const handleInfId = createInfIdInteractionHandler()
-  const handleRules = createRulesInteractionHandler()
+  const handleRules = createRulesInteractionHandler({ pageImages: rulesPageImages })
   const handleAroVs = createAroVsInteractionHandler()
   const handleAroCounterAutocomplete = createAroCounterAutocompleteHandler()
   const handleMatchup = createMatchupInteractionHandler()
