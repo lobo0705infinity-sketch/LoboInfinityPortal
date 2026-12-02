@@ -160,7 +160,7 @@ let januaryRegistration: Promise<JanuaryRegistration | null> | undefined
 function getJanuaryRegistration(cutoff: string) {
   // The roster and directory must use the same publication within a pinned session.
   januaryRegistration ??= fetch(PUBLIC_BLOB_ORIGIN + 'public-events/january-2027-registration.json', {
-    cache: 'no-cache', signal: AbortSignal.timeout(8000),
+    cache: 'no-cache', signal: globalThis.AbortSignal?.timeout?.(8000),
   }).then(async response => {
     if (!response.ok) return null
     const roster: JanuaryRegistration = await response.json()
