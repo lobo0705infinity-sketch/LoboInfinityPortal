@@ -137,12 +137,6 @@ const publicPages = {
     heading: 'League schedule', intro: 'Find the current league schedule and missions.',
     links: [{ label: 'Browse events', href: '/events' }],
   },
-  '/league-operations': {
-    title: 'Infinity N5 League Operations | Lobo Infinity Portal',
-    description: 'Explore public Lobo Infinity league information, game schedules, and results.',
-    heading: 'League operations', intro: 'Follow the public league program and its recorded results.',
-    links: [{ label: 'Browse events', href: '/events' }],
-  },
   '/community': {
     title: 'Infinity N5 Community | Lobo Infinity Portal',
     description: 'Connect with Infinity N5 players and explore Lobo community news, streams, and events.',

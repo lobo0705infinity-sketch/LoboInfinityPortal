@@ -1,3 +1,5 @@
+import type { PublicPlayer } from '../public/snapshotTypes'
+import { includeRegisteredPlayers, januaryRegistrationKey } from '../public/playerDirectory'
 import { archivedEventEditions } from '../config/eventLifecycle'
 import { eventDisplayName } from '../config/eventBranding'
 const PUBLIC_BLOB_ORIGIN = 'https://ecwefvuvauaqpary.public.blob.vercel-storage.com/'
@@ -74,13 +76,19 @@ export function getPublicSnapshotDataset<T>(
   const pending = Promise.all([
     getPinnedPublicSnapshot(signal),
     readPublicSnapshotFile<T>(dataset, signal),
-  ]).then(([pointer, value]) => {
+  ]).then(async ([pointer, value]) => {
     if (dataset === 'snapshot') return value
     const envelope = value as SnapshotEnvelope<T>
     if (envelope.snapshotId !== pointer.snapshotId) {
       throw new Error(`Public snapshot generation mismatch: ${dataset}.json`)
     }
-    return dataset === 'events' ? applyJanuaryRegistration(normalizeEventNames(envelope.data), pointer.sourceCutoff) : envelope.data
+    if (dataset === 'players' || dataset === 'events') {
+      const roster = await getJanuaryRegistration(pointer.sourceCutoff)
+      return dataset === 'players'
+        ? includeRegisteredPlayers(envelope.data as PublicPlayer[], roster?.players ?? [])
+        : applyJanuaryRegistration(normalizeEventNames(envelope.data), roster)
+    }
+    return envelope.data
   })
   cache.set(dataset, pending)
   pending.catch(() => cache.delete(dataset))
@@ -123,6 +131,7 @@ async function readPublicSnapshotFile<T>(dataset: PublicSnapshotDataset, signal?
 export function clearPublicSnapshotMemoryCacheForTests() {
   cache.clear()
   pointerPromise = undefined
+  januaryRegistration = undefined
 }
 
 function validatePointer(pointer: PublicSnapshotPointer) {
@@ -145,22 +154,38 @@ function normalizeEventNames<T>(data: T): T {
   })) as T
 }
 
-async function applyJanuaryRegistration<T>(events: T, cutoff: string): Promise<T> {
-  if (!Array.isArray(events)) return events
-  try {
-    const response = await fetch(PUBLIC_BLOB_ORIGIN + 'public-events/january-2027-registration.json', { cache: 'no-cache' })
-    if (!response.ok) return events
-    const roster = await response.json() as { status: string; players: string[]; generatedAt: string }
-    if (!Array.isArray(roster.players) || Date.parse(roster.generatedAt) < Date.parse(cutoff)) return events
-    return events.map(event => {
-      if (event.id !== 'event-league-season-2') return event
-      const participants = roster.players.map(player => ({
-        ...event.participants?.find((entry: { player: string }) => entry.player === player),
-        player, displayName: player, status: 'Registered'
-      }))
-      return { ...event, status: roster.status, lifecycleStage: roster.status, registrationOpen: roster.status === 'Registration Open', participants, registeredCount: participants.length }
-    }) as T
-  } catch {
-    return events
-  }
+type JanuaryRegistration = { status: string; players: string[]; generatedAt: string }
+let januaryRegistration: Promise<JanuaryRegistration | null> | undefined
+
+function getJanuaryRegistration(cutoff: string) {
+  // The roster and directory must use the same publication within a pinned session.
+  januaryRegistration ??= fetch(PUBLIC_BLOB_ORIGIN + 'public-events/january-2027-registration.json', {
+    cache: 'no-cache', signal: AbortSignal.timeout(8000),
+  }).then(async response => {
+    if (!response.ok) return null
+    const roster: JanuaryRegistration = await response.json()
+    const timestamp = Date.parse(roster.generatedAt)
+    if (!Number.isFinite(timestamp) || timestamp < Date.parse(cutoff) || typeof roster.status !== 'string'
+      || !Array.isArray(roster.players) || !roster.players.every(name => typeof name === 'string' && name.trim())) return null
+    return roster
+  }).catch(() => null)
+  return januaryRegistration
+}
+
+function applyJanuaryRegistration<T>(events: T, roster: JanuaryRegistration | null): T {
+  if (!Array.isArray(events) || !roster) return events
+  return events.map(event => {
+    if (event.id !== 'event-league-season-2') return event
+    const previous = new Map<string, Record<string, unknown>>()
+    for (const row of event.participants ?? []) previous.set(januaryRegistrationKey(row.player), row)
+    const seen = new Set<string>()
+    const participants = roster.players.flatMap(name => {
+      const player = name.trim()
+      const key = januaryRegistrationKey(player)
+      if (seen.has(key)) return []
+      seen.add(key)
+      return [{ ...previous.get(key), player, displayName: player, status: 'Registered' }]
+    })
+    return { ...event, status: roster.status, lifecycleStage: roster.status, registrationOpen: roster.status === 'Registration Open', participants, registeredCount: participants.length }
+  }) as T
 }

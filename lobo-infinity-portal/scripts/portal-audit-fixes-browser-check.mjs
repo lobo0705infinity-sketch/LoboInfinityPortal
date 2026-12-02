@@ -31,7 +31,8 @@ try{
  await picker.selectOption({label:'Community Display Name'});assert.equal(await picker.inputValue(),'canonical-community','Submit canonical identity rather than display label')
  failPlayers=true;await page.reload();await page.getByRole('button',{name:'Retry player directory'}).waitFor();assert.equal(await page.getByRole('button',{name:'Submit Army List',exact:true}).isDisabled(),true)
  failPlayers=false;await page.getByRole('button',{name:'Retry player directory'}).click();await picker.locator('option[value="Harrower"]').waitFor({state:'attached'})
- await page.getByRole('link',{name:'Mission & Map',exact:true}).click()
+ assert.equal(await page.getByRole('link',{name:'Mission & Map',exact:true}).count(),0)
+ await page.goto(root+'/schedule')
  await page.getByRole('link',{name:/The Dig — Old Quarter Excavation/}).waitFor()
  assert.equal(await page.getByRole('link',{name:/The Dig — Old Quarter Excavation/}).getAttribute('href'),'/maps/the-dig-2-satellite')
  assert.equal(await page.locator('a[href="/maps/the-dig-1"]').count(),0,'Archived Skyrail setup has no active map link')
@@ -41,7 +42,7 @@ try{
  assert.equal(await page.locator('a[href*="docs.google.com/forms/"]').count(),3)
  active=true;await page.reload();await page.getByRole('link',{name:'Submit Top 40 Game',exact:true}).waitFor();assert.equal(await page.locator('a[href*="docs.google.com/forms/"]').count(),4)
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile submissions fit the viewport')
- await page.goto(root+'/league-operations');await page.getByRole('link',{name:/The Dig — Old Quarter Excavation/}).waitFor();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Long bag labels fit on mobile')
+ await page.goto(root+'/schedule');await page.getByRole('link',{name:/The Dig — Old Quarter Excavation/}).waitFor();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Long bag labels fit on mobile')
  assert.deepEqual(errors,[])
  console.log('PASS: community players, canonical IDs, failed-directory retry, mission-specific map links, prelaunch/active reporting, desktop/mobile layouts; no submissions created.')
 }finally{await browser.close();await new Promise(done=>server.close(done))}

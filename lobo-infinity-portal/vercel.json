@@ -38,6 +38,11 @@
   ],
   "redirects": [
     {
+      "source": "/league-operations",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
       "source": "/event/lobos-top-40/maps/kestrel",
       "destination": "/maps/data-harvest-1-kestrel-orbital",
       "permanent": true
@@ -128,7 +133,7 @@
       "destination": "/api/public-search-page?page=/"
     },
     {
-      "source": "/:page(explore|army-intelligence|games|maps|events|players|factions|missions|streams|army-lists|analytics|compare|standings|schedule|league-operations|community|rules)",
+      "source": "/:page(explore|army-intelligence|games|maps|events|players|factions|missions|streams|army-lists|analytics|compare|standings|schedule|community|rules)",
       "destination": "/api/public-search-page?page=/:page"
     },
     {

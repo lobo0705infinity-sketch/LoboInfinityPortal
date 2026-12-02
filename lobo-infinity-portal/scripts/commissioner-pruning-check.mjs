@@ -81,7 +81,7 @@ assert.match(eventManager, /eventRepository\.getEvents\(\)/)
 assert.doesNotMatch(eventManager, /getEventManager|EventManagerPanel|Skeleton|TeamPairingEditor|BracketGenerationPanel|leagueOperations/)
 assert.match(eventManager, /registrationRepository\.getRegistration\(selectedEvent\.id\)/)
 assert.match(eventManager, /getTool\(pathname: string\)/)
-assert.match(eventOperations, /focus: 'league'/)
+assert.doesNotMatch(eventOperations, /focus: 'league'/)
 assert.match(eventOperations, /focus: 'top40'/)
 assert.match(eventOperations, /focus: 'team'/)
 

@@ -30,11 +30,6 @@ export const topLevelItems: NavigationItem[] = [
     label: 'Submit Game',
     to: '/submit-game',
   },
-  {
-    icon: 'missions',
-    label: 'Mission & Map',
-    to: '/league-operations',
-  },
 ]
 
 export const authenticatedTopLevelItems: NavigationItem[] = []

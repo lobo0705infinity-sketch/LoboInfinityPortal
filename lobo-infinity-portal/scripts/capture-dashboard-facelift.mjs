@@ -51,10 +51,10 @@ const recentGames = [
 
 const news = [
   {
-    body: 'Week 7 mission rotation is now live. Check League Operations for details.',
+    body: 'Week 7 mission rotation is now live. Check the league schedule for details.',
     date: '08:15',
     id: 1,
-    link: '/league-operations',
+    link: '/schedule',
     title: 'Mission rotation updated',
   },
   {

@@ -3,11 +3,6 @@ import { useAuth } from '../auth/AuthContext'
 import EventManagerPanel, { type EventManagerFocus } from '../components/EventManagerPanel'
 
 const operations: Record<string, { eventId: string; focus: EventManagerFocus; title: string }> = {
-  'league-mission-map': {
-    eventId: 'event-current-league',
-    focus: 'league',
-    title: 'League Mission & Map',
-  },
   'team-tournament': {
     eventId: 'event-august-2026-team-tournament',
     focus: 'team',

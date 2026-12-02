@@ -52,7 +52,6 @@ const FactionProfile = lazyRoute('FactionProfile', () => import('./pages/Faction
 const Factions = lazyRoute('Factions', () => import('./pages/Factions'))
 const GameDetails = lazyRoute('GameDetails', () => import('./pages/GameDetails'))
 const LeagueIntegrity = lazyRoute('LeagueIntegrity', () => import('./pages/LeagueIntegrity'))
-const LeagueOperations = lazyRoute('LeagueOperations', () => import('./pages/LeagueOperations'))
 const MissionProfile = lazyRoute('MissionProfile', () => import('./pages/MissionProfile'))
 const Missions = lazyRoute('Missions', () => import('./pages/Missions'))
 const MobileMenu = lazyRoute('MobileMenu', () => import('./pages/MobileMenu'))
@@ -126,7 +125,7 @@ function AuthShell() {
               {!commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
                 <Route path="/" element={<MeasuredRoute name="Dashboard"><Dashboard /></MeasuredRoute>} />
                 <Route path="/standings" element={<MeasuredRoute name="Standings"><Standings /></MeasuredRoute>} />
-                <Route path="/league-operations" element={<MeasuredRoute name="LeagueOperations"><LeagueOperations /></MeasuredRoute>} />
+                <Route path="/league-operations" element={<Navigate replace to="/events" />} />
                 <Route path="/community" element={<MeasuredRoute name="Players"><Players /></MeasuredRoute>} />
                 <Route path="/players" element={<MeasuredRoute name="Players"><Players /></MeasuredRoute>} />
                 <Route path="/rivalries" element={<Navigate replace to="/compare" />} />
@@ -183,7 +182,6 @@ function AuthShell() {
                     { title: 'Event Manager', description: 'Event setup, registration, participants, lifecycle, and archive.', to: '/commissioner/events/manage' },
                     { title: 'Scheduling Monitor', description: 'Outstanding League scheduling and Commissioner oversight.', to: '/commissioner?section=scheduling' },
                     { title: 'Portal Settings', description: 'Retained operational portal settings.', to: '/commissioner?section=settings' },
-                    { title: 'League Mission & Map', description: 'Weekly and current League mission and map administration.', to: '/commissioner/events/league-mission-map' },
                     { title: 'Top 40 Operations', description: 'Seeding, bracket generation, missions, deadlines, and forfeits.', to: '/commissioner/events/top-40' },
                     { title: 'Team Tournament Operations', description: 'Teams, pairings, and required tournament administration.', to: '/commissioner/events/team-tournament' },
                   ]}
@@ -194,6 +192,7 @@ function AuthShell() {
                 <Route path="/commissioner/events/manage/details" element={<MeasuredRoute name="CommissionerEventManager"><CommissionerEventManager /></MeasuredRoute>} />
                 <Route path="/commissioner/events/manage/registration" element={<MeasuredRoute name="CommissionerEventManager"><CommissionerEventManager /></MeasuredRoute>} />
                 <Route path="/commissioner/events/manage/participants" element={<MeasuredRoute name="CommissionerEventManager"><CommissionerEventManager /></MeasuredRoute>} />
+                <Route path="/commissioner/events/league-mission-map" element={<Navigate replace to="/commissioner/events" />} />
                 <Route path="/commissioner/events/:operation" element={<MeasuredRoute name="CommissionerEventOperations"><CommissionerEventOperations /></MeasuredRoute>} />
                 <Route path="/commissioner/event-manager" element={<Navigate replace to="/commissioner/events/manage" />} />
                 <Route path="/commissioner/players" element={<CommissionerLauncher

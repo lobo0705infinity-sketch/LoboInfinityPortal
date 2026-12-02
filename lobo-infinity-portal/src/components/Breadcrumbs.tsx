@@ -16,7 +16,6 @@ const routeLabels: Record<string, string> = {
   '/explore': 'Explore',
   '/games': 'Battle Reports',
   '/integrity': 'Audit',
-  '/league-operations': 'Mission & Map',
   '/profile': 'My Profile',
   '/commissioner/army-list-links': 'Army List Links',
   '/commissioner/game-center': 'Game Center',

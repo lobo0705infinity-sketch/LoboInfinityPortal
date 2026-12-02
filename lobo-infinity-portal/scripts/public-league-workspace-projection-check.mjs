@@ -9,7 +9,6 @@ const dashboard = read('src/contexts/DashboardDataContext.tsx')
 const factions = read('src/pages/Factions.tsx')
 const missions = read('src/pages/Missions.tsx')
 const hall = read('src/pages/HallOfFame.tsx')
-const operations = read('src/pages/LeagueOperations.tsx')
 
 assert.match(backend, /buildPublicLeagueDashboardProjection_/)
 assert.match(backend, /buildLeagueStandingsContext\(eventId\)/)
@@ -41,9 +40,7 @@ assert.doesNotMatch(backend, /getHallOfFame/)
 assert.match(backend, /delete projection\.hallOfFame/)
 assert.match(backend, /delete projection\.records/)
 assert.doesNotMatch(backend, /CanonicalDecoderGateway|decode\(/)
-assert.match(operations, /publicLeagueWorkspace\s*\.getLeagueOperations/)
 assert.match(read('src/pages/Standings.tsx'), /publicLeagueWorkspace\.getStandings/)
-assert.doesNotMatch(operations, /eventRepository\s*\.\s*getLeagueOperations/)
 
 for (const source of [backend, api]) {
   for (const forbidden of ['password', 'Army Code', 'sessionToken', 'commissionerEmails']) {

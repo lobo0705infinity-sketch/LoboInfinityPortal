@@ -27,7 +27,6 @@ const publicPaths = [
   '/compare',
   '/standings',
   '/schedule',
-  '/league-operations',
   '/community',
   '/rules',
 ]

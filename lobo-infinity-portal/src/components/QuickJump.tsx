@@ -53,7 +53,6 @@ function QuickJump() {
         { label: 'Battle Reports', to: '/games' },
         { label: 'January 2027 League', to: '/event/event-league-season-2' },
         { label: 'League Registration', to: '/event/event-league-season-2/registration' },
-        { label: 'Mission & Map', to: '/league-operations' },
         { label: 'League Schedule', to: '/event/event-league-season-2/rounds' },
         { label: 'Team Tournament', to: '/event/event-august-2026-team-tournament' },
         { label: 'Army Intelligence', to: '/army-intelligence' },

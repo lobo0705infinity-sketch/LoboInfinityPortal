@@ -17,7 +17,7 @@ const mobilePrimaryItems: MobilePrimaryItem[] = [
   },
   {
     icon: 'standings', label: 'Events', to: '/events',
-    matches: (path) => path === '/events' || path.startsWith('/event/') || path === '/league-operations' || path === '/standings' || path === '/schedule' || path === '/rules',
+    matches: (path) => path === '/events' || path.startsWith('/event/') || path === '/standings' || path === '/schedule' || path === '/rules',
   },
   { icon: 'submit', label: 'Submit', to: '/submit-game', matches: (path) => path === '/submit-game' },
 ]

@@ -6,7 +6,6 @@ const read = (path) => fs.readFileSync(path, 'utf8')
 const navigation = read('src/components/sidebarNavigation.ts')
 const mobileMenu = read('src/pages/MobileMenu.tsx')
 const app = read('src/App.tsx')
-const leagueOperations = read('src/pages/LeagueOperations.tsx')
 const eventNavigation = read('src/config/eventNavigation.ts')
 const mobileBottomNavigation = read('src/components/MobileBottomNavigation.tsx')
 
@@ -16,14 +15,12 @@ const communityStart = navigation.indexOf('export function getJoinCommunityNavig
 const publicItems = navigation.slice(publicStart, authenticatedStart)
 const authenticatedItems = navigation.slice(authenticatedStart, communityStart)
 
-assert.match(publicItems, /label: 'Mission & Map'[\s\S]*?to: '\/league-operations'/)
+assert.doesNotMatch(publicItems, /Mission & Map|league-operations/)
 assert.doesNotMatch(authenticatedItems, /Mission & Map|league-operations/)
-assert.equal((navigation.match(/label: 'Mission & Map'/g) ?? []).length, 1)
-assert.equal(topLevelItems.filter(item => item.to === '/league-operations' && item.label === 'Mission & Map').length, 1)
+assert.equal(topLevelItems.filter(item => item.to === '/league-operations').length, 0)
 assert.equal(authenticatedTopLevelItems.some(item => item.to === '/league-operations'), false)
 assert.match(mobileMenu, /\.\.\.topLevelItems/)
-assert.match(app, /<Route path="\/league-operations"[\s\S]*?<LeagueOperations/)
-assert.doesNotMatch(leagueOperations, /useAuth|requireApiPermission|saveLeagueOperations|updateLeagueOperations/)
+assert.ok(app.includes('<Route path="/league-operations" element={<Navigate replace to="/events" />} />'))
 
 const currentLeague = eventNavigation.slice(
   eventNavigation.indexOf('export const currentEventNavigation'),

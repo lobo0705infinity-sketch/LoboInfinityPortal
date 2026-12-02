@@ -72,7 +72,6 @@ export function normalizePageAnalyticsPath(pathname: string): PageAnalyticsKey |
   if (path === '/army-lists/submit') return 'army-list-submit'
   if (path === '/standings') return 'standings'
   if (path === '/analytics') return 'statistics'
-  if (path === '/league-operations') return 'league-operations'
   if (path === '/events') return 'events'
   if (path === '/submit-game') return 'submit-game'
   if (path === '/schedule') return 'schedule'

@@ -48,7 +48,7 @@ assert.match(css, /env\(safe-area-inset-bottom, 0px\)/)
 assert.match(css, /padding-bottom: calc\(var\(--mobile-nav-height\) \+ var\(--mobile-safe-bottom\) \+ 18px\)/)
 assert.doesNotMatch(css, /@media \(min-width: 921px\)[\s\S]*?\.mobile-bottom-navigation[\s\S]*?display: (?:grid|flex)/)
 
-for (const route of ['/', '/events', '/games', '/submit-game', '/league-operations', '/players', '/factions', '/missions', '/streams', '/army-intelligence']) {
+for (const route of ['/', '/events', '/games', '/submit-game', '/players', '/factions', '/missions', '/streams', '/army-intelligence']) {
   assert.ok(sidebar.includes(`to: '${route}'`), `${route} must remain canonical navigation metadata`)
 }
 
