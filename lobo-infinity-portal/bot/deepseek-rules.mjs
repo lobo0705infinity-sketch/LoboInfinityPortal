@@ -372,7 +372,7 @@ function mapCitations(ids, corpus) {
   return [...new Set(ids)].map((id) => {
     const chunk = corpus.chunks[Number(id.slice(1)) - 1]
     const source = corpus.manifest.sources.find((item) => item.id === chunk.sourceId)
-    return { id, title: source?.title || chunk.title, version: source?.version || chunk.version, page: chunk.printedPage || `PDF ${chunk.pdfPage}`, section: chunk.section, url: source?.officialUrl || chunk.sourceUrl }
+    return { id, sourceId: chunk.sourceId, title: source?.title || chunk.title, version: source?.version || chunk.version, page: chunk.printedPage || `PDF ${chunk.pdfPage}`, section: chunk.section, url: source?.officialUrl || chunk.sourceUrl }
   })
 }
 function buildVersions(corpus) { return (corpus?.manifest?.sources || []).map((source) => ({ id: source.id, version: source.version, label: source.id === 'its-season-18' ? 'ITS Season 18' : `${source.title} ${source.version}` })) }

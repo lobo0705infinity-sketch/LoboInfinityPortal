@@ -3,10 +3,16 @@ FROM node:24.13.0-bookworm-slim
 WORKDIR /app
 
 COPY lobo-infinity-portal/package.json lobo-infinity-portal/package-lock.json ./
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils curl && rm -rf /var/lib/apt/lists/*
 RUN npm ci
 RUN npx playwright install --with-deps chromium
 
+COPY lobo-infinity-portal/data/infinity-rules/sources.json ./data/infinity-rules/sources.json
+COPY lobo-infinity-portal/scripts/prepare-rules-preview-pdfs.mjs ./scripts/prepare-rules-preview-pdfs.mjs
+RUN node scripts/prepare-rules-preview-pdfs.mjs
+
 COPY lobo-infinity-portal/ .
+RUN node scripts/rules-page-images-check.mjs
 RUN node scripts/rules-reported-interactions-check.mjs
 RUN node scripts/rules-friendly-fire-predator-check.mjs
 RUN node scripts/rules-em-shock-check.mjs
