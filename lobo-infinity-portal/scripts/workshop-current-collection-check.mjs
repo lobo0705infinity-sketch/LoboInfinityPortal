@@ -10,7 +10,7 @@ import { describePublicSearchPage } from '../shared/public-search-content.mjs'
 
 const release = JSON.parse(readFileSync('public'+current.releaseInventory, 'utf8'))
 const tableCount = 25
-const standaloneGuidBySlug = new Map([['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000']])
+const standaloneGuidBySlug = new Map([['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000'], ['bellwether-incline', 'be7400'], ['provisioning-2-satellite', '8102b2']])
 const twoLayoutMissions = new Set(['Corporate Appropriation', 'Critical Intervention', 'Crossing Lines', 'Data Harvest', 'Double Bind'])
 assert.equal(loboWorkshopMaps.length, tableCount)
 assert.equal(new Set(loboWorkshopMaps.map(map=>map.id)).size, tableCount)
@@ -155,7 +155,6 @@ const bellwether = loboWorkshopMapBySlug.get('bellwether-incline')
 assert.equal(bellwether.guid, 'be7400')
 assert.equal(bellwether.reviewStatus, 'approved')
 assert.deepEqual(bellwether.missionSetups, ['Corporate Appropriation'])
-assert.equal(bellwether.usesCollectionInstaller, true)
 assert.ok(existsSync('public' + current.installer))
 assert.equal(resolveLoboWorkshopMapLabel('Bellewether Incline')?.id, bellwether.id)
 assert.ok(describePublicSearchPage('/maps').links.some(link => link.href === '/maps/bellwether-incline'))

@@ -1,0 +1,188 @@
+{
+  "slug": "bellwether-incline",
+  "name": "Bellwether Incline",
+  "bagUrl": "/assets/maps/terrain-previews-20261202/be7400.json",
+  "bagSha256": "8a4ff261457fe2a379146df1c47e251614f84e53941e5a92777cd3668fc2a32c",
+  "views": {
+    "overhead": "bellwether-incline-overhead.webp",
+    "angled": "bellwether-incline-angled.webp"
+  },
+  "renderedObjects": [
+    "be7403",
+    "be7402",
+    "be7404",
+    "be7405",
+    "be7406",
+    "be7407",
+    "be7408",
+    "be7409",
+    "be740a",
+    "be740b",
+    "be740e",
+    "be740f",
+    "be7410",
+    "be7411",
+    "be7414",
+    "be7415",
+    "be7416",
+    "be7419",
+    "be741c",
+    "be741f",
+    "be7422",
+    "be7425",
+    "be7428",
+    "be742b",
+    "be742e",
+    "be7431",
+    "be7434",
+    "be7437",
+    "be743a",
+    "be743b",
+    "be743c",
+    "be743d",
+    "be743e",
+    "be743f",
+    "be7440",
+    "be7441",
+    "be7444",
+    "be7473",
+    "be7445",
+    "be7448",
+    "be7449",
+    "be744a",
+    "be744b",
+    "be744c",
+    "be744d",
+    "be744e",
+    "be744f",
+    "be7450",
+    "be7451",
+    "be7452",
+    "be7453",
+    "be7454",
+    "be7455",
+    "be7456",
+    "be7457",
+    "be7458",
+    "be7459",
+    "be745a",
+    "be745b",
+    "be745c",
+    "be745d",
+    "be745e",
+    "be745f",
+    "be7460",
+    "be7461",
+    "be7462",
+    "be7463",
+    "be7464",
+    "be7465",
+    "be7466",
+    "be7467",
+    "be7468",
+    "be7469",
+    "be746a",
+    "be746b",
+    "be746c",
+    "be746d",
+    "be746e"
+  ],
+  "omittedObjects": [
+    {
+      "guid": "be746f",
+      "name": "Prototype 1",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "be7470",
+      "name": "Prototype 2",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "be7471",
+      "name": "Panoply A",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "be7472",
+      "name": "Panoply B",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "be7418",
+      "name": "Winding House | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be741b",
+      "name": "Brake Workshop | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be741e",
+      "name": "Platform Caf\u00e9 | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7421",
+      "name": "Upper Booking Hall | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7424",
+      "name": "Drivers\u2019 Lodge | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7427",
+      "name": "Signal Cabin | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be742a",
+      "name": "Cable Spares Store | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be742d",
+      "name": "Permanent Way Hut | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7430",
+      "name": "Maintenance Records | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7433",
+      "name": "Porters\u2019 Room | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7436",
+      "name": "Lower Parcel Office | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7439",
+      "name": "Heating & Pipe Stores | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7443",
+      "name": "Avalanche Gallery | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7447",
+      "name": "Covered Parcel Passage | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "be7401",
+      "name": "Bellwether Incline | Map Controls",
+      "reason": "off-board control or object"
+    }
+  ],
+  "note": "Published terrain and saved states; interactive overlays, Unity bundle markers and particle effects are not rendered."
+}

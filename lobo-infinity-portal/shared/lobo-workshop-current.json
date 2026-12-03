@@ -243,14 +243,13 @@
         "Corporate Appropriation"
       ],
       "exactDuplicateOf": null,
-      "objectCount": 100,
-      "sourceNote": "Car 02 stopped during a brake-recorder trial. The funicular climbs from the valley parcel yards to the summit booking hall. The brake workshop and inspection bay hold the two prototypes.",
-      "overhead": "/assets/maps/bellwether-incline-r22-20261128/bellwether-incline-overhead.webp",
-      "angled": "/assets/maps/bellwether-incline-r22-20261128/bellwether-incline-angled.webp",
-      "overheadThumb": "/assets/maps/bellwether-incline-r22-20261128/bellwether-incline-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/bellwether-incline-r22-20261128/bellwether-incline-angled-thumb.webp",
-      "download": "/assets/maps/fort-frolic-r5-20261128/be7400.json",
-      "usesCollectionInstaller": true,
+      "objectCount": 97,
+      "sourceNote": "Bellwether Incline R5. Car 02 stopped during a brake-recorder trial. The funicular climbs from the valley parcel yards to the summit booking hall. The brake workshop and inspection bay hold the two prototypes.",
+      "overhead": "/assets/maps/terrain-previews-20261202/bellwether-incline-overhead.webp",
+      "angled": "/assets/maps/terrain-previews-20261202/bellwether-incline-angled.webp",
+      "overheadThumb": "/assets/maps/terrain-previews-20261202/bellwether-incline-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/terrain-previews-20261202/bellwether-incline-angled-thumb.webp",
+      "download": "/assets/maps/terrain-previews-20261202/be7400.json",
       "isCurrent": true,
       "reviewStatus": "approved",
       "previewKind": "geometry",
@@ -264,9 +263,9 @@
       "searchAliases": [
         "Bellewether Incline"
       ],
-      "previewBagSha256": "2e5bc752860e7c2e6da1241ad47ce64354d0ed7e1c7fb309ba681e41d5478a46",
-      "previewUpdatedAt": "2026-11-28",
-      "previewManifest": "/assets/maps/bellwether-incline-r22-20261128/bellwether-incline-preview.json"
+      "previewBagSha256": "8a4ff261457fe2a379146df1c47e251614f84e53941e5a92777cd3668fc2a32c",
+      "previewUpdatedAt": "2026-12-02",
+      "previewManifest": "/assets/maps/terrain-previews-20261202/bellwether-incline-preview.json"
     },
     {
       "index": 14,
@@ -803,10 +802,10 @@
       ],
       "exactDuplicateOf": null,
       "objectCount": 81,
-      "sourceNote": "Approved TS_Save_46: the user-approved active building states, all 20 building placements, 9 movable ridges, furnishings, materials, objectives and 22 night lights are retained. Inactive state placements and session-only environment baseline normalized for reuse. All 103 custom asset URLs downloaded successfully; both general and independent Top 40 bags pass offline Stage load/alternate-state/cleanup checks. Matching Top 40 Losers Round 2 (Provisioning).",
-      "overhead": "/assets/maps/library-previews-20261118/provisioning-2-satellite-overhead.webp",
-      "angled": "/assets/maps/library-previews-20261118/provisioning-2-satellite-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/8102b2.json",
+      "sourceNote": "Sirocco Wells Waterworks. The updated rooftop settlement includes the revised daylight building finishes, murals and roof details.",
+      "overhead": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-overhead.webp",
+      "angled": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-angled.webp",
+      "download": "/assets/maps/terrain-previews-20261202/8102b2.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -826,11 +825,11 @@
         "Sirocco Wells R8 Settlement",
         "Sirocco Wells R8.1 Import Fix"
       ],
-      "previewBagSha256": "2b0705df75883c1e2db5ea02b7020f6d6c58d44b5f19134d9361ffab0ca260af",
-      "previewUpdatedAt": "2026-11-18",
-      "previewManifest": "/assets/maps/army-sideboards-20261126/previews/provisioning-2-satellite-preview.json",
-      "overheadThumb": "/assets/maps/library-previews-20261118/provisioning-2-satellite-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/provisioning-2-satellite-angled-thumb.webp"
+      "previewBagSha256": "bfd4296dd607df037e5440eab8eedfed0ea2a27bcfeb588d423c51dfa5870648",
+      "previewUpdatedAt": "2026-12-02",
+      "previewManifest": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-preview.json",
+      "overheadThumb": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-angled-thumb.webp"
     },
     {
       "index": 35,
