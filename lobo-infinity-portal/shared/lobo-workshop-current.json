@@ -1,7 +1,7 @@
 {
   "workshopId": "3719263238",
   "updatedAt": "2026-12-03",
-  "download": "/assets/maps/spinner-impound-20261203/Lobo-Infinity-Map-Bags.zip",
+  "download": "/assets/maps/vanta-restored-20261203/Lobo-Infinity-Map-Bags.zip",
   "maps": [
     {
       "index": 36,
@@ -130,10 +130,10 @@
       ],
       "exactDuplicateOf": null,
       "objectCount": 53,
-      "sourceNote": "Vanta Customs Yard R4 uses Lobo’s TS_Save_448 layout for B-Pong. The mat follows the turned weighbridge and scanner, the inspection lorry and the Quarantine shore-power run. The Workshop installer includes the 107-map catalogue and a playable Vanta table.",
+      "sourceNote": "Vanta Customs Yard R4 uses Lobo’s approved TS_Save_448 layout for B-Pong. The weighbridge, customs scanner and Quarantine shore-power run follow the inspection lorry through the port.",
       "overhead": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-overhead.webp",
       "angled": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-angled.webp",
-      "download": "/assets/maps/vanta-customs-yard-r4-20261127/810053.json",
+      "download": "/assets/maps/vanta-restored-20261203/810053.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -144,10 +144,10 @@
         "SET_ITS18 B-Pong — Vanta Customs Yard",
         "ITS18 B-Pong — Vanta Customs Yard"
       ],
-      "installer": "/assets/maps/vanta-customs-yard-r4-20261127/Lobo-Vanta-Customs-Yard-Workshop-Installer-R4.zip",
-      "previewBagSha256": "600a98296dc1ae9611e05c4843a368afeced9dbe5c13ec411cdf3178cdfe2f9c",
+      "installer": "/assets/maps/vanta-restored-20261203/Vanta-Customs-Yard-Workshop-Installer-R4.zip",
+      "previewBagSha256": "809316247ba288de0820ef7c8c53a8829a54d6ee52881b76515b5f03b56e0b66",
       "previewUpdatedAt": "2026-11-27",
-      "previewManifest": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-preview.json",
+      "previewManifest": "/assets/maps/vanta-restored-20261203/vanta-customs-yard-preview.json",
       "overheadThumb": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-overhead-thumb.webp",
       "angledThumb": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-angled-thumb.webp"
     },
@@ -986,9 +986,9 @@
       "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp"
     }
   ],
-  "downloadRevision": "spinner-impound-r8-518",
-  "installer": "/assets/maps/spinner-impound-20261203/Spinner-Impound-R8-Workshop-Installer.zip",
-  "releaseInventory": "/assets/maps/spinner-impound-20261203/release-inventory.json",
+  "downloadRevision": "vanta-restored-r4-20261203",
+  "installer": "/assets/maps/vanta-restored-20261203/Vanta-Customs-Yard-Workshop-Installer-R4.zip",
+  "releaseInventory": "/assets/maps/vanta-restored-20261203/release-inventory.json",
   "previewUpdatedAt": "2026-12-03",
-  "workshopSaveName": "Lobo Maps - Spinner Impound R8 - Workshop Collection"
+  "workshopSaveName": "Lobo Maps - Vanta Customs Yard Restored - Workshop Collection"
 }
