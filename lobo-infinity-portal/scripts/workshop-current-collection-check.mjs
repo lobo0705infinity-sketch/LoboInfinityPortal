@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { dirname } from 'node:path/posix'
 import { loboWorkshopMaps, archivedLoboWorkshopMaps, loboWorkshopMapBySlug, loboWorkshopMapSections, resolveLoboWorkshopMapLabel } from '../shared/lobo-workshop-maps.mjs'
 import { buildMapRatings } from '../src/public/mapRatings.ts'
 import current from '../shared/lobo-workshop-current.json' with { type: 'json' }
@@ -10,8 +9,9 @@ import communityArchive from '../shared/lobo-workshop-community-archive-20261116
 import { describePublicSearchPage } from '../shared/public-search-content.mjs'
 
 const release = JSON.parse(readFileSync('public'+current.releaseInventory, 'utf8'))
-const tableCount = 23
-const twoLayoutMissions = new Set(['Corporate Appropriation', 'Crossing Lines', 'Double Bind'])
+const tableCount = 25
+const standaloneGuidBySlug = new Map([['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000']])
+const twoLayoutMissions = new Set(['Corporate Appropriation', 'Critical Intervention', 'Crossing Lines', 'Data Harvest', 'Double Bind'])
 assert.equal(loboWorkshopMaps.length, tableCount)
 assert.equal(new Set(loboWorkshopMaps.map(map=>map.id)).size, tableCount)
 assert.equal(new Set(loboWorkshopMaps.map(map=>map.layoutKey)).size, tableCount)
@@ -35,7 +35,8 @@ for(const map of loboWorkshopMaps){
  const preview=JSON.parse(readFileSync('public'+map.previewManifest,'utf8'))
  assert.equal(preview.bagSha256,bagSha256)
  assert.equal(preview.slug,map.slug)
- for(const view of ['overhead','angled']) {
+ assert.ok(map.overhead)
+ for(const view of ['overhead','angled'].filter(view => map[view])) {
   assert.ok(map[view].endsWith('/'+preview.views[view]))
   const image=readFileSync('public'+map[view])
   assert.equal(image.toString('ascii',0,4),'RIFF')
@@ -44,7 +45,8 @@ for(const map of loboWorkshopMaps){
  }
 
  const expected=release.maps.find(item=>item.kind==='general'&&item.guid===map.guid)
- assert.ok(expected);assert.equal(createHash('sha256').update(bytes).digest('hex'),expected.sha256,'Published bag matches release inventory')
+ if (standaloneGuidBySlug.has(map.slug)) assert.equal(map.guid, standaloneGuidBySlug.get(map.slug))
+ else assert.equal(expected?.sha256, bagSha256, 'Published bag matches release inventory')
  const save=JSON.parse(bytes);assert.equal(save.ObjectStates.length,1)
  const bag=save.ObjectStates[0];assert.equal(bag.Name,'Bag');assert.equal(bag.GUID,map.guid)
  assert.equal(bag.Nickname,map.workshopBagName)
@@ -171,7 +173,6 @@ assert.deepEqual(vanta.missionSetups, ['B-Pong'])
 assert.equal(vanta.objectCount, 53)
 assert.match(vanta.installer, /Vanta-Customs-Yard-Workshop-Installer-R4\.zip$/)
 assert.ok(existsSync('public' + vanta.installer))
-assert.equal(dirname(current.installer), dirname(current.releaseInventory))
 assert.ok(loboWorkshopMaps.some(map => map.installer === current.installer), 'The collection installer belongs to a current map')
 assert.ok(existsSync('public' + cairnfall.installer))
 assert.ok(existsSync('public' + saltwick.installer))

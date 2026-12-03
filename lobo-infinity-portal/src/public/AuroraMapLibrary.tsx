@@ -13,6 +13,24 @@ import MapCollectionNav from './MapCollectionNav'
 import { auroraPublicTerrain, type AuroraPublicTerrain } from '../../shared/aurora-public-terrain.mjs'
 import './MapLibrary.css'
 
+const narrativeMaps = [
+  {
+    "name": "Greenwood Survey Reach",
+    "mission": "The Missing Survey Team",
+    "download": "/assets/maps/army-sideboards-20261126/4e9655.json"
+  },
+  {
+    "name": "Faultline Works",
+    "mission": "The First Ruin",
+    "download": "/assets/maps/fort-frolic-r5-20261128/fc2b01.json"
+  },
+  {
+    "name": "Cloudbreak Array",
+    "mission": "Network Node",
+    "download": "/assets/maps/army-sideboards-20261126/cb7100.json"
+  }
+]
+
 export default function AuroraMapLibrary({ slug }: { slug: string }) {
   const publicTerrain = auroraPublicTerrain.find(map => map.slug === slug)
   return <main className="portal-shell lobo-maps-page aurora-map-library" data-page="aurora-map-library">
@@ -40,6 +58,13 @@ function RegionIndex() {
       <div className="lobo-map-card-info"><small>{region.settlement} · {region.vp} campaign VP</small><h2>{region.name}</h2><p>{region.description}</p><div className="aurora-location-links">{region.locations.map(location => <Link key={location.slug} to={`/maps/${location.slug}`}><strong>{location.name}</strong><span>Frontline · Supremacy →</span></Link>)}</div><small>Territory rule: {region.rule.title}</small></div>
     </article>)}</div>
     {!regions.length ? <p className="lobo-maps-empty">No regions or locations match. <Link to="/maps/aurora-vii">Reset filters</Link></p> : null}
+    {!search && !regionId && <section className="lobo-maps-controls" aria-labelledby="aurora-narrative-maps">
+      <h2 id="aurora-narrative-maps">Narrative maps</h2>
+      <div className="lobo-maps-hero-actions">
+        {narrativeMaps.map(map => <a key={map.download} href={mapDownloadUrl(map.download)} download>{map.name} · {map.mission} ↓</a>)}
+        {auroraPublicTerrain.map(map => <Link key={map.slug} to={`/maps/${map.slug}`}>{map.name} →</Link>)}
+      </div>
+    </section>}
     <p className="lobo-maps-source-note"><a href={AURORA_TERRAIN_GUIDE_URL} target="_blank" rel="noopener noreferrer">Territory &amp; Terrain Guide ↗</a> · <Link to="/campaign/aurora-vii/map">Campaign territory map →</Link></p>
   </>
 }
