@@ -153,3 +153,25 @@
 @media(max-width:650px) { .lobo-maps-index .lobo-maps-hero { grid-template-columns: minmax(0, 1fr); } .lobo-maps-index .lobo-maps-hero-image { min-height: 0; height: 200px; } .lobo-maps-catalogue, .lobo-maps-toolbar { grid-template-columns: minmax(0, 1fr); } .lobo-maps-toolbar input, .lobo-maps-toolbar select { box-sizing: border-box; } }
 .lobo-map-detail[data-preview="geometry"] .lobo-map-detail-hero img { object-fit: contain; }
 .lobo-map-detail[data-preview="geometry"] .lobo-map-detail-view-grid img { aspect-ratio: 4 / 3; object-fit: contain; background: #09131f; }
+
+.aurora-standard-setup { display: contents; }
+.aurora-illustrated-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.aurora-illustrated-setup .aurora-location-reference { padding: 0; overflow: hidden; }
+.aurora-illustrated-setup .aurora-location-reference > a { display: block; }
+.aurora-illustrated-setup .aurora-location-reference img { width: 100%; height: auto; max-height: none; }
+.aurora-illustrated-setup figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0;
+  padding: .7rem 1rem;
+}
+@media (max-width: 960px) {
+  .aurora-illustrated-setup { grid-template-columns: minmax(0, 1fr); }
+}

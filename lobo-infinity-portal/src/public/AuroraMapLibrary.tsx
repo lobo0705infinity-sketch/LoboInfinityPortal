@@ -99,7 +99,13 @@ function LocationDetail({ slug }: { slug: string }) {
   return <>
     <nav className="lobo-map-detail-nav" aria-label="Aurora map navigation"><Link to={`/maps/aurora-vii?region=${region.id}`}>← {region.name}</Link><Link to={`/campaign/aurora-vii/territories/${region.id}`}>Campaign territory →</Link></nav>
     <header className="lobo-map-detail-heading"><div><p className="eyebrow">Aurora VII · {region.name}</p><h1>{location.name}</h1><p>{region.settlement} · 48″ × 48″ table</p></div></header>
-    <figure className="aurora-location-reference"><a href={overview ?? image.src} target="_blank" rel="noopener noreferrer" aria-label={`Enlarge ${location.name} ${overview ? "table preview" : "concept reference"}`}><img src={overview ?? image.src} width={overview ? 1050 : image.width} height={overview ? 1000 : image.height} decoding="async" alt={`${location.name} ${overview ? "approved table" : "concept reference"}, shared by Frontline and Supremacy`} /></a><figcaption>{overview ? `Approved table · ${setup.revision}` : 'Concept reference'} · shared by both missions · click to enlarge</figcaption></figure>
+    <div className={overview ? 'aurora-illustrated-setup' : 'aurora-standard-setup'}>
+    <figure className="aurora-location-reference">
+      <a href={image.src} target="_blank" rel="noopener noreferrer" aria-label={`Enlarge ${location.name} concept art`}>
+        <img src={image.src} width={image.width} height={image.height} decoding="async" alt={`${location.name} terrain concept art`} />
+      </a>
+      <figcaption>{overview ? <><span>Terrain concept art</span><a href={overview} target="_blank" rel="noopener noreferrer">View {setup.revision} tabletop layout ↗</a></> : 'Concept reference · shared by both missions · click to enlarge'}</figcaption>
+    </figure>
     <section className="lobo-maps-controls" aria-labelledby="aurora-mission-title"><h2 id="aurora-mission-title">Choose the mission</h2><div className="lobo-maps-filters" role="group" aria-label="Mission">{AURORA_MISSIONS.map(option => <button key={option} type="button" aria-pressed={mission === option} onClick={() => { setParams({ mission: option }); setCopyStatus('') }}>{option}</button>)}</div>
       <h3>{mission}</h3>
       <p>{mission === 'Frontline' ? 'Fight for control of the three scoring bands across the battlefield.' : 'Fight for control of the battlefield quadrants and their consoles.'} Use the mission’s current deployment, objectives, and scoring rules.</p>
@@ -110,9 +116,10 @@ function LocationDetail({ slug }: { slug: string }) {
       <div className="lobo-maps-hero-actions">{setup.installer && <a href={mapDownloadUrl(setup.installer)} download target="_blank" rel="noopener noreferrer">Download Workshop installer</a>}{setup.download && <a href={mapDownloadUrl(setup.download)} download>Download {mission} bag</a>}<button type="button" onClick={copyBag}>Copy bag name</button><a href={LOBO_WORKSHOP_URL} target="_blank" rel="noopener noreferrer">Open Steam Workshop ↗</a></div><p role="status">{copyStatus}</p>
       <p className="lobo-maps-source-note">Find this bag in the Lobo Workshop and drop it onto “Place bags here” to deploy. Use “Clear table” to remove the deployed map.</p>
     </section>
+    </div>
     <TerritoryVideo key={region.id} territoryId={region.id} territoryName={region.name}/>
     <div className="lobo-maps-controls"><TerritoryBattlefieldRules region={region}/></div>
     <section><h2>Also in {region.name}</h2><div className="aurora-location-links">{region.locations.filter(item => item.slug !== slug).map(item => <Link key={item.slug} to={`/maps/${item.slug}?mission=${mission}`}>{item.name} →</Link>)}</div></section>
-    <p className="lobo-maps-source-note">{overview ? 'The preview shows the approved tabletop layout.' : 'Terrain references guide construction; they are not mandatory placements or screenshots of the loaded TTS table.'} <Link to="/campaign/aurora-vii/games">Browse campaign battle reports →</Link></p>
+    <p className="lobo-maps-source-note">{!overview && 'Terrain references guide construction. '} <Link to="/campaign/aurora-vii/games">Browse campaign battle reports →</Link></p>
   </>
 }
