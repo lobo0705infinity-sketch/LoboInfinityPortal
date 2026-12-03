@@ -1,7 +1,7 @@
 {
   "workshopId": "3719263238",
   "updatedAt": "2026-12-03",
-  "download": "/assets/maps/bore-03-20261203/Lobo-Infinity-Map-Bags.zip",
+  "download": "/assets/maps/ember-prawn-20261203/Lobo-Infinity-Map-Bags.zip",
   "maps": [
     {
       "index": 36,
@@ -113,6 +113,44 @@
       "angledThumb": "/assets/maps/saltwick-working-harbour-final-20261126/angled-thumb.webp",
       "installer": "/assets/maps/saltwick-working-harbour-final-20261126/Lobo-Saltwick-Floodgate-Workshop-Installer-R4.zip",
       "reviewStatus": "approved"
+    },
+    {
+      "index": 115,
+      "id": "3719263238:fa9e00",
+      "guid": "fa9e00",
+      "slug": "the-prawn-exchange",
+      "name": "The Prawn Exchange",
+      "workshopName": "ITS18 Area of Interest - The Prawn Exchange R5",
+      "workshopBagName": "SET_ITS18 Area of Interest - The Prawn Exchange R5",
+      "collectionTitle": "ITS Season 18",
+      "family": "Diagonal deployment",
+      "layoutKey": 2115,
+      "missionSetups": [
+        "Area of Interest"
+      ],
+      "exactDuplicateOf": null,
+      "objectCount": 65,
+      "sourceNote": "The MNU checkpoint and the salvage cooperative occupy opposite corners of the market. The minibus rank and municipal washhouse flank the approach to the central communications antenna.",
+      "overhead": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-overhead.webp",
+      "angled": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-angled.webp",
+      "download": "/assets/maps/ember-prawn-20261203/fa9e00.json",
+      "isCurrent": true,
+      "previewKind": "geometry",
+      "sourceOverhead": null,
+      "sourceAngled": null,
+      "missionUrl": "https://infinitygeist.com/mission/s18_area_of_interest",
+      "labelAliases": [
+        "The Prawn Exchange",
+        "Prawn Exchange",
+        "The Prawn Exchange R5"
+      ],
+      "previewBagSha256": "fcb435c73f5ca99a8ba0cbedc2c71c3d8da1f7a1bdbe76a236c281ae27c653b4",
+      "previewUpdatedAt": "2026-12-03",
+      "previewManifest": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-preview.json",
+      "overheadThumb": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-angled-thumb.webp",
+      "reviewStatus": "approved",
+      "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip"
     },
     {
       "index": 10,
@@ -1023,9 +1061,9 @@
       "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp"
     }
   ],
-  "downloadRevision": "the-find-at-bore-03-551",
-  "installer": "/assets/maps/bore-03-20261203/The-Find-at-Bore-03-Workshop-Installer.zip",
-  "releaseInventory": "/assets/maps/bore-03-20261203/release-inventory.json",
+  "downloadRevision": "ember-r24-1-prawn-r5",
+  "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
+  "releaseInventory": "/assets/maps/ember-prawn-20261203/release-inventory.json",
   "previewUpdatedAt": "2026-12-03",
-  "workshopSaveName": "Lobo Maps - The Find at Bore 03 - Workshop Collection"
+  "workshopSaveName": "Lobo Maps - Ember Highlands and The Prawn Exchange - Workshop Collection"
 }

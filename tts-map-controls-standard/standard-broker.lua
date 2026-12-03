@@ -87,6 +87,7 @@ local function forbidden(fn,label)
   or label:find('full rooftops',1,true)or label:find('building roofs',1,true)
 end
 local function category(fn,label)
+ if fn=='embersteamoff' or fn=='embersteamlow' or fn=='embersteamventing' then return 'fumes' end
  if fn=='lobostandardmissionopen'then return'fallbackmission'end
  if fn=='lobozonedzcolor'then return'dzcolor'end
  if fn=='lobozoneexclusioncolor'then return'excolor'end
@@ -109,7 +110,7 @@ local function category(fn,label)
 end
 local function drawerRender(logical)
  drawerActions={}
- local groups={mission={},fallbackmission={},rules={},rotate={},deployment={},dzcolor={},excolor={},exclusion={},scoring={},fallbackscoring={},grid={},background={},weather={},extras={},clear={}}
+ local groups={fumes={},mission={},fallbackmission={},rules={},rotate={},deployment={},dzcolor={},excolor={},exclusion={},scoring={},fallbackscoring={},grid={},background={},weather={},extras={},clear={}}
  local rendered,detail,seen={},{},{}
  local function extract(n)
   n=copy(n);local a=n.attributes or{}
@@ -201,6 +202,15 @@ local function drawerRender(logical)
   for _,r in ipairs(groups.background)do local m=r.originalId:match('_([^_]+)$');bg[m]=r;if owners[r.owner].backgroundMode then mode=owners[r.owner].backgroundMode end end
   for i,m in ipairs({'day','night','off'})do action('bg_'..m,m:sub(1,1):upper()..m:sub(2),bg[m],12+(i-1)*111,y,104,mode==m)end
   y=y-44
+  if #groups.fumes>0 then
+   text('Process steam',12,y,326,16,26);y=y-28
+   local levels={};for _,r in ipairs(groups.fumes)do levels[r.callback]=r end
+   for i,choice in ipairs({'Off','Low','Venting'})do
+    local route=levels['emberSteam'..choice]
+    action('ember_'..choice,choice,route,12+(i-1)*111,y,104,state.emberVapor==i-1)
+   end
+   y=y-44
+  end
   if #groups.extras>0 then
    localButton('options',expanded and'Map-specific options   -'or'Map-specific options   +','loboStandardOptions',12,y,326);y=y-40
    if expanded then

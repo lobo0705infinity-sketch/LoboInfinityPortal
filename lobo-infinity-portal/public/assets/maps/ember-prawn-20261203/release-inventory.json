@@ -1,0 +1,1857 @@
+{
+  "revision": "ember-r24-1-prawn-r5",
+  "maps": [
+    {
+      "guid": "810053",
+      "name": "SET_ITS18 B-Pong — Vanta Customs Yard",
+      "objects": 53,
+      "missionGeistId": "s18_b_pong",
+      "missionUrl": "https://infinitygeist.com/mission/s18_b_pong",
+      "download": "/assets/maps/vanta-restored-20261203/810053.json",
+      "sha256": "809316247ba288de0820ef7c8c53a8829a54d6ee52881b76515b5f03b56e0b66",
+      "kind": "general"
+    },
+    {
+      "guid": "8100c6",
+      "name": "SET_ITS18 Corporate Appropriation — Asterion Research Campus",
+      "objects": 84,
+      "missionGeistId": "s18_corporate_appropriation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_corporate_appropriation",
+      "download": "/assets/maps/army-sideboards-20261126/8100c6.json",
+      "sha256": "bea0ab05d84d48087ba3ed0fb186fb9f9e87f9d4061e015f727b2f54d9ae93ee",
+      "kind": "general"
+    },
+    {
+      "guid": "810108",
+      "name": "SET_ITS18 Crossing Lines — Veyra Gate",
+      "objects": 71,
+      "missionGeistId": "s18_crossing_lines",
+      "missionUrl": "https://infinitygeist.com/mission/s18_crossing_lines",
+      "download": "/assets/maps/army-sideboards-20261126/810108.json",
+      "sha256": "5eb9ec8c550c152a99b962a3ae3567bf180837f6057e63133a6101d18074cfb2",
+      "kind": "general"
+    },
+    {
+      "guid": "87b699",
+      "name": "SET_ITS18 Crossing Lines — Azure Palace",
+      "objects": 22,
+      "missionGeistId": "s18_crossing_lines",
+      "missionUrl": "https://infinitygeist.com/mission/s18_crossing_lines",
+      "download": "/assets/maps/army-sideboards-20261126/87b699.json",
+      "sha256": "0c2b1afada71116c612ec5ac82918e1b2e9ad0a706f5b3253bf882c2a0e28305",
+      "kind": "general"
+    },
+    {
+      "guid": "1007ad",
+      "name": "SET_ITS18 Cutthroat — Redline Interchange",
+      "objects": 78,
+      "missionGeistId": "s18_cutthroat",
+      "missionUrl": "https://infinitygeist.com/mission/s18_cutthroat",
+      "download": "/assets/maps/army-sideboards-20261126/1007ad.json",
+      "sha256": "749d22c3b90b6c00148a2c70e6c8678c506a52283a3678ef4b761669d4f1da1d",
+      "kind": "general"
+    },
+    {
+      "guid": "1008da",
+      "name": "SET_ITS18 Data Harvest — Kestrel Lunar Base",
+      "objects": 69,
+      "missionGeistId": "s18_data_harvest",
+      "missionUrl": "https://infinitygeist.com/mission/s18_data_harvest",
+      "download": "/assets/maps/army-sideboards-20261126/1008da.json",
+      "sha256": "89bffe90d44b70a9f4f6ebaa366e65d6837109655f256032f77f53b281a22fed",
+      "kind": "general"
+    },
+    {
+      "guid": "100993",
+      "name": "SET_ITS18 Double Bind — Neon Shogunate",
+      "objects": 392,
+      "missionGeistId": "s18_double_bind",
+      "missionUrl": "https://infinitygeist.com/mission/s18_double_bind",
+      "download": "/assets/maps/army-sideboards-20261126/100993.json",
+      "sha256": "8f7e4897ad3b1cf0b02cd52b520632195220f26329386e9be28a5611ed10c9c7",
+      "kind": "general"
+    },
+    {
+      "guid": "8101d2",
+      "name": "SET_ITS18 Hardlock — Ironveil Complex",
+      "objects": 62,
+      "missionGeistId": "s18_hard_lock",
+      "missionUrl": "https://infinitygeist.com/mission/s18_hard_lock",
+      "download": "/assets/maps/army-sideboards-20261126/8101d2.json",
+      "sha256": "296b28cc94fbd5402b0cf13b34c6c729c47848cd1d9170fe37c5d90132e24fc6",
+      "kind": "general"
+    },
+    {
+      "guid": "100ca1",
+      "name": "SET_ITS18 Last Launch — Port Meridian",
+      "objects": 100,
+      "missionGeistId": "s18_last_launch",
+      "missionUrl": "https://infinitygeist.com/mission/s18_last_launch",
+      "download": "/assets/maps/army-sideboards-20261126/100ca1.json",
+      "sha256": "7f165f1fe3177dba5bedce617a10c354e1d5bacc55d70cbc13ac3ce2b9a8c215",
+      "kind": "general"
+    },
+    {
+      "guid": "810241",
+      "name": "SET_ITS18 Neutralization — Vesper Glassworks",
+      "objects": 63,
+      "missionGeistId": "s18_neutralization",
+      "missionUrl": "https://infinitygeist.com/mission/s18_neutralization",
+      "download": "/assets/maps/army-sideboards-20261126/810241.json",
+      "sha256": "67963d97053b3973b062aa5344cc479498513ff22ba0e95d1b1810d4af71c3bd",
+      "kind": "general"
+    },
+    {
+      "guid": "100f89",
+      "name": "SET_ITS18 Akial Interference - Switchback Quarter",
+      "objects": 49,
+      "missionGeistId": "s18_akial_interference",
+      "missionUrl": "https://infinitygeist.com/mission/s18_akial_interference",
+      "download": "/assets/maps/army-sideboards-20261126/100f89.json",
+      "sha256": "a84e4d4642b9f4e98f11fbd00a4b7b142b7cd35b744463f2cbed92f8929f80c7",
+      "kind": "general"
+    },
+    {
+      "guid": "810340",
+      "name": "SET_ITS18 The Dig — Old Quarter Excavation",
+      "objects": 58,
+      "missionGeistId": "s18_the_dig",
+      "missionUrl": "https://infinitygeist.com/mission/s18_the_dig",
+      "download": "/assets/maps/army-sideboards-20261126/810340.json",
+      "sha256": "51cc3b7872b926a1977bfe457710d421ee9f6dbe6f6729276b667c595cb4b8fb",
+      "kind": "general"
+    },
+    {
+      "guid": "1010b1",
+      "name": "SET_ITS18 Uplink Center — Verdant Exchange — Detailed Campus R5",
+      "objects": 76,
+      "missionGeistId": "s18_uplink_center",
+      "missionUrl": "https://infinitygeist.com/mission/s18_uplink_center",
+      "download": "/assets/maps/army-sideboards-20261126/1010b1.json",
+      "sha256": "2da7b1eea242b2802e181199e76c9926443e53e1583853a6a97c21c6d8762a92",
+      "kind": "general"
+    },
+    {
+      "guid": "1002d9",
+      "name": "SET_ITS18 Area Of Interest — Saltwick Floodgate",
+      "objects": 67,
+      "missionGeistId": "s18_area_of_interest",
+      "missionUrl": "https://infinitygeist.com/mission/s18_area_of_interest",
+      "download": "/assets/maps/saltwick-working-harbour-final-20261126/1002d9.json",
+      "sha256": "0bb1abbac39a76ae82d1a6acf9dddcdb8a07253f5f7de8788fd5d458ca10264e",
+      "kind": "general"
+    },
+    {
+      "guid": "100135",
+      "name": "SET_ITS18 Annihilation — Canopy Blacksite",
+      "objects": 82,
+      "missionGeistId": "s18_annihilation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_annihilation",
+      "download": "/assets/maps/army-sideboards-20261126/100135.json",
+      "sha256": "0ac73edd129e84405aee5e45d7666b0146f97f23b49e034d41ac1da3f85a36bc",
+      "kind": "general"
+    },
+    {
+      "guid": "100326",
+      "name": "SET_ITS18 Battleground — Cairnfall Sanctuary",
+      "objects": 87,
+      "missionGeistId": "s18_battleground",
+      "missionUrl": "https://infinitygeist.com/mission/s18_battleground",
+      "download": "/assets/maps/cairnfall-courtyards-final-20261126/100326.json",
+      "sha256": "dbec192463545c540bf1be579b6cde5e652aae0709f0fceeadea9aeb357d811c",
+      "kind": "general"
+    },
+    {
+      "guid": "1005e4",
+      "name": "SET_ITS18 Critical Intervention — Meridian Exchange",
+      "objects": 71,
+      "missionGeistId": "s18_critical_intervention",
+      "missionUrl": "https://infinitygeist.com/mission/s18_critical_intervention",
+      "download": "/assets/maps/army-sideboards-20261126/1005e4.json",
+      "sha256": "5c46237b9fc735498248f4bd3f181e8de1aa6991d5274a3a8189364b5e9cf24d",
+      "kind": "general"
+    },
+    {
+      "guid": "100e3e",
+      "name": "SET_ITS18 Outbreak — Halcyon Thermal Baths",
+      "objects": 46,
+      "missionGeistId": "s18_outbreak",
+      "missionUrl": "https://infinitygeist.com/mission/s18_outbreak",
+      "download": "/assets/maps/army-sideboards-20261126/100e3e.json",
+      "sha256": "b1ef9eedde39296fc461c2778912bf24aba64f20ffe3ddd8a6d61d8c1cd3d2aa",
+      "kind": "general"
+    },
+    {
+      "guid": "100f50",
+      "name": "SET_ITS18 Superiority — Frostline Relay",
+      "objects": 80,
+      "missionGeistId": "s18_superiority",
+      "missionUrl": "https://infinitygeist.com/mission/s18_superiority",
+      "download": "/assets/maps/army-sideboards-20261126/100f50.json",
+      "sha256": "5861ba219932476d265227b7f2015fc5481624980d9235849c19043b12f4289b",
+      "kind": "general"
+    },
+    {
+      "guid": "d18e74",
+      "name": "SET_Verde Wilds · Greenwood River Crossing · Frontline",
+      "objects": 165,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/d18e74.json",
+      "sha256": "bb0b2b5a7f2a9a0400bb97efda8bf1cea8d44d05b2546e0afcc272c6f018720a",
+      "kind": "other"
+    },
+    {
+      "guid": "a4b621",
+      "name": "SET_Verde Wilds · Greenwood Station Jungle Outpost · Frontline",
+      "objects": 116,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/a4b621.json",
+      "sha256": "6e3db1ea56a6f1b4c14624f6412c50f4ac63a69ae9438aace9d7caf551e607fc",
+      "kind": "other"
+    },
+    {
+      "guid": "9cddc2",
+      "name": "SET_Verde Wilds · Greenwood River Crossing · Supremacy",
+      "objects": 169,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/9cddc2.json",
+      "sha256": "5d1803715e4e7617324a3ce82a035f179f59fcac84d29d5866c6440d18314653",
+      "kind": "other"
+    },
+    {
+      "guid": "236caf",
+      "name": "SET_Verde Wilds · Greenwood Station Jungle Outpost · Supremacy",
+      "objects": 120,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/236caf.json",
+      "sha256": "5c17ae3a30bd82ccf2e52d816b5c456ce5102dbc4cfb65d42fd4adf5764cdbf2",
+      "kind": "other"
+    },
+    {
+      "guid": "d5bae0",
+      "name": "SET_Echo Shores · Freeport Echo · Frontline",
+      "objects": 58,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/d5bae0.json",
+      "sha256": "bbdf240acf2352d0e8e68d146fa2507f07b68a87f0f67cbe25c6b42b2f51bf35",
+      "kind": "other"
+    },
+    {
+      "guid": "487169",
+      "name": "SET_Echo Shores · Freeport Echo · Supremacy",
+      "objects": 62,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/487169.json",
+      "sha256": "7cdcea1df110f3b4f1aa2292f0ce635bc6cc2667914f917bc00d83fb629da1e7",
+      "kind": "other"
+    },
+    {
+      "guid": "07a508",
+      "name": "SET_Echo Shores · Dockside Operations · Supremacy",
+      "objects": 41,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/07a508.json",
+      "sha256": "002928276d8b486853df26222165cfb12329aaf887a012d43daad9dfc4ecbe1d",
+      "kind": "other"
+    },
+    {
+      "guid": "87c15b",
+      "name": "SET_Echo Shores · Dockside Operations · Frontline",
+      "objects": 37,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/87c15b.json",
+      "sha256": "c6436e9f9a59ccc17a1538d4fc03b8ae8afb6b99620a180cb4b556b48e7946ee",
+      "kind": "other"
+    },
+    {
+      "guid": "d1d70c",
+      "name": "SET_Harmony Province · Courtyard District · Supremacy",
+      "objects": 54,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/d1d70c.json",
+      "sha256": "946be623672b3bb1067bfb29e686bcb82c0ea614afb7a1fe9a5e130cac6ac4ff",
+      "kind": "other"
+    },
+    {
+      "guid": "41f84f",
+      "name": "SET_Harmony Province · Courtyard District · Frontline",
+      "objects": 51,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/41f84f.json",
+      "sha256": "8c0a8b7c911250eccfa1760adbd637330eca2d1519afa84aea9b929693a98a71",
+      "kind": "other"
+    },
+    {
+      "guid": "6c6fea",
+      "name": "SET_Harmony Province · Civic Gardens · Frontline",
+      "objects": 55,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/6c6fea.json",
+      "sha256": "4906cfff98e8eabd54e042ba1cbd14df9741423063b2da671a623eeeea12a466",
+      "kind": "other"
+    },
+    {
+      "guid": "401e32",
+      "name": "SET_Harmony Province · Civic Gardens · Supremacy",
+      "objects": 59,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/401e32.json",
+      "sha256": "f938c1a9a5cde90f692d356c55f3872faf6e24deb51a410ed5d90def6572a371",
+      "kind": "other"
+    },
+    {
+      "guid": "d8e059",
+      "name": "SET_Ember Highlands · Red Mesa Settlement · Frontline",
+      "objects": 24,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/ember-prawn-20261203/d8e059.json",
+      "sha256": "de252f65d1953f2a76295dab94266fec211bd2f83a758089fa92ec91ce982460",
+      "kind": "other"
+    },
+    {
+      "guid": "818ba8",
+      "name": "SET_Ember Highlands · Red Mesa Settlement · Supremacy",
+      "objects": 28,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/ember-prawn-20261203/818ba8.json",
+      "sha256": "9c5ecf5d5a0b1d5cb6ba4a42e6965d7bbd52b1c491abdb459f98c3b858a54d52",
+      "kind": "other"
+    },
+    {
+      "guid": "fa7d83",
+      "name": "SET_Ember Highlands · Geothermal Works · Frontline",
+      "objects": 26,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/ember-prawn-20261203/fa7d83.json",
+      "sha256": "a1ebd26cfe5866df7733c743ab7273b3719b29e72b4e4557980509c2f1b6f6f9",
+      "kind": "other"
+    },
+    {
+      "guid": "2baa68",
+      "name": "SET_Ember Highlands · Geothermal Works · Supremacy",
+      "objects": 30,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/ember-prawn-20261203/2baa68.json",
+      "sha256": "ce2e226283cc51d205ed57105be5cc5ab848a0976f7965cf0c4927cec6212c49",
+      "kind": "other"
+    },
+    {
+      "guid": "b821cb",
+      "name": "SET_Crystal Frontier · Faultline Works · Frontline",
+      "objects": 162,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/b821cb.json",
+      "sha256": "e67c0d89766cb3535f5651ec573d1688640bf20701de8852470de3a9f8390794",
+      "kind": "other"
+    },
+    {
+      "guid": "688a5f",
+      "name": "SET_Crystal Frontier · Faultline Works · Supremacy",
+      "objects": 169,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/688a5f.json",
+      "sha256": "5e5c1c0214d6ed0b19aabd22dfbd92937670f62ca0ce08bd34b4479bf75487e2",
+      "kind": "other"
+    },
+    {
+      "guid": "84d955",
+      "name": "SET_Crystal Frontier · Rift Research Station · Frontline",
+      "objects": 94,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/84d955.json",
+      "sha256": "4b758ff90724df176b4f0f09360586e4952faaa137640a4fc25aeaf0095bcce8",
+      "kind": "other"
+    },
+    {
+      "guid": "90a405",
+      "name": "SET_Crystal Frontier · Rift Research Station · Supremacy",
+      "objects": 98,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/90a405.json",
+      "sha256": "fa5235701bda3bd3c702d6a16ac584c562f4824da33a4b74981a2e4482f0315f",
+      "kind": "other"
+    },
+    {
+      "guid": "a1004e",
+      "name": "SET_Iron Corridor · Iron Junction Freight Yard · Frontline",
+      "objects": 193,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/a1004e.json",
+      "sha256": "9b918693812310264a5db05d9d5d1552c41b70e56579afe8bd59a87d5c60c080",
+      "kind": "other"
+    },
+    {
+      "guid": "a10145",
+      "name": "SET_Iron Corridor · Iron Junction Freight Yard · Supremacy",
+      "objects": 201,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/a10145.json",
+      "sha256": "9827bfb95b3b6907c4032fb36c7b2f1caf13a844b3b3759f552c722b9b12a1df",
+      "kind": "other"
+    },
+    {
+      "guid": "a10268",
+      "name": "SET_Iron Corridor · Transit & Maintenance Hub · Frontline",
+      "objects": 191,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/a10268.json",
+      "sha256": "8af6f6d885eac5a1677ea98d8145022fb76c59c806641028113fdf4acb4f3a10",
+      "kind": "other"
+    },
+    {
+      "guid": "a102d6",
+      "name": "SET_Iron Corridor · Transit & Maintenance Hub · Supremacy",
+      "objects": 199,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/a102d6.json",
+      "sha256": "58a546e7eced73701f95efc06ef5524cd1e59660550e91ef15aec0099cc8cf0c",
+      "kind": "other"
+    },
+    {
+      "guid": "88ba6c",
+      "name": "SET_Korin Range · Research Valley · Frontline",
+      "objects": 198,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/88ba6c.json",
+      "sha256": "4cd6699ec672c21d1da5291232b670b358691b36d6b446cab715ac7107aabac1",
+      "kind": "other"
+    },
+    {
+      "guid": "9604da",
+      "name": "SET_Korin Range · Research Valley · Supremacy",
+      "objects": 206,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/9604da.json",
+      "sha256": "647c492ac000adeb1a07b86d0e01d711a78e9502873cc8e20ab9d00688b4a56b",
+      "kind": "other"
+    },
+    {
+      "guid": "aaadfb",
+      "name": "SET_Korin Range · High Pass · Frontline",
+      "objects": 201,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/aaadfb.json",
+      "sha256": "18a1f4ed5c103dc7b6c485570bf817f10aa4e965fa0d1711c1f3c7b880c9c86f",
+      "kind": "other"
+    },
+    {
+      "guid": "6201ec",
+      "name": "SET_Korin Range · High Pass · Supremacy",
+      "objects": 209,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/6201ec.json",
+      "sha256": "587748638fa5e33201d448951539b486e9e7b1acb059f70ec12ec8059682484d",
+      "kind": "other"
+    },
+    {
+      "guid": "e52cec",
+      "name": "SET_Sulfur Basin · Helios Refinery · Supremacy",
+      "objects": 236,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/e52cec.json",
+      "sha256": "2a2556c1f75fb6d37c0b5a4c9da693bf04cb9a56917bce327abd89cc9f5970b6",
+      "kind": "other"
+    },
+    {
+      "guid": "e8137b",
+      "name": "SET_Sulfur Basin · Helios Extraction Fields · Frontline",
+      "objects": 223,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/e8137b.json",
+      "sha256": "7ab6cddc648f52ea8b44795580c2f0575c5a1567e27852518b7e999ebed99e55",
+      "kind": "other"
+    },
+    {
+      "guid": "482c74",
+      "name": "SET_Sulfur Basin · Helios Extraction Fields · Supremacy",
+      "objects": 235,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/482c74.json",
+      "sha256": "1b548307b490b5297700e47bed2758e842a2fbf86edd2d38707d839fed14c86e",
+      "kind": "other"
+    },
+    {
+      "guid": "60da7b",
+      "name": "SET_Sulfur Basin · Helios Refinery · Frontline",
+      "objects": 228,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/60da7b.json",
+      "sha256": "211b19f4c90a7dd3b24db13dcafcd58d4e2b70de92547b0184ce360cece9d6ee",
+      "kind": "other"
+    },
+    {
+      "guid": "a4e0f0",
+      "name": "SET_Nova Prospect · Orbital Logistics District · Frontline",
+      "objects": 34,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/a4e0f0.json",
+      "sha256": "f977ae1847ab192c6b50709d080554a0907b41b7c4eaeef774fb16dce200c07c",
+      "kind": "other"
+    },
+    {
+      "guid": "df167e",
+      "name": "SET_Nova Prospect · Orbital Logistics District · Supremacy",
+      "objects": 39,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/df167e.json",
+      "sha256": "88d99cd06c2ea323dc6284b0ff12ae5703836b42bcd197a1b6e90ba3775cda85",
+      "kind": "other"
+    },
+    {
+      "guid": "52658f",
+      "name": "SET_Nova Prospect · Administrative District · Supremacy",
+      "objects": 55,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/52658f.json",
+      "sha256": "26b4aff2d51fc154a89ceffd93081aa557e0239295dce9945c2996268ea8b3ae",
+      "kind": "other"
+    },
+    {
+      "guid": "fc7f35",
+      "name": "SET_Nova Prospect · Administrative District · Frontline",
+      "objects": 48,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/fc7f35.json",
+      "sha256": "9398dbcb9def734fa92eab845eea3ceeac09f65d9eaf061509412bd346762e07",
+      "kind": "other"
+    },
+    {
+      "guid": "f5f01b",
+      "name": "SET_Northward Expanse · New Al-Medina Research Network · Frontline",
+      "objects": 81,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/f5f01b.json",
+      "sha256": "db46dc8ae36d9e3543a01ab56b6bd2d5439bf6229cd8d80a148d5d0548bbc532",
+      "kind": "other"
+    },
+    {
+      "guid": "875542",
+      "name": "SET_Northward Expanse · New Al-Medina Research Network · Supremacy",
+      "objects": 85,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/875542.json",
+      "sha256": "29ac7590aed05379b88742c49f99667156397bca517f9a1e31599ccb7376a301",
+      "kind": "other"
+    },
+    {
+      "guid": "fbe4d5",
+      "name": "SET_Northward Expanse · Northern Survey Frontier · Frontline",
+      "objects": 71,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/fbe4d5.json",
+      "sha256": "edab3841ed743365e5e92e035b5e9761cbc6c00870c3f4527f0cb6b9f3255f6d",
+      "kind": "other"
+    },
+    {
+      "guid": "c671f2",
+      "name": "SET_Northward Expanse · Northern Survey Frontier · Supremacy",
+      "objects": 75,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/c671f2.json",
+      "sha256": "3afbe39918463cd6cf115a4f8518fc2d7b4e10225e0414e108e14f31668480f3",
+      "kind": "other"
+    },
+    {
+      "guid": "740fb4",
+      "name": "SET_Frostreach Wastes · Polar Expedition Zone R26 · Frontline",
+      "objects": 40,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/740fb4.json",
+      "sha256": "29912808b40194048142411ba23ebd7f4e16452be1bb2b2d56c2c814a154197e",
+      "kind": "other"
+    },
+    {
+      "guid": "f65507",
+      "name": "SET_Frostreach Wastes · Polar Expedition Zone R26 · Supremacy",
+      "objects": 44,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/f65507.json",
+      "sha256": "9ce29c2cf1f91a5b1e38c1f8c33d77c4f57fe5f91565adfec73392d2ed3e3697",
+      "kind": "other"
+    },
+    {
+      "guid": "da38f7",
+      "name": "SET_Frostreach Wastes · Frosthold Wastes R26 · Frontline",
+      "objects": 48,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/da38f7.json",
+      "sha256": "133cdd25999498097d3cadc93294aabe3557a2d007a8265dbf00f13225d5071e",
+      "kind": "other"
+    },
+    {
+      "guid": "efb12f",
+      "name": "SET_Frostreach Wastes · Frosthold Wastes R26 · Supremacy",
+      "objects": 52,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/efb12f.json",
+      "sha256": "4a01ef1e63958cc6e4797686b4b3e6aa04b2be24f0a970324cb92f74390a01a1",
+      "kind": "other"
+    },
+    {
+      "guid": "ad7001",
+      "name": "SET_Azure Coast · Tidal Infrastructure · Frontline",
+      "objects": 218,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/ad7001.json",
+      "sha256": "8a0aba1c35573a92b5c78000beede32a106121db001e2b513bc021dc1d0716cc",
+      "kind": "other"
+    },
+    {
+      "guid": "acc001",
+      "name": "SET_Azure Coast · Coastal Access · Frontline",
+      "objects": 70,
+      "missionGeistId": "s16_frontline",
+      "missionUrl": "https://infinitygeist.com/mission/s16_frontline",
+      "download": "/assets/maps/army-sideboards-20261126/acc001.json",
+      "sha256": "768b668800bb9c909dc9c1a4864830ef46f63d6c8c30986ff337bb13b8537356",
+      "kind": "other"
+    },
+    {
+      "guid": "ad7002",
+      "name": "SET_Azure Coast · Tidal Infrastructure · Supremacy",
+      "objects": 222,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/ad7002.json",
+      "sha256": "ca3e0b321bb88d577e1bf62a3c93df2d2d95cd0214d614c2d76c5f4b55a75aa4",
+      "kind": "other"
+    },
+    {
+      "guid": "acc002",
+      "name": "SET_Azure Coast · Coastal Access · Supremacy",
+      "objects": 74,
+      "missionGeistId": "s16_supremacy",
+      "missionUrl": "https://infinitygeist.com/mission/s16_supremacy",
+      "download": "/assets/maps/army-sideboards-20261126/acc002.json",
+      "sha256": "5f9d6e65a50c34fb8b8c206a4c18d46d17245540cdd5b7b4455ac4d6f7753065",
+      "kind": "other"
+    },
+    {
+      "guid": "4e9655",
+      "name": "SET_Verde Wilds · Greenwood Survey Reach · The Missing Survey Team · R8",
+      "objects": 90,
+      "missionGeistId": "cm_aurora7_missing_survey_team",
+      "missionUrl": "https://infinitygeist.com/mission/cm_aurora7_missing_survey_team",
+      "download": "/assets/maps/army-sideboards-20261126/4e9655.json",
+      "sha256": "5543c6c6808633c5678212a7c9a8c097de5c41d77a153e912dcd9e92060d9837",
+      "kind": "other"
+    },
+    {
+      "guid": "ca7100",
+      "name": "SET_Lobo's Top 40 Winners Round 1 Map",
+      "objects": 84,
+      "missionGeistId": "s18_corporate_appropriation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_corporate_appropriation",
+      "download": "/assets/maps/army-sideboards-20261126/ca7100.json",
+      "sha256": "00990faaca07bc994d2de68b4ad620ed9b659c5d11f61ad4c8d3be3c7f173919",
+      "kind": "other"
+    },
+    {
+      "guid": "f5452f",
+      "name": "SET_Azure Coast · Nereid Deep R7 · Public Terrain",
+      "objects": 49,
+      "missionGeistId": "",
+      "missionUrl": "https://infinitygeist.com/",
+      "download": "/assets/maps/army-sideboards-20261126/f5452f.json",
+      "sha256": "c2a76ac1f5876fee0de017759ed6a2fc4d9f24a58c475db6953fcee871fd98ef",
+      "kind": "other"
+    },
+    {
+      "guid": "3d6a97",
+      "name": "SET_Lobo's Top 40 Winners Round 2 Map",
+      "objects": 80,
+      "missionGeistId": "s18_superiority",
+      "missionUrl": "https://infinitygeist.com/mission/s18_superiority",
+      "download": "/assets/maps/army-sideboards-20261126/3d6a97.json",
+      "sha256": "812a045f42753d57724557eebe62e8a6472c873a63ec9d40b96e21053eeb4294",
+      "kind": "other"
+    },
+    {
+      "guid": "03c892",
+      "name": "SET_Lobo's Top 40 Winners Round 3 Map - Roofs and Controls R2",
+      "objects": 76,
+      "missionGeistId": "s18_uplink_center",
+      "missionUrl": "https://infinitygeist.com/mission/s18_uplink_center",
+      "download": "/assets/maps/army-sideboards-20261126/03c892.json",
+      "sha256": "dcc166a74d29071382cc278d7f9d1977bb47c006fc702b7594782284063c0edc",
+      "kind": "other"
+    },
+    {
+      "guid": "8a1c29",
+      "name": "SET_Lobo's Top 40 Winners Round 4 Map",
+      "objects": 58,
+      "missionGeistId": "s18_the_dig",
+      "missionUrl": "https://infinitygeist.com/mission/s18_the_dig",
+      "download": "/assets/maps/army-sideboards-20261126/8a1c29.json",
+      "sha256": "79e881d325e797c28a0d892f1b1cc67435f6f1e06b0a203b9f7fa3e8119c905f",
+      "kind": "other"
+    },
+    {
+      "guid": "f50418",
+      "name": "SET_Lobo's Top 40 Winners Round 5 Map",
+      "objects": 67,
+      "missionGeistId": "s18_area_of_interest",
+      "missionUrl": "https://infinitygeist.com/mission/s18_area_of_interest",
+      "download": "/assets/maps/saltwick-working-harbour-final-20261126/f50418.json",
+      "sha256": "f894ebb4be4061c1b9474ee382cc3233d52ce39c629b753d5506a294e2a4644a",
+      "kind": "other"
+    },
+    {
+      "guid": "a7c0c1",
+      "name": "SET_Lobo's Top 40 Losers Round 1 Map",
+      "objects": 122,
+      "missionGeistId": "s18_annihilation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_annihilation",
+      "download": "/assets/maps/army-sideboards-20261126/a7c0c1.json",
+      "sha256": "813e7c29600f691c9259738021125edfefeb230e767bd47603f66f5a02d4d0ff",
+      "kind": "other"
+    },
+    {
+      "guid": "bc0000",
+      "name": "SET_Lobo's Top 40 Losers Round 3 Map",
+      "objects": 78,
+      "missionGeistId": "s18_cutthroat",
+      "missionUrl": "https://infinitygeist.com/mission/s18_cutthroat",
+      "download": "/assets/maps/army-sideboards-20261126/bc0000.json",
+      "sha256": "ba382c833832567d0636c7481d0a0f962c3d959fcfe157db2b966c618c6da92b",
+      "kind": "other"
+    },
+    {
+      "guid": "bc005f",
+      "name": "SET_Lobo's Top 40 Losers Round 7 Map",
+      "objects": 62,
+      "missionGeistId": "s18_hard_lock",
+      "missionUrl": "https://infinitygeist.com/mission/s18_hard_lock",
+      "download": "/assets/maps/army-sideboards-20261126/bc005f.json",
+      "sha256": "9a0d46209dfec39feff6f7207c6870a3b0162280572bee8cdcec5ebe0989e6e9",
+      "kind": "other"
+    },
+    {
+      "guid": "bc00b7",
+      "name": "SET_Lobo's Top 40 Losers Round 4 Map",
+      "objects": 87,
+      "missionGeistId": "s18_battleground",
+      "missionUrl": "https://infinitygeist.com/mission/s18_battleground",
+      "download": "/assets/maps/cairnfall-courtyards-final-20261126/bc00b7.json",
+      "sha256": "4ec45c799d728a58622ac28d443c1331e2275bd3fd590511699aa3b47eeecbc9",
+      "kind": "other"
+    },
+    {
+      "guid": "bc0117",
+      "name": "SET_Lobo's Top 40 Losers Round 5 Map",
+      "objects": 63,
+      "missionGeistId": "s18_neutralization",
+      "missionUrl": "https://infinitygeist.com/mission/s18_neutralization",
+      "download": "/assets/maps/army-sideboards-20261126/bc0117.json",
+      "sha256": "930884e3bc57d96f2be6bdb43478249ab9fae0e13b15780dc573df1f2c473648",
+      "kind": "other"
+    },
+    {
+      "guid": "bd0003",
+      "name": "SET_Lobo's Top 40 Losers Round 6 Map",
+      "objects": 46,
+      "missionGeistId": "s18_outbreak",
+      "missionUrl": "https://infinitygeist.com/mission/s18_outbreak",
+      "download": "/assets/maps/army-sideboards-20261126/bd0003.json",
+      "sha256": "5367c559bb92111a4fd3ee036ba1e8b9a0b040fdba59887505e6100dcc98ab17",
+      "kind": "other"
+    },
+    {
+      "guid": "ff1100",
+      "name": "SET_Lobo's Top 40 Final Map",
+      "objects": 392,
+      "missionGeistId": "s18_double_bind",
+      "missionUrl": "https://infinitygeist.com/mission/s18_double_bind",
+      "download": "/assets/maps/army-sideboards-20261126/ff1100.json",
+      "sha256": "5f38ce676a43ed2dd656c43cbb66615506d528b05d7cb34c13bf112587c00516",
+      "kind": "other"
+    },
+    {
+      "guid": "1e880b",
+      "name": "SET_Lobo's Top 40 Losers Round 2 Map",
+      "objects": 81,
+      "missionGeistId": "s18_provisioning",
+      "missionUrl": "https://infinitygeist.com/mission/s18_provisioning",
+      "download": "/assets/maps/army-sideboards-20261126/1e880b.json",
+      "sha256": "502ad981089a2ef852f3c7b0fb3476d96a32606fcb6916356e352e33b50251e1",
+      "kind": "other"
+    },
+    {
+      "guid": "df2866",
+      "name": "SET_Lobo's Top 40 Losers Round 8 Map",
+      "objects": 71,
+      "missionGeistId": "s18_critical_intervention",
+      "missionUrl": "https://infinitygeist.com/mission/s18_critical_intervention",
+      "download": "/assets/maps/army-sideboards-20261126/df2866.json",
+      "sha256": "649963a5c1a2930e6e795a2f56edcbf54906d95d037f70e2671c774e5e74bdc5",
+      "kind": "other"
+    },
+    {
+      "guid": "100013",
+      "name": "SET_ITS18 Akial Interference — Tidal Turbines — REVISED",
+      "objects": 96,
+      "missionGeistId": "s18_akial_interference",
+      "missionUrl": "https://infinitygeist.com/mission/s18_akial_interference",
+      "download": "/assets/maps/army-sideboards-20261126/100013.json",
+      "sha256": "edb69f046b6981b7e984ca595d087d547d15564e021ff4187cae1654d27286e5",
+      "kind": "other"
+    },
+    {
+      "guid": "1000cb",
+      "name": "SET_ITS18 Annihilation — Rustline Market — REVISED",
+      "objects": 89,
+      "missionGeistId": "s18_annihilation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_annihilation",
+      "download": "/assets/maps/army-sideboards-20261126/1000cb.json",
+      "sha256": "c14a7188176882c337b86e2200da1013dabc2d1e98d838a2abd68789a376c02a",
+      "kind": "other"
+    },
+    {
+      "guid": "100211",
+      "name": "SET_ITS18 Area Of Interest — Cargo Crossroads — REVISED",
+      "objects": 184,
+      "missionGeistId": "s18_area_of_interest",
+      "missionUrl": "https://infinitygeist.com/mission/s18_area_of_interest",
+      "download": "/assets/maps/army-sideboards-20261126/100211.json",
+      "sha256": "ecc7050a7167d62b71615d3bf670899f3fe1fd597063f3379ea297236b89deab",
+      "kind": "other"
+    },
+    {
+      "guid": "1003bd",
+      "name": "SET_ITS18 Battleground — Freight Terminal — REVISED",
+      "objects": 104,
+      "missionGeistId": "s18_battleground",
+      "missionUrl": "https://infinitygeist.com/mission/s18_battleground",
+      "download": "/assets/maps/army-sideboards-20261126/1003bd.json",
+      "sha256": "22abf0f6e3138e83e5a30816cc74d7ac39fc718ce6bbd64586f8594b91362c1a",
+      "kind": "other"
+    },
+    {
+      "guid": "100544",
+      "name": "SET_ITS18 Critical Intervention — NeoTerran Command — REVISED",
+      "objects": 129,
+      "missionGeistId": "s18_critical_intervention",
+      "missionUrl": "https://infinitygeist.com/mission/s18_critical_intervention",
+      "download": "/assets/maps/army-sideboards-20261126/100544.json",
+      "sha256": "87fdc97c02082cefbc0860f4054c3b20c4da1169bf5992b97587f0f8a4b3bcc7",
+      "kind": "other"
+    },
+    {
+      "guid": "810183",
+      "name": "SET_ITS18 Double Bind — Copperline Exchange — SATELLITE EDITION",
+      "objects": 50,
+      "missionGeistId": "s18_double_bind",
+      "missionUrl": "https://infinitygeist.com/mission/s18_double_bind",
+      "download": "/assets/maps/army-sideboards-20261126/810183.json",
+      "sha256": "b752776d1e97bbb436c8c84ebdcb1060664c4de7868ef6ea4af7b47b5157c7a8",
+      "kind": "other"
+    },
+    {
+      "guid": "100ac2",
+      "name": "SET_ITS18 Evacuation — Freight Terminal — REVISED",
+      "objects": 110,
+      "missionGeistId": "s18_evacuation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_evacuation",
+      "download": "/assets/maps/army-sideboards-20261126/100ac2.json",
+      "sha256": "5c6156afc20eb8506ea99216eddf6dd10caffebc818592cc39e97e2ad899ae96",
+      "kind": "other"
+    },
+    {
+      "guid": "100daf",
+      "name": "SET_ITS18 Outbreak — Neon Exchange — REVISED",
+      "objects": 114,
+      "missionGeistId": "s18_outbreak",
+      "missionUrl": "https://infinitygeist.com/mission/s18_outbreak",
+      "download": "/assets/maps/army-sideboards-20261126/100daf.json",
+      "sha256": "527cadb490bf79e6dd5f73b127b84053b1aba24199573f4789f560cef47f117d",
+      "kind": "other"
+    },
+    {
+      "guid": "100e9f",
+      "name": "SET_ITS18 Provisioning — Skyrail Exchange — REVISED",
+      "objects": 96,
+      "missionGeistId": "s18_provisioning",
+      "missionUrl": "https://infinitygeist.com/mission/s18_provisioning",
+      "download": "/assets/maps/army-sideboards-20261126/100e9f.json",
+      "sha256": "09be97b63282923fb5dbdfe798c515bf0b6188dfecc0f1347cf34e32ab066df5",
+      "kind": "other"
+    },
+    {
+      "guid": "810394",
+      "name": "SET_ITS18 Uplink Center — Blackwater Relay — SATELLITE EDITION",
+      "objects": 76,
+      "missionGeistId": "s18_uplink_center",
+      "missionUrl": "https://infinitygeist.com/mission/s18_uplink_center",
+      "download": "/assets/maps/army-sideboards-20261126/810394.json",
+      "sha256": "8b39433add81fa84afd8ea135294106e2113e848a37590ef53fdb8d8d799a99c",
+      "kind": "other"
+    },
+    {
+      "guid": "100081",
+      "name": "SET_ITS18 Akial Interference — Azure Circuit — REVISED",
+      "objects": 75,
+      "missionGeistId": "s18_akial_interference",
+      "missionUrl": "https://infinitygeist.com/mission/s18_akial_interference",
+      "download": "/assets/maps/army-sideboards-20261126/100081.json",
+      "sha256": "f5114e5aa77164b012fd369a816fd6060afaff38611c108a047fcb31229bfa6e",
+      "kind": "other"
+    },
+    {
+      "guid": "100434",
+      "name": "SET_ITS18 B-Pong — Concrete Labyrinth — REVISED",
+      "objects": 60,
+      "missionGeistId": "s18_b_pong",
+      "missionUrl": "https://infinitygeist.com/mission/s18_b_pong",
+      "download": "/assets/maps/army-sideboards-20261126/100434.json",
+      "sha256": "f0fb5f49d4c3067ab7ae174b8fac6baa64c4a7128a376a28cbf0608dc58647ed",
+      "kind": "other"
+    },
+    {
+      "guid": "100508",
+      "name": "SET_ITS18 Corporate Appropriation — Concrete Labyrinth — REVISED",
+      "objects": 61,
+      "missionGeistId": "s18_corporate_appropriation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_corporate_appropriation",
+      "download": "/assets/maps/army-sideboards-20261126/100508.json",
+      "sha256": "d47a723de67565969caa740b7651d5f2d0971623506058e44200128390d9227f",
+      "kind": "other"
+    },
+    {
+      "guid": "1006b8",
+      "name": "SET_ITS18 Crossing Lines — Canal Quarter — REVISED",
+      "objects": 211,
+      "missionGeistId": "s18_crossing_lines",
+      "missionUrl": "https://infinitygeist.com/mission/s18_crossing_lines",
+      "download": "/assets/maps/army-sideboards-20261126/1006b8.json",
+      "sha256": "f666a0463b4694da816d5382c22249e9a41743225546a59592089db41992dbd8",
+      "kind": "other"
+    },
+    {
+      "guid": "100843",
+      "name": "SET_ITS18 Cutthroat — Foundry Blocks — REVISED",
+      "objects": 129,
+      "missionGeistId": "s18_cutthroat",
+      "missionUrl": "https://infinitygeist.com/mission/s18_cutthroat",
+      "download": "/assets/maps/army-sideboards-20261126/100843.json",
+      "sha256": "1b3087dd02d3cff3a61732d4e41c317a796f48edb5ca53118404d2e9ebe5ab25",
+      "kind": "other"
+    },
+    {
+      "guid": "810417",
+      "name": "SET_ITS18 Data Harvest — Signalworks — SATELLITE EDITION",
+      "objects": 100,
+      "missionGeistId": "s18_data_harvest",
+      "missionUrl": "https://infinitygeist.com/mission/s18_data_harvest",
+      "download": "/assets/maps/army-sideboards-20261126/810417.json",
+      "sha256": "2216e6b4029ddb3b9f0f0fde1bf77fdb0d8b7778ef3e1819112eafcfc05b54c0",
+      "kind": "other"
+    },
+    {
+      "guid": "81046b",
+      "name": "SET_ITS18 Evacuation — Wayfarer Landing — SATELLITE EDITION",
+      "objects": 67,
+      "missionGeistId": "s18_evacuation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_evacuation",
+      "download": "/assets/maps/army-sideboards-20261126/81046b.json",
+      "sha256": "dc08ef8a86283f6b81e1c773c6c7812ef9dc8fe16aedba2d58e319975b9bcc47",
+      "kind": "other"
+    },
+    {
+      "guid": "100b8d",
+      "name": "SET_ITS18 Hardlock — Tidal Turbines — REVISED",
+      "objects": 100,
+      "missionGeistId": "s18_hard_lock",
+      "missionUrl": "https://infinitygeist.com/mission/s18_hard_lock",
+      "download": "/assets/maps/army-sideboards-20261126/100b8d.json",
+      "sha256": "1a901195d5947e5665c6b91454b2b3e21ecdc2d3cfd61c8ba4425da77d6f9356",
+      "kind": "other"
+    },
+    {
+      "guid": "100bff",
+      "name": "SET_ITS18 Last Launch — NeoTerran Command — REVISED",
+      "objects": 127,
+      "missionGeistId": "s18_last_launch",
+      "missionUrl": "https://infinitygeist.com/mission/s18_last_launch",
+      "download": "/assets/maps/army-sideboards-20261126/100bff.json",
+      "sha256": "3cf154383034425b1e0d6f01040a0ce841a8eeb566cc0e76c2d3185702633137",
+      "kind": "other"
+    },
+    {
+      "guid": "8104c6",
+      "name": "SET_ITS18 Neutralization — Frostline Sector — SATELLITE EDITION",
+      "objects": 68,
+      "missionGeistId": "s18_neutralization",
+      "missionUrl": "https://infinitygeist.com/mission/s18_neutralization",
+      "download": "/assets/maps/army-sideboards-20261126/8104c6.json",
+      "sha256": "578386bd8a2d72605a30ac1ca860d8f32940271b0e61583fe696b5cb64175100",
+      "kind": "other"
+    },
+    {
+      "guid": "100fb0",
+      "name": "SET_ITS18 The Dig — Skyrail Exchange — REVISED",
+      "objects": 96,
+      "missionGeistId": "s18_the_dig",
+      "missionUrl": "https://infinitygeist.com/mission/s18_the_dig",
+      "download": "/assets/maps/army-sideboards-20261126/100fb0.json",
+      "sha256": "331b4320d7017a1fc6f189274f4478e6d86c7a62e25fe73d8ad7693aca8a5152",
+      "kind": "other"
+    },
+    {
+      "guid": "af0667",
+      "name": "SET_ITS18 Evacuation — Leviathan’s Wake — Rocinante",
+      "objects": 41,
+      "missionGeistId": "s18_evacuation",
+      "missionUrl": "https://infinitygeist.com/mission/s18_evacuation",
+      "download": "/assets/maps/army-sideboards-20261126/af0667.json",
+      "sha256": "334eb5da52a82bba142c9a6caa3164fd4f975e79030769843eaf8a6f98aae867",
+      "kind": "general"
+    },
+    {
+      "guid": "cb7100",
+      "name": "SET_Aurora VII - Cloudbreak Array - Network Node R4.2 - Cloud Deck",
+      "objects": 77,
+      "missionGeistId": "cm_aurora7_network_node",
+      "missionUrl": "https://infinitygeist.com/mission/cm_aurora7_network_node",
+      "download": "/assets/maps/army-sideboards-20261126/cb7100.json",
+      "sha256": "32114f1203242919a28e02df0a96d01a0b382791f2587ca800ae7b3a18e2f2d0",
+      "kind": "narrative"
+    },
+    {
+      "guid": "fc2b01",
+      "name": "SET_Aurora VII - Faultline Works - The First Ruin R3",
+      "objects": 59,
+      "missionGeistId": "cm_aurora7_first_ruin",
+      "missionUrl": "https://infinitygeist.com/mission/cm_aurora7_first_ruin",
+      "download": "/assets/maps/fort-frolic-r5-20261128/fc2b01.json",
+      "sha256": "b49fadb477bfa46a6f06e85f88fa94345a0ea60e05359a67585d47474ba7d2ae",
+      "kind": "campaign"
+    },
+    {
+      "guid": "f08001",
+      "name": "SET_ITS18 Double Bind — Fort Frolic",
+      "objects": 88,
+      "missionGeistId": "s18_double_bind",
+      "missionUrl": "https://infinitygeist.com/mission/s18_double_bind",
+      "download": "/assets/maps/fort-frolic-r5-20261128/f08001.json",
+      "sha256": "6c2f5b1caccd998ee8e6722003ad3220d703772f1e7191351e9b0c2fc32beafd",
+      "kind": "general"
+    },
+    {
+      "guid": "be7400",
+      "name": "SET_ITS18 Corporate Appropriation — Bellwether Incline",
+      "objects": 97,
+      "missionUrl": "https://experience.corvusbelli.com/en/game-content/3af94308-817e-457c-85fc-9734f800d252",
+      "download": "/assets/maps/terrain-previews-20261202/be7400.json",
+      "sha256": "8a4ff261457fe2a379146df1c47e251614f84e53941e5a92777cd3668fc2a32c",
+      "kind": "general"
+    },
+    {
+      "guid": "ac7000",
+      "name": "SET_ITS18 Critical Intervention — Scarif, Archive Seven",
+      "objects": 89,
+      "missionUrl": "https://infinitygeist.com/mission/s18_critical_intervention",
+      "download": "/assets/maps/current-20261202/ac7000.json",
+      "sha256": "cd1f36c4db6bcaab3811c03eaf76b6f6165e8df95d3f9c7aea4a91b35adc3fff",
+      "kind": "general"
+    },
+    {
+      "guid": "b70cff",
+      "name": "SET_ITS18 Data Harvest — Long Watch",
+      "objects": 47,
+      "missionUrl": "https://infinitygeist.com/mission/s18_data_harvest",
+      "download": "/assets/maps/current-20261202/b70cff.json",
+      "sha256": "ee234acf0f49431edc0e722195a05c4f0b118a7a519c3e575a8d821971518822",
+      "kind": "general"
+    },
+    {
+      "guid": "b44000",
+      "name": "SET_ITS18 Hardlock — Night Shift at the Spinner Impound",
+      "objects": 89,
+      "missionUrl": "https://infinitygeist.com/mission/s18_hard_lock",
+      "download": "/assets/maps/spinner-impound-20261203/b44000.json",
+      "sha256": "692ba8e146a3f12e35596085c73048e03bbe91d85a44ba986d013f7c03580dc7",
+      "kind": "general"
+    },
+    {
+      "guid": "8102b2",
+      "name": "SET_ITS18 Provisioning — Sirocco Wells — Approved Rooftop Life",
+      "objects": 81,
+      "missionUrl": "https://experience.corvusbelli.com/en/game-content/d9ac4976-d410-411f-95b9-0262b108c6a1",
+      "download": "/assets/maps/terrain-previews-20261202/8102b2.json",
+      "sha256": "bfd4296dd607df037e5440eab8eedfed0ea2a27bcfeb588d423c51dfa5870648",
+      "kind": "general"
+    },
+    {
+      "guid": "d73100",
+      "name": "SET_ITS18 The Dig - The Find at Bore 03",
+      "objects": 59,
+      "missionUrl": "https://infinitygeist.com/mission/s18_the_dig",
+      "download": "/assets/maps/bore-03-20261203/d73100.json",
+      "sha256": "0c541d12ff997a6095fdb9da4c447fd5fb205ac2c98a49a6772649222fa6daa9",
+      "kind": "general"
+    },
+    {
+      "kind": "general",
+      "guid": "fa9e00",
+      "missionGeistId": "s18_area_of_interest",
+      "missionUrl": "https://infinitygeist.com/mission/s18_area_of_interest",
+      "name": "SET_ITS18 Area of Interest - The Prawn Exchange R5",
+      "objects": 65,
+      "download": "/assets/maps/ember-prawn-20261203/fa9e00.json",
+      "sha256": "fcb435c73f5ca99a8ba0cbedc2c71c3d8da1f7a1bdbe76a236c281ae27c653b4"
+    }
+  ],
+  "standalone": [
+    {
+      "guid": "e1da22",
+      "name": "Top 40 Kestrel Lunar Base - Data Harvest",
+      "download": "/assets/maps/army-sideboards-20261126/Kestrel-Top40.json",
+      "missionUrl": "https://infinitygeist.com/mission/s18_data_harvest",
+      "sha256": "0f419c5f6e27d37bbc1d91b4f84dcffc2dcb5ca1a2aaede206f5bdeb1eae0370",
+      "kind": "standalone"
+    }
+  ],
+  "tableTools": {
+    "orderPanel": "R3",
+    "armySpawner": "November 25, 2026 (R8.1)",
+    "armyLauncherRevision": 10,
+    "armyReleaseManifest": "/assets/maps/army-spawner-current/release.json"
+  },
+  "collectionBags": [
+    {
+      "name": "SET_ITS18 Corporate Appropriation — Asterion Research Campus",
+      "guid": "8100c6",
+      "file": "ITS18 Corporate Appropriation — Asterion Research Campus [8100c6].json",
+      "sha256": "7996ae86429d7eded4dab860f84b4597e3ccb8d073373476ab880341c816c170"
+    },
+    {
+      "name": "SET_ITS18 Crossing Lines — Veyra Gate",
+      "guid": "810108",
+      "file": "ITS18 Crossing Lines — Veyra Gate [810108].json",
+      "sha256": "bf181cd74221c6c8fd0a831ba6eeaff8703918bfa7bd5463222b6759ff9de611"
+    },
+    {
+      "name": "SET_ITS18 Cutthroat — Redline Interchange",
+      "guid": "1007ad",
+      "file": "ITS18 Cutthroat — Redline Interchange [1007ad].json",
+      "sha256": "361390f78edb435af37163c4febbc6e556b843d3a7c901224f8f5189fc79f374"
+    },
+    {
+      "name": "SET_ITS18 Data Harvest — Kestrel Lunar Base",
+      "guid": "1008da",
+      "file": "ITS18 Data Harvest — Kestrel Lunar Base [1008da].json",
+      "sha256": "a10254a08259055a51a0af4cca404cd843d09f118d93976e14c189cee1ca7b9a"
+    },
+    {
+      "name": "SET_ITS18 Double Bind — Neon Shogunate",
+      "guid": "100993",
+      "file": "ITS18 Double Bind — Neon Shogunate [100993].json",
+      "sha256": "9d4f843a64444ccde060f345f0de60782d734fda66d6ff6b3244db3070ede643"
+    },
+    {
+      "name": "SET_ITS18 Hardlock — Ironveil Complex",
+      "guid": "8101d2",
+      "file": "ITS18 Hardlock — Ironveil Complex [8101d2].json",
+      "sha256": "731651a1cd6f911ef796f5a5deb17dfe5b740fd5380cee27a258105c5434b03b"
+    },
+    {
+      "name": "SET_ITS18 Last Launch — Port Meridian",
+      "guid": "100ca1",
+      "file": "ITS18 Last Launch — Port Meridian [100ca1].json",
+      "sha256": "9825cd843d6bb0bcd10c7f0c13b7365b9ea38719aed10b17979a36e0db6b12a2"
+    },
+    {
+      "name": "SET_ITS18 Neutralization — Vesper Glassworks",
+      "guid": "810241",
+      "file": "ITS18 Neutralization — Vesper Glassworks [810241].json",
+      "sha256": "155cc931bddc7c1ec45bb79398eaafe0948b1e2f84c2751774c2e1e1aba230d5"
+    },
+    {
+      "name": "SET_ITS18 Akial Interference - Switchback Quarter",
+      "guid": "100f89",
+      "file": "ITS18 Akial Interference - Switchback Quarter [100f89].json",
+      "sha256": "8e5c4114ac1285f6fb49293323a873accee36f160e9704ea2a2ba815425b02af"
+    },
+    {
+      "name": "SET_ITS18 The Dig — Old Quarter Excavation",
+      "guid": "810340",
+      "file": "ITS18 The Dig — Old Quarter Excavation [810340].json",
+      "sha256": "e8d26014fa806faffe51a384d7df331163eb1c042aa209ef1b3a9f8b36ba32e6"
+    },
+    {
+      "name": "SET_ITS18 Uplink Center — Verdant Exchange — Detailed Campus R5",
+      "guid": "1010b1",
+      "file": "ITS18 Uplink Center — Verdant Exchange — Detailed Campus R5 [1010b1].json",
+      "sha256": "1aac1eb0d4a35ee8341c4082b9ecc352685918344aec4405613aec7dec413906"
+    },
+    {
+      "name": "SET_ITS18 Area Of Interest — Saltwick Floodgate",
+      "guid": "1002d9",
+      "file": "ITS18 Area Of Interest — Saltwick Floodgate [1002d9].json",
+      "sha256": "0a669a8bf44bac4669f463740ff02b14b0525e12f4a2567920ebd248e0ad8ca3"
+    },
+    {
+      "name": "SET_ITS18 Annihilation — Canopy Blacksite",
+      "guid": "100135",
+      "file": "ITS18 Annihilation — Canopy Blacksite [100135].json",
+      "sha256": "624fe6348f675c1749be00c5a8f8e5a38613642ab70d4af60f127b69232bb4c1"
+    },
+    {
+      "name": "SET_ITS18 Battleground — Cairnfall Sanctuary",
+      "guid": "100326",
+      "file": "ITS18 Battleground — Cairnfall Sanctuary [100326].json",
+      "sha256": "116a06ff3900b2fde9abe16d29217db056df4ccba0593ad95ba787a1c45a4b02"
+    },
+    {
+      "name": "SET_ITS18 Critical Intervention — Meridian Exchange",
+      "guid": "1005e4",
+      "file": "ITS18 Critical Intervention — Meridian Exchange [1005e4].json",
+      "sha256": "0e68fdd4bdea29c8dce0387a2f66b3d6bdcd105243db11dc0d1b2cfccf26929b"
+    },
+    {
+      "name": "SET_ITS18 Outbreak — Halcyon Thermal Baths",
+      "guid": "100e3e",
+      "file": "ITS18 Outbreak — Halcyon Thermal Baths [100e3e].json",
+      "sha256": "eb2f9b3e965ed48b8de966ae828dff38fd6b5284443ef96e4cdcdc9c841686a2"
+    },
+    {
+      "name": "SET_ITS18 Provisioning — Sirocco Wells — Approved Rooftop Life",
+      "guid": "8102b2",
+      "file": "ITS18 Provisioning — Sirocco Wells — Approved Rooftop Life [8102b2].json",
+      "sha256": "4049fb6319c83076a47f489b675717cf21c235b88134f0d167467b0ee47b32d8"
+    },
+    {
+      "name": "SET_ITS18 Superiority — Frostline Relay",
+      "guid": "100f50",
+      "file": "ITS18 Superiority — Frostline Relay [100f50].json",
+      "sha256": "aad3af6ff2ab45e25da09d7fa646927be8a44c788679e4845bef3629b6e89321"
+    },
+    {
+      "name": "SET_Verde Wilds · Greenwood River Crossing · Frontline",
+      "guid": "d18e74",
+      "file": "Verde Wilds · Greenwood River Crossing · Frontline [d18e74].json",
+      "sha256": "26b643f971eb36190ecebf167be1340fae38e6733ead6927f086c34db45a9369"
+    },
+    {
+      "name": "SET_Verde Wilds · Greenwood Station Jungle Outpost · Frontline",
+      "guid": "a4b621",
+      "file": "Verde Wilds · Greenwood Station Jungle Outpost · Frontline [a4b621].json",
+      "sha256": "53d3f9844e773ac8760512d04bcb19d8db03275eb697fa07978075d47b5451e6"
+    },
+    {
+      "name": "SET_Verde Wilds · Greenwood River Crossing · Supremacy",
+      "guid": "9cddc2",
+      "file": "Verde Wilds · Greenwood River Crossing · Supremacy [9cddc2].json",
+      "sha256": "3905d465ffb6bdb49a875f28295661629bbac96f1a1399be1ebe43954329d4be"
+    },
+    {
+      "name": "SET_Verde Wilds · Greenwood Station Jungle Outpost · Supremacy",
+      "guid": "236caf",
+      "file": "Verde Wilds · Greenwood Station Jungle Outpost · Supremacy [236caf].json",
+      "sha256": "e1939b213b6dc4ee3ab4c4bb7e933bd503385f50285d78b62d4d1622ce25689f"
+    },
+    {
+      "name": "SET_Echo Shores · Freeport Echo · Frontline",
+      "guid": "d5bae0",
+      "file": "Echo Shores · Freeport Echo · Frontline [d5bae0].json",
+      "sha256": "5653ed3e8ebad82e9a9f02dd3ea9696fb97b30b4c21579a172aac04db60dfd9a"
+    },
+    {
+      "name": "SET_Echo Shores · Freeport Echo · Supremacy",
+      "guid": "487169",
+      "file": "Echo Shores · Freeport Echo · Supremacy [487169].json",
+      "sha256": "79ee48099d5838f0aaff61355b7b021e2853446aa940cd9f7eca5bbcda9a806d"
+    },
+    {
+      "name": "SET_Echo Shores · Dockside Operations · Supremacy",
+      "guid": "07a508",
+      "file": "Echo Shores · Dockside Operations · Supremacy [07a508].json",
+      "sha256": "7d2b81088439d8c4dcc0783565585c9ec2c39f77793c662c4f2672f1727d6db4"
+    },
+    {
+      "name": "SET_Echo Shores · Dockside Operations · Frontline",
+      "guid": "87c15b",
+      "file": "Echo Shores · Dockside Operations · Frontline [87c15b].json",
+      "sha256": "0fc34394f2f57a7ad584d9f85ba033e7a7e90da1072eff630de5aebaf6a1ac3d"
+    },
+    {
+      "name": "SET_Harmony Province · Courtyard District · Supremacy",
+      "guid": "d1d70c",
+      "file": "Harmony Province · Courtyard District · Supremacy [d1d70c].json",
+      "sha256": "7a93eb7d7de4a3483fb1c128aaece7daf66405a7d2b82bd963b693a880aa5ff3"
+    },
+    {
+      "name": "SET_Harmony Province · Courtyard District · Frontline",
+      "guid": "41f84f",
+      "file": "Harmony Province · Courtyard District · Frontline [41f84f].json",
+      "sha256": "1d426b1c901b12ca6c48393f5798ce728098fa0436e2259dcf6ab037dfc065a0"
+    },
+    {
+      "name": "SET_Harmony Province · Civic Gardens · Frontline",
+      "guid": "6c6fea",
+      "file": "Harmony Province · Civic Gardens · Frontline [6c6fea].json",
+      "sha256": "261594676c8f1d81ce6eb595818ab7e4acd9ac95fcf53926685f8cbb4213b844"
+    },
+    {
+      "name": "SET_Harmony Province · Civic Gardens · Supremacy",
+      "guid": "401e32",
+      "file": "Harmony Province · Civic Gardens · Supremacy [401e32].json",
+      "sha256": "7bb1ad94fec62bdfd0f0b1d4ffc41813c067d94d64ceae562cb96041c5325ab9"
+    },
+    {
+      "name": "SET_Ember Highlands · Red Mesa Settlement · Frontline",
+      "guid": "d8e059",
+      "file": "Ember Highlands · Red Mesa Settlement · Frontline [d8e059].json",
+      "sha256": "ac158f65d241add62d41d1ea7a52f0c7173f2be3c3e596888dc9f86ac1429b63"
+    },
+    {
+      "name": "SET_Ember Highlands · Red Mesa Settlement · Supremacy",
+      "guid": "818ba8",
+      "file": "Ember Highlands · Red Mesa Settlement · Supremacy [818ba8].json",
+      "sha256": "7c5a3879bbed2cf68ca6ec0b6193455d8f621336b9478d3834cddcc86ed2301c"
+    },
+    {
+      "name": "SET_Ember Highlands · Geothermal Works · Frontline",
+      "guid": "fa7d83",
+      "file": "Ember Highlands · Geothermal Works · Frontline [fa7d83].json",
+      "sha256": "34c61b8aaa5c98dc4654e52220e0fa6a7b2656aa73be3f1aaf230ac3b7d53adf"
+    },
+    {
+      "name": "SET_Ember Highlands · Geothermal Works · Supremacy",
+      "guid": "2baa68",
+      "file": "Ember Highlands · Geothermal Works · Supremacy [2baa68].json",
+      "sha256": "995cb3e2ffcb87e97e5048e8d3f5b14a25ce501437f8671afc8d7ad4fb6ec1a4"
+    },
+    {
+      "name": "SET_Crystal Frontier · Faultline Works · Frontline",
+      "guid": "b821cb",
+      "file": "Crystal Frontier · Faultline Works · Frontline [b821cb].json",
+      "sha256": "b517ec305a759f622745a8d2bcd7eeaa117736c4f53cffa6130e13b640816d7b"
+    },
+    {
+      "name": "SET_Crystal Frontier · Faultline Works · Supremacy",
+      "guid": "688a5f",
+      "file": "Crystal Frontier · Faultline Works · Supremacy [688a5f].json",
+      "sha256": "47ad6ba0d9150600b670d0958453f2e425241604ae52b3ef62ab25e0f458a3ac"
+    },
+    {
+      "name": "SET_Crystal Frontier · Rift Research Station · Frontline",
+      "guid": "84d955",
+      "file": "Crystal Frontier · Rift Research Station · Frontline [84d955].json",
+      "sha256": "5130459091225948df9e241c2a82933a769b0d7ffbb1df4b57a7f8359284f0f7"
+    },
+    {
+      "name": "SET_Crystal Frontier · Rift Research Station · Supremacy",
+      "guid": "90a405",
+      "file": "Crystal Frontier · Rift Research Station · Supremacy [90a405].json",
+      "sha256": "453d0cd07d3dedd0ecb5255407143c0d6343bdde0697e0a6702000094612ee83"
+    },
+    {
+      "name": "SET_Iron Corridor · Iron Junction Freight Yard · Frontline",
+      "guid": "a1004e",
+      "file": "Iron Corridor · Iron Junction Freight Yard · Frontline [a1004e].json",
+      "sha256": "d3078b0fe2c4516b4f6a3336095ee614437029afae700fdb820a645242a9463d"
+    },
+    {
+      "name": "SET_Iron Corridor · Iron Junction Freight Yard · Supremacy",
+      "guid": "a10145",
+      "file": "Iron Corridor · Iron Junction Freight Yard · Supremacy [a10145].json",
+      "sha256": "6ab85aa4958acc594d2cf638729e4ab3ffdeb1952aa7a18b6d69563cafd16830"
+    },
+    {
+      "name": "SET_Iron Corridor · Transit & Maintenance Hub · Frontline",
+      "guid": "a10268",
+      "file": "Iron Corridor · Transit & Maintenance Hub · Frontline [a10268].json",
+      "sha256": "8cc66d6dbcca65df018b011ee5fc2ee46872ae94fd77dced2f405729db255532"
+    },
+    {
+      "name": "SET_Iron Corridor · Transit & Maintenance Hub · Supremacy",
+      "guid": "a102d6",
+      "file": "Iron Corridor · Transit & Maintenance Hub · Supremacy [a102d6].json",
+      "sha256": "7bf2debe48ed252140fc8e85d49be2e40605014f31b6c1db3d787159c7ca7538"
+    },
+    {
+      "name": "SET_Korin Range · Research Valley · Frontline",
+      "guid": "88ba6c",
+      "file": "Korin Range · Research Valley · Frontline [88ba6c].json",
+      "sha256": "0d4208ffcfb466c5968884df0627ddfe518217427eab7a29d21191c6fa0a315f"
+    },
+    {
+      "name": "SET_Korin Range · Research Valley · Supremacy",
+      "guid": "9604da",
+      "file": "Korin Range · Research Valley · Supremacy [9604da].json",
+      "sha256": "79e408bbae724b06c2c24296c983c5e52693c5d8dcc2650fec47c94fd6c04613"
+    },
+    {
+      "name": "SET_Korin Range · High Pass · Frontline",
+      "guid": "aaadfb",
+      "file": "Korin Range · High Pass · Frontline [aaadfb].json",
+      "sha256": "34734e48af90e7c872e4c45534e733bf0b2df2382f899c9725984da763d08f1c"
+    },
+    {
+      "name": "SET_Korin Range · High Pass · Supremacy",
+      "guid": "6201ec",
+      "file": "Korin Range · High Pass · Supremacy [6201ec].json",
+      "sha256": "6946c61a2cf0d369d7b9d89249bd923e4692eb6059316b9211896a5f5a587cc2"
+    },
+    {
+      "name": "SET_Sulfur Basin · Helios Refinery · Supremacy",
+      "guid": "e52cec",
+      "file": "Sulfur Basin · Helios Refinery · Supremacy [e52cec].json",
+      "sha256": "4d3cdc8267407a1831dcc9a93cbc9367b20a60e726dd572724769edd298e3f71"
+    },
+    {
+      "name": "SET_Sulfur Basin · Helios Extraction Fields · Frontline",
+      "guid": "e8137b",
+      "file": "Sulfur Basin · Helios Extraction Fields · Frontline [e8137b].json",
+      "sha256": "d6b4b529f2f8754d0c622b91ad65c419436a8948ace546d9f01a5e17c0f2178a"
+    },
+    {
+      "name": "SET_Sulfur Basin · Helios Extraction Fields · Supremacy",
+      "guid": "482c74",
+      "file": "Sulfur Basin · Helios Extraction Fields · Supremacy [482c74].json",
+      "sha256": "fd0e4e1346eb4fed9f26faeaff006861d5d810dc0e9445288c55d36a5b9f9169"
+    },
+    {
+      "name": "SET_Sulfur Basin · Helios Refinery · Frontline",
+      "guid": "60da7b",
+      "file": "Sulfur Basin · Helios Refinery · Frontline [60da7b].json",
+      "sha256": "4b3aeb5dc476b5583f3398538d1e83557bcd45cd18f06848b910a3626aa6aef4"
+    },
+    {
+      "name": "SET_Nova Prospect · Orbital Logistics District · Frontline",
+      "guid": "a4e0f0",
+      "file": "Nova Prospect · Orbital Logistics District · Frontline [a4e0f0].json",
+      "sha256": "6987ab5910c41f77a4ffdd78013e221d2d183a7658874a5444770cfc72436843"
+    },
+    {
+      "name": "SET_Nova Prospect · Orbital Logistics District · Supremacy",
+      "guid": "df167e",
+      "file": "Nova Prospect · Orbital Logistics District · Supremacy [df167e].json",
+      "sha256": "47d15baca68648f8da7a3069d2fe69ec21b40561f39439da322ecec1f005b9a4"
+    },
+    {
+      "name": "SET_Nova Prospect · Administrative District · Supremacy",
+      "guid": "52658f",
+      "file": "Nova Prospect · Administrative District · Supremacy [52658f].json",
+      "sha256": "afc52a4fe4cbcb92f51efb2f595d15580bfdf0a2a9547a6deeee25a309ffbbfd"
+    },
+    {
+      "name": "SET_Nova Prospect · Administrative District · Frontline",
+      "guid": "fc7f35",
+      "file": "Nova Prospect · Administrative District · Frontline [fc7f35].json",
+      "sha256": "40bf2cf7b6ab3f42f38d6d309606e7073531647307d6b0e5f4d5de281e23fb44"
+    },
+    {
+      "name": "SET_Northward Expanse · New Al-Medina Research Network · Frontline",
+      "guid": "f5f01b",
+      "file": "Northward Expanse · New Al-Medina Research Network · Frontline [f5f01b].json",
+      "sha256": "9a3ce0792ab4ba3b5e6eb4b7eb5de833975e567c1a995fc767c0381609addd04"
+    },
+    {
+      "name": "SET_Northward Expanse · New Al-Medina Research Network · Supremacy",
+      "guid": "875542",
+      "file": "Northward Expanse · New Al-Medina Research Network · Supremacy [875542].json",
+      "sha256": "ddffc780e06ca314da0deab8e7081f9238cb0a7344bb9b436bb366da684301a2"
+    },
+    {
+      "name": "SET_Northward Expanse · Northern Survey Frontier · Frontline",
+      "guid": "fbe4d5",
+      "file": "Northward Expanse · Northern Survey Frontier · Frontline [fbe4d5].json",
+      "sha256": "93882723347c5d29b9df9b88712793bb0f8f797b7e223a0615e2e1098ad9a267"
+    },
+    {
+      "name": "SET_Northward Expanse · Northern Survey Frontier · Supremacy",
+      "guid": "c671f2",
+      "file": "Northward Expanse · Northern Survey Frontier · Supremacy [c671f2].json",
+      "sha256": "18a074811d562d179edcbb91c7926c13ac07cc0e13166691b09963b3c13716f1"
+    },
+    {
+      "name": "SET_Frostreach Wastes · Polar Expedition Zone R26 · Frontline",
+      "guid": "740fb4",
+      "file": "Frostreach Wastes · Polar Expedition Zone R26 · Frontline [740fb4].json",
+      "sha256": "ce7720bcc36e64263a294bbb5481bd48933f1304eb72274407a5731da233c7b8"
+    },
+    {
+      "name": "SET_Frostreach Wastes · Polar Expedition Zone R26 · Supremacy",
+      "guid": "f65507",
+      "file": "Frostreach Wastes · Polar Expedition Zone R26 · Supremacy [f65507].json",
+      "sha256": "e4a60e376b7746a7f15c04dc9261651b3d25dd4312c3e151f181ddacff8b9878"
+    },
+    {
+      "name": "SET_Frostreach Wastes · Frosthold Wastes R26 · Frontline",
+      "guid": "da38f7",
+      "file": "Frostreach Wastes · Frosthold Wastes R26 · Frontline [da38f7].json",
+      "sha256": "7a6fc1c25096cef10c58515a23717863afc05efa93aa47135eaf5cfeb44eb478"
+    },
+    {
+      "name": "SET_Frostreach Wastes · Frosthold Wastes R26 · Supremacy",
+      "guid": "efb12f",
+      "file": "Frostreach Wastes · Frosthold Wastes R26 · Supremacy [efb12f].json",
+      "sha256": "a0661fae09af26cff2c931069b0020927fea81fa8cea92b7bd2b6594d263fed1"
+    },
+    {
+      "name": "SET_Azure Coast · Tidal Infrastructure · Frontline",
+      "guid": "ad7001",
+      "file": "Azure Coast · Tidal Infrastructure · Frontline [ad7001].json",
+      "sha256": "0449877f7275cf1aafdddf8f6e43f15000e497924d833c42c6d6ee4e99a1dfd7"
+    },
+    {
+      "name": "SET_Azure Coast · Coastal Access · Frontline",
+      "guid": "acc001",
+      "file": "Azure Coast · Coastal Access · Frontline [acc001].json",
+      "sha256": "9b9792f87726b0f98d6f054aec5b8d50dffaa03cdc3ca83fd41822c506314b5f"
+    },
+    {
+      "name": "SET_Azure Coast · Tidal Infrastructure · Supremacy",
+      "guid": "ad7002",
+      "file": "Azure Coast · Tidal Infrastructure · Supremacy [ad7002].json",
+      "sha256": "6817eedaaec1865e9e9b5a2c11b13dcb5245455548f8f0ad36e4d318bf72dc3a"
+    },
+    {
+      "name": "SET_Azure Coast · Coastal Access · Supremacy",
+      "guid": "acc002",
+      "file": "Azure Coast · Coastal Access · Supremacy [acc002].json",
+      "sha256": "c9859fe8644dda61ffd7c6e807dcbf597905948c192f92327ff77130247d2ad4"
+    },
+    {
+      "name": "SET_Verde Wilds · Greenwood Survey Reach · The Missing Survey Team · R8",
+      "guid": "4e9655",
+      "file": "Verde Wilds · Greenwood Survey Reach · The Missing Survey Team · R8 [4e9655].json",
+      "sha256": "015dbbc907a2e71c4ad3e5de7c7a6b9814bff77587d570fd4e09d5e0ad8fa41a"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Winners Round 1 Map",
+      "guid": "ca7100",
+      "file": "Lobo's Top 40 Winners Round 1 Map [ca7100].json",
+      "sha256": "c4bf52fd042f28507850d030a9b8053b715b998b8067efbfe5e6f35f294c3262"
+    },
+    {
+      "name": "SET_Azure Coast · Nereid Deep R7 · Public Terrain",
+      "guid": "f5452f",
+      "file": "Azure Coast · Nereid Deep R7 · Public Terrain [f5452f].json",
+      "sha256": "b74b24b969068cf532ed3b6ea2f3a01b3560db085e1b51ff3b1f8426b9a2f136"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Winners Round 2 Map",
+      "guid": "3d6a97",
+      "file": "Lobo's Top 40 Winners Round 2 Map [3d6a97].json",
+      "sha256": "8bf70bcdc3a65b514cb2e7e02a654020febdeaaba9b4ec1c52c55d3d19537e6d"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Winners Round 3 Map - Roofs and Controls R2",
+      "guid": "03c892",
+      "file": "Lobo's Top 40 Winners Round 3 Map - Roofs and Controls R2 [03c892].json",
+      "sha256": "ba406f3f1ca89640a1517cb2c4b48d5b585f7bd1de5d72da9fde919af492c448"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Winners Round 4 Map",
+      "guid": "8a1c29",
+      "file": "Lobo's Top 40 Winners Round 4 Map [8a1c29].json",
+      "sha256": "39e022c76baa2f9890e2b1dfd39773f397e96fc77e5d7ee54ba68a0386f82d52"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Winners Round 5 Map",
+      "guid": "f50418",
+      "file": "Lobo's Top 40 Winners Round 5 Map [f50418].json",
+      "sha256": "d5ba80b7b4cbd73b36e203a136f7436fefe1b4a8fff4f1152bd61a64b3663cea"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 1 Map",
+      "guid": "a7c0c1",
+      "file": "Lobo's Top 40 Losers Round 1 Map [a7c0c1].json",
+      "sha256": "e52ab1d609cd55c6c1f5a42df739ee51d21c814d231a96edfa7da17a04c4f77e"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 3 Map",
+      "guid": "bc0000",
+      "file": "Lobo's Top 40 Losers Round 3 Map [bc0000].json",
+      "sha256": "79b687810a5a4fd5a3cbfd9bb41ef7bf8584316f616526a57c99ff15c07cb770"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 7 Map",
+      "guid": "bc005f",
+      "file": "Lobo's Top 40 Losers Round 7 Map [bc005f].json",
+      "sha256": "a5eae4885615687978193995c25966bfd458b5bd4aa603312b5d8c53a39907ec"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 4 Map",
+      "guid": "bc00b7",
+      "file": "Lobo's Top 40 Losers Round 4 Map [bc00b7].json",
+      "sha256": "c710854b83bfbc552093e0ab55a4988c8a25f3495ae07f99372b09eb05377389"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 5 Map",
+      "guid": "bc0117",
+      "file": "Lobo's Top 40 Losers Round 5 Map [bc0117].json",
+      "sha256": "a85b1d4ee6ca3d37f8d58fb094b47e2eaa3a4157dd99f1b29949aaf07f024015"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 6 Map",
+      "guid": "bd0003",
+      "file": "Lobo's Top 40 Losers Round 6 Map [bd0003].json",
+      "sha256": "b471122b7fcbd646618617e0793a37243604bc3fac994f62c5c5816bbe757765"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Final Map",
+      "guid": "ff1100",
+      "file": "Lobo's Top 40 Final Map [ff1100].json",
+      "sha256": "5dc4b9ef0e467e4bc4d59d1f8e0d76f4ca1187d0f57847a0a8d70033bde34c80"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 2 Map",
+      "guid": "1e880b",
+      "file": "Lobo's Top 40 Losers Round 2 Map [1e880b].json",
+      "sha256": "b9fb129cd2bf8a0fccf4ab5ae2810ea53bd02da2c3e4fe91b2b758e4424f29c1"
+    },
+    {
+      "name": "SET_Lobo's Top 40 Losers Round 8 Map",
+      "guid": "df2866",
+      "file": "Lobo's Top 40 Losers Round 8 Map [df2866].json",
+      "sha256": "a4af4e99c3d4fa96f5fd9a929ffaa416eaef6ba1e7acf56f1103bba29e7efe5a"
+    },
+    {
+      "name": "SET_ITS18 Akial Interference — Tidal Turbines — REVISED",
+      "guid": "100013",
+      "file": "ITS18 Akial Interference — Tidal Turbines — REVISED [100013].json",
+      "sha256": "eeed7fb34377e8bf303d971a760b2984f8e2b47065569bb63b3df8e419d2adb5"
+    },
+    {
+      "name": "SET_ITS18 Annihilation — Rustline Market — REVISED",
+      "guid": "1000cb",
+      "file": "ITS18 Annihilation — Rustline Market — REVISED [1000cb].json",
+      "sha256": "a401ef6dc6ffa7750cd957e143a653d5e7501ccab7ccf914b4b02cc36f744ead"
+    },
+    {
+      "name": "SET_ITS18 Area Of Interest — Cargo Crossroads — REVISED",
+      "guid": "100211",
+      "file": "ITS18 Area Of Interest — Cargo Crossroads — REVISED [100211].json",
+      "sha256": "891400453a77f4dddca936a230fcaf2046d5987597500c00e12ca8ce08f19672"
+    },
+    {
+      "name": "SET_ITS18 Battleground — Freight Terminal — REVISED",
+      "guid": "1003bd",
+      "file": "ITS18 Battleground — Freight Terminal — REVISED [1003bd].json",
+      "sha256": "75d955abcbe6b0325262ef954e1d98d661472185e73316746599029913922e25"
+    },
+    {
+      "name": "SET_ITS18 Critical Intervention — NeoTerran Command — REVISED",
+      "guid": "100544",
+      "file": "ITS18 Critical Intervention — NeoTerran Command — REVISED [100544].json",
+      "sha256": "ce2b8efab4e8952e4b010a4fd6bbebe24e13faf30867a14b127c6c063d602975"
+    },
+    {
+      "name": "SET_ITS18 Double Bind — Copperline Exchange — SATELLITE EDITION",
+      "guid": "810183",
+      "file": "ITS18 Double Bind — Copperline Exchange — SATELLITE EDITION [810183].json",
+      "sha256": "5e98ae8f981e92cb45a855af6ec2f438fc40e189c1477cb5c89113580f4d3847"
+    },
+    {
+      "name": "SET_ITS18 Evacuation — Freight Terminal — REVISED",
+      "guid": "100ac2",
+      "file": "ITS18 Evacuation — Freight Terminal — REVISED [100ac2].json",
+      "sha256": "d288b5dab6e83eeb11615279576dcfae73b5e6a0d5db5dfc3b7188be27aab419"
+    },
+    {
+      "name": "SET_ITS18 Outbreak — Neon Exchange — REVISED",
+      "guid": "100daf",
+      "file": "ITS18 Outbreak — Neon Exchange — REVISED [100daf].json",
+      "sha256": "38a45c33df6106a0d08523d596d4f6da511390b485f17022d010d6a99e1ecf45"
+    },
+    {
+      "name": "SET_ITS18 Provisioning — Skyrail Exchange — REVISED",
+      "guid": "100e9f",
+      "file": "ITS18 Provisioning — Skyrail Exchange — REVISED [100e9f].json",
+      "sha256": "b057927d2d6873b60775a94346143f0436bc4472cc98f55d3ff1a666033ac546"
+    },
+    {
+      "name": "SET_ITS18 Uplink Center — Blackwater Relay — SATELLITE EDITION",
+      "guid": "810394",
+      "file": "ITS18 Uplink Center — Blackwater Relay — SATELLITE EDITION [810394].json",
+      "sha256": "a08561e90eab0f421740278cff961f534bf651a220c687f316c0e3f1768d7e1a"
+    },
+    {
+      "name": "SET_ITS18 Akial Interference — Azure Circuit — REVISED",
+      "guid": "100081",
+      "file": "ITS18 Akial Interference — Azure Circuit — REVISED [100081].json",
+      "sha256": "5f9aeb1b747048ec5816b58275dedede683693a296768f718c2e579618c8a9c1"
+    },
+    {
+      "name": "SET_ITS18 B-Pong — Concrete Labyrinth — REVISED",
+      "guid": "100434",
+      "file": "ITS18 B-Pong — Concrete Labyrinth — REVISED [100434].json",
+      "sha256": "0aa668484ff66f131a3b81eb60e8233c835f4406566f6ed8b19b4a1971b0445e"
+    },
+    {
+      "name": "SET_ITS18 Corporate Appropriation — Concrete Labyrinth — REVISED",
+      "guid": "100508",
+      "file": "ITS18 Corporate Appropriation — Concrete Labyrinth — REVISED [100508].json",
+      "sha256": "5c3815909c53cebcf16575f3b2c60ea08195cc6f057d4a2b0ad03779683b70ba"
+    },
+    {
+      "name": "SET_ITS18 Crossing Lines — Canal Quarter — REVISED",
+      "guid": "1006b8",
+      "file": "ITS18 Crossing Lines — Canal Quarter — REVISED [1006b8].json",
+      "sha256": "9ba2ddd57c3088bffc6dc5e410ebb93df0b599c8c5b72f3b215247163d5d0f0b"
+    },
+    {
+      "name": "SET_ITS18 Cutthroat — Foundry Blocks — REVISED",
+      "guid": "100843",
+      "file": "ITS18 Cutthroat — Foundry Blocks — REVISED [100843].json",
+      "sha256": "a156ea805ddb3b2513ae9a54db8c4e94d3f1011ca52cf0ab367fa7da3c8f73b8"
+    },
+    {
+      "name": "SET_ITS18 Data Harvest — Signalworks — SATELLITE EDITION",
+      "guid": "810417",
+      "file": "ITS18 Data Harvest — Signalworks — SATELLITE EDITION [810417].json",
+      "sha256": "1002b9aa6366479968c8ab95ef1fd341415e9d38d056f82787e0443c4ef4998b"
+    },
+    {
+      "name": "SET_ITS18 Evacuation — Wayfarer Landing — SATELLITE EDITION",
+      "guid": "81046b",
+      "file": "ITS18 Evacuation — Wayfarer Landing — SATELLITE EDITION [81046b].json",
+      "sha256": "957ed7c40780d0da8c3228972aa40d6549e652e2f2a24a7bd6ef6da39f59bd5a"
+    },
+    {
+      "name": "SET_ITS18 Hardlock — Tidal Turbines — REVISED",
+      "guid": "100b8d",
+      "file": "ITS18 Hardlock — Tidal Turbines — REVISED [100b8d].json",
+      "sha256": "4e26dd7c5aabe7e0b9a06e127a12ecf4ffd87b25c5bca6baab3f9aca93ca9aed"
+    },
+    {
+      "name": "SET_ITS18 Last Launch — NeoTerran Command — REVISED",
+      "guid": "100bff",
+      "file": "ITS18 Last Launch — NeoTerran Command — REVISED [100bff].json",
+      "sha256": "66ce9db6a255b1eb8bce40155979fc4744546f28218aa0a33458d4be13b2caa2"
+    },
+    {
+      "name": "SET_ITS18 Neutralization — Frostline Sector — SATELLITE EDITION",
+      "guid": "8104c6",
+      "file": "ITS18 Neutralization — Frostline Sector — SATELLITE EDITION [8104c6].json",
+      "sha256": "a21f697eb867091db0dc4c9e7dc8d48cbb322daf52776d71c99f903aaae59b9a"
+    },
+    {
+      "name": "SET_ITS18 The Dig — Skyrail Exchange — REVISED",
+      "guid": "100fb0",
+      "file": "ITS18 The Dig — Skyrail Exchange — REVISED [100fb0].json",
+      "sha256": "cd3da5c0f1a9d9687354a150544ed6fb1c757cd0ccb9ae30390dbce778ccf91e"
+    },
+    {
+      "name": "SET_ITS18 Evacuation — Leviathan’s Wake — Rocinante",
+      "guid": "af0667",
+      "file": "ITS18 Evacuation — Leviathan’s Wake — Rocinante [af0667].json",
+      "sha256": "740e5ddd70f40df835c555e863fd61bf62d7421fd603740d40a91ccc9a69866d"
+    },
+    {
+      "name": "SET_Aurora VII - Cloudbreak Array - Network Node R4.2 - Cloud Deck",
+      "guid": "cb7100",
+      "file": "Aurora VII - Cloudbreak Array - Network Node R4.2 - Cloud Deck [cb7100].json",
+      "sha256": "f3ef198d691dcb34b4edd13199318c4b95b13b3e2a21d3a4a3a1ad2caa667c15"
+    },
+    {
+      "name": "SET_ITS18 Crossing Lines — Azure Palace",
+      "guid": "87b699",
+      "file": "ITS18 Crossing Lines — Azure Palace [87b699].json",
+      "sha256": "641fe288123da86e11e6c36ab8992895660b5614088ab29be7f3d6df83c13ac8"
+    },
+    {
+      "name": "SET_Aurora VII - Faultline Works - The First Ruin R3",
+      "guid": "fc2b01",
+      "file": "Aurora VII - Faultline Works - The First Ruin R3 [fc2b01].json",
+      "sha256": "41c0086503da407b28f335f969dc6517a7fc75e26b9dc12ed28784853c8591c8"
+    },
+    {
+      "name": "SET_ITS18 Corporate Appropriation — Bellwether Incline",
+      "guid": "be7400",
+      "file": "ITS18 Corporate Appropriation — Bellwether Incline [be7400].json",
+      "sha256": "ffbe48cd2c9f00015e36783a05c300bd5d4dc82d7877daf8a7dbe9a61099366f"
+    },
+    {
+      "name": "SET_ITS18 Double Bind — Fort Frolic",
+      "guid": "f08001",
+      "file": "ITS18 Double Bind — Fort Frolic [f08001].json",
+      "sha256": "824c4a6c3926f3591b95c9a14c9de610083df386af0463b111b5655fb3a12bdf"
+    },
+    {
+      "name": "SET_ITS18 Data Harvest — Long Watch",
+      "guid": "b70cff",
+      "file": "ITS18 Data Harvest — Long Watch [b70cff].json",
+      "sha256": "a539ba919d8a425e79de1b6fbb1027dd3e87b3c4a82df3357e2e28baa9f30740"
+    },
+    {
+      "name": "SET_ITS18 Critical Intervention — Scarif, Archive Seven",
+      "guid": "ac7000",
+      "file": "ITS18 Critical Intervention — Scarif, Archive Seven [ac7000].json",
+      "sha256": "337e388bfb78592dad5104ed28312705a0ef4a17d6df847ad01043ef783bfa42"
+    },
+    {
+      "name": "SET_ITS18 Hardlock — Night Shift at the Spinner Impound",
+      "guid": "b44000",
+      "file": "ITS18 Hardlock — Night Shift at the Spinner Impound [b44000].json",
+      "sha256": "0c0bbe0d87c57cb7868c68cbc34245c61e97e4c198d9d29ef85c053a77725edb"
+    },
+    {
+      "name": "SET_ITS18 B-Pong — Vanta Customs Yard",
+      "guid": "810053",
+      "file": "ITS18 B-Pong — Vanta Customs Yard [810053].json",
+      "sha256": "93c821d454a670c7a2bc6f06e6c40603b0b1c899d21546e91f937e099bddc39f"
+    },
+    {
+      "name": "SET_ITS18 The Dig - The Find at Bore 03",
+      "guid": "d73100",
+      "file": "ITS18 The Dig - The Find at Bore 03 [d73100].json",
+      "sha256": "fccaf9320a49901acf1148a13ea298eb2dca81779e16b987baea6bf53d06bcd9"
+    },
+    {
+      "name": "SET_ITS18 Area of Interest - The Prawn Exchange R5",
+      "guid": "fa9e00",
+      "file": "ITS18 Area of Interest - The Prawn Exchange R5 [fa9e00].json",
+      "sha256": "16cd32d636a57cc5834e59f6862246b43ebded5399f3099d97cd3dce5bf2176d"
+    }
+  ]
+}

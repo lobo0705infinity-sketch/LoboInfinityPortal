@@ -88,28 +88,44 @@
     "location": "Geothermal Works",
     "mission": "Frontline",
     "bagName": "SET_Ember Highlands · Geothermal Works · Frontline",
-    "guid": "fa7d83"
+    "guid": "fa7d83",
+    "download": "/assets/maps/ember-prawn-20261203/fa7d83.json",
+    "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
+    "overview": "/assets/maps/ember-prawn-20261203/geothermal-works.webp",
+    "revision": "R24.1"
   },
   {
     "region": "Ember Highlands",
     "location": "Geothermal Works",
     "mission": "Supremacy",
     "bagName": "SET_Ember Highlands · Geothermal Works · Supremacy",
-    "guid": "2baa68"
+    "guid": "2baa68",
+    "download": "/assets/maps/ember-prawn-20261203/2baa68.json",
+    "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
+    "overview": "/assets/maps/ember-prawn-20261203/geothermal-works.webp",
+    "revision": "R24.1"
   },
   {
     "region": "Ember Highlands",
     "location": "Red Mesa Settlement",
     "mission": "Frontline",
     "bagName": "SET_Ember Highlands · Red Mesa Settlement · Frontline",
-    "guid": "d8e059"
+    "guid": "d8e059",
+    "download": "/assets/maps/ember-prawn-20261203/d8e059.json",
+    "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
+    "overview": "/assets/maps/ember-prawn-20261203/red-mesa-settlement.webp",
+    "revision": "R24.1"
   },
   {
     "region": "Ember Highlands",
     "location": "Red Mesa Settlement",
     "mission": "Supremacy",
     "bagName": "SET_Ember Highlands · Red Mesa Settlement · Supremacy",
-    "guid": "818ba8"
+    "guid": "818ba8",
+    "download": "/assets/maps/ember-prawn-20261203/818ba8.json",
+    "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
+    "overview": "/assets/maps/ember-prawn-20261203/red-mesa-settlement.webp",
+    "revision": "R24.1"
   },
   {
     "region": "Frostreach Wastes",

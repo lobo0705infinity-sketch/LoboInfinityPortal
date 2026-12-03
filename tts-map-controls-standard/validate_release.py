@@ -19,6 +19,7 @@ def validate(path):
  # Header-only compatibility: untouched maps retain the approved literal LOBO heading.
  # Both complete renderer versions are exact; all other panel drift still fails.
  legacy_brokers={
+  '4c3c6b63dbb3e91f0a1134d0d1c043e8a11207e2b5d898697115d47e70567138',  # Weather-enabled drawer before process steam support.
   '7ceda3e3a8469a0c3c3215741dd8c9bdaa5a48ffe7e9f01f915acfdd295ec746',  # Classic panel, with map name.
   '6fd949281f3a39d63bfe6f2419a077b4c56b2ce002727ae45afc02d1a82f929a',  # Classic panel, with LOBO header.
   'fb879a31cd1d751653a39c345b4d4eeda8ab97ead7aeb90d71b86c048a09e16e',  # Original draggable panel.

@@ -1,0 +1,11 @@
+[
+  {
+    "output": "public/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
+    "parts": [
+      "Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip.part1",
+      "Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip.part2",
+      "Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip.part3"
+    ],
+    "sha256": "4e0d1ba34b81f9bcbd22dc9fca7c8a02a05fdbe75d073cb77f6517db6924d2e0"
+  }
+]
