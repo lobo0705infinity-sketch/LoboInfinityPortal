@@ -9,9 +9,9 @@ import communityArchive from '../shared/lobo-workshop-community-archive-20261116
 import { describePublicSearchPage } from '../shared/public-search-content.mjs'
 
 const release = JSON.parse(readFileSync('public'+current.releaseInventory, 'utf8'))
-const tableCount = 26
+const tableCount = 27
 const standaloneGuidBySlug = new Map([['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000'], ['bellwether-incline', 'be7400'], ['provisioning-2-satellite', '8102b2']])
-const twoLayoutMissions = new Set(['Corporate Appropriation', 'Critical Intervention', 'Crossing Lines', 'Data Harvest', 'Double Bind', 'Hardlock'])
+const twoLayoutMissions = new Set(['Corporate Appropriation', 'Critical Intervention', 'Crossing Lines', 'Data Harvest', 'Double Bind', 'Hardlock', 'The Dig'])
 assert.equal(loboWorkshopMaps.length, tableCount)
 assert.equal(new Set(loboWorkshopMaps.map(map=>map.id)).size, tableCount)
 assert.equal(new Set(loboWorkshopMaps.map(map=>map.layoutKey)).size, tableCount)
