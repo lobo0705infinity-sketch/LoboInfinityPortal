@@ -1,7 +1,7 @@
 {
   "workshopId": "3719263238",
-  "updatedAt": "2026-12-02",
-  "download": "/assets/maps/fort-frolic-r5-20261128/Lobo-Infinity-Map-Bags.zip",
+  "updatedAt": "2026-12-03",
+  "download": "/assets/maps/spinner-impound-20261203/Lobo-Infinity-Map-Bags.zip",
   "maps": [
     {
       "index": 36,
@@ -318,8 +318,8 @@
       "exactDuplicateOf": null,
       "objectCount": 89,
       "sourceNote": "R4. A coastal archive with a cargo apron, tidal intake and fortified server vault.",
-      "overhead": "/assets/maps/current-20261202/scarif-archive-seven-overhead.webp",
-      "angled": "/assets/maps/current-20261202/scarif-archive-seven-angled.webp",
+      "overhead": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-overhead.webp",
+      "angled": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-angled.webp",
       "download": "/assets/maps/current-20261202/ac7000.json",
       "isCurrent": true,
       "previewKind": "geometry",
@@ -331,8 +331,10 @@
         "Scarif: Archive Seven R4"
       ],
       "previewBagSha256": "cd1f36c4db6bcaab3811c03eaf76b6f6165e8df95d3f9c7aea4a91b35adc3fff",
-      "previewUpdatedAt": "2026-12-02",
-      "previewManifest": "/assets/maps/current-20261202/scarif-archive-seven-preview.json"
+      "previewUpdatedAt": "2026-12-03",
+      "previewManifest": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-preview.json",
+      "overheadThumb": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-angled-thumb.webp"
     },
     {
       "index": 15,
@@ -502,8 +504,8 @@
       "exactDuplicateOf": null,
       "objectCount": 47,
       "sourceNote": "R8. A boarding action aboard Long Watch. The walls count as infinitely high. This setup has no HVTs.",
-      "overhead": "/assets/maps/current-20261202/long-watch-overhead.webp",
-      "angled": "",
+      "overhead": "/assets/maps/spinner-impound-20261203/long-watch-overhead.webp",
+      "angled": "/assets/maps/spinner-impound-20261203/long-watch-angled.webp",
       "download": "/assets/maps/current-20261202/b70cff.json",
       "isCurrent": true,
       "previewKind": "geometry",
@@ -515,8 +517,10 @@
         "Long Watch R8"
       ],
       "previewBagSha256": "ee234acf0f49431edc0e722195a05c4f0b118a7a519c3e575a8d821971518822",
-      "previewUpdatedAt": "2026-12-02",
-      "previewManifest": "/assets/maps/current-20261202/long-watch-preview.json"
+      "previewUpdatedAt": "2026-12-03",
+      "previewManifest": "/assets/maps/spinner-impound-20261203/long-watch-preview.json",
+      "overheadThumb": "/assets/maps/spinner-impound-20261203/long-watch-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/spinner-impound-20261203/long-watch-angled-thumb.webp"
     },
     {
       "index": 21,
@@ -669,6 +673,43 @@
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/hardlock-1-satellite-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/hardlock-1-satellite-overhead-thumb.webp",
       "angledThumb": "/assets/maps/library-previews-20261118/hardlock-1-satellite-angled-thumb.webp"
+    },
+    {
+      "index": 113,
+      "id": "3719263238:b44000",
+      "guid": "b44000",
+      "slug": "night-shift-at-the-spinner-impound",
+      "name": "Night Shift at the Spinner Impound",
+      "workshopName": "ITS18 Hardlock — Night Shift at the Spinner Impound",
+      "workshopBagName": "SET_ITS18 Hardlock — Night Shift at the Spinner Impound",
+      "collectionTitle": "ITS Season 18",
+      "family": "Standard deployment",
+      "layoutKey": 2113,
+      "missionSetups": [
+        "Hardlock"
+      ],
+      "exactDuplicateOf": null,
+      "objectCount": 89,
+      "sourceNote": "Approved R8. A municipal spinner impound under twin expressways. The night shift works intake, examination and property release.",
+      "download": "/assets/maps/spinner-impound-20261203/b44000.json",
+      "isCurrent": true,
+      "previewKind": "geometry",
+      "sourceOverhead": null,
+      "sourceAngled": null,
+      "missionUrl": "https://infinitygeist.com/mission/s18_hard_lock",
+      "labelAliases": [
+        "Spinner Impound",
+        "Night Shift at the Spinner Impound R8"
+      ],
+      "reviewStatus": "approved",
+      "installer": "/assets/maps/spinner-impound-20261203/Spinner-Impound-R8-Workshop-Installer.zip",
+      "overhead": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-overhead.webp",
+      "angled": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-angled.webp",
+      "overheadThumb": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-angled-thumb.webp",
+      "previewUpdatedAt": "2026-12-03",
+      "previewManifest": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-preview.json",
+      "previewBagSha256": "692ba8e146a3f12e35596085c73048e03bbe91d85a44ba986d013f7c03580dc7"
     },
     {
       "index": 28,
@@ -945,9 +986,9 @@
       "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp"
     }
   ],
-  "downloadRevision": "fort-frolic-r5-469",
-  "installer": "/assets/maps/fort-frolic-r5-20261128/Fort-Frolic-R5-Workshop-Installer.zip",
-  "releaseInventory": "/assets/maps/fort-frolic-r5-20261128/release-inventory.json",
-  "previewUpdatedAt": "2026-12-02",
-  "workshopSaveName": "Lobo Maps - Fort Frolic R5 - Workshop Collection"
+  "downloadRevision": "spinner-impound-r8-518",
+  "installer": "/assets/maps/spinner-impound-20261203/Spinner-Impound-R8-Workshop-Installer.zip",
+  "releaseInventory": "/assets/maps/spinner-impound-20261203/release-inventory.json",
+  "previewUpdatedAt": "2026-12-03",
+  "workshopSaveName": "Lobo Maps - Spinner Impound R8 - Workshop Collection"
 }

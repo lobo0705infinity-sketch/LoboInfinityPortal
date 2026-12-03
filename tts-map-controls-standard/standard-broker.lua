@@ -1,5 +1,6 @@
 -- One persistent UI writer for map-owned screen controls. No Global script edits.
 LOBO_UI_BROKER_VERSION=4
+LOBO_UI_DRAG_REVISION=1
 LOBO_UI_STANDARD_REVISION='lobo-standard-20261125-missionlinks'
 local owners={}
 local nextToken=0
@@ -77,7 +78,7 @@ local function v1Visibility(test)
  return table.concat(result,'|'),#result>0 and 'true'or'false'
 end
 local function v1Dock(n)
- local a=n.attributes or{};a.rectAlignment='MiddleRight';a.offsetXY='-12 0';a.allowDragging='false';n.attributes=a
+ local a=n.attributes or{};a.rectAlignment='MiddleRight';a.offsetXY='-12 0';a.allowDragging='true';a.returnToOriginalPositionWhenReleased='false';a.restrictDraggingToParentBounds='true';n.attributes=a
  return n
 end
 local function forbidden(fn,label)
@@ -94,6 +95,7 @@ local function category(fn,label)
  if fn=='lobostandardgrid'then return'grid'end
  if fn=='lobostandardscoring'then return'fallbackscoring'end
  if fn:find('clear')then return'drop'end
+ if fn=='districtraincycle'then return'weather'end
  if fn=='lobochoosebackground'then return'background'end
  if fn:find('booty')or fn:find('metachemistry')then return'drop'end
  if fn:find('lobouniversaldeployment',1,true)then return'deployment'end
@@ -107,7 +109,7 @@ local function category(fn,label)
 end
 local function drawerRender(logical)
  drawerActions={}
- local groups={mission={},fallbackmission={},rules={},rotate={},deployment={},dzcolor={},excolor={},exclusion={},scoring={},fallbackscoring={},grid={},background={},extras={},clear={}}
+ local groups={mission={},fallbackmission={},rules={},rotate={},deployment={},dzcolor={},excolor={},exclusion={},scoring={},fallbackscoring={},grid={},background={},weather={},extras={},clear={}}
  local rendered,detail,seen={},{},{}
  local function extract(n)
   n=copy(n);local a=n.attributes or{}
@@ -162,6 +164,7 @@ local function drawerRender(logical)
   y=y-42
   local turn=action('turn','Turn 180     '..(state.flipped and'180 deg'or'0 deg'),groups.rotate[1],12,y,326,true)
   turn.attributes.tooltip='Rotate the battlefield and all pieces on it. Click again to return.'
+  if groups.weather[1]then y=y-39;action('district_weather',groups.weather[1].label,groups.weather[1],12,y,326)end
   y=y-46;line(y);y=y-12;text('BATTLEFIELD GUIDES',12,y,326,12,22);y=y-24
   text('Deployment Zones',12,y,326,16,26);y=y-28
   local offsets={};local active=nil
@@ -217,13 +220,25 @@ local function drawerRender(logical)
   local vis,act=v1Visibility(function(c)return drawerOpen[c]and not speedReaders[c]and not detail[c]and(optionsOpen[c]==true)==expanded end)
   -- A bounded scroll view keeps options accessible on short displays.
   local fullHeight=-y+46;local visibleHeight=math.min(fullHeight,740)
-  local content=v1Node('Panel',{width='350',rectAlignment='UpperLeft',height=tostring(fullHeight),preferredHeight=tostring(fullHeight),flexibleHeight='0'},children)
-  local scroll=v1Node('VerticalScrollView',{width='350',height=tostring(visibleHeight),verticalScrollbarVisibility='AutoHide',scrollSensitivity='28',color='#10212AFF'}, {content})
-  roots[#roots+1]=v1Node('Panel',{id=drawerRoot..'_'..kind,rectAlignment='MiddleRight',offsetXY='-12 0',width='350',height=tostring(visibleHeight),active=act,visibility=vis,color='#10212AFF'}, {scroll})
+  -- The title has its own hit area outside the scroll view. Dragging a row inside the list still scrolls it.
+  local headerHeight=58
+  local header={children[1],children[2],children[3]}
+  header[1].attributes.raycastTarget='false';header[2].attributes.raycastTarget='false'
+  local body={}
+  for i=4,#children do
+   local item=children[i]
+   local x,top=item.attributes.offsetXY:match('^(%-?%d+) (%-?%d+)$')
+   item.attributes.offsetXY=x..' '..(tonumber(top)+headerHeight)
+   body[#body+1]=item
+  end
+  local content=v1Node('Panel',{width='350',rectAlignment='UpperLeft',height=tostring(fullHeight-headerHeight),preferredHeight=tostring(fullHeight-headerHeight),flexibleHeight='0'},body)
+  local scroll=v1Node('VerticalScrollView',{rectAlignment='UpperLeft',offsetXY='0 -58',width='350',height=tostring(visibleHeight-headerHeight),verticalScrollbarVisibility='AutoHide',scrollSensitivity='28',color='#10212AFF'},{content})
+  local handle=v1Node('Panel',{id=drawerRoot..'_'..kind..'_handle',rectAlignment='UpperLeft',width='350',height='58',color='#10212AFF',raycastTarget='true',tooltip='Drag to move Map Controls.'},header)
+  roots[#roots+1]=v1Node('Panel',{id=drawerRoot..'_'..kind,rectAlignment='MiddleRight',offsetXY='0 0',width='350',height=tostring(visibleHeight),active=act,visibility=vis,color='#10212AFF'}, {scroll,handle})
  end
  renderPanel(false);renderPanel(true)
  local vis,act=v1Visibility(function(c)return not drawerOpen[c]and not speedReaders[c]and not detail[c]end)
- local tab=v1Button('tab','Map Controls','loboDrawerToggle',0,0,154);tab.attributes.rectAlignment='MiddleRight';tab.attributes.offsetXY='-12 0';tab.attributes.visibility=vis;tab.attributes.active=act;roots[#roots+1]=tab
+ local tab=v1Button('tab','Map Controls','loboDrawerToggle',0,0,154);tab.attributes.rectAlignment='MiddleRight';tab.attributes.offsetXY='0 0';tab.attributes.visibility=vis;tab.attributes.active=act;roots[#roots+1]=tab
  local tables={
   {key='speed',title='Speedball',rows={{'1-3','VitaPack'},{'4-6','AutoRepairS'},{'7-10','Switch On'},{'11-13','Jetpack (S:2)'},{'14-16','Overkill'},{'17-20','NanoShield'}}},
   {key="booty",title="Booty",rows={{"1-2","ARM +1"},{"3-4","Light Flamethrower"},{"5-6","Grenades"},{"7-8","DA CC Weapon"},{"9","Multispectral Visor L1"},{"10","EXP CC Weapon"},{"11","Adhesive Launcher Rifle"},{"12","TAG: Immunity (AP) | Other: ARM +2"},{"13","Panzerfaust"},{"14","Monofilament CC Weapon"},{"15","MOV 8-4"},{"16","TAG: BS Attack (Shock) | Other: MULTI Rifle"},{"17","MULTI Sniper Rifle"},{"18","TAG: Immunity (ARM) | Other: ARM +4"},{"19","Mimetism (-6)"},{"20","TAG: BS Attack (+1 B) | Other: HMG"}}},
@@ -234,9 +249,27 @@ local function drawerRender(logical)
   local visibility,active=v1Visibility(function(c)return speedReaders[c]==chart.key end)
   local body={v1Text(chart.title,12,-8,300,23),v1Button('return_'..chart.key,'Close','loboV1Speedball',350,-8,72),v1Text('D20',12,-48,66,16),v1Text('Result',82,-48,330,16)}
   for i,row in ipairs(chart.rows)do local y=-78-(i-1)*29;body[#body+1]=v1Text(row[1],12,y,66,15,29);local n=v1Text(row[2],82,y,340,15,29);n.attributes.tooltip=row[2];body[#body+1]=n end
-  roots[#roots+1]=v1Node('Panel',{id=drawerRoot..'_reference_'..chart.key,rectAlignment='MiddleRight',offsetXY='-12 0',width='434',height=tostring(91+#chart.rows*29),active=active,visibility=visibility,color='#10212AFF'},body)
+  roots[#roots+1]=v1Node('Panel',{id=drawerRoot..'_reference_'..chart.key,rectAlignment='MiddleRight',offsetXY='0 0',width='434',height=tostring(91+#chart.rows*29),active=active,visibility=visibility,color='#10212AFF'},body)
  end
- rendered[#rendered+1]=v1Node('Panel',{id=drawerRoot,width='100%',height='100%',color='#00000000',raycastTarget='false'},roots)
+ -- Each playing seat has a separate drag frame. Moving one cannot change the other player's frame.
+ local frames={}
+ local audiences={{'Blue','Blue'},{'Red','Red'},{'Other','White|Brown|Orange|Yellow|Green|Teal|Purple|Pink|Grey|Black'}}
+ for _,audience in ipairs(audiences) do
+  local seat,vis=audience[1],audience[2]
+  local content=copy(roots)
+  local function rename(node)
+   local a=node.attributes or {}
+   if a.id and a.id:sub(1,#drawerRoot)==drawerRoot then
+    local original=a.id
+    a.id=drawerRoot..'_'..seat..original:sub(#drawerRoot+1)
+    if drawerActions[original] then drawerActions[a.id]=drawerActions[original] end
+   end
+   for _,child in ipairs(node.children or {})do rename(child)end
+  end
+  for _,node in ipairs(content)do rename(node)end
+  frames[#frames+1]=v1Node('Panel',{id=drawerRoot..'_'..seat..'_frame',visibility=vis,rectAlignment='MiddleRight',offsetXY='-12 0',width='350',height='68%',allowDragging='true',returnToOriginalPositionWhenReleased='false',restrictDraggingToParentBounds='true',color='#00000000',raycastTarget='false'},content)
+ end
+ rendered[#rendered+1]=v1Node('Panel',{id=drawerRoot,width='100%',height='100%',color='#00000000',raycastTarget='false'},frames)
  return rendered
 end
 local function escape(value)
@@ -366,13 +399,56 @@ function loboUIRelease(p)
  releaseEnvironment(p.owner);hide(state);owners[p.owner]=nil;dirty=true
 end
 function loboUIStandardDirty()dirty=true end
+-- Native dragged positions are client-side. Update live controls in place and leave the drag frames attached.
+local mountedUI
+local function indexManaged(nodes)
+ local index={}
+ local function visit(n,parent,ordinal)
+  n.attributes=n.attributes or {}
+  local a=n.attributes
+  if not a.id or a.id=='' then a.id=parent..'_child'..ordinal end
+  local id=a.id
+  index[id]={tag=n.tag,parent=parent,ordinal=ordinal,attributes=a,value=tostring(n.value or '')}
+  for i,child in ipairs(n.children or {})do visit(child,id,i)end
+ end
+ for _,n in ipairs(nodes)do if knownRoot(n)then visit(n,'loboManaged',0)end end
+ return index
+end
+
+local function updateMounted(nextUI)
+ if not mountedUI then return false end
+ if nextUI[drawerRoot..'_Blue_frame'] and tostring(UI.getAttribute(drawerRoot..'_Blue_frame','allowDragging')):lower()~='true' then return false end
+ -- TTS only exposes property updates for existing elements. A genuinely new map layout needs an XML mount.
+ for id,node in pairs(nextUI) do
+  local old=mountedUI[id]
+  if not old or old.tag~=node.tag or old.parent~=node.parent or old.ordinal~=node.ordinal then return false end
+  for key in pairs(old.attributes) do if node.attributes[key]==nil then return false end end
+ end
+ for id in pairs(mountedUI) do if not nextUI[id] then return false end end
+ for id,node in pairs(nextUI) do
+  local old=mountedUI[id]
+  for key,value in pairs(node.attributes) do
+   if old.attributes[key]~=value then UI.setAttribute(id,key,value) end
+  end
+  if old.value~=node.value then UI.setValue(id,node.value) end
+ end
+ return true
+end
+
 function loboUIFlush()
  prune()
  if not dirty or UI.loading then return end
- local nodes=drawerRender(view());local text={}
- for _,n in ipairs(nodes) do text[#text+1]=xml(n) end
- dirty=false;UI.setXml(table.concat(text),UI.getCustomAssets())
+ local nodes=drawerRender(view())
+ local nextUI=indexManaged(nodes)
+ dirty=false
+ if not updateMounted(nextUI) then
+  local text={}
+  for _,n in ipairs(nodes)do text[#text+1]=xml(n)end
+  UI.setXml(table.concat(text),UI.getCustomAssets())
+ end
+ mountedUI=nextUI
 end
+
 function onObjectDestroy(object)
  local guid=object.getGUID()
  for owner,state in pairs(owners) do

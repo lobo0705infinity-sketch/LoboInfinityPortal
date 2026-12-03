@@ -1,0 +1,156 @@
+{
+  "slug": "scarif-archive-seven",
+  "name": "Scarif: Archive Seven",
+  "bagUrl": "/assets/maps/current-20261202/ac7000.json",
+  "bagSha256": "cd1f36c4db6bcaab3811c03eaf76b6f6165e8df95d3f9c7aea4a91b35adc3fff",
+  "views": {
+    "overhead": "scarif-archive-seven-overhead.webp",
+    "angled": "scarif-archive-seven-angled.webp"
+  },
+  "renderedObjects": [
+    "ac7003",
+    "ac7010",
+    "ac7011",
+    "ac7012",
+    "ac7013",
+    "ac7014",
+    "ac7015",
+    "ac7016",
+    "ac7017",
+    "ac7018",
+    "ac7019",
+    "ac701a",
+    "ac701b",
+    "ac701c",
+    "ac701d",
+    "ac701e",
+    "ac701f",
+    "ac7020",
+    "ac7021",
+    "ac7022",
+    "ac7023",
+    "ac7024",
+    "ac7025",
+    "ac7026",
+    "ac7027",
+    "ac7028",
+    "ac7029",
+    "ac702a",
+    "ac702b",
+    "ac702c",
+    "ac702d",
+    "ac702e",
+    "ac702f",
+    "ac7030",
+    "ac7031",
+    "ac7002",
+    "ac7033",
+    "ac7036",
+    "ac7039",
+    "ac703c",
+    "ac703f",
+    "ac7042",
+    "ac7045",
+    "ac7048",
+    "ac7049",
+    "ac704a",
+    "ac704b",
+    "ac704e",
+    "ac704f",
+    "ac7050",
+    "ac7051",
+    "ac7052",
+    "ac7053",
+    "ac7054",
+    "ac7057",
+    "ac7058",
+    "ac7059",
+    "ac705a",
+    "ac705b",
+    "ac705c",
+    "ac705d",
+    "ac705e",
+    "ac705f",
+    "ac7060",
+    "ac7063",
+    "ac7064",
+    "ac7065",
+    "ac7066",
+    "ac7067",
+    "ac7068",
+    "ac7069",
+    "ac706a",
+    "ac706b",
+    "ac706c",
+    "ac7ef2",
+    "ac7ef3"
+  ],
+  "omittedObjects": [
+    {
+      "guid": "ac7035",
+      "name": "Archive traffic control | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7038",
+      "name": "Tidal intake station | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac703b",
+      "name": "Bonded cartridge store | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac703e",
+      "name": "Imperial relay house | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7041",
+      "name": "Shift mess | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7044",
+      "name": "Ground services | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7047",
+      "name": "Apron security post | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac704d",
+      "name": "SW-0714 | Imperial cargo shuttle | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7056",
+      "name": "Archive pass office | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7062",
+      "name": "Seal control | Cartridge examination | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "ac7ef0",
+      "name": "Data Console | Archive retrieval",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "ac7ef1",
+      "name": "Inhibitor Antenna | Security override",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "ac7001",
+      "name": "Scarif, Archive Seven | Map Controls",
+      "reason": "off-board control or object"
+    }
+  ],
+  "note": "Published terrain and saved states; interactive overlays, Unity bundle markers and particle effects are not rendered."
+}

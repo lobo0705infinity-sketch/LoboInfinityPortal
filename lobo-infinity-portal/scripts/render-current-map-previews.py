@@ -143,6 +143,9 @@ def main():
             if abs(x) > 29 or abs(z) > 29 or y < 0 or y > 35:
                 omitted.append({'guid': obj['GUID'], 'name': obj.get('Nickname', ''), 'reason': 'off-board control or object'})
                 continue
+            if obj.get('GMNotes') == 'Map rain field':
+                omitted.append({'guid': obj['GUID'], 'name': obj['Nickname'], 'reason': 'animated rain field'})
+                continue
             if obj.get('Nickname', '').startswith('Sky traffic /'):
                 omitted.append({'guid': obj['GUID'], 'name': obj['Nickname'], 'reason': 'animated sky traffic outside the playable table'})
                 continue
@@ -169,7 +172,7 @@ def main():
                     if material_key not in materials:
                         materials[material_key] = pyrender.MetallicRoughnessMaterial(
                             baseColorTexture=texture,
-                            baseColorFactor=[tint.get(k, 1) for k in ['r', 'g', 'b']] + [.35 if glass else 1],
+                            baseColorFactor=[float(tint.get(k, 1)) for k in ['r', 'g', 'b']] + [.35 if glass else 1],
                             metallicFactor=.02, roughnessFactor=.9, doubleSided=True,
                             alphaMode='BLEND' if glass else 'MASK' if transparent else 'OPAQUE')
                     material = materials[material_key]

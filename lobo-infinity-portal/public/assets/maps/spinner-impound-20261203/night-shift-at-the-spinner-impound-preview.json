@@ -1,0 +1,244 @@
+{
+  "slug": "night-shift-at-the-spinner-impound",
+  "name": "Night Shift at the Spinner Impound",
+  "bagUrl": "/assets/maps/spinner-impound-20261203/b44000.json",
+  "bagSha256": "692ba8e146a3f12e35596085c73048e03bbe91d85a44ba986d013f7c03580dc7",
+  "views": {
+    "overhead": "night-shift-at-the-spinner-impound-overhead.webp",
+    "angled": "night-shift-at-the-spinner-impound-angled.webp"
+  },
+  "renderedObjects": [
+    "b44003",
+    "b44002",
+    "b44010",
+    "b44013",
+    "b44016",
+    "b44019",
+    "b4401c",
+    "b4401f",
+    "b44022",
+    "b44025",
+    "b44028",
+    "b44029",
+    "b4402a",
+    "b4402b",
+    "b4402c",
+    "b4402d",
+    "b4402e",
+    "b4402f",
+    "b44030",
+    "b44031",
+    "b44032",
+    "b44033",
+    "b44034",
+    "b44035",
+    "b44036",
+    "b44037",
+    "b44038",
+    "b44039",
+    "b4403c",
+    "b4403d",
+    "b4403e",
+    "b4403f",
+    "b44040",
+    "b44041",
+    "b44042",
+    "b44043",
+    "b44044",
+    "b44045",
+    "b44046",
+    "b44047",
+    "b44048",
+    "b44049",
+    "b4404a",
+    "b4404b",
+    "b4404c",
+    "b4404d",
+    "b4404e",
+    "b4404f",
+    "b48d01",
+    "b48d02",
+    "b48d03",
+    "203975",
+    "18e962",
+    "ec7299"
+  ],
+  "omittedObjects": [
+    {
+      "guid": "b44012",
+      "name": "Public claims office | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44015",
+      "name": "Vehicle examination | Bay 04 | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44018",
+      "name": "Property release | Key exchange | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b4401b",
+      "name": "Night dispatch | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b4401e",
+      "name": "Fleet maintenance | Pit 03 | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44021",
+      "name": "Stormwater pump house | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44024",
+      "name": "Municipal records | Harlan House | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44027",
+      "name": "White Dragon | Night counter | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b4403b",
+      "name": "Civic Center Expressway | Eastbound and westbound | Private interior",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44050",
+      "name": "Hardlock console | Intake",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44051",
+      "name": "Hardlock console | Vehicle examination",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44052",
+      "name": "Hardlock console | Property release",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44053",
+      "name": "Hardlock | South beacon",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44054",
+      "name": "Hardlock | North beacon",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44055",
+      "name": "Public entrance | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44056",
+      "name": "Claims marquee | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44057",
+      "name": "Public queue | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44058",
+      "name": "Bay 04 shutter | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44059",
+      "name": "Evidence camera | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b4405a",
+      "name": "Intake window | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b4405b",
+      "name": "Property release | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b4405c",
+      "name": "Garage apron | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b4405d",
+      "name": "Staff gate | Working light",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b4405e",
+      "name": "Overnight inventory | Desk lamp",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b4405f",
+      "name": "Overnight inventory | Locker lamp",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44060",
+      "name": "Rainfall | light",
+      "reason": "animated rain field"
+    },
+    {
+      "guid": "b44001",
+      "name": "Spinner Impound | Map Controls",
+      "reason": "off-board control or object"
+    },
+    {
+      "guid": "b44061",
+      "name": "Rainfall | heavy",
+      "reason": "animated rain field"
+    },
+    {
+      "guid": "b44a00",
+      "name": "Civic Cosmetics screen | Illuminated sign",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44a01",
+      "name": "White Dragon counter | Illuminated sign",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44a02",
+      "name": "Night supervisor | Landing lamp",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44a03",
+      "name": "Off-world travel board | Illuminated sign",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44a04",
+      "name": "Harlan House lobby | Illuminated sign",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b44a05",
+      "name": "Release hatch | Illuminated sign",
+      "reason": "Custom_Assetbundle"
+    },
+    {
+      "guid": "b45c03",
+      "name": "Public claims | Private interior | Supervisor",
+      "reason": "off-board control or object"
+    }
+  ],
+  "note": "Published terrain and saved states; interactive overlays, Unity bundle markers and particle effects are not rendered."
+}

@@ -18,7 +18,11 @@ def validate(path):
  canonical=(ROOT/'standard-broker.lua').read_text();scripts=set();brokers=0
  # Header-only compatibility: untouched maps retain the approved literal LOBO heading.
  # Both complete renderer versions are exact; all other panel drift still fails.
- previous_header=canonical.replace("text(state.mapName or 'LOBO',12,-7,state.mapName and 258 or 180,state.mapName and 11 or 12,20)","text('LOBO',12,-7,180,12,20)")
+ legacy_brokers={
+  '7ceda3e3a8469a0c3c3215741dd8c9bdaa5a48ffe7e9f01f915acfdd295ec746',  # Classic panel, with map name.
+  '6fd949281f3a39d63bfe6f2419a077b4c56b2ce002727ae45afc02d1a82f929a',  # Classic panel, with LOBO header.
+  'fb879a31cd1d751653a39c345b4d4eeda8ab97ead7aeb90d71b86c048a09e16e',  # Original draggable panel.
+ }
  for b in maps:
   owners=[o for o in walk(b)if 'LOBO_STANDARD_VERSION=1'in o.get('LuaScript','')]
   assert len(owners)==1,(b['GUID'],'missing or duplicate standard owner')
@@ -30,9 +34,7 @@ def validate(path):
    match=re.search(r'local loboLifeBrokerData=(".*")',s)
    if match:
     embedded=json.loads(json.loads(match[1]))['LuaScript']
-    # The published collection also has the approved draggable-panel revision.
-    draggable = hashlib.sha256(embedded.encode()).hexdigest() == 'fb879a31cd1d751653a39c345b4d4eeda8ab97ead7aeb90d71b86c048a09e16e'
-    assert (embedded in (canonical,previous_header) or draggable),(b['GUID'],o['GUID'],'panel drift')
+    assert embedded==canonical or hashlib.sha256(embedded.encode()).hexdigest() in legacy_brokers,(b['GUID'],o['GUID'],'panel drift')
     brokers+=1
   owner=owners[0]['LuaScript']
   if 'local function ensureButton(side,source)' in owner:
