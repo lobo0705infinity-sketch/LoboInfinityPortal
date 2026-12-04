@@ -1,7 +1,7 @@
 {
   "workshopId": "3719263238",
-  "updatedAt": "2026-12-03",
-  "download": "/assets/maps/ember-prawn-20261203/Lobo-Infinity-Map-Bags.zip",
+  "updatedAt": "2026-12-04",
+  "download": "/assets/maps/tree-of-life-iron-corridor-20261204/Lobo-Infinity-Map-Bags.zip",
   "maps": [
     {
       "index": 36,
@@ -485,6 +485,44 @@
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/cutthroat-1-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/cutthroat-1-overhead-thumb.webp",
       "angledThumb": "/assets/maps/library-previews-20261118/cutthroat-1-angled-thumb.webp"
+    },
+    {
+      "index": 116,
+      "id": "3719263238:e71c00",
+      "guid": "e71c00",
+      "slug": "tree-of-life",
+      "name": "Tree of Life",
+      "workshopName": "ITS18 Cutthroat - Tree of Life",
+      "workshopBagName": "SET_ITS18 Cutthroat - Tree of Life",
+      "collectionTitle": "ITS Season 18",
+      "family": "Diagonal deployment",
+      "layoutKey": 2116,
+      "missionSetups": [
+        "Cutthroat"
+      ],
+      "exactDuplicateOf": null,
+      "objectCount": 61,
+      "sourceNote": "A spider tank has crashed through the museum vault into the Hall of Evolution. Fractured terrazzo and a crushed fossil case mark its landing beneath the Tree of Life mural.",
+      "overhead": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-overhead.webp",
+      "angled": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-angled.webp",
+      "download": "/assets/maps/tree-of-life-iron-corridor-20261204/e71c00.json",
+      "isCurrent": true,
+      "previewKind": "geometry",
+      "sourceOverhead": null,
+      "sourceAngled": null,
+      "missionUrl": "https://experience.corvusbelli.com/en/game-content/9a481416-d698-42a7-a787-5ee2708e23c5",
+      "labelAliases": [
+        "Tree of Life",
+        "Tree of Life R2",
+        "SET_ITS18 Cutthroat - Tree of Life R2"
+      ],
+      "previewBagSha256": "e61558ec6002a48fe256eb6e6b83572324993e4ce7e464bdc85ba63ecdee0879",
+      "previewUpdatedAt": "2026-12-04",
+      "previewManifest": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-preview.json",
+      "overheadThumb": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-angled-thumb.webp",
+      "reviewStatus": "approved",
+      "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip"
     },
     {
       "index": 19,
@@ -1061,9 +1099,9 @@
       "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp"
     }
   ],
-  "downloadRevision": "ember-r24-1-prawn-r5",
-  "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip",
-  "releaseInventory": "/assets/maps/ember-prawn-20261203/release-inventory.json",
-  "previewUpdatedAt": "2026-12-03",
-  "workshopSaveName": "Lobo Maps - Ember Highlands and The Prawn Exchange - Workshop Collection"
+  "downloadRevision": "tree-of-life-iron-corridor",
+  "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip",
+  "releaseInventory": "/assets/maps/tree-of-life-iron-corridor-20261204/release-inventory.json",
+  "previewUpdatedAt": "2026-12-04",
+  "workshopSaveName": "Lobo Maps - Tree of Life and Iron Corridor - Workshop Collection"
 }

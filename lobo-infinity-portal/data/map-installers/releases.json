@@ -7,5 +7,14 @@
       "Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip.part3"
     ],
     "sha256": "4e0d1ba34b81f9bcbd22dc9fca7c8a02a05fdbe75d073cb77f6517db6924d2e0"
+  },
+  {
+    "output": "public/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip",
+    "parts": [
+      "Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip.part1",
+      "Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip.part2",
+      "Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip.part3"
+    ],
+    "sha256": "133d603eccd2b089dee95dd8ada66b938ef0caba16725d9726279deadffb2896"
   }
 ]

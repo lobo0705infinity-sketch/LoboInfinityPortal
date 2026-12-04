@@ -188,28 +188,36 @@
     "location": "Iron Junction Freight Yard",
     "mission": "Frontline",
     "bagName": "SET_Iron Corridor · Iron Junction Freight Yard · Frontline",
-    "guid": "a1004e"
+    "guid": "a1004e",
+    "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip",
+    "download": "/assets/maps/tree-of-life-iron-corridor-20261204/a1004e.json"
   },
   {
     "region": "Iron Corridor",
     "location": "Iron Junction Freight Yard",
     "mission": "Supremacy",
     "bagName": "SET_Iron Corridor · Iron Junction Freight Yard · Supremacy",
-    "guid": "a10145"
+    "guid": "a10145",
+    "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip",
+    "download": "/assets/maps/tree-of-life-iron-corridor-20261204/a10145.json"
   },
   {
     "region": "Iron Corridor",
     "location": "Transit & Maintenance Hub",
     "mission": "Frontline",
     "bagName": "SET_Iron Corridor · Transit & Maintenance Hub · Frontline",
-    "guid": "a10268"
+    "guid": "a10268",
+    "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip",
+    "download": "/assets/maps/tree-of-life-iron-corridor-20261204/a10268.json"
   },
   {
     "region": "Iron Corridor",
     "location": "Transit & Maintenance Hub",
     "mission": "Supremacy",
     "bagName": "SET_Iron Corridor · Transit & Maintenance Hub · Supremacy",
-    "guid": "a102d6"
+    "guid": "a102d6",
+    "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip",
+    "download": "/assets/maps/tree-of-life-iron-corridor-20261204/a102d6.json"
   },
   {
     "region": "Korin Range",
