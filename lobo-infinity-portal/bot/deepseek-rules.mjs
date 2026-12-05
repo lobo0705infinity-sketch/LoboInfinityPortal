@@ -65,6 +65,12 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   if (/\bcover\b/i.test(question) && /height|elevat|higher|high ground|roof|platform|prone/i.test(question)) {
     corpus.chunks.filter(chunk => chunk.section === 'COVER — CONTACT AND OBSCURATION').forEach(add)
   }
+  // Keep the restored state effects and program requirements ahead of noisy page matches.
+  if (/\bstunned\b/i.test(question)) {
+    const sections = ['STUNNED STATE — EFFECTS']
+    if (/\bcyber ?mask\b/i.test(question)) sections.push('CYBERMASK')
+    corpus.chunks.filter(chunk => sections.includes(chunk.section)).forEach(add)
+  }
   // Select evidence for every confidently resolved concept and dependency.
   selectTerminologyEvidence(corpus, terminology).forEach(add)
   // Select the restored permission for informal break/disband/link wording.

@@ -149,6 +149,7 @@ console.log('Rules interaction regressions passed: ' + cases.length + ' correcti
 const { loadProductionRulesCorpus } = await import('../bot/infinity-rules-service.mjs')
 const { buildRulesEvidencePrompt } = await import('../bot/deepseek-rules.mjs')
 const productionCorpus = await loadProductionRulesCorpus({ force: true })
+
 const mineEvidence = buildRulesEvidencePrompt(productionCorpus, 'Can a named trooper fire a Mine Dispenser near a camo marker with another enemy nearby?')
 assert.match(mineEvidence.text, /cannot be placed with an enemy Camouflage Marker.*unless a valid, non-camouflaged enemy/)
 assert.match(mineEvidence.text, /Do not transfer the Intuitive Attack option/)
@@ -193,6 +194,27 @@ for (const question of ['when can you voluntarily break a fireteam', 'How do I d
 
 const repeatedQuestion = 'Do models in camo state reload during the states phase if a unit with baggage is within zone of control'
 const { retrieveRulesReference, createRulesInteractionHandler } = await import('../bot/rules-command.mjs')
+for (const question of ['can a stunned model cybermask', 'Can a Hacker in Stunned State declare Cybermask?']) {
+  const result = await retrieveRulesReference({ question, deepSeek: async () => { throw new Error('Stunned/Cybermask must bypass AI') } })
+  assert.equal(result.benchmark?.id, 'stunned-cybermask', question)
+  assert.equal(result.deepSeek.conclusion, 'YES', question)
+  assert.match(result.deepSeek.answer, /outside the Line of Fire of all enemy Troopers and Markers/)
+  assert.match(result.deepSeek.answer, /-3 roll modifier does not apply/)
+  assert.deepEqual(result.deepSeek.sources.map(source => source.url), [
+    'https://infinitythewiki.com/Stunned',
+    'https://infinitythewiki.com/Cybermask',
+  ])
+}
+const cybermaskInLoF = 'Can a Stunned Hacker use Cybermask while in enemy Line of Fire?'
+const cybermaskFallback = await retrieveRulesReference({
+  question: cybermaskInLoF,
+  deepSeek: async ({ corpus, question }) => buildRulesEvidencePrompt(corpus, question),
+})
+for (const section of ['STUNNED STATE — EFFECTS', 'CYBERMASK']) {
+  assert.ok(productionCorpus.chunks.some((chunk, index) => chunk.section === section
+    && cybermaskFallback.evidenceIds.has('C' + String(index + 1).padStart(4, '0'))), 'missing evidence: ' + section)
+}
+
 const quickResult = await retrieveRulesReference({ question: cases[0][0], deepSeek: async () => { throw new Error('Fixed answer must not call AI') } })
 function fakeInteraction() {
   return { commandName: 'rules', deferred: false, replied: false, calls: [],

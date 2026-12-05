@@ -3,6 +3,52 @@
   "title": "Approved Rules Benchmark Updates — 2026-09-15",
   "cases": [
     {
+      "id": "stunned-cybermask",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "Can a stunned model Cybermask?",
+      "reviewStatus": "APPROVED",
+      "exactOnly": true,
+      "approvedAnswer": "Yes. A Stunned Hacker with Cybermask can declare it as a Long Skill in their Active Turn, provided they are outside the Line of Fire of all enemy Troopers and Markers. Stunned prohibits Attacks. Cybermask has the NFB and No Roll labels, so it is legal while Stunned and the -3 roll modifier does not apply. The Hacker enters Impersonation-2.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "YES",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 170,
+          "section": "STUNNED STATE — EFFECTS",
+          "url": "https://infinitythewiki.com/Stunned"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 59,
+          "section": "CYBERMASK",
+          "url": "https://infinitythewiki.com/Cybermask"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "stunned-cybermask-q1",
+          "question": "Can a Stunned Hacker use Cybermask?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "stunned-cybermask-q2",
+          "question": "Can a Hacker in Stunned State declare Cybermask?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "stunned-cybermask-q3",
+          "question": "Can a Stunned Trooper use Cybermask?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "stunned-cybermask-q4",
+          "question": "Can I Cybermask while Stunned?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
+    },
+    {
       "id": "new-topic-2-501",
       "category": "NEW_MULTI_RULE_INTERACTIONS",
       "canonicalQuestion": "Does delaying an ARO cancel Hidden Deployment or Camouflaged State?",
