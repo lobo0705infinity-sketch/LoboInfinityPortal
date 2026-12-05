@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
 import { createRegistrationStore } from './aurora-registration-store.mjs'
@@ -37,6 +39,42 @@ export async function provisionCampaignRoles(guild) {
     result.set(faction.id, role)
   }
   return result
+}
+
+// One approved correction for the December 4 roster. Keep the player name and
+// Discord account ID out of the public repository and deployment logs.
+async function applyDecember4Transfer({ store, guild, roles, assign, checkpoint }) {
+  const nameDigest = 'e98728399a030ebf4b0ce0f68bdff9570f8cd22899b6216e55e368414ac5e20e'
+  const matchesName = value => typeof value === 'string' &&
+    createHash('sha256').update(value.normalize('NFKC').trim().toLowerCase()).digest('hex') === nameDigest
+  const players = await store.players()
+  let matches = players.filter(player => matchesName(player.name))
+  if (!matches.length) {
+    for (const candidate of players.filter(player => ['ariadna', 'jsa'].includes(player.faction))) {
+      const member = await guild.members.fetch({ user: candidate.userId, force: true })
+      if ([member.nickname, member.user.globalName, member.user.username].some(matchesName)) matches.push(candidate)
+    }
+  }
+  if (matches.length !== 1) throw Error('Expected one matching registration, found ' + matches.length)
+  const [player] = matches
+  if (!['ariadna', 'jsa'].includes(player.faction)) throw Error('Registered under an unexpected faction')
+  const oldRole = roles.get('ariadna').id
+  const newRole = roles.get('jsa').id
+  const member = await guild.members.fetch({ user: player.userId, force: true })
+  if (player.faction === 'ariadna') {
+    // Claim the correction once. A later commissioner transfer takes precedence,
+    // including if this release is ever restarted or rolled back to.
+    await writeFile(checkpoint, 'claimed\n', { flag: 'wx', mode: 0o600 })
+    await store.changeFaction(player.userId, 'jsa')
+  }
+  if (player.roleStatus !== 'assigned' || !member.roles.cache.has(newRole) || member.roles.cache.has(oldRole) || player.faction === 'ariadna') {
+    await assign(await store.player(player.userId))
+  }
+  const saved = await store.player(player.userId)
+  const verified = await guild.members.fetch({ user: player.userId, force: true })
+  if (saved.faction !== 'jsa' || saved.roleStatus !== 'assigned' || !verified.roles.cache.has(newRole) || verified.roles.cache.has(oldRole)) {
+    throw Error('Roster or live Discord role verification incomplete')
+  }
 }
 
 export function createAuroraRegistrationService({ store = createRegistrationStore(process.env.AURORA_REGISTRATION_PATH || '/data/aurora-vii-registrations.json'), logger = console } = {}) {
@@ -185,6 +223,15 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
       if (existing) await existing.edit(AURORA_COMMAND_DEFINITION)
       else await guild.commands.create(AURORA_COMMAND_DEFINITION)
       await recover()
+      if (available && process.env.RAILWAY_ENVIRONMENT_ID === '6d1b97c9-7a62-4000-ba40-2bffe73656e8' &&
+          Date.now() < Date.parse('2026-12-06T00:00:00Z')) {
+        try {
+          await serialize(() => applyDecember4Transfer({ store, guild, roles, assign, checkpoint: '/data/aurora-transfer-20261204.once' }))
+          logger.info?.('Aurora December 4 transfer verified: JSA roster assigned, JSA Discord role present, Ariadna Discord role absent.')
+        } catch (error) {
+          logger.error?.('Aurora December 4 transfer check: ' + error.message)
+        }
+      }
       portal = createPortalRegistration({ clientId: client.application?.id || client.user?.id, register: registerPortal, joinServer: async (userId, accessToken) => {
         try { await guild.members.fetch(userId); return } catch { /* Discord OAuth consent permits joining. */ }
         await guild.members.add(userId, { accessToken })
