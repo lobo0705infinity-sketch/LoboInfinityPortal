@@ -44,7 +44,7 @@ export async function provisionCampaignRoles(guild) {
 // One approved correction for the December 4 roster. Keep the player name and
 // Discord account ID out of the public repository and deployment logs.
 async function applyDecember4Transfer({ store, guild, roles, assign, checkpoint }) {
-  const nameDigest = 'e98728399a030ebf4b0ce0f68bdff9570f8cd22899b6216e55e368414ac5e20e'
+  const nameDigest = 'd510646eec6121d7b942254bde2704ecdedbda37c3e957fa122bddad20bf2049'
   const matchesName = value => typeof value === 'string' &&
     createHash('sha256').update(value.normalize('NFKC').trim().toLowerCase()).digest('hex') === nameDigest
   const players = await store.players()
