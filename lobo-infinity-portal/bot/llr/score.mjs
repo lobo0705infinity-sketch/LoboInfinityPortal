@@ -45,16 +45,16 @@ export async function evaluate(code,details=false,{season17=false}={}){
  const options=states(army).sort((a,b)=>b.start.total-a.start.total)
  const best=options[0],{ms,start:r}=best
  if(!r.scores.every(Number.isFinite))fail('incomplete')
- const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:'LLR 7.2',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
+ const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.3',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
  if(details?.mission){
   const selected=plans.filter(p=>p[1].split(' · ')[0].toLowerCase()===details.mission.toLowerCase())
   if(!selected.length)return {issue:'mission'}
   const scenarios=options.map(o=>({ms:o.ms,x:scenario(army,o).run([])}))
   const values=selected.map(p=>Math.max(...scenarios.map(({ms,x})=>score(p,features(ms,x,p[0])))))
-  const teams=army.teams.map(t=>({name:t.name,type:t.type,level:t.level,combatGroup:models.find(m=>m.id===t.ids[0]).group,members:t.members.map(m=>m.name)}))
+  const teams=army.teams.map(t=>({name:t.name,type:t.type,level:t.level,effect:t.effect,combatGroup:models.find(m=>m.id===t.ids[0]).group,keys:t.ids.map(id=>models.find(m=>m.id===id).key),members:t.members.map(m=>m.name)}))
   return {rating:Math.round(values.reduce((a,b)=>a+b,0)*100/values.length)/100,branches:values.length,capability:r.total,teams}
  }
- if(!details)return compact
+ if(!details||details.frozen)return compact
  const {run,pool}=scenario(army,best)
  const risk=pool.map(m=>[m.unitName,run([m.id]).delta]).sort((a,b)=>b[1]-a[1]).slice(0,4)
  const fit=missionFit(plans,options.map(o=>({ms:o.ms,x:scenario(army,o).run([])})),features,score)

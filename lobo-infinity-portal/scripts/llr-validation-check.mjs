@@ -9,7 +9,8 @@ import {briefSummary} from '../bot/response-details.mjs'
 const code='Zw9taWxpdGFyeS1vcmRlcnMJIDIgc2VyYXBogSwBAQEACgAoAQMAAACF0QEDAAAAHgECAAAAIgEBAAAAIgEBAAAAg6cBAgAAAIY0AQEAAAATAQEAAAAmAQEAAAAmAQIAAA=='
 const start=Date.now()
 const [rating,invalid]=await calculate([code,'QUJDRA=='],true)
-assert.equal(rating.capability,67.36)
+assert.equal(rating.capability,66.71)
+assert.equal((await calculate([code],{frozen:true}))[0].capability,67.36)
 assert.equal(invalid.issue,'decode')
 assert.ok(rating.views.missions.payload.embeds.some(e=>e.description.includes('The Dig')))
 assert.ok(Object.values(rating.views).every(v=>v.payload.content.length<=2000))
@@ -106,7 +107,7 @@ const d=await mkdtemp(join(tmpdir(),'llr-response-'))
 try{
  const response=await createInfListResponse({armyCode:code,render:async()=>({legality:{},officialArmyUrl:'https://example.org',readableImageBuffer:Buffer.from('sample'),classifiedCoverage:{cards:[],possible:0,total:0}})})
  const reply=await prepareInteractiveResponse(response,{requesterId:"test"}, {dir:d})
- assert.match(reply.embeds[0].description,/Capability\*\* 67.4/)
+ assert.match(reply.embeds[0].description,/Capability\*\* 66.7/)
  assert.ok(reply.content.length<=2000)
  assert.ok(reply.files.every(f=>!f.name.endsWith('.json')))
  assert.ok(reply.components.length<=4&&reply.components.every(row=>row.components.length<=5))
@@ -162,3 +163,28 @@ assert.equal(monitor(snapshot,90000002).stale,false)
 assert.ok(monitor({...snapshot,snapshotId:'other'},90000003).stale)
 assert.equal(requests,1)
 console.log('PASS Bakunin Team-Ops, White Noise and unchanged publication confirmation')
+
+// A limited-use long-range option must not stand in for a dedicated gunner.
+import {prepare, fixedScore} from '../bot/llr/engine.mjs'
+import {assessTeam,reach} from '../bot/llr/effectiveness.mjs'
+const example=prepare(['Rifle','Rifle','Panzerfaust','Heavy Machine Gun'].map((name,i)=>({
+ id:i+1,key:String(i),group:1,unitName:'Fixture '+i,skills:i===1?['Chain of Command']:[],
+ equipment:[],weapons:[{name}],orders:i===0?['LIEUTENANT','REGULAR']:['REGULAR'],hackingPrograms:[],
+ w:1,arm:1,gun:[40,60],aro:[30,55],wip:12,points:15,cc:12
+})))
+const testTeam={ids:[1,2,3],level:2,type:'CORE',converted:[]}
+const weak=assessTeam(testTeam,example)
+assert.ok(weak.sharedBackup && weak.notes.some(x=>x.includes('No sustained')))
+assert.ok(reach(example[2])[3]<reach(example[3])[3])
+const safe=assessTeam({...testTeam,ids:[1,3,4]},example)
+assert.ok(!safe.sharedBackup && safe.parts[3]>weak.parts[3])
+assert.equal(weak.weights.reduce((a,b)=>a+b),100)
+const adjusted=fixedScore(example,{},[testTeam])
+assert.ok(Math.abs(adjusted.guns.find(x=>x.id===1).q-(40+20*weak.score/100)/100)<1e-8)
+assert.equal(adjusted.guns.find(x=>x.id===4).q,.4)
+assert.equal(adjusted.components[7][0],.5)
+assert.equal(fixedScore(example,{},[]).components[7][0],1)
+const [built]=await calculate([code],{mission:'Hardlock'})
+assert.equal(built.capability,rating.capability)
+assert.ok(built.teams.length && built.teams.every(t=>t.effect.score>0 && t.effect.score<=100))
+console.log('PASS Fireteam range, command, partial linked gains and builder parity')

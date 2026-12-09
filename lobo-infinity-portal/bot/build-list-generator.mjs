@@ -202,6 +202,7 @@ export function availableProfiles({ payload, metadata, sectorialId, rosterSlugs,
       repeater: /repeater|pitcher|fastpanda/i.test(toolkit),
       flashPulse: weapons.some(weapon => /\bflash pulse\b/i.test(weapon)),
       aro: /sniper|feuerbach|missile launcher|rocket launcher|flash pulse|panzerfaust|thunderbolt/i.test(toolkit),
+      longRange: /sniper|feuerbach|missile launcher|heavy rocket launcher|heavy machine gun|\bhmg\b|autocannon/i.test(weapons.join(" ")),
       closeThreat,
       defensive: /camouflage|minelayer|decoy/i.test(roleText),
       gunfighter: Number(normalShooting?.rating || 0),
@@ -327,6 +328,23 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     }
     if (seed) for (const item of seed.members) {
       if (canAdd(selected, item, 1, buildConstraints)) selected.push({ ...item, combatGroup: 1 })
+    }
+    // Keep the original seeds in the search. Explore longer-range loadouts
+    // on alternate attempts before filling the remaining points with support.
+    if (allCandidates && seed && attempt % 2 && !selected.some(x=>x.longRange && x.linkable)) {
+      const swaps=[]
+      for (const [index,member] of selected.entries()) {
+        if (requiredUnits.has(member.unitId) || member.lieutenant || !member.fireteamEligible) continue
+        const others=selected.filter((_,i)=>i!==index)
+        for (const alt of profiles) {
+          if (alt.unitId!==member.unitId || !alt.longRange || !alt.fireteamEligible || alt.lieutenant || alt.slots!==member.slots) continue
+          if (canAdd(others,alt,member.combatGroup,buildConstraints)) swaps.push({index,alt})
+        }
+      }
+      if (swaps.length) {
+        const {index,alt}=swaps[Math.floor(attempt/2)%swaps.length]
+        selected[index]={...alt,combatGroup:selected[index].combatGroup}
+      }
     }
     selectLieutenantPackage(profiles, selected, buildConstraints, baseAttempt)
     if (!selected.some(item => item.lieutenant) || plan.tacticalLink

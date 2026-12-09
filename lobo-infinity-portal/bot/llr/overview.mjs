@@ -1,3 +1,4 @@
+import {assessTeam,explain} from './effectiveness.mjs'
 import {explainMatches,missionText,pages} from './presentation.mjs'
 import {classify} from './archetypes.mjs'
 import {enumerate} from './teams.mjs'
@@ -77,8 +78,14 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
  }
  const active=leaders('gun','Active turn'),reactive=leaders('aro','Reactive turn · ARO')
  const byId=id=>ms.find(m=>m.id===id)?.unitName||'Unknown'
- const team=t=>t.type+' L'+t.level+' · '+quantities(t.ids.map(byId))
+ const member=id=>{
+  const m=ms.find(m=>m.id===id)
+  return byId(id)+(m?.lt?' (Lt)':m?.roles.includes('Chain of Command')?' (CoC)':m?.has(/\bNCO\b/)?' (NCO)':m?.roles.includes('Doctor')?' (Doctor)':'')
+ }
+ const team=t=>t.type+' L'+t.level+' · '+quantities(t.ids.map(member))
  const combos=[...new Set(legal.map(team))]
+ const concentrated=legal.find(t=>!r.teams.some(x=>x.type===t.type&&x.ids.join()===t.ids.join())&&t.ids.some(id=>ms.find(m=>m.id===id)?.lt)&&t.ids.some(id=>ms.find(m=>m.id===id)?.roles.includes('Chain of Command')))
+ const caution=concentrated?'\n\n**Alternative with shared command risk**\n'+team(concentrated)+'\n'+explain({...concentrated,effect:assessTeam(concentrated,ms)}):''
  const archetypes=classify(ms,r).labels
  const orders=[...new Set(core.map(m=>m.group))].map(g=>{
   const group=core.filter(m=>m.group===g),converted=r.teams.flatMap(t=>t.converted||[])
@@ -116,11 +123,11 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
   '**Specialists** '+specialists.length+' · '+quantities(specialists.flatMap(m=>m.roles))+(bots.length?' · '+bots.length+' optional ancillary':''),
   '**Vision Control** '+(vision.join(' · ')||'None'),
   '**Superior Deployment** '+names(core.filter(m=>m.has(deploy))),
-  '**Fireteams · modeled opening**\n'+(r.teams.map(team).join('\n')||'No team selected')]
+  '**Fireteams · modeled opening**\n'+(r.teams.map(t=>team(t)+' · '+t.effect.role+' '+t.effect.score+'/100').join('\n')||'No team selected')]
  const views={
   matchups:['Matchups','**Matchup readiness** · Four equal checks per opponent. Favorable ≥75 · Balanced 55–74 · Challenging <55. Scores estimate available tools, not win odds.',pages(matchText.all,0x347bc1)],
   missions:['Missions','**Mission fit** · Scores out of 100. Each component shows its score and weight. Best ancillary choice per mission. Terrain and opposition can change the result.',pages(missions.all,0x8555bb)],
-  teams:['Fireteams','**Modeled opening**\n'+(r.teams.map(t=>team(t)+' · '+t.bonuses.join(', ')).join('\n')||'No team selected')+'\n\n**Available combinations · '+combos.length+'**\n'+(combos.join('\n')||'None')+'\n\nAlternatives may compete for members. Linked benchmarks require L2 or higher. Deploying an ancillary removes its controller from the team.'],
+  teams:['Fireteams','**Modeled opening**\n'+(r.teams.map(t=>team(t)+' · '+t.bonuses.join(', ')+'\n'+explain(t)).join('\n\n')||'No team selected')+caution+'\n\n**Available combinations · '+combos.length+'**\n'+(combos.join('\n')||'None')+'\n\nRange estimates use benchmark bands. Parentheses show role weights. Only positive linked gains are scaled. Alternatives may compete for members. Linked benchmarks require L2 or higher. Deploying an ancillary removes its controller from the team.'],
   risks:['Vulnerabilities',['**Lieutenant** '+lt?.unitName+' · '+security,'Veteran · '+names(core.filter(m=>m.has(/\bVeteran\b/i))),'Hackable profiles · '+names(exposure),'Points concentration · '+names(cost)+' account for '+share+'%','Recovery · '+names(ms.filter(m=>m.has(/Doctor|Engineer|MediKit|GizmoKit|Tech Recovery|Technoorganic/i))),'Marker options · '+names(ms.filter(m=>m.has(/Camouflage|Hidden Deployment|Impersonation|Holoprojector/i))),'**Defensive tools**',...def,'**Capability lost on removal**',...risk.map(([n,v])=>n+' · '+v.toFixed(1))].join('\n')],
   orders:['Orders',orders.join('\n')+'\nEffective orders · '+r.effective+'\nAncillary specialists · '+names(bots)+'\n'+(plan?.moves.length?'Proposed group 1 · '+quantities(plan.group1.map(byId))+'\nRemaining models in group 2.':'Retain submitted groups.')+'\n\n'+core.map(m=>'G'+m.group+' · '+m.unitName+' · '+m.orders.join(', ')+(m.has(/Tactical Awareness/)&&!m.orders.includes('TACTICAL')?' · Tactical Awareness':'')).join('\n')]
  }

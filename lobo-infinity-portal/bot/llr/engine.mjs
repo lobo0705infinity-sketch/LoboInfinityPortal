@@ -1,3 +1,6 @@
+import {workerData} from 'node:worker_threads'
+import {assessTeam} from './effectiveness.mjs'
+const legacy=workerData?.details?.frozen===true
 import {recovery} from './recovery.mjs'
 import {classify} from './archetypes.mjs'
 import {assessInfListClassifieds as cards} from './cards.mjs'
@@ -49,15 +52,22 @@ function rate(ms,chart,b,reserve,free=false,locked=null,continuing=[]){
  const all=locked??enumerate(ms,chart,free)
  for(const t of continuing)if(!all.some(x=>x.name===t.name&&x.type===t.type&&x.level===t.level&&x.ids.join()===t.ids.join()))all.push(t)
  let best,tries=0; const fixed=recovery(ms)
- const evaluate=teams=>{
+ const assessed=new Map()
+ const evaluate=selection=>{
+ const teams=legacy?selection:selection.map(t=>{
+  if(!assessed.has(t))assessed.set(t,{...t,effect:assessTeam(t,ms)})
+  return assessed.get(t)
+ })
  tries++
  const plan=free?regroup(ms,teams):null
  if(free&&!plan)return
  const g=m=>plan?plan.group1.includes(m.id)?1:2:m.group
  const support=plan?recovery(ms,g):fixed
- const linked=new Map(teams.flatMap(t=>t.ids.map(id=>[id,t.level])))
+ const linked=new Map(teams.flatMap(t=>t.ids.map(id=>[id,t])))
  function ranked(k){return ms.filter(m=>!m.ancillary).map(m=>{
- const l=linked.get(m.id)||0,v=l>=2&&m[k][1]!=null?m[k][1]:m[k][0]??0
+ const t=linked.get(m.id),solo=m[k][0]??0
+ const gain=t?.level>=2&&m[k][1]!=null?m[k][1]-solo:0
+ const v=solo+gain*(gain>0&&t?.effect?t.effect.score/100:1)
  return {id:m.id,q:cap(v/100),d:m.dur}
  }).sort((a,b)=>b.q-a.q||b.d-a.d||a.id-b.id)}
  const guns=ranked('gun'),aro=ranked('aro')
@@ -67,15 +77,17 @@ function rate(ms,chart,b,reserve,free=false,locked=null,continuing=[]){
  const blockers=ms.filter(m=>m.has(/Mine\b|Mines\b|CrazyKoala|MadTrap|Drop Bear|Decoy|Camouflage/i))
  const reactive=[combat(aro,[5,3,1.5]),depth(blockers.length,[1.25,.75,.35,.15]),durability(aro,1.5),support.total/2]
  const converted=new Set(teams.flatMap(t=>t.converted))
- const effective=b.effective-.5*ms.filter(m=>m.ancillary).length+.35*converted.size+.35*ms.filter(m=>!m.peripheral&&m.orders.includes('IMPETUOUS')&&!linked.has(m.id)).length
+ const effective=b.effective-.5*ms.filter(m=>m.ancillary).length+.35*(legacy?converted.size:sum(teams.map(t=>t.converted.length*t.effect.score/100)))+.35*ms.filter(m=>!m.peripheral&&m.orders.includes('IMPETUOUS')&&!linked.has(m.id)).length
  const counts=[1,2,3].filter(i=>i<=2||ms.some(m=>g(m)===i)).map(i=>ms.filter(m=>g(m)===i&&(m.reg||converted.has(m.id))).length-sharedOrders(ms.filter(m=>g(m)===i)))
  const deployment=new Map(ms.map(m=>[m.id,m.dep]))
- for(const t of teams)if(ms.some(m=>t.ids.includes(m.id)&&m.has(/Strategic Deployment/)))for(const id of t.ids)deployment.set(id,Math.max(.25,deployment.get(id)))
+ for(const t of teams)if(ms.some(m=>t.ids.includes(m.id)&&m.has(/Strategic Deployment/)))for(const id of t.ids)deployment.set(id,Math.max(.25*(legacy?1:t.effect.score/100),deployment.get(id)))
  const dep=weighted(top([...deployment.values()],ms.length),ms.map((_,i)=>i<3?1:i<6?.75:.5))
  const orders=[cap(effective*2/3,12),balance(...counts.slice().sort((a,b)=>b-a)),cap(dep,5)]
- const components=[active,reactive,orders,b.mission,b.close,b.vision,b.hack,[...b.command,reserve]]
+ const command=[...b.command,reserve]
+ if(teams.some(t=>t.effect?.sharedBackup))command[0]*=.5
+ const components=[active,reactive,orders,b.mission,b.close,b.vision,b.hack,command]
  const scores=components.map(a=>round(sum(a))),total=round(sum(scores))
- const tie=teams.reduce((s,t)=>s+t.level*t.ids.length,0)
+ const tie=teams.reduce((s,t)=>s+t.level*t.ids.length*(legacy?1:(t.effect.score-45)/100),0)
  if(!best||total>best.total||total===best.total&&((plan?.moves.length||0)<best.moves.length||(plan?.moves.length||0)===best.moves.length&&tie>best.tie))
  best={total,recovery:support,scores,components:components.map(a=>a.map(round)),teams,tie,moves:plan?.moves||[],counts,effective:round(effective),guns,aro,coverage:b.coverage,methods:b.methods}
  }

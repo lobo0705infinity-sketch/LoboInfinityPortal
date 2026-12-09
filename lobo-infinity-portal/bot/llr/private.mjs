@@ -6,7 +6,7 @@ const raw=readFileSync(new URL('./frozen.json',import.meta.url))
 const model=JSON.parse(raw),hash=createHash('sha256').update(raw).digest('hex')
 const key=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()
 const expected=gap=>1/(1+10**(-gap/400))
-export async function predict(players,context,at,score=calculate){
+export async function predict(players,context,at,score=codes=>calculate(codes,{frozen:true})){
  if(!context||!Number.isFinite(context.time)||at-context.time>180000||context.time>at)return {issue:'rating snapshot unavailable'}
  const cutoff=Date.parse(context.cutoff)
  if(!Number.isFinite(cutoff)||cutoff>context.time||at-cutoff>86400000)return {issue:'stale or missing Portal cutoff'}

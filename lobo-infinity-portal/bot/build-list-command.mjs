@@ -14,7 +14,7 @@ import { loadCloseCombatCatalog } from './close-combat-catalog-store.mjs'
 import { loadMobilityCatalog } from './mobility-catalog-store.mjs'
 import { calculate } from './llr/run.mjs'
 import { plans } from './llr/missions.mjs'
-import { rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
+import { assessLieutenantPackage, roleCoverage, rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
   resolveRequiredProfile } from './build-list-generator.mjs'
 import { loadTeamTypeEvidence } from './build-list-team-evidence.mjs'
 
@@ -194,11 +194,20 @@ export async function buildListResponses({ faction, mission, mustInclude = '', p
   }
   if (!lists.length) lists=[{...candidates[0],varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
   return lists.map((list, index) => {
+    if (Number.isFinite(list.rating)) {
+      // Keep the role counts and Lieutenant advice aligned with the chosen links.
+      const fireteams=list.fireteams.map(t=>({...t,members:t.keys.map((key,i)=>
+        list.profiles.find(p=>p.combatGroup===t.combatGroup && [p.unitId,p.groupId,p.optionId].join('.')===key)?.label ?? t.members[i])}))
+      list={...list,fireteams,quality:roleCoverage(list.profiles,fireteams,mission,list.missionPlan),
+        lieutenantPlan:assessLieutenantPackage(list.profiles,fireteams,list.missionPlan)}
+    }
     const tts = ttsDiscordAttachment({ armyCode: list.code, payload: source.payload, metadata: source.metadata })
-    const response = { allowedMentions: { parse: [] }, content: formatBuiltList(list, index + 1), files: tts.files, embeds: [{ description: tts.text.slice(0,3500) }, { description: unmetTargetExplanation(list, { points, mustInclude }).slice(0,2000) }] }
+    const assessment=list.fireteams.filter(t=>t.effect).map(t=>t.effect.role+' · '+t.effect.score+'/100 · '+t.effect.notes.join(' ')).join('\n')
+    const notes=[assessment,unmetTargetExplanation(list,{points,mustInclude})].filter(Boolean).join('\n\n').slice(0,2000)
+    const response = { allowedMentions: { parse: [] }, content: formatBuiltList(list, index + 1), files: tts.files, embeds: [{ description: tts.text.slice(0,3500) }, { description: notes }] }
     const classifieds = assessGeneratedListClassifieds({ code: list.code, payload: source.payload, metadata: source.metadata })
     return withResponseDetails(response, { initial: { content: response.content, files: tts.files.filter(file => file.name.endsWith('-tts-2d.json')), ...(index === 0 && list.varietyNotes?.length ? { embeds: [{ description: list.varietyNotes.join(' ') }] } : {}) }, views: {
-      notes: { label: 'Build Notes', payload: { embeds: [{ description: unmetTargetExplanation(list, { points, mustInclude }).slice(0,2000) }] } },
+      notes: { label: 'Build Notes', payload: { embeds: [{ description: notes }] } },
       classifieds: { label: 'Classifieds', payload: { embeds: formatInfListClassifiedEmbeds(classifieds) } },
       tts: { label: 'TTS Notes', payload: { embeds: [{ description: tts.text.slice(0,4000) }], files: tts.files.filter(file => file.name === 'tts-validation.txt') } },
     }, actions: listActions(list.code) })
@@ -207,7 +216,7 @@ export async function buildListResponses({ faction, mission, mustInclude = '', p
 
 export function formatBuiltList(list, index = 1) {
   const fireteams = list.fireteams.length
-    ? list.fireteams.map(team => `• **${team.type} · Level ${team.level}** (${team.name}, Group ${team.combatGroup}): ${team.members.map(name => name.split(' · ')[0]).join(' + ')}${team.level >= 2 ? ' · BS Attack (+1 SD)' : ''}`).join('\n')
+    ? list.fireteams.map(team => `• **${team.type} · Level ${team.level}**${team.effect?' · '+team.effect.role+' '+team.effect.score+'/100':''} (${team.name}, Group ${team.combatGroup}): ${team.members.map(name => name.split(' · ')[0]).join(' + ')}${team.level >= 2 ? ' · BS Attack (+1 SD)' : ''}`).join('\n')
     : '• No Fireteam selected for this roster.'
   const quality = list.quality ? [
     `**Combat coverage (global S target; A fallback)** Guns ${list.quality.sGunfighters}/3 S (${list.quality.gunfighters}/3 A+) · ARO ${list.quality.sAro}/3 S (${list.quality.aro}/3 A+) · CC ${list.quality.sCc}/3 S (${list.quality.cc}/3 A+) · Specialists ${list.quality.specialists}${list.quality.specialistTarget ? `/${list.quality.specialistTarget}` : ' (optional)'}`,
@@ -237,7 +246,7 @@ export function formatBuiltList(list, index = 1) {
     const message = `${body}\n${support}\n${ending}`
     if (message.length <= 1990) return message
   }
-  if (rating) return [header,rating,missionNote.slice(0,300),ending].join('\n')
+  if (rating) return [header,rating,'**Proposed fireteams**',fireteams.slice(0,700),missionNote.slice(0,300),ending].join('\n')
   throw new ListBuilderError('The generated list is too long for Discord; try fewer required profiles.')
 }
 
