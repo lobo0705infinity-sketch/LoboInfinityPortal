@@ -1,0 +1,15 @@
+{
+  "version": "7.2-D",
+  "through": "2026-12-02",
+  "games": 136,
+  "elo_per_point": {
+    "Active": 12.088250625856997,
+    "Reactive": 27.398018143607107,
+    "Orders and deployment": 0.0,
+    "Specialists": 0.0,
+    "Assault": 0.06657245328604756,
+    "Vision": 0.0,
+    "Electronic warfare": 11.396488600385629,
+    "Command": 0.0
+  }
+}

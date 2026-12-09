@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createBotInventoryHandler, inventoryAtStartup } from './bot-inventory.mjs'
+import { predict } from './llr/private.mjs'
 import { createPlayerRatings } from './player-ratings.mjs'
 import { createKillInteractionHandler } from './kill-command.mjs'
 import { createAuroraRegistrationService } from './aurora-registration-command.mjs'
@@ -122,11 +123,14 @@ export function createLobosLittleHelper() {
   client.auroraRegistration = auroraRegistration
   client.top40Notifications = createTop40Notifications({ registeredPlayers: () => auroraRegistration.registeredPlayers() })
   client.playerRatings = createPlayerRatings({
+    validationReport: () => client.listExchange.validationReport(),
     linkedPlayers: async () => [...await client.top40Notifications.linkedPlayers(AURORA_DISCORD_GUILD_ID), ...await auroraRegistration.registeredPlayers()],
     campaignGames: () => auroraRegistration.ratingGames(),
   })
   client.on(Events.InteractionCreate, client.playerRatings.handler)
   client.listExchange = createListExchangeService({
+    predict: (players, at) => predict(players, client.playerRatings.validationContext(), at),
+    validationContext: () => client.playerRatings.validationContext(),
     reports: createListExchangeReportSource({ campaignReports: codes => auroraRegistration.listExchangeReports(codes) }),
     linkedPlayers: async guildId => guildId === AURORA_DISCORD_GUILD_ID ? [
       ...await client.top40Notifications.linkedPlayers(guildId),

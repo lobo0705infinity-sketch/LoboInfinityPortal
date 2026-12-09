@@ -1,0 +1,15 @@
+# LLH capability and private validation
+
+The list-analysis response shows LLR 7.2, global gunfighter positions, objective coverage and missing cards, vision tools, and deployment. Detail buttons describe selected teams, order groups, loss sensitivity and mission fit. Global rank counts benchmark states with a higher rating plus one, so ties share a position. Archived inputs can differ from current Army. The current legality banner remains authoritative for that render. TTS exports in other commands are unchanged.
+
+## Private study
+
+Use the existing two-player LLH game exchange before playing. Joining or completing the legacy ready step scores the locked lists against the most recently computed Portal Elo projection. The worker stores Model D, model hash, component scores, benchmark timestamp, modeled rules and Army versions, Elo snapshot provenance and two expectations inside the existing private Railway exchange file. That file and its backups must stay private. The ordinary player views deliberately select only their existing fields. No study data is added to public snapshots, Elo, roles or list responses.
+
+Only accepted matching receipts submitted after locking can score. The worker waits for the corresponding published game ID and the same players in the Elo feed, which can lag acceptance. Draws contribute half a point to squared error and are excluded from accuracy. Tied expectations earn half credit. Faction rows count each game once for each participating faction. Skill bins use the absolute pregame Elo gap. Reviews are stored at 50-game intervals. Predictions are never backfilled. A lock timestamp does not prove the game had not already begun.
+
+Use /ratings validation in the Lobo server. This private attachment is available to the guild owner with Manage Server permission. To designate another commissioner set LLR_COMMISSIONER_ID to their Discord user ID. Manage Server permission is still required. The dashboard displays aggregate metrics only. No prediction or observed result is sent automatically to a channel.
+
+Limits include the archived profile catalog, unsupported custom modifiers, 290–300 point range, group/order constraints and calculation timeouts. Unsupported submissions receive no competitive estimate. Result-only forms do not create a prediction. The ledger is a single-writer atomic file. Do not horizontally scale without changing persistence. Changing a published result after settlement requires an audit. Do not overwrite a locked prediction. The frozen model uses the eight component scales in the order recorded in frozen.json. No automatic retraining is enabled.
+
+Run node scripts/llr-validation-check.mjs and the regression commands in Dockerfile.bot. The test uses temporary synthetic exchanges and never contacts a live player.

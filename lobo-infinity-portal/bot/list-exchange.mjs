@@ -125,7 +125,8 @@ export async function findExchangeDelivery(channel, marker, botId, since) {
 }
 
 export function createListExchangeService({
-  store = createListExchangeStore(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data', 'llh-list-exchanges.json')),
+  predict, validationContext,
+  store = createListExchangeStore(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data', 'llh-list-exchanges.json'), { predict }),
   reports = createListExchangeReportSource(), logger = console, workerToken = process.env.ARMY_INTELLIGENCE_WORKER_TOKEN,
   linkedPlayers = async () => [],
 } = {}) {
@@ -133,6 +134,10 @@ export function createListExchangeService({
   async function tickInner() {
     const codes = await store.pending()
     if (codes.length) await store.reconcile(await reports.load(codes))
+    if (validationContext) {
+      try { await store.validateResults(validationContext()) }
+      catch { logger.error?.('Private validation refresh unavailable.') }
+    }
     for (const delivery of await store.deliveries()) {
       try {
         const user = await client.users.fetch(delivery.userId)
@@ -248,7 +253,7 @@ export function createListExchangeService({
     return true
   }
   return {
-    handler, tick,
+    handler, tick, validationReport: () => store.validationReport(),
     async resolveRequest(request, response) {
       response.setHeader('cache-control', 'no-store')
       const json = (status, value) => { response.writeHead(status); response.end(JSON.stringify(value)) }

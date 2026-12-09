@@ -126,13 +126,33 @@ export function listActions(code) {return {
   analyse:{label:'Analyse This List',command:'inf-list',values:{'army-code':code}},
   identify:{label:'Create ID Sheet',command:'inf-id',values:{'army-code':code}},
 }}
-export function briefSummary(analysis,classifiedCoverage) {
-  const categories=analysis?.categories || {}
-  const guns=(categories.gunfighters || []).slice(0,2).map(x=>`${x.unitName}: ${x.nonLinked?.grade || '—'} alone${x.fireteamLinked?.grade?` / ${x.fireteamLinked.grade} linked`:''}`)
-  const lines=[]
-  if(guns.length)lines.push(`**Gunfighters** ${guns.join(' · ')}`)
-  const matched=[categories.gunfighters?.length || 0,(categories.valuableAro?.length || 0)+(categories.disposableAro?.length || 0),categories.closeCombat?.length || 0]
-  if(matched.some(Boolean))lines.push(`**Matched rating profiles** Guns ${matched[0]} · ARO ${matched[1]} · CC ${matched[2]}. Linked grades require the appropriate Fireteam.`)
-  if(classifiedCoverage?.cards)lines.push('Use **Classifieds** for every card and its qualifying models.')
+export function briefSummary(analysis,classifiedCoverage,rating,profiles=[]) {
+  const lines = [...(rating?.summary || [])]
+  if (!lines.some(x=>x.startsWith('**Gunfighters'))) {
+    const guns=(analysis?.categories?.gunfighters || []).filter(x=>Number.isFinite(x.nonLinked?.percentile)).slice(0,3)
+    if(guns.length) lines.push('**Gunfighters** '+guns.map(x=>x.unitName+' · '+x.nonLinked.percentile+' global percentile').join(' · '))
+  }
+  if (profiles.length) {
+    const tags = profiles.map(p=>[p.unitName+' #'+p.rosterPosition,
+      [...(p.skills||[]),...(p.equipment||[]),...(p.hackingPrograms||[]),...(p.teamOpsUpgrades||[]),...(p.weapons||[]).map(w=>w.name)].join('|')])
+    const methods=[['Disco Baller',/disco ?baller/i],['Smoke',/smoke grenades?\b(?! launcher)/i],['Smoke launcher',/smoke grenade launcher/i],['Eclipse',/eclipse grenade/i],['White Noise',/white noise|hacking device plus/i],['Mirrorball',/mirro?rball|symbiobomb/i]]
+    const vision=methods.flatMap(([label,re])=>{
+      const matched=tags.filter(([,s])=>re.test(s)).map(([name])=>name)
+      return matched.length?[label+' · '+matched.join(', ')]:[]
+    })
+    const superior=tags.filter(([,s])=>/forward deployment|strategic deployment|parachutist|combat jump|hidden deployment|impersonation/i.test(s)).map(([name])=>name)
+    for (const [label,items] of [['Vision Control',vision],['Superior Deployment',superior]]) {
+      const index=lines.findIndex(l=>l.startsWith('**'+label+'**'))
+      const line='**'+label+'** '+(items.join(' · ')||'None')
+      if (index<0) lines.push(line)
+      else lines[index]=line
+    }
+    if (rating?.views?.control) rating.views.control.payload.content=lines.filter(l=>/^\*\*(Vision|Superior)/.test(l)).join('\n\n').slice(0,1990)
+  }
+  if (rating?.issue) lines.push('Capability unavailable for this profile or list format. No score assigned.')
+  if (classifiedCoverage?.cards?.length) {
+    const missing=classifiedCoverage.cards.filter(c=>!c.possible).map(c=>c.name)
+    lines.unshift('**Classifieds** '+(classifiedCoverage.cards.length-missing.length)+'/'+classifiedCoverage.cards.length+(missing.length?' · Missing '+missing.join(', '):' · All covered'))
+  }
   return lines.join('\n')
 }

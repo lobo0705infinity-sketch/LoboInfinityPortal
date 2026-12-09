@@ -114,6 +114,7 @@ export async function syncRatingRoles(guild, assignments, state, save) {
 
 export const RATINGS_COMMAND = { name: 'ratings', description: 'Manage Portal ELO and Infinity the Meta rating roles', dmPermission: false,
   defaultMemberPermissions: PermissionFlagsBits.ManageGuild.toString(), options: [
+    { name: 'validation', description: 'Private commissioner validation dashboard', type: Type.Subcommand },
     { name: 'status', description: 'Download sync results and unmatched players', type: Type.Subcommand },
     { name: 'sync', description: 'Refresh ratings and Discord roles now', type: Type.Subcommand },
     { name: 'link', description: 'Confirm a Portal player and optional Meta profile for an account', type: Type.Subcommand, options: [
@@ -144,9 +145,9 @@ export function eloCommandReply({ projection, portalPlayer, metaPlayer, name }) 
   return { content: lines.join('\n'), allowedMentions: { parse: [], repliedUser: false }, components: [{ type: 1, components: [{ type: 2, style: 5, label: 'Open the ELO leaderboard', url: 'https://lobo-infinity-portal.vercel.app/elo' }] }] }
 }
 
-export function createPlayerRatings({ store = createTop40Store(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','player-ratings.json')),
+export function createPlayerRatings({ validationReport, store = createTop40Store(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','player-ratings.json')),
   linkedPlayers = async () => [], campaignGames = async () => [], loadSnapshot = loadRatingSnapshot, loadMeta = loadMetaRatings, now = () => new Date(), logger = console } = {}) {
-  let guild, running, timer, projection, report = { status: 'starting' }, meta, metaAt = 0, dataIssue = true, linking = false
+  let guild, running, timer, validationData, projection, report = { status: 'starting' }, meta, metaAt = 0, dataIssue = true, linking = false
   let portalAccounts = new Map(), metaAccounts = new Map()
   async function tick() {
     if (running) return running
@@ -163,6 +164,11 @@ export function createPlayerRatings({ store = createTop40Store(join(process.env.
       const names = new Map(snapshot.players.map(p => [ratingKey(p.player), p.displayName]))
       elo.leaderboard.forEach(p => { p.displayName = names.get(ratingKey(p.player)) || p.displayName })
       projection = { ...elo, snapshotId: snapshot.snapshotId, sourceCutoff: snapshot.sourceCutoff, generatedAt: new Date(calculatedAt).toISOString() }
+      const people = new Map(snapshot.players.map(p => [ratingKey(p.player), 1500]))
+      for (const p of elo.leaderboard) people.set(ratingKey(p.player), p.rating)
+      const results = new Map(snapshot.games.map(g => ['portal:' + g.id, g]))
+      for (const g of campaignEloGames(campaign, snapshot.players)) results.set(g.id, { ...g, eventId: 'Aurora VII', mission: campaign.find(c => 'aurora:' + c.id === g.id)?.mission })
+      validationData = { people, results, time: +calculatedAt, cutoff: snapshot.sourceCutoff, snapshot: snapshot.snapshotId }
       dataIssue = false
       published = true
       const members = await listRatingMembers(guild)
@@ -203,6 +209,7 @@ export function createPlayerRatings({ store = createTop40Store(join(process.env.
   }
   return { tick, summary: () => report,
     publicSummary: () => Object.fromEntries(['status','updatedAt','snapshotId','portalPlayers','portalGames','portalMatched','metaMatched','metaCutoff'].map(key => [key, report[key]])),
+    validationContext: () => dataIssue ? null : validationData,
     publicProjection: () => { if (!projection || dataIssue) throw Error('Player ratings are temporarily unavailable.'); return projection },
     async start(client) {
       guild = client.guilds.cache.get(AURORA_DISCORD_GUILD_ID)
@@ -230,6 +237,16 @@ export function createPlayerRatings({ store = createTop40Store(join(process.env.
       await interaction.deferReply({ ephemeral: true })
       try {
         const action = interaction.options.getSubcommand()
+        if (action === 'validation') {
+          const owner = process.env.LLR_COMMISSIONER_ID || interaction.guild?.ownerId
+          if (!owner || interaction.user.id !== owner || !validationReport) {
+            await interaction.editReply({ content: 'This dashboard is private to the commissioner.' })
+            return true
+          }
+          const response = await validationReport().catch(() => ({ content: 'Private dashboard unavailable.' }))
+          await interaction.editReply(response)
+          return true
+        }
         if (action === 'link') {
           linking = true
           // Serialize links with the sync so a background write cannot overwrite them.

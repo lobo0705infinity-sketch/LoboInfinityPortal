@@ -343,14 +343,15 @@ export async function renderInfListPng({ input, outputPath, mobileGunfighter = f
       metadata,
       officialPayloads,
     })
-    const classifiedCoverage = assessInfListClassifieds(buildSubmittedProfiles({
+    const resolvedProfiles = buildSubmittedProfiles({
       armyCode,
       cards: rendered.cards,
       canonicalDataset,
       metadata,
       officialPayloads,
       expandComposite: true,
-    }))
+    })
+    const classifiedCoverage = assessInfListClassifieds(resolvedProfiles)
     const gunfighterCatalog = await loadGunfighterBenchmarkCatalog()
     const aroCatalog = await loadAroBenchmarkCatalog()
     const closeCombatCatalog = await loadCloseCombatCatalog()
@@ -379,7 +380,7 @@ export async function renderInfListPng({ input, outputPath, mobileGunfighter = f
       bytes: profilePages[0].imageBuffer.length,
       height: profilePages[0].height,
       imageBuffer: profilePages[0].imageBuffer,
-      classifiedCoverage,
+      classifiedCoverage, resolvedProfiles,
       ttsSource: { payload: classificationData.payload, metadata },
       legality,
       officialArmyUrl: buildOfficialArmyUrl(armyCode),

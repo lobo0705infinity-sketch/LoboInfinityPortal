@@ -1,3 +1,4 @@
+import { dashboard, settle } from './llr/private.mjs'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { mkdir, readFile, open, rename } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -10,7 +11,7 @@ export class ExchangeError extends Error {}
 
 // All mutations, including delivery acknowledgements, use one queue. The file
 // lives on the bot's existing persistent volume, never in the community vault.
-export function createListExchangeStore(path, { now = Date.now } = {}) {
+export function createListExchangeStore(path, { now = Date.now, predict } = {}) {
   let queue = Promise.resolve()
   const run = action => { const result = queue.then(action); queue = result.catch(() => {}); return result }
   async function read() {
@@ -39,6 +40,15 @@ export function createListExchangeStore(path, { now = Date.now } = {}) {
     await rename(temporary, path)
     const directory = await open(dirname(path), 'r')
     try { await directory.sync() } finally { await directory.close() }
+  }
+  async function lock(game) {
+    if (predict) {
+      try { game.validation = await predict(game.players, now()) }
+      catch { game.validation = { issue: 'validation unavailable' } }
+    }
+    game.status = 'locked'
+    game.lockedAt = now()
+    if (game.validation) game.validation.lockedAt = game.lockedAt
   }
   function find(state, code, userId, guildId) {
     const game = state.games.find(game => game.code === exchangeCode(code))
@@ -110,7 +120,7 @@ export function createListExchangeStore(path, { now = Date.now } = {}) {
       if (normalizedName(game.players[0].name) === normalizedName(name)) fail('The two players must have different portal names.')
       if (typeof armyCode !== 'string' || !armyCode || armyCode.length > 4000) fail('Enter a valid Infinity Army code.')
       Object.assign(game.players[1], { name, armyCode, ready: true })
-      game.status = 'locked'; game.lockedAt = now()
+      await lock(game)
       await write(state); return view(game, userId)
     }),
     submit: (code, userId, guildId, name, armyCode) => run(async () => {
@@ -131,7 +141,7 @@ export function createListExchangeStore(path, { now = Date.now } = {}) {
       if (game.status !== 'open') fail('This exchange is already locked or closed.')
       if (game.players.some(player => !player.armyCode || !player.name)) fail('Both players must submit their lists before confirming ready.')
       game.players.find(player => player.id === userId).ready = true
-      if (game.players.every(player => player.ready)) { game.status = 'locked'; game.lockedAt = now() }
+      if (game.players.every(player => player.ready)) { await lock(game) }
       await write(state); return view(game, userId)
     }),
     cancel: (code, userId, guildId) => run(async () => {
@@ -140,6 +150,11 @@ export function createListExchangeStore(path, { now = Date.now } = {}) {
       game.status = 'cancelled'
       for (const player of game.players) { player.armyCode = ''; player.ready = false }
       await write(state); return view(game, userId)
+    }),
+    validationReport: () => run(async () => dashboard(await read())),
+    validateResults: context => run(async () => {
+      const state = await read()
+      if (settle(state, context, now())) await write(state)
     }),
     pending: () => run(async () => (await read()).games.filter(game => game.status === 'locked').map(game => game.code)),
     resolveLocked: (code, names, submittedAt = now()) => run(async () => {
@@ -166,7 +181,7 @@ export function createListExchangeStore(path, { now = Date.now } = {}) {
             JSON.stringify(actual) !== JSON.stringify(expected) || !idsMatch) {
           game.issue = 'The report does not match the locked players or was submitted before locking. Contact Lobo; both lists remain private.'; continue
         }
-        game.status = 'released'; game.releasedAt = now(); game.report = { id: report.id }; game.issue = ''
+        game.status = 'released'; game.releasedAt = now(); game.report = { id: report.id, submittedAt: report.submittedAt }; game.issue = ''
       }
       await write(state)
     }),
