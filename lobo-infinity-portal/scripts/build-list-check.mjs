@@ -542,7 +542,15 @@ for (const seed of [0, 101, 202]) {
   'every pair replaces at least a third of the smaller combat core, independently of loadouts')
   assert.ok(lists.every(list => formatBuiltList(list).length <= 1990))
 }
-const messages = await buildListResponses({ faction: 'Corregidor', mission: 'Hardlock', mustInclude: 'Jazz, Iguana',
+import { RESPONSE_DETAILS } from '../bot/response-details.mjs'
+import { assessGeneratedListClassifieds } from '../bot/generated-list-classifieds.mjs'
+const render = async ({ input }) => ({
+  officialArmyUrl: 'https://infinitytheuniverse.com/army/list/'+encodeURIComponent(input),
+  legality: validateInfListLegality({decoded: decodeArmyCode(input), payload}),
+  classifiedCoverage: assessGeneratedListClassifieds({code:input,payload,metadata:source.metadata}),
+  readableImageBuffer: Buffer.from('test image'), ttsSource: {payload,metadata:source.metadata},
+})
+const messages = await buildListResponses({ render, faction: 'Corregidor', mission: 'Hardlock', mustInclude: 'Jazz, Iguana',
   getSource: async () => ({ faction: source.metadata.factions.find(item => item.id === 502), payload, metadata: source.metadata }),
   getCatalog: async () => catalog, getAroCatalog: async () => aroCatalog,
   getCloseCombatCatalog: async () => closeCombatCatalog, getMobilityCatalog: async () => mobilityCatalog,
@@ -562,17 +570,18 @@ for (const [index, message] of messages.entries()) {
   assert.doesNotMatch(message.content, /· option \d+/)
   assert.doesNotMatch(message.content, /\*\*Group [12] · \d+ Regular/)
   assert.doesNotMatch(message.content, / — \d+ pts/)
-  assert.match(message.content, /Proposed fireteams[\s\S]*Level [2345]/)
-  assert.match(message.content, /Combat coverage.*Guns \d+\/3 S \(\d+\/3 A\+\).*ARO \d+\/3 S \(\d+\/3 A\+\).*CC \d+\/3 S \(\d+\/3 A\+\)/)
-  assert.match(message.content, /Guns tiers.*\(army\/global\)[\s\S]*ARO tiers.*\(army\/global\)[\s\S]*CC tiers.*\(army\/global\)/)
-  assert.match(message.content, /Support links/)
-  assert.match(message.content, /Mission plan/)
-  assert.match(message.content, /Lieutenant plan/)
-  assert.match(message.content, /BS Attack \(\+1 SD\)/)
   assert.match(message.content, /Open in Infinity Army/)
-  assert.equal(message.embeds.length, 2, 'response includes TTS import instructions and target explanations')
-  assert.match(message.embeds[1].description, /targets/)
-  assert.ok(message.files[0].name.endsWith('-tts-2d.json'))
+  assert.doesNotMatch(message.content, /Combat coverage|Guns tiers|ARO tiers|CC tiers/)
+  assert.deepEqual(message.files, [])
+  assert.equal(message.embeds.length,3)
+  assert.match(message.embeds[0].title,/Army Overview/)
+  assert.match(message.embeds[1].title,/Tactical Assessment/)
+  assert.match(message.embeds[2].title,/Mission Assessment/)
+  const details = message[RESPONSE_DETAILS]
+  assert.equal(details.layout,'analysis')
+  assert.deepEqual(details.initial.files,[])
+  assert.ok(details.views.army && details.views.classifieds && details.actions.identify)
+  assert.ok(details.views.capability && details.views.missions && details.views.matchups)
 }
 const calls = []
 let selectedModels
@@ -658,7 +667,7 @@ assert.ok(BUILD_LIST_COMMAND_DEFINITION.options.some(o=>o.name==='partial-list' 
 const jazz=profiles.find(p=>p.unitId===1551 && p.optionId===2 && p.groupId===0)
 const alg=profiles.find(p=>p.unitId===296 && p.optionId===1)
 const partialList=encodeArmyCode({sectorialId:502,sectorialSlug:'corregidor',combatGroups:[{members:[jazz]},{members:[alg,alg]}]})
-const args={ faction:'502',mission:'All Comers',partialList:'https://infinitytheuniverse.com/army/list/'+encodeURIComponent(partialList),
+const args={ render, faction:'502',mission:'All Comers',partialList:'https://infinitytheuniverse.com/army/list/'+encodeURIComponent(partialList),
  getSource:async()=>({faction:source.metadata.factions.find(f=>f.id===502),payload,metadata:source.metadata}),getCatalog:async()=>catalog,getAroCatalog:async()=>aroCatalog,getCloseCombatCatalog:async()=>closeCombatCatalog,getMobilityCatalog:async()=>mobilityCatalog,getTeamEvidence:async()=>null}
 const replies=await buildListResponses(args)
 assert.ok(replies.length>0 && replies.length<=2)

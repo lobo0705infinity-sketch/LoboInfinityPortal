@@ -1,8 +1,6 @@
-import { withResponseDetails, listActions } from './response-details.mjs'
+import { RESPONSE_DETAILS } from './response-details.mjs'
+import { createInfListResponse } from './inf-list-command.mjs'
 import { assessGeneratedListClassifieds } from './generated-list-classifieds.mjs'
-import { formatInfListClassifiedEmbeds } from './inf-list-classifieds.mjs'
-import { unmetTargetExplanation } from './rating-explanations.mjs'
-import { ttsDiscordAttachment } from './tts-2d-export.mjs'
 import { ApplicationCommandOptionType } from 'discord.js'
 import { resolve } from 'node:path'
 import { readArtifact } from '../scripts/benchmark-artifacts.mjs'
@@ -12,10 +10,9 @@ import { loadGunfighterBenchmarkCatalog } from './gunfighter-catalog-store.mjs'
 import { loadAroBenchmarkCatalog } from './aro-catalog-store.mjs'
 import { loadCloseCombatCatalog } from './close-combat-catalog-store.mjs'
 import { loadMobilityCatalog } from './mobility-catalog-store.mjs'
-import { roleLine } from './llr/effectiveness.mjs'
 import { calculate } from './llr/run.mjs'
 import { plans } from './llr/missions.mjs'
-import { assessLieutenantPackage, roleCoverage, rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
+import { rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
   resolveRequiredProfile } from './build-list-generator.mjs'
 import { loadTeamTypeEvidence } from './build-list-team-evidence.mjs'
 
@@ -174,7 +171,7 @@ export function selectMissionBuilds(candidates, ratings) {
 }
 
 export async function buildListResponses({ faction, mission, partialList = '', mustInclude = '', points = 300,
-  getSource = getCurrentArmySource, getCatalog = loadGunfighterBenchmarkCatalog,
+  render, getSource = getCurrentArmySource, getCatalog = loadGunfighterBenchmarkCatalog,
   getAroCatalog = loadAroBenchmarkCatalog, getCloseCombatCatalog = loadCloseCombatCatalog,
   getMobilityCatalog = loadMobilityCatalog,
   getTeamEvidence = async () => loadTeamTypeEvidence(await loadBundledSource()) } = {}) {
@@ -197,25 +194,34 @@ export async function buildListResponses({ faction, mission, partialList = '', m
     lists=selectMissionBuilds(candidates,ratings)
   }
   if (!lists.length) lists=[{...candidates[0],varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
-  return lists.map((list, index) => {
-    if (Number.isFinite(list.rating)) {
-      // Keep the role counts and Lieutenant advice aligned with the chosen links.
-      const fireteams=list.fireteams.map(t=>({...t,members:t.keys.map((key,i)=>
-        list.profiles.find(p=>p.combatGroup===t.combatGroup && [p.unitId,p.groupId,p.optionId].join('.')===key)?.label ?? t.members[i])}))
-      list={...list,fireteams,quality:roleCoverage(list.profiles,fireteams,mission,list.missionPlan),
-        lieutenantPlan:assessLieutenantPackage(list.profiles,fireteams,list.missionPlan)}
+  return Promise.all(lists.map(async (list, index) => {
+    // Use the same output, controls and per-list detail state as /list analyse.
+    // Keep the generated roster available if the external image service fails.
+    const fallback = async () => ({
+      officialArmyUrl: list.url, legality: list.legality,
+      classifiedCoverage: assessGeneratedListClassifieds({ code: list.code, payload: source.payload, metadata: source.metadata }),
+      ttsSource: { payload: source.payload, metadata: source.metadata },
+    })
+    let response
+    try {
+      response = await createInfListResponse({ armyCode: list.code, render })
+    } catch (error) {
+      console.warn('Builder image unavailable, using roster data', error.code || error.name)
+      response = await createInfListResponse({ armyCode: list.code, render: fallback })
     }
-    const tts = ttsDiscordAttachment({ armyCode: list.code, payload: source.payload, metadata: source.metadata })
-    const assessment=list.fireteams.filter(t=>t.effect).map(t=>t.effect.role+' · '+t.effect.score+'/100\n'+roleLine(t.effect)+'\n'+t.effect.notes.join(' ')).join('\n')
-    const notes=[assessment,unmetTargetExplanation(list,{points,mustInclude})].filter(Boolean).join('\n\n').slice(0,2000)
-    const response = { allowedMentions: { parse: [] }, content: formatBuiltList(list, index + 1), files: tts.files, embeds: [{ description: tts.text.slice(0,3500) }, { description: notes }] }
-    const classifieds = assessGeneratedListClassifieds({ code: list.code, payload: source.payload, metadata: source.metadata })
-    return withResponseDetails(response, { initial: { content: response.content, files: tts.files.filter(file => file.name.endsWith('-tts-2d.json')), ...(index === 0 && list.varietyNotes?.length ? { embeds: [{ description: list.varietyNotes.join(' ') }] } : {}) }, views: {
-      notes: { label: 'Build Notes', payload: { embeds: [{ description: notes }] } },
-      classifieds: { label: 'Classifieds', payload: { embeds: formatInfListClassifiedEmbeds(classifieds) } },
-      tts: { label: 'TTS Notes', payload: { embeds: [{ description: tts.text.slice(0,4000) }], files: tts.files.filter(file => file.name === 'tts-validation.txt') } },
-    }, actions: listActions(list.code) })
-  })
+    const initial = response[RESPONSE_DETAILS].initial
+    const kept = list.profiles.filter(p => p.locked).length
+    const heading = [
+      `**Option ${index + 1} · ${list.faction} · ${list.mission}**`,
+      Number.isFinite(list.rating) && `**Mission rating** ${list.rating.toFixed(2)}/100` +
+        (all ? ` (average of ${list.branches} missions)` : list.branches > 1 ? ' (average across variants)' : ''),
+      kept && `Kept ${kept} submitted selections in their original groups.`,
+      ...(list.varietyNotes || []),
+    ].filter(Boolean).join('\n')
+    if (heading.length + initial.content.length < 2000) initial.content = heading + '\n' + initial.content
+    Object.assign(response, initial)
+    return response
+  }))
 }
 
 export function formatBuiltList(list, index = 1) {
