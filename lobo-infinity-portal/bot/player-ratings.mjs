@@ -1,3 +1,4 @@
+import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
 import { createTop40Store } from './top40-notifications.mjs'
@@ -147,6 +148,7 @@ export function eloCommandReply({ projection, portalPlayer, metaPlayer, name }) 
 
 export function createPlayerRatings({ validationReport, store = createTop40Store(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','player-ratings.json')),
   linkedPlayers = async () => [], campaignGames = async () => [], loadSnapshot = loadRatingSnapshot, loadMeta = loadMetaRatings, now = () => new Date(), logger = console } = {}) {
+  const monitor=snapshotMonitor({logger})
   let guild, running, timer, validationData, projection, report = { status: 'starting' }, meta, metaAt = 0, dataIssue = true, linking = false
   let portalAccounts = new Map(), metaAccounts = new Map()
   async function tick() {
@@ -160,6 +162,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       const canonical = new Map(Object.entries(links).map(([name, p]) => [p.userId, snapshot.players.find(v => ratingKey(v.player) === name)?.player]))
       const campaign = (await campaignGames()).map(g => ({ ...g, playerA: { ...g.playerA, name: canonical.get(g.playerA.id) || g.playerA.name }, playerB: { ...g.playerB, name: canonical.get(g.playerB.id) || g.playerB.name } }))
       const calculatedAt = now()
+      const freshness=monitor(snapshot,+calculatedAt)
       const elo = calculatePortalElo([...snapshot.games, ...campaignEloGames(campaign, snapshot.players)], { asOf: calculatedAt })
       const names = new Map(snapshot.players.map(p => [ratingKey(p.player), p.displayName]))
       elo.leaderboard.forEach(p => { p.displayName = names.get(ratingKey(p.player)) || p.displayName })
@@ -168,7 +171,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       for (const p of elo.leaderboard) people.set(ratingKey(p.player), p.rating)
       const results = new Map(snapshot.games.map(g => ['portal:' + g.id, g]))
       for (const g of campaignEloGames(campaign, snapshot.players)) results.set(g.id, { ...g, eventId: 'Aurora VII', mission: campaign.find(c => 'aurora:' + c.id === g.id)?.mission })
-      validationData = { people, results, time: +calculatedAt, cutoff: snapshot.sourceCutoff, snapshot: snapshot.snapshotId }
+      validationData = { people, results, time: +calculatedAt, cutoff: freshness.cutoff, originalCutoff:snapshot.sourceCutoff, snapshot: snapshot.snapshotId }
       dataIssue = false
       published = true
       const members = await listRatingMembers(guild)
@@ -199,7 +202,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       }
       if (meta && !metaIssue) metaAccounts = new Map(metaCandidates.filter(candidate => metaCandidates.filter(p => p.personId === candidate.personId).length === 1).map(candidate => [candidate.member.id, {rating:candidate.rating}]))
       const sync = await syncRatingRoles(guild, assignments, state, s => store.write(s))
-      report = { status: metaIssue || sync.failed.length ? 'attention' : 'current', snapshotId: snapshot.snapshotId, updatedAt: projection.generatedAt,
+      report = { status: freshness.stale || metaIssue || sync.failed.length ? 'attention' : 'current', snapshotId: snapshot.snapshotId, updatedAt: projection.generatedAt,
         portalPlayers: elo.leaderboard.length, portalGames: elo.gameCount, portalMatched: matched.matches.size,
         metaMatched: assignments.filter(a => a.source === 'meta').length, metaCutoff: meta?.run.closed_week_cutoff,
         metaIssue, portalUnmatched: matched.unresolved, metaUnmatched, ...sync }

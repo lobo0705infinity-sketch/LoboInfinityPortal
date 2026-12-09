@@ -10,6 +10,14 @@ Only accepted matching receipts submitted after locking can score. The worker wa
 
 Use /ratings validation in the Lobo server. This private attachment is available to the guild owner with Manage Server permission. To designate another commissioner set LLR_COMMISSIONER_ID to their Discord user ID. Manage Server permission is still required. The dashboard displays aggregate metrics only. No prediction or observed result is sent automatically to a channel.
 
-Limits include the archived profile catalog, unsupported custom modifiers, 290–300 point range, group/order constraints and calculation timeouts. Unsupported submissions receive no competitive estimate. Result-only forms do not create a prediction. The ledger is a single-writer atomic file. Do not horizontally scale without changing persistence. Changing a published result after settlement requires an audit. Do not overwrite a locked prediction. The frozen model uses the eight component scales in the order recorded in frozen.json. No automatic retraining is enabled.
+Limits include the archived profile catalog, unresolved custom modifiers, 290–300 point range, group/order constraints and calculation timeouts. Unsupported submissions receive no competitive estimate. Result-only forms do not create a prediction. The ledger is a single-writer atomic file. Do not horizontally scale without changing persistence. Corrected and withdrawn outcomes retain private revisions and rebuild affected checkpoints. Do not overwrite a locked prediction. The frozen model uses the eight component scales in the order recorded in frozen.json. No automatic retraining is enabled.
 
 Run node scripts/llr-validation-check.mjs and the regression commands in Dockerfile.bot. The test uses temporary synthetic exchanges and never contacts a live player.
+
+## Phase 7.4
+
+A local Elo computation expires after three minutes. A Portal cutoff older than 24 hours suspends new predictions. The authenticated worker requests a publication with an empty snapshot array at most once per six hours per process. A successful comparison against identical data can verify the same immutable pointer. Retain both the pointer cutoff and the confirmation time. This operation does not approve queued submissions.
+
+Check game dates against the lock and accepted receipt in Eastern time. Check an explicit start instant when available. Same-day dates alone cannot prove a pregame lock. The dashboard denominator is locked exchanges, including failed predictions. It excludes games played outside the exchange. Predictions remain private.
+
+Team-Ops profiles use the existing submitted-profile benchmark and selected upgrade labels. The optional season17 flag is exclusively for historical replay of the seasonal Sāchā profile. Never infer present eligibility from a replay. In the December 9 replay, 264 of 272 individual lists matched the archived capability scores, with 128 complete pairs. Three malformed inputs, three roster checks and two profiles outside the selected season remained excluded. These counts measure coverage only.

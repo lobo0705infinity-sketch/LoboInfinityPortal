@@ -11,17 +11,22 @@ const fail=reason=>{throw Error(reason)}
 const names=ms=>[...new Set(ms.map(m=>m.unitName))].join(', ')||'None'
 const fmt=x=>x.toFixed(1)
 const labels=['Active','Reactive','Orders and deployment','Specialists','Assault','Vision','Electronic warfare','Command']
-export function evaluate(code,details=false){
+export async function evaluate(code,details=false,{season17=false}={}){
  const decoded=decodeArmyCode(code),base=db[decoded.sectorialId]
  if(!base||decoded.maxPoints!==300||![1,2,3].includes(decoded.combatGroups.length))fail('format')
  const models=[]
  for(const g of decoded.combatGroups){
   if(!g.members.length||g.reinforcement||g.members.length>20)fail('group')
   for(const m of g.members){
-   if(m.modifiers.length)fail('custom')
+   if(m.modifiers.length>16)fail('custom')
    const key=[m.unitId,m.groupId,m.optionId].join('.'),bundle=base.bundles[key]
    for(const k of bundle||[key]){
-    const p=base.models.find(x=>x.key===k)
+    let p=base.models.find(x=>x.key===k)
+    if(!p&&season17&&k==='1874.1.1')p=db[107].models.find(x=>x.key===k)
+    if(m.modifiers.length){
+     if(!p||bundle)fail('custom')
+     try{p=await (await import('./upgrades.mjs')).upgrade(decoded,m,p)}catch{fail('custom')}
+    }
     if(!p||(!bundle&&p.bundled)||p.gun[0]==null||p.aro[0]==null)fail('profile')
     models.push({...p,group:g.combatGroup,id:models.length+1})
    }
@@ -39,11 +44,11 @@ export function evaluate(code,details=false){
  const options=states(army).sort((a,b)=>b.start.total-a.start.total)
  const best=options[0],{ms,start:r}=best
  if(!r.scores.every(Number.isFinite))fail('incomplete')
- const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:'LLR 7.2',rules:'N5 / ITS 18 scoring assumptions'}
+ const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:'LLR 7.2',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
  if(!details)return compact
  const linked=new Set(r.teams.filter(t=>t.level>=2).flatMap(t=>t.ids))
  const guns=r.guns.map(x=>ms.find(m=>m.id===x.id)).filter(m=>!m.peripheral&&lookup[m.combinedId]).slice(0,3).map(m=>{
- const [solo,link]=lookup[m.combinedId]
+ const [solo,link]=m.ranks||lookup[m.combinedId]
  return m.unitName+' #'+solo+(linked.has(m.id)&&link?' / #'+link+' linked':'')
  })
  const vision=[['Disco Baller',/disco ?baller/i],['Smoke',/Smoke Grenades?\b(?! Launcher)/i],['Smoke launcher',/Smoke Grenade Launcher/i],['Eclipse',/Eclipse Grenade/i],['White Noise',/White Noise|Hacking Device Plus/i],['Mirrorball',/Mirrorball|SymbioBomb/i]].flatMap(([label,re])=>{

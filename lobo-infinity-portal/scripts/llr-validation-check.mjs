@@ -18,7 +18,7 @@ assert.match(summary,/1\/2 · Missing B/);assert.match(summary,/Gunfighters.*#\d
 assert.doesNotMatch(summary,/Matched rating|candidate|prediction/i)
 const root=await mkdtemp(join(tmpdir(),'llr-')),file=join(root,'private.json')
 const A='111111111111111111',B='222222222222222222',guildId='111111111111111112'
-const context={time:1000,snapshot:'test',people:new Map([['one',1500],['two',1600]]),results:new Map()}
+const context={time:1000,cutoff:new Date(900).toISOString(),snapshot:'test',people:new Map([['one',1500],['two',1600]]),results:new Map()}
 const players=[{name:'One',armyCode:code},{name:'Two',armyCode:code}]
 const score=async()=>[rating,{...rating,scores:rating.scores.map((v,i)=>i===1?v-1:v)}]
 const projection=await predict(players,context,1001,score)
@@ -46,7 +46,8 @@ try{
  await restart.reconcile([receipt])
  await restart.validateResults(context)
  assert.equal((await read()).games[0].validation.outcome,undefined)
- context.results.set(receipt.id,{player1:'Two',player2:'One',winner:'One',mission:'<img>',eventId:'cup'})
+ context.time=1350;context.cutoff=new Date(1300).toISOString()
+ context.results.set(receipt.id,{date:'1969-12-31',player1:'Two',player2:'One',winner:'One',mission:'<img>',eventId:'cup'})
  await restart.validateResults(context)
  await restart.validateResults(context)
  const state=await read(),saved=state.games[0]
@@ -57,7 +58,7 @@ try{
  const x={games:[]}
  for(let i=0;i<100;i++){
  const row=structuredClone(saved);delete row.validation.outcome;row.report.id='portal:'+i
- context.results.set(row.report.id,{player1:'One',player2:'Two',winner:i%2?'Draw':'Two',mission:'The Dig'})
+ context.results.set(row.report.id,{date:'1969-12-31',player1:'One',player2:'Two',winner:i%2?'Draw':'Two',mission:'The Dig'})
  x.games.push(row)
  }
  settle(x,context,2000);settle(x,context,2000)
@@ -65,7 +66,19 @@ try{
  assert.equal(x.reviews[1].table[0][3],50)
  assert.match(dashboard(x).content,/100 confirmed/)
  const bad=structuredClone(saved);delete bad.validation.outcome;bad.report.submittedAt=v.lockedAt
- settle({games:[bad]},context,2000);assert.ok(bad.validation.issue)
+ settle({games:[bad]},context,2000);assert.ok(bad.validation.resultIssue)
+ const result=context.results.get('portal:0')
+ result.winner='One';settle(x,context,2000)
+ assert.equal(x.games[0].validation.outcome.y,1)
+ assert.equal(x.reviews[1].table[0][3],50)
+ context.results.delete('portal:0');context.cutoff=new Date(1320).toISOString()
+ settle(x,context,2000);assert.equal(x.reviews.length,1)
+ assert.equal(x.games[0].validation.outcome,undefined)
+ context.results.set('portal:0',{...result,date:'1969-12-30'})
+ settle(x,context,2000);assert.match(x.games[0].validation.resultIssue,/date/)
+ context.results.set('portal:0',result);settle(x,context,2000)
+ assert.equal(x.reviews.length,2);assert.equal(settle(x,context,2000),false)
+ assert.match((await predict(players,{...context,cutoff:'invalid'},1400,score)).issue,/cutoff/)
  console.log('PASS scoring, privacy, restart, timing, identity, checkpoints and summary',Date.now()-start,'ms')
 }finally{await rm(root,{recursive:true,force:true})}
 const live=briefSummary(null,null,null,[{unitName:'Kulak',rosterPosition:1,weapons:[{name:'Disco Baller'}]},{unitName:'Test',rosterPosition:2,equipment:['SymbioBomb'],hackingPrograms:['White Noise'],skills:['Impersonation (IMP-2)']}])
@@ -96,3 +109,29 @@ try{
  assert.ok(reply.components.flatMap(r=>r.components).some(c=>c.label==='Mission fit'))
  console.log('PASS owner check and compact response',reply.content.length,'characters',reply.components.length,'button rows')
 }finally{await rm(d,{recursive:true,force:true})}
+
+import {encodeArmyCode} from './infinity-army-encode.mjs'
+import {snapshotMonitor} from '../bot/llr/refresh.mjs'
+const bakunin=encodeArmyCode({sectorialId:503,sectorialSlug:'bakunin',combatGroups:[
+ ['1931.2.4','1931.1.6','1931.3.1','1931.3.2','1605.1.1','422.1.4','412.1.1','410.1.1','426.1.1','403.1.1'],
+ ['399.1.1','414.1.1','414.1.9','403.1.1','1762.1.4']
+].map(group=>({members:group.map((k,i)=>{
+ const [unitId,groupId,optionId]=k.split('.').map(Number)
+ return {unitId,groupId,optionId,modifiers:unitId===1931&&i===0?[[{type:'skill',id:213}]]:[]}
+})}))})
+const [custom]=await calculate([bakunin],true)
+assert.ok(Number.isFinite(custom.capability),custom.issue)
+assert.match(custom.summary.join(' '),/White Noise/)
+let requests=0
+const snapshot={snapshotId:'same',sourceCutoff:new Date(100).toISOString()}
+const monitor=snapshotMonitor({workerToken:'test',apiUrl:'test',logger:{},fetchObject:async(_,options)=>{
+ requests++
+ assert.equal(options.body.get('snapshots'),'[]')
+ return {ok:true,json:async()=>({success:true,publication:{success:true,unchanged:true,current:snapshot,sourceCutoff:new Date(90000000).toISOString()}})}
+}})
+assert.ok(monitor(snapshot,90000001).stale)
+await new Promise(resolve=>setImmediate(resolve))
+assert.equal(monitor(snapshot,90000002).stale,false)
+assert.ok(monitor({...snapshot,snapshotId:'other'},90000003).stale)
+assert.equal(requests,1)
+console.log('PASS Bakunin Team-Ops, White Noise and unchanged publication confirmation')

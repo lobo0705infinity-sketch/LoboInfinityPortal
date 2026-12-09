@@ -46,7 +46,7 @@ function gradeStates(states, values, midrank = false) {
   }
 }
 
-export async function rateSubmittedTeamOps({ decoded, profiles, metadata, payload, gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog }) {
+export async function rateSubmittedTeamOps({ onCombat, decoded, profiles, metadata, payload, gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog }) {
   const changed = profiles.some(p => p.modifiers?.length)
   if (!changed) return {
     gunfighterRatings: gunfighterCatalog ? rankArmyGunfighters(gunfighterCatalog, decoded, { limit: 4 }) : [],
@@ -98,6 +98,7 @@ export async function rateSubmittedTeamOps({ decoded, profiles, metadata, payloa
         gradeStates(result.states, aroValues)
         aro = { ...aro, entries: [{ key, result }] }
       }
+      onCombat?.(gun, aro)
       if (cc) {
         const fighter = buildCanonicalCloseCombatProfiles({ official }).find(p => p.aliases.some(a => a.key === key))
         const entries = []
