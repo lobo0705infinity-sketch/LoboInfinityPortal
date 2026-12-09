@@ -1,3 +1,4 @@
+import {workerData} from 'node:worker_threads'
 import {missionFit} from './presentation.mjs'
 import {overview} from './overview.mjs'
 import {readFileSync} from 'node:fs'
@@ -8,7 +9,7 @@ import {screen,prepare} from './engine.mjs'
 import {enumerate,regroup} from './teams.mjs'
 import {scenario} from './attrition.mjs'
 import {features,plans,score} from './missions.mjs'
-const {db,lookup,total,stamp,benchmark}=JSON.parse(gunzipSync(Buffer.from(readFileSync(new URL('catalog.b64',import.meta.url),'utf8'),'base64')))
+const {db,lookup,total,stamp,benchmark}=JSON.parse(gunzipSync(Buffer.from(readFileSync(new URL(workerData?.details?.frozen?'./frozen/catalog.b64':'./catalog.b64',import.meta.url),'utf8'),'base64')))
 const fail=reason=>{throw Error(reason)}
 const fmt=x=>x.toFixed(1)
 const labels=['Active','Reactive','Orders and deployment','Specialists','Assault','Vision','Electronic warfare','Command']
@@ -45,7 +46,7 @@ export async function evaluate(code,details=false,{season17=false}={}){
  const options=states(army).sort((a,b)=>b.start.total-a.start.total)
  const best=options[0],{ms,start:r}=best
  if(!r.scores.every(Number.isFinite))fail('incomplete')
- const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.3.1',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
+ const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.3.2',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
  if(details?.mission){
   const selected=plans.filter(p=>p[1].split(' · ')[0].toLowerCase()===details.mission.toLowerCase())
   if(!selected.length)return {issue:'mission'}

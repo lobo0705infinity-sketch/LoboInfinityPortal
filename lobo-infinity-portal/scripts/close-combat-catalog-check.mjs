@@ -6,7 +6,7 @@ import { CLOSE_COMBAT_BENCHMARK_VERSION } from '../bot/close-combat-standard-ben
 const catalog = JSON.parse(await readFile(new URL('../data/infinity-army/close-combat-benchmark.json', import.meta.url), 'utf8'))
 assert.equal(catalog.schemaVersion, CLOSE_COMBAT_CATALOG_SCHEMA)
 assert.equal(catalog.benchmarkVersion, CLOSE_COMBAT_BENCHMARK_VERSION)
-assert.equal(catalog.officialDataVersion, '7.26246.159')
+assert.equal(catalog.officialDataVersion, '7.26330.236')
 assert.equal(catalog.defenders.length, 8)
 assert.equal(catalog.entryCount, catalog.entries.length)
 assert.ok(catalog.entryCount > 900)

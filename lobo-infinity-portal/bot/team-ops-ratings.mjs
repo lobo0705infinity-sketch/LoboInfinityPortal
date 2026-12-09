@@ -1,3 +1,4 @@
+import {workerData} from 'node:worker_threads'
 import { readArtifact } from '../scripts/benchmark-artifacts.mjs'
 import { buildCanonicalDataset } from '../scripts/infinity-army-canonical-dataset.mjs'
 import { buildOfficialCombatSource } from './official-combat-source.mjs'
@@ -18,7 +19,7 @@ import { anchoredGunfighterScore, MOBILE_WEIGHT } from './mobile-gunfighter.mjs'
 
 let bundledContext
 async function benchmarkContext() {
-  bundledContext ||= readArtifact(new URL('../data/infinity-army/benchmark-official-source.json.gz.b64', import.meta.url).pathname).then(capture => {
+  bundledContext ||= readArtifact(new URL(workerData?.details?.frozen ? './llr/frozen/benchmark-official-source.json.gz.b64' : '../data/infinity-army/benchmark-official-source.json.gz.b64', import.meta.url).pathname).then(capture => {
     const source = buildOfficialCombatSource(capture)
     return { source, byKey: new Map(source.profiles.map(p => [p.id, p])), defenders: buildStandardGunfighterDefenders(source.weaponChart, [], { canonicalProfiles: source.profiles }) }
   }).catch(error => { bundledContext = null; throw error })

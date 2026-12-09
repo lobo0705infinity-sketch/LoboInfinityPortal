@@ -1,3 +1,4 @@
+import {workerData} from 'node:worker_threads'
 import {readArtifact} from '../../scripts/benchmark-artifacts.mjs'
 import {loadGunfighterBenchmarkCatalog} from '../gunfighter-catalog-store.mjs'
 import {loadAroBenchmarkCatalog} from '../aro-catalog-store.mjs'
@@ -8,7 +9,7 @@ let sources
 export async function upgrade(decoded,member,base){
  const attrs=teamOpsAttributes(member.modifiers)
  if(!attrs.length||attrs.length>16)throw Error('custom')
- sources??=Promise.all([readArtifact(new URL('../../data/infinity-army/benchmark-official-source.json.gz.b64',import.meta.url).pathname),loadGunfighterBenchmarkCatalog(),loadAroBenchmarkCatalog()])
+ sources??=workerData?.details?.frozen?Promise.all(['benchmark-official-source','gunfighter-benchmark-catalog','aro-benchmark-catalog'].map(name=>readArtifact(new URL('./frozen/'+name+'.json.gz.b64',import.meta.url).pathname))):Promise.all([readArtifact(new URL('../../data/infinity-army/benchmark-official-source.json.gz.b64',import.meta.url).pathname),loadGunfighterBenchmarkCatalog(),loadAroBenchmarkCatalog()])
  const [{metadata,payloads},gunfighterCatalog,aroCatalog]=await sources
  const payload=payloads.find(p=>p.url.endsWith('/'+decoded.sectorialId))
  const profile={...member,profileId:1}

@@ -17,8 +17,8 @@ import {
 
 const catalog = await loadRulesModelCatalog({ force: true })
 assert.equal(catalog.schemaVersion, 'rules-model-context-v2')
-assert.equal(catalog.exactProfileCount, 7418)
-assert.equal(catalog.exactProfiles.length, 7418)
+assert.equal(catalog.exactProfileCount, 7449)
+assert.equal(catalog.exactProfiles.length, 7449)
 assert.ok(catalog.canonicalProfileCount >= 3000)
 assert.ok(catalog.aliases.size >= 1800)
 
@@ -171,7 +171,7 @@ assert.equal(providerArguments.modelResolution.models[0].matchedAlias, 'redeye')
 assert.equal(routed.modelContext.models[0].name, 'Redeye Close Air Support Squad')
 const discord = formatRulesDiscordResponse(routed)
 assert.equal(discord.embeds[0].fields[0].name, 'OFFICIAL ARMY PROFILE')
-assert.match(discord.embeds[0].fields[0].value, /2 official loadouts/)
+assert.match(discord.embeds[0].fields[0].value, /3 official loadouts/)
 assert.match(discord.embeds[0].fields[0].value, /Aerial/)
 assert.equal(discord.embeds[0].fields[1].name, 'ANSWER')
 

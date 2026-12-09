@@ -1009,6 +1009,7 @@ function groupActivity(members, teams, ncoOrders = 0) {
   // when leading it), so their contribution is weighted by that user's role.
   const usable = orders + tactical + ncoOrders * ncoWeight
   return { orders, activity, ncoWeight, utility: activity * Math.log1p(usable)
+    - (tactical > 0 ? Math.max(0, 5 - orders) * 3 : 0)
     - (orders < 3 ? Math.max(0, activity - 2) * (3 - orders) * .5 : 0) }
 }
 

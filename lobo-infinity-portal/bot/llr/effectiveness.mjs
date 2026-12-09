@@ -1,9 +1,10 @@
+import {workerData} from 'node:worker_threads'
 import {readFileSync} from 'node:fs'
 import {STANDARD_RANGE_BANDS} from '../gunfighter-rating.mjs'
 
-const {rows}=JSON.parse(readFileSync(new URL('../../data/infinity-army/benchmark-weapon-chart-v8.json',import.meta.url)))
+const rows=workerData?.details?.frozen ? JSON.parse(readFileSync(new URL('../../data/infinity-army/benchmark-weapon-chart-v8.json',import.meta.url))).rows : JSON.parse(readFileSync(new URL('./ranges.json',import.meta.url)))
 const normalize=s=>s.toLowerCase().trim().replace(/^hmg\b/,'heavy machine gun')
-const chart=rows.filter(w=>w.ranges?.length && w.damage!=='-' && !/smoke|eclipse|disco baller/i.test(w.name))
+const chart=rows.filter(w=>w.ranges?.length && w.damage!=null && !/smoke|eclipse|disco baller/i.test(w.name))
 const cache=new Map()
 function modes(name){
  const key=normalize(name)

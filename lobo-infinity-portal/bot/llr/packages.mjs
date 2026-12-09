@@ -1,8 +1,9 @@
+import {workerData} from 'node:worker_threads'
 import fs from 'node:fs'
 import {prepare,screen,fixedScore} from './engine.mjs'
 import {surviving,enumerate} from './teams.mjs'
 import {assessInfListClassifieds as cards} from './cards.mjs'
-const db=JSON.parse(fs.readFileSync(new URL('./includes.json',import.meta.url)))
+const db=JSON.parse(fs.readFileSync(new URL(workerData?.details?.frozen?'./frozen/includes.json':'./includes.json',import.meta.url)))
 const source=JSON.parse(fs.readFileSync(new URL('./data/Army-profiles.json',import.meta.url)))
 const key=m=>m.combinedId?.split(':').slice(0,4).join(':')
 export function included(m){

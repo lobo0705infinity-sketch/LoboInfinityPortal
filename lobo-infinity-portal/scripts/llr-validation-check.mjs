@@ -6,10 +6,15 @@ import {createListExchangeStore} from '../bot/list-exchange-store.mjs'
 import {predict,settle,dashboard} from '../bot/llr/private.mjs'
 import {calculate} from '../bot/llr/run.mjs'
 import {briefSummary} from '../bot/response-details.mjs'
+import {gunzipSync} from 'node:zlib'
+const {db}=JSON.parse(gunzipSync(Buffer.from(await readFile(new URL('../bot/llr/catalog.b64',import.meta.url),'utf8'),'base64')))
+for(const [id,key,cost] of [[801,'1940.1.2',33],[404,'1546.1.1',60],[404,'1548.1.1',26]]) {
+  assert.equal(db[id].models.find(m=>m.key===key)?.points,cost,`Army cost for ${id} / ${key}`)
+}
 const code='Zw9taWxpdGFyeS1vcmRlcnMJIDIgc2VyYXBogSwBAQEACgAoAQMAAACF0QEDAAAAHgECAAAAIgEBAAAAIgEBAAAAg6cBAgAAAIY0AQEAAAATAQEAAAAmAQEAAAAmAQIAAA=='
 const start=Date.now()
 const [rating,invalid]=await calculate([code,'QUJDRA=='],true)
-assert.equal(rating.capability,66.71)
+assert.equal(rating.capability,66.68)
 assert.equal((await calculate([code],{frozen:true}))[0].capability,67.36)
 assert.equal(invalid.issue,'decode')
 assert.ok(rating.views.missions.payload.embeds.some(e=>e.description.includes('The Dig')))
