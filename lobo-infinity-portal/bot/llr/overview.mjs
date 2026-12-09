@@ -116,7 +116,7 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
  if(!core.some(m=>m.has(deploy)))warnings.push('• No superior deployment')
  if(exposure.length)warnings.push('• '+exposure.length+' hackable profiles, including '+names(exposure.slice(0,2)))
  const panels={
-  tactical:['**Strengths**',...strengths,'','**Vulnerabilities**',...warnings,'','**Archetype matchups**',matchText.intro,'','Explore analysis → Matchups for all 12 opponents.'].join('\n'),
+  tactical:['**Strengths**',...strengths,'','**Vulnerabilities**',...warnings,'','**Best matchup**',matchText.intro,'','Explore analysis → Matchups for all 12 opponents.'].join('\n'),
   missions:missions.intro
  }
  const summary=[

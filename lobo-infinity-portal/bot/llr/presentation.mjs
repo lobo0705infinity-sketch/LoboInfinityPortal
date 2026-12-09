@@ -63,9 +63,7 @@ export function explainMatches(match,ms,r,methods,deploy){
   else why+=' You also have strong '+label[checks[1][0]]+'.'
   return {name,score,reason,block:'**'+band(score)+' · '+name+'**\n*'+definitions[name]+'*\n'+why}
  })
- const high=rows.filter(x=>x.score>=75),mid=rows.filter(x=>x.score>=55&&x.score<75)
- const shown=[high[0],high[1],mid[0],rows.at(-1),...rows].filter(Boolean)
- return {intro:[...new Set(shown)].slice(0,4).map(x=>x.block).join('\n\n'),all:rows.map(x=>x.block+'\n'+x.score+'/100 · '+x.reason)}
+ return {intro:rows[0]?.block??'',all:rows.map(x=>x.block+'\n'+x.score+'/100 · '+x.reason)}
 }
 const objectives={
  classified:'Classified coverage and specialist depth',tempo:'available orders',attack:'active fire and assault',survival:'durability and recovery',hunt:'mobile attack power',zones:'durable points in zones',hold:'holding ground under fire',activate:'specialist access and WIP',advance:'advancing into zones',carry:'moving objectives',contest:'contesting objectives',demolition:'delivering demolition tools',access:'reaching objectives',extract:'specialist extraction',room:'close-range room control',deny:'denying enemy access',key:'key troop quality',pressure:'mobile pressure',deepDelivery:'moving carriers deep',roundDelivery:'repeated deliveries',harvestDenial:'denial and disarming',sweep:'delivery and denial together',escort:'eligible escorts and mobility',deliver:'specialist delivery',scan:'scanning access and WIP',medical:'medical checks and delivery',supply:'supply collection',keyZone:'key troop mobility',sequence:'sequential objectives',digTempo:'movement between objectives',leadership:'Lieutenant resilience'
@@ -100,11 +98,11 @@ export function missionFit(plans,states,features,score){
  }).sort((a,b)=>b.value-a.value)
 }
 export function missionText(fit){
- const explain=(row,low,i)=>{
+ const explain=(row,low)=>{
   const focus=[...row.checks].sort((a,b)=>b.w*(low?1-b.v:b.v)-a.w*(low?1-a.v:a.v))[0]
-  return '**'+(i+1)+'. '+row.name+'**\n'+row.detail(focus.k)+' '+focus.w+'% of the score comes from '+objectives[focus.k]+' ('+Math.round(focus.v*100)+'/100).'
+  return '**'+row.name+'**\n'+row.detail(focus.k)+' '+focus.w+'% of the score comes from '+objectives[focus.k]+' ('+Math.round(focus.v*100)+'/100).'
  }
- const blocks=[fit.slice(0,3),fit.slice(-3).reverse()].map((set,j)=>['🟢 **Strongest missions**','🔴 **Weakest missions**'][j]+'\n'+set.map((row,i)=>explain(row,j,i)).join('\n\n'))
+ const blocks=[fit[0],fit.at(-1)].map((row,j)=>['🟢 **Strongest mission**','🔴 **Weakest mission**'][j]+'\n'+explain(row,j))
  return {intro:blocks.join('\n\n'),all:fit.map(row=>'**'+row.value.toFixed(1)+' · '+row.name+'**\n'+row.checks.map(({k,w,v})=>objectives[k]+' '+Math.round(v*100)+' ('+w+'%)').join(' · '))}
 }
 export function pages(lines,color){
