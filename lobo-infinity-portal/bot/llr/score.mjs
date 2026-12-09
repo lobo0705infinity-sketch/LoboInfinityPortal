@@ -48,12 +48,20 @@ export async function evaluate(code,details=false,{season17=false}={}){
  if(!r.scores.every(Number.isFinite))fail('incomplete')
  const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.3.2',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
  if(details?.mission){
-  const selected=plans.filter(p=>p[1].split(' · ')[0].toLowerCase()===details.mission.toLowerCase())
+  const all=details.mission==='All Comers'
+  const selected=all ? plans : plans.filter(p=>p[1].split(' · ')[0].toLowerCase()===details.mission.toLowerCase())
   if(!selected.length)return {issue:'mission'}
   const scenarios=options.map(o=>({ms:o.ms,x:scenario(army,o).run([])}))
-  const values=selected.map(p=>Math.max(...scenarios.map(({ms,x})=>score(p,features(ms,x,p[0])))))
+  // Give every mission one vote, even if its chart has multiple variants.
+  const grouped=new Map()
+  for(const p of selected){
+   const name=p[1].split(' · ')[0]
+   if(!grouped.has(name))grouped.set(name,[])
+   grouped.get(name).push(Math.max(...scenarios.map(({ms,x})=>score(p,features(ms,x,p[0])))))
+  }
+  const values=[...grouped.values()].map(rows=>rows.reduce((a,b)=>a+b,0)/rows.length)
   const teams=army.teams.map(t=>({name:t.name,type:t.type,level:t.level,effect:t.effect,combatGroup:models.find(m=>m.id===t.ids[0]).group,keys:t.ids.map(id=>models.find(m=>m.id===id).key),members:t.members.map(m=>m.name)}))
-  return {rating:Math.round(values.reduce((a,b)=>a+b,0)*100/values.length)/100,branches:values.length,capability:r.total,teams}
+  return {rating:Math.round(values.reduce((a,b)=>a+b,0)*100/values.length)/100,branches:all?values.length:selected.length,capability:r.total,teams}
  }
  if(!details||details.frozen)return compact
  const {run,pool}=scenario(army,best)

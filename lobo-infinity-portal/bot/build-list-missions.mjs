@@ -4,6 +4,7 @@
 // Panic Room uses its archived ITS 16 rules. Dead Man's Switch has no verified
 // rules in either catalog, so it deliberately uses the general-purpose plan.
 const plans = {
+  'all comers': { target: 4, focus: 'balanced objective coverage, combat and survival', weights: { objectives: 4, classified: 3, zones: 3, combat: 3, survive: 2, medical: 1, demolition: 1, courier: 1 } },
   'akial interference': { target: 5, focus: 'diverse specialists for repeated Classifieds', weights: { classified: 8, objectives: 2 } },
   annihilation: { target: 0, focus: 'killing power and surviving Army Points', weights: { combat: 8, survive: 6 }, lieutenantKills: true, deprioritizeFOandSO: true },
   'area of interest': { target: 2, focus: 'area presence and Antenna activation', weights: { zones: 6, objectives: 5, classified: 2 } },

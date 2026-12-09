@@ -29,12 +29,13 @@ export const BUILD_LIST_COMMAND_DEFINITION = Object.freeze({
   description: 'Build legal Infinity Army lists for a faction and mission',
   options: [
     { name: BUILD_LIST_FACTION_OPTION, description: 'Start typing a faction or sectorial, then select it', required: true, type: ApplicationCommandOptionType.String, autocomplete: true },
-    { name: BUILD_LIST_MISSION_OPTION, description: 'Start typing a mission, such as Hardlock', required: true, type: ApplicationCommandOptionType.String, autocomplete: true },
+    { name: BUILD_LIST_MISSION_OPTION, description: 'Choose All Comers or start typing a mission', required: true, type: ApplicationCommandOptionType.String, autocomplete: true },
     { name: BUILD_LIST_MUST_INCLUDE_OPTION, description: 'Model 1: start typing to select (commas also work)', required: false, type: ApplicationCommandOptionType.String, autocomplete: true },
     ...BUILD_LIST_EXTRA_MODEL_OPTIONS.map((name, index) => ({
       name, description: `Model ${index + 2}: start typing to select`, required: false,
       type: ApplicationCommandOptionType.String, autocomplete: true,
     })),
+    { name: 'partial-list', description: 'Paste an Infinity Army code or list URL to keep these profiles and combat groups', type: ApplicationCommandOptionType.String, required: false, max_length: 3000 },
     { name: 'points', description: 'Army points (default: 300)', required: false, type: ApplicationCommandOptionType.Integer,
       choices: [100, 150, 200, 250, 300, 350, 400].map(value => ({ name: String(value), value })) },
   ],
@@ -85,7 +86,7 @@ export async function searchBuildListFactions(query, loadFactions = loadBundledF
 
 export function searchBuildListMissions(query) {
   const needle = normalize(query)
-  return CANONICAL_MISSIONS.filter(mission => !needle || normalize(mission).includes(needle))
+  return ['All Comers', ...CANONICAL_MISSIONS].filter(mission => !needle || normalize(mission).includes(needle))
     .slice(0, 25).map(mission => ({ name: mission, value: mission }))
 }
 
@@ -172,25 +173,27 @@ export function selectMissionBuilds(candidates, ratings) {
   return [first]
 }
 
-export async function buildListResponses({ faction, mission, mustInclude = '', points = 300,
+export async function buildListResponses({ faction, mission, partialList = '', mustInclude = '', points = 300,
   getSource = getCurrentArmySource, getCatalog = loadGunfighterBenchmarkCatalog,
   getAroCatalog = loadAroBenchmarkCatalog, getCloseCombatCatalog = loadCloseCombatCatalog,
   getMobilityCatalog = loadMobilityCatalog,
   getTeamEvidence = async () => loadTeamTypeEvidence(await loadBundledSource()) } = {}) {
+  const all = normalize(mission) === 'all comers'
+  if (all) mission = 'All Comers'
   const source = await getSource(faction)
   const [gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence] = await Promise.all([
     getCatalog(), getAroCatalog(), getCloseCombatCatalog(), getMobilityCatalog(), getTeamEvidence(),
   ])
   const chart = plans.find(p=>normalize(p[1].split(' · ')[0])===normalize(mission))
-  const rated = points===300 && !!chart
+  const rated = points===300 && (all || !!chart)
   const candidates = buildArmyListOptions({ ...source, sectorialId: Number(source.faction.id),
     rosterSlugs: LIVE_ROSTER_UNIT_SLUGS.get(Number(source.faction.id)), gunfighterCatalog,
     aroCatalog, closeCombatCatalog, mobilityCatalog,
-    mission, mustInclude: (Array.isArray(mustInclude) ? mustInclude : [mustInclude])
+    mission, partialList, mustInclude: (Array.isArray(mustInclude) ? mustInclude : [mustInclude])
       .flatMap(value => String(value).split(',').map(name => name.trim()).filter(Boolean)), points, teamTypeEvidence, count: 2, allCandidates:rated })
   let lists=[]
   if (rated) {
-    const ratings=await calculate(candidates.map(c=>c.code),{mission:chart[1].split(' · ')[0]})
+    const ratings=await calculate(candidates.map(c=>c.code),{mission:all ? 'All Comers' : chart[1].split(' · ')[0]})
     lists=selectMissionBuilds(candidates,ratings)
   }
   if (!lists.length) lists=[{...candidates[0],varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
@@ -238,8 +241,10 @@ export function formatBuiltList(list, index = 1) {
           : `**Lieutenant plan** ${ltPlan?.lieutenant?.optionName || 'No Lieutenant plan available'}`
   const header = `**Option ${index} · ${list.faction} · ${list.mission}** · ${list.points}/${list.legality.limits.points} pts · ${list.swc}/${list.legality.limits.swc} SWC`
   const missionNote = `**Mission plan** ${list.missionSummary || list.missionPlan?.focus || 'Complete mission objectives'}`
-  const rating = Number.isFinite(list.rating) ? '**Mission rating** '+list.rating.toFixed(2)+'/100'+(list.branches>1?' (average across variants)':'')+' · Capability '+list.capability.toFixed(2)+'/100' : ''
-  const body = [header, rating, `**Proposed fireteams**\n${fireteams}`, quality, missionNote, leadershipNote].filter(Boolean).join('\n')
+  const rating = Number.isFinite(list.rating) ? '**Mission rating** '+list.rating.toFixed(2)+'/100'+(list.branches>1?list.mission==='All Comers'?' (average of '+list.branches+' missions)':' (average across variants)':'')+' · Capability '+list.capability.toFixed(2)+'/100' : ''
+  const kept = list.profiles.filter(p=>p.locked).length
+  const locked = kept ? 'Kept '+kept+' submitted selections in their original groups.' : ''
+  const body = [header, rating, locked, `**Proposed fireteams**\n${fireteams}`, quality, missionNote, leadershipNote].filter(Boolean).join('\n')
   const ending = `[Open in Infinity Army](${list.url})`
   const links = rosterConnections(list.profiles)
   for (let size = links.length; size >= 0; size--) {
@@ -247,7 +252,7 @@ export function formatBuiltList(list, index = 1) {
     const message = `${body}\n${support}\n${ending}`
     if (message.length <= 1990) return message
   }
-  if (rating) return [header,rating,'**Proposed fireteams**',fireteams.slice(0,700),missionNote.slice(0,300),ending].join('\n')
+  if (rating) return [header,rating,locked,'**Proposed fireteams**',fireteams.slice(0,700),missionNote.slice(0,300),ending].join('\n')
   throw new ListBuilderError('The generated list is too long for Discord; try fewer required profiles.')
 }
 
@@ -258,6 +263,7 @@ export function createBuildListInteractionHandler({ build = buildListResponses, 
       await interaction.deferReply()
       const results = await build({
         faction: interaction.options.getString('faction', true),
+        partialList: interaction.options.getString('partial-list') || '',
         mission: interaction.options.getString('mission', true),
         mustInclude: [BUILD_LIST_MUST_INCLUDE_OPTION, ...BUILD_LIST_EXTRA_MODEL_OPTIONS]
           .flatMap(name => (interaction.options.getString(name) || '').split(',').map(value => value.trim()).filter(Boolean)),

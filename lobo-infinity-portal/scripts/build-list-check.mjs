@@ -649,4 +649,51 @@ await ensureBuildListCommand({ guilds: { cache: new Map([['guild', { id: 'guild'
   application: { commands: { fetch: async () => [] } } })
 assert.ok(edited, 'an existing slash command must be re-registered to enable autocomplete')
 
-console.log('PASS - build-list targets 15 models, balances orders and fireteams, and autocompletes faction, mission and units.')
+import {evaluate} from '../bot/llr/score.mjs'
+import {plans} from '../bot/llr/missions.mjs'
+
+{
+assert.equal(searchBuildListMissions('')[0].value,'All Comers')
+assert.ok(BUILD_LIST_COMMAND_DEFINITION.options.some(o=>o.name==='partial-list' && !o.required))
+const jazz=profiles.find(p=>p.unitId===1551 && p.optionId===2 && p.groupId===0)
+const alg=profiles.find(p=>p.unitId===296 && p.optionId===1)
+const partialList=encodeArmyCode({sectorialId:502,sectorialSlug:'corregidor',combatGroups:[{members:[jazz]},{members:[alg,alg]}]})
+const args={ faction:'502',mission:'All Comers',partialList:'https://infinitytheuniverse.com/army/list/'+encodeURIComponent(partialList),
+ getSource:async()=>({faction:source.metadata.factions.find(f=>f.id===502),payload,metadata:source.metadata}),getCatalog:async()=>catalog,getAroCatalog:async()=>aroCatalog,getCloseCombatCatalog:async()=>closeCombatCatalog,getMobilityCatalog:async()=>mobilityCatalog,getTeamEvidence:async()=>null}
+const replies=await buildListResponses(args)
+assert.ok(replies.length>0 && replies.length<=2)
+assert.throws(()=>buildArmyListOptions({...input,partialList:'bad code'}),/Invalid partial/)
+assert.throws(()=>buildArmyListOptions({...input,partialList,sectorialId:501}),/different faction/)
+for(const reply of replies){
+ assert.ok(reply.content.length<=2000)
+ const code=reply.content.match(/army\/list\/([^)]+)/)[1]
+ const groups=decodeArmyCode(code).combatGroups
+ assert.equal(groups[1].members.filter(m=>m.unitId===296&&m.optionId===1).length>=2,true)
+ assert.ok(groups[0].members.some(m=>m.unitId===1551&&m.optionId===2))
+ const names=[...new Set(plans.map(p=>p[1].split(' · ')[0]))]
+ const scores=await Promise.all(names.map(mission=>evaluate(code,{mission})))
+ const average=scores.reduce((n,r)=>n+r.rating,0)/scores.length
+ const overall=await evaluate(code,{mission:'All Comers'})
+ assert.ok(Math.abs(average-overall.rating)<.011)
+ assert.equal(overall.branches,names.length)
+ assert.ok(reply.content.includes(overall.rating.toFixed(2)+'/100'))
+}
+
+const bakunin=encodeArmyCode({sectorialId:503,sectorialSlug:'bakunin',combatGroups:[
+ ['1931.2.4','1931.1.6','1931.3.1','1601.1.3','1605.1.1','422.1.4','412.1.1','410.1.1','426.1.1','403.1.1'],
+ ['399.1.1','414.1.1','414.1.9','403.1.1','1762.1.4']
+].map(group=>({members:group.map((k,i)=>{
+ const [unitId,groupId,optionId]=k.split('.').map(Number)
+ return {unitId,groupId,optionId,modifiers:unitId===1931&&i===0?[[{type:'skill',id:213}]]:[]}
+})}))})
+const partial=decodeArmyCode(bakunin)
+partial.combatGroups[1].members.pop()
+const opts=buildArmyListOptions({payload:source.payloads.find(p=>p.url.endsWith('/503')),metadata:source.metadata,sectorialId:503,rosterSlugs:LIVE_ROSTER_UNIT_SLUGS.get(503),gunfighterCatalog:catalog,aroCatalog,closeCombatCatalog,mobilityCatalog,partialList:encodeArmyCode(partial),mission:'Outbreak',seed:2,allCandidates:true})
+
+assert.ok(opts.length)
+for(const result of opts){
+ assert.equal(result.legality.status,'legal')
+ assert.deepEqual(decodeArmyCode(result.code).combatGroups[0].members[0],partial.combatGroups[0].members[0])
+}
+}
+console.log('PASS - profile selection, partial lists, group locks, Team-Ops, All Comers and mission builds')

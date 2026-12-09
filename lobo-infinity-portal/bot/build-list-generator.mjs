@@ -1,3 +1,5 @@
+import { applyTeamOpsToUnit, teamOpsAttributes } from './team-ops-upgrades.mjs'
+import { isInLiveArmyRoster } from './official-army-rosters.mjs'
 import { randomInt } from 'node:crypto'
 import { encodeArmyCode } from '../scripts/infinity-army-encode.mjs'
 import { decodeArmyCode } from '../scripts/infinity-army-decode.mjs'
@@ -86,7 +88,7 @@ export function resolveRequiredProfile(profiles, name) {
       || b.profile.gunfighter - a.profile.gunfighter || a.profile.points - b.profile.points)[0]?.profile || null
 }
 
-export function availableProfiles({ payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog }) {
+export function availableProfiles({ importedMember, payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog }) {
   if (!Array.isArray(payload?.units) || !Array.isArray(payload?.fireteamChart?.teams) || !Array.isArray(metadata?.skills)) {
     throw new ListBuilderError('Current official Army profiles and Fireteam chart are unavailable.')
   }
@@ -220,6 +222,14 @@ export function availableProfiles({ payload, metadata, sectorialId, rosterSlugs,
     })
   }
   for (const unit of payload.units) {
+    if (importedMember && unit.id===importedMember.unitId && isInLiveArmyRoster(sectorialId,unit.slug,unit)) {
+      const g = unit.profileGroups.find(g=>g.id===(importedMember.groupId || 1))
+      const base = g?.profiles.find(p=>p.id===1)
+      const choices = importedMember.groupId ? g?.options : unit.options
+      const choice = choices?.find(o=>!o.disabled && o.id===importedMember.optionId)
+      if (base && choice) add(unit,g,base,choice,importedMember.groupId,choice.includes)
+      continue
+    }
     if (!roster.has(unit.slug) || !(unit.factions || []).includes(sectorialId)) continue
     const group = (unit.profileGroups || []).find(group => Number(group.id) === 1 && group.profiles?.length === 1 && Number(group.profiles[0].id) === 1)
     const base = group?.profiles[0]
@@ -253,8 +263,53 @@ export function availableProfiles({ payload, metadata, sectorialId, rosterSlugs,
   return result
 }
 
+function importSelections(input, profiles, sectorialId, points, context) {
+  if (!input?.trim()) return []
+  let army
+  try {
+    const raw = input.trim().replace(/^https:\/\/infinitytheuniverse\.com\/army\/list\//i, '')
+    const code = decodeURIComponent(raw)
+    if (code.length > 3000 || !/^[a-zA-Z0-9+/]+={0,2}$/.test(code)) throw Error()
+    army = decodeArmyCode(code)
+  } catch {
+    throw new ListBuilderError('Invalid partial list. Paste the complete Infinity Army code or list URL.')
+  }
+  if (army.sectorialId !== Number(sectorialId)) throw new ListBuilderError('The partial list belongs to a different faction or sectorial.')
+  if (!army.combatGroups.length || army.combatGroups.length > 2 || army.combatGroups.some(g=>g.reinforcement || !g.members.length))
+    throw new ListBuilderError('Use one or two nonempty standard combat groups without reinforcements.')
+  const locked = army.combatGroups.flatMap(g=>g.members.map(m=>{
+    let found = profiles.find(p=>p.unitId===m.unitId && p.groupId===m.groupId && p.optionId===m.optionId)
+    if (!found || m.modifiers.length) {
+      const unit = context.payload.units.find(u=>u.id===m.unitId)
+      if (unit) {
+        try {
+          if (m.modifiers.length && (m.modifiers.length>16 || teamOpsAttributes(m.modifiers).length>16)) throw Error()
+          const upgraded = applyTeamOpsToUnit(unit,m,context.metadata,context.payload)
+          found = availableProfiles({...context,sectorialId:Number(sectorialId),importedMember:m,
+            payload:{...context.payload,units:[upgraded]}})[0]
+        } catch {
+          throw new ListBuilderError('Could not verify the submitted profile or its custom upgrades. No changes were made.')
+        }
+      }
+    }
+    if (!found) throw new ListBuilderError('The builder cannot select Army profile '+m.unitId+'/'+m.groupId+'/'+m.optionId+'. No substitutions were made.')
+    return {...found, modifiers:m.modifiers, combatGroup:g.combatGroup, locked:true}
+  }))
+  if (locked.reduce((sum,p)=>sum+p.points,0)>points) throw new ListBuilderError('The partial list exceeds the selected points limit.')
+  if (locked.filter(p=>p.lieutenant).length>1) throw new ListBuilderError('The partial list contains multiple Lieutenants.')
+  return locked
+}
+
+// Pre-score all selectable profiles before seeding a team. Marginal value is
+// still recomputed during assembly and only full LLR scores rank final builds.
+function profilePrior(p, plan) {
+  const combat = Math.min(5,p.gunfighter/13) + Math.min(3,p.aroRating/15) + Math.min(2,p.ccRating/18)
+  const support = Number(p.regular) + Number(p.linkable) + (p.deploymentPosition || 0) + Math.min(2,p.armor/4+p.wounds/3)
+  return (combat + support + missionScore([p],plan)*.35) / (1+p.points/35+p.swc*.35)
+}
+
 export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog,
-  aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence, mission, allCandidates = false, mustInclude = [], points = 300, count = 3, seed } = {}) {
+  aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence, mission, allCandidates = false, partialList = '', mustInclude = [], points = 300, count = 3, seed } = {}) {
   const faction = metadata?.factions?.find(item => Number(item.id) === Number(sectorialId))
   if (!faction) throw new ListBuilderError('Unknown Infinity Army faction.')
   if (!String(mission || '').trim() || String(mission).length > 60) throw new ListBuilderError('Enter a mission name of 60 characters or fewer.')
@@ -263,6 +318,15 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
   }
   const profiles = availableProfiles({ payload, metadata, sectorialId: Number(sectorialId), rosterSlugs,
     gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog })
+  const locked = importSelections(partialList, profiles, sectorialId, points,
+    {payload,metadata,rosterSlugs,gunfighterCatalog,aroCatalog,closeCombatCatalog,mobilityCatalog})
+  const priors = new Map()
+  if (allCandidates || locked.length) {
+    for (let variant=0;variant<3;variant++) {
+      const plan = missionPlan(mission,variant)
+      if (!priors.has(plan.variant)) priors.set(plan.variant,new Map(profiles.map(p=>[p.id,profilePrior(p,plan)])))
+    }
+  }
   const requestSeed = seed ?? randomInt(0x100000000)
   const constraints = { payload, points, requestSeed, mission: String(mission || '').trim(), sectorialId: Number(sectorialId) }
   const forced = (Array.isArray(mustInclude) ? mustInclude : String(mustInclude).split(','))
@@ -271,9 +335,17 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
       if (!match) throw new ListBuilderError(`No selectable ${faction.name} profile matches “${name}”.`)
       return match
     })
+  const unmatched = [...locked]
+  const extra = forced.filter(item=>{
+    const i=unmatched.findIndex(p=>p.id===item.id)
+    if (i<0) return true
+    unmatched.splice(i,1)
+    return false
+  })
+  forced.splice(0,forced.length,...locked,...extra)
   forced.sort((a, b) => Number(isKuangShiMonitor(b)) - Number(isKuangShiMonitor(a)))
   const side = forced.some(item => item.slug === 'iguana-squadron') ? 'Surface'
-    : forced.some(item => item.slug === 'gator-squadron') ? 'Deepspace' : null
+    : forced.some(item => item.slug === 'gator-squadron') ? 'Deepspace' : locked.find(p=>p.side)?.side || null
   constraints.side = side
   const teamPreference = teamTypeEvidence?.preferences?.[Number(sectorialId)] || teamTypeEvidence?.preferences?.global || {}
   const seeds = starterTeams(profiles, payload.fireteamChart, constraints, side, teamPreference)
@@ -299,23 +371,24 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     const excludedUnits = new Set(core.length > 2 ? [core[baseAttempt % core.length],
       core[(baseAttempt + 1 + Math.floor(baseAttempt / core.length)) % core.length]] : [])
     const starterPool = seeds.filter(team => team.members.every(item => !excludedUnits.has(item.unitId)))
-    const seed = starterPool[baseAttempt % Math.max(1, starterPool.length)]
+    const seed = locked.length && attempt % 3 === 0 ? null : starterPool[baseAttempt % Math.max(1, starterPool.length)]
     const plan = missionPlan(mission, attempt % 3)
-    const buildConstraints = { ...constraints, plan, excludedUnits, side: side || (/\bSurface\b/i.test(seed?.name || '') ? 'Surface'
+    const buildConstraints = { ...constraints, plan, prior: priors.get(plan.variant), excludedUnits, side: side || (/\bSurface\b/i.test(seed?.name || '') ? 'Surface'
       : /\bDeepspace\b/i.test(seed?.name || '') ? 'Deepspace' : null) }
     for (const item of forced) {
+      const group = item.combatGroup || (locked.length ? placeProfile(selected,item,buildConstraints)?.combatGroup : 1) || 1
       if (isKuangShiFighter(item)) {
         const monitor = profiles.find(isKuangShiMonitor)
-        while (selected.filter(entry => isKuangShiFighter(entry) && entry.combatGroup === 1).length
-          >= 4 * selected.filter(entry => isKuangShiMonitor(entry) && entry.combatGroup === 1).length) {
-          if (!monitor || !canAdd(selected, monitor, 1, buildConstraints)) {
+        while (selected.filter(entry => isKuangShiFighter(entry) && entry.combatGroup === group).length
+          >= 4 * selected.filter(entry => isKuangShiMonitor(entry) && entry.combatGroup === group).length) {
+          if (!monitor || !canAdd(selected, monitor, group, buildConstraints)) {
             throw new ListBuilderError('Kuang Shi require a Celestial Guard Monitor in the same Combat Group.')
           }
-          selected.push({ ...monitor, combatGroup: 1 })
+          selected.push({ ...monitor, combatGroup: group })
         }
       }
-      if (!canAdd(selected, item, 1, buildConstraints)) throw new ListBuilderError('Required profiles conflict with the selected Army limits or Surface/Deepspace restriction.')
-      selected.push({ ...item, combatGroup: 1 })
+      if (!canAdd(selected, item, group, buildConstraints)) throw new ListBuilderError('Required profiles conflict with the selected Army limits or Surface/Deepspace restriction.')
+      selected.push({ ...item, combatGroup: group })
     }
     const design = attempt >= 168 ? 'active-lieutenant' : attempt >= 144 ? 'tag' : null
     if (design && !selected.some(item => design === 'tag' ? item.troopType === 4 : potentialActiveLieutenant(item))) {
@@ -397,12 +470,21 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     if (!hackingPackageComplete(selected)) continue
     const grouped = optimizeCombatGroups(selected, payload.fireteamChart, buildConstraints.side, teamPreference)
     const groups = [1, 2].map(index => ({ members: grouped.filter(item => item.combatGroup === index)
-      .map(({ unitId, groupId, optionId }) => ({ unitId, groupId, optionId })) })).filter(group => group.members.length)
+      .map(({ unitId, groupId, optionId, modifiers }) => ({ unitId, groupId, optionId, modifiers })) })).filter(group => group.members.length)
     const code = encodeArmyCode({ sectorialId: Number(sectorialId), sectorialSlug: faction.slug,
       listName: `Lobo ${mission || 'mission'} ${options.length + 1}`, maxPoints: points, combatGroups: groups })
     const decoded = decodeArmyCode(code)
     const legality = validateInfListLegality({ decoded, payload })
     if (legality.status !== 'legal') continue
+    if (locked.length) {
+      const remaining = decoded.combatGroups.flatMap(g=>g.members.map(m=>JSON.stringify([m.unitId,m.groupId,m.optionId,g.combatGroup,m.modifiers])))
+      if (!locked.every(p=>{
+        const index = remaining.indexOf(JSON.stringify([p.unitId,p.groupId,p.optionId,p.combatGroup,p.modifiers]))
+        if (index<0) return false
+        remaining.splice(index,1)
+        return true
+      })) continue
+    }
     const signature = rosterSignature(grouped) + (plan.focus.startsWith('Encryption:') ? `:objective:${plan.variant}` : '')
     if (seen.has(signature)) continue
     seen.add(signature)
@@ -531,7 +613,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
   }
   return chosen.map((option, index) => {
     const combatGroups = [1, 2].map(group => ({ members: option.profiles.filter(item => item.combatGroup === group)
-      .map(({ unitId, groupId, optionId }) => ({ unitId, groupId, optionId })) })).filter(group => group.members.length)
+      .map(({ unitId, groupId, optionId, modifiers }) => ({ unitId, groupId, optionId, modifiers })) })).filter(group => group.members.length)
     const code = encodeArmyCode({ sectorialId: Number(sectorialId), sectorialSlug: faction.slug,
       listName: `Lobo ${mission || 'mission'}${count === 1 ? '' : ` ${index + 1}`}`, maxPoints: points, combatGroups })
     return { ...option, varietyNotes, code, url: `https://infinitytheuniverse.com/army/list/${encodeURIComponent(code)}` }
@@ -548,7 +630,7 @@ function isKuangShiMonitor(item) {
 
 function canAdd(selected, profile, combatGroup, { points, payload, side: requiredSide, excludedUnits }) {
   if (excludedUnits?.has(profile.unitId)) return false
-  if (profile.unarmedBaggageBot && selected.some(item => item.unarmedBaggageBot)) return false
+  if (!profile.locked && profile.unarmedBaggageBot && selected.some(item => item.unarmedBaggageBot)) return false
   const side = requiredSide || selected.find(item => item.side)?.side
   if (profile.side && side && profile.side !== side) return false
   if (selected.reduce((n, item) => n + item.points, profile.points) > points) return false
@@ -736,7 +818,8 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
     const affordable = targetCount === 15 && count < 15
       ? Math.max(0, item.points / item.slots - remaining / (15 - count)) * .3
       : count < 12 ? Math.max(0, item.points - remaining / Math.max(1, 14 - count) * 1.6) * .10 : 0
-    const value = regular + missionValue + engineer + coverage + Math.min(5, item.gunfighter / 13)
+    const prior = constraints.prior?.get(item.id) ?? 0
+    const value = (attempt % 2 ? .6 * prior : 0) + regular + missionValue + engineer + coverage + Math.min(5, item.gunfighter / 13)
       + (item.racerBot ? 7 : 0)
       + (item.discoBaller && item.linkable && item.points <= 25 ? 5 : 0)
       + (item.pitcher && item.linkable && item.points <= 25 && hackingPackageComplete(selected) ? 5 : 0)
@@ -1057,6 +1140,7 @@ export function optimizeCombatGroups(profiles, chart, side = null, teamPreferenc
       }
       if (block.team) teamGroups[group].push({ ...block.team, members: block.indices.map(i => profiles[i]) })
     }
+    if (groups.some((members,i)=>members.some(p=>p.locked && p.combatGroup!==i+1))) continue
     if (slots[0] > 10 || slots[1] > 10) continue
     if (groups.some(members => members.filter(isKuangShiFighter).length
       > 4 * members.filter(isKuangShiMonitor).length)) continue
