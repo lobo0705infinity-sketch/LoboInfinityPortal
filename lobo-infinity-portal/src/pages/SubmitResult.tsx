@@ -83,16 +83,16 @@ function SubmitResult() {
   return (
     <main className="portal-shell submit-game-page">
       <CompactArtwork title="Submit Game" eyebrow="Log your battles. Fuel the league." src="/src/assets/game-submission-hero.png"/>
-      <p>Using LLH’s private list exchange? Both players submit and lock lists with <strong>/list game</strong>, then include the <strong>LLH Game Code</strong> in the game report. LLH sends each player their opponent’s list after the report is accepted.</p>
+      <p><strong>January 2027 League players must lock both lists before Initiative.</strong> One player uses <strong>/list game create</strong> in Discord. The opponent uses <strong>/list game join</strong>. Include the same <strong>LLH Game Code</strong> in the result and leave both Army Code fields blank. LLH sends each player their opponent’s list after the report is accepted.</p>
 
       <section className="submit-game-form-grid" aria-label="Game submissions">
         <AuroraPortalCard reporting/>
         <GoogleFormLauncher
           buttonLabel="Submit League Game"
-          description="Submit an official League game."
+          description="January 2027 League · LLH Game Code required for every game, including makeups."
           label="League Game"
           url={GOOGLE_FORM_URLS.league}
-          unavailableMessage={eventReportingClosure(events.data?.find(event => event.id === 'event-current-league'))}
+          unavailableMessage={eventReportingClosure(events.data?.find(event => event.id === 'event-league-season-2'))}
         />
         <GoogleFormLauncher
           buttonLabel="Submit Team Tournament Game"
@@ -163,7 +163,7 @@ export function LegacySubmitResult() {
   const eventId =
     searchParams.get('eventId') ??
     inferredSubmitContext.eventId ??
-    'event-current-league'
+    'event-league-season-2'
   const isCasualRoute = selectedGameType === 'casual'
   const shouldShowGameTypeSelector = !selectedGameType
   const [eventHome, setEventHome] = useState<EventHomeData | null>(null)
@@ -553,7 +553,7 @@ export function LegacySubmitResult() {
           <SubmissionChoice
             description="Submit a game for the current league event."
             label="League"
-            to="/submit-game?eventId=event-current-league&gameType=event"
+            to="/submit-game?eventId=event-league-season-2&gameType=event"
           />
           <SubmissionChoice
             description="Submit an individual table result for the Team Tournament."
@@ -976,17 +976,17 @@ export function LegacySubmitResult() {
           placeholder="Search approved lists"
           value={leagueResult.opponentArmyListId || ''}
         />
-        <ListExchangeField onChange={value => updateField('listExchangeCode', value)} />
+        <ListExchangeField required={leagueResult.eventId === 'event-league-season-2'} onChange={value => updateField('listExchangeCode', value)} />
         <FormField
           label="Player 1 Army Code"
           onChange={(value) => updateField('player1ArmyCode', value)}
-          required={!leagueResult.listExchangeCode?.trim()}
+          required={leagueResult.eventId !== 'event-league-season-2' && !leagueResult.listExchangeCode?.trim()}
           value={leagueResult.player1ArmyCode ?? ''}
         />
         <FormField
           label="Player 2 Army Code"
           onChange={(value) => updateField('player2ArmyCode', value)}
-          required={!leagueResult.listExchangeCode?.trim()}
+          required={leagueResult.eventId !== 'event-league-season-2' && !leagueResult.listExchangeCode?.trim()}
           value={leagueResult.player2ArmyCode ?? ''}
         />
         <SelectField
@@ -1409,7 +1409,9 @@ function validateLeagueResult(
     issues.push('Both factions are required.')
   }
 
-  if (!submission.listExchangeCode?.trim() && (!submission.player1ArmyCode?.trim() || !submission.player2ArmyCode?.trim())) {
+  if (data.event.id === 'event-league-season-2' && !/^LLH-[A-F0-9]{16}$/i.test(submission.listExchangeCode?.trim() || '')) {
+    issues.push('Enter the LLH Game Code from the locked Season 2 exchange.')
+  } else if (!submission.listExchangeCode?.trim() && (!submission.player1ArmyCode?.trim() || !submission.player2ArmyCode?.trim())) {
     issues.push('Player 1 Army Code and Player 2 Army Code are required.')
   }
 
@@ -1921,7 +1923,7 @@ function inferSubmitGameContext(route: string): {
     /^\/(?:analytics|compare|factions|intelligence|match-finder|missions|players|rules|schedule|standings)(?:\/|$)/.test(pathname)
   ) {
     return {
-      eventId: 'event-current-league',
+      eventId: 'event-league-season-2',
       gameType: 'event',
     }
   }

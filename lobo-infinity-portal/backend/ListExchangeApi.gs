@@ -50,12 +50,12 @@ function getListExchangeReports(e) {
 function installListExchangeFormFields() {
   return ["LEAGUE_FORM_ID", "TEAM_FORM_ID", "CASUAL_FORM_ID", "TOP40_FORM_ID"].map(function(key) {
     const form = FormApp.openById(lifRequireProperty_(LIF_FORMS.PROPERTIES[key]));
-    ensureListExchangeFormField_(form);
+    ensureListExchangeFormField_(form, key === "LEAGUE_FORM_ID");
     return { formId: form.getId(), url: form.getPublishedUrl() };
   });
 }
 
-function ensureListExchangeFormField_(form) {
+function ensureListExchangeFormField_(form, required) {
   const title = "LLH Game Code";
   const found = form.getItems().filter(function(item) { return item.getTitle() === title; });
   if (found.length > 1 || (found.length && String(found[0].getType()) !== String(FormApp.ItemType.TEXT)))
@@ -66,7 +66,7 @@ function ensureListExchangeFormField_(form) {
     return items[0].asTextItem();
   });
   const field = found.length ? found[0].asTextItem() : form.addTextItem().setTitle(title);
-  field.setRequired(false).setHelpText("Optional: if both players locked lists with LLH, enter the game code here and leave both Army Code fields blank. Otherwise enter both Army Codes. LLH exchanges locked lists after the game is accepted.");
+  field.setRequired(!!required).setHelpText(required ? "January 2027 League requires one LLH Game Code per game. Lock both lists before Initiative with /list game create and /list game join. Leave both Army Code fields blank." : "Optional: if both players locked lists with LLH, enter the game code here and leave both Army Code fields blank. Otherwise enter both Army Codes. LLH exchanges locked lists after the game is accepted.");
   field.setValidation(FormApp.createTextValidation().requireTextMatchesPattern("[Ll][Ll][Hh]-[A-Fa-f0-9]{16}").build());
-  codeItems.forEach(function(item) { item.setRequired(false).setHelpText("Required unless you provide an LLH Game Code for two locked lists."); });
+  codeItems.forEach(function(item) { item.setRequired(false).setHelpText(required ? "Leave blank. LLH supplies the locked list for this game." : "Required unless you provide an LLH Game Code for two locked lists."); });
 }

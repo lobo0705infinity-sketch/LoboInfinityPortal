@@ -37,6 +37,8 @@ function canonicalSubmitGoogleFormGame_(command, workflow) {
     command.timestamp,
     command.targetSpreadsheet
   );
+  if (submission.eventId === "event-league-season-2" && !/^LLH-[A-F0-9]{16}$/i.test(String(submission.listExchangeCode || "").trim()))
+    throw new Error("January 2027 League results require the LLH Game Code from both locked lists.");
   if (submission.listExchangeCode) {
     const exchangeCommand = { params: { listExchangeCode: submission.listExchangeCode, player: submission.player, opponent: submission.opponent, listExchangeSubmittedAt: new Date(submission.timestamp).getTime() } };
     resolveListExchangeSubmission_(exchangeCommand);
@@ -114,6 +116,9 @@ function canonicalSubmitPortalGame_(command, workflow) {
 
   if (!validation.valid)
     return canonicalSubmissionFailure_(validation.error, validation);
+
+  if (validation.value.eventId === "event-league-season-2" && !String(command.params.listExchangeCode || "").trim())
+    return canonicalSubmissionFailure_("January 2027 League results require a locked LLH Game Code.", validation);
 
   const row = buildCanonicalGameRow(
     canonicalSubmissionBuildPortalGameCommand_(command, workflow, validation.value)

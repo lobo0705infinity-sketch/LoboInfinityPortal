@@ -194,7 +194,7 @@ assert.match(app, /\/casual-result" element={<Navigate replace to="\/submit-game
 assert.match(app, /\/event\/:eventId\/submit-result/, 'Event-specific result route must continue to exist.')
 
 assert.match(submitResult, /Unified Game Submission/, '/submit-game must expose the shared game-type chooser.')
-assert.match(submitResult, /label="League"[\s\S]*to="\/submit-game\?eventId=event-current-league&gameType=event"/, 'League choice must enter the league event submission path.')
+assert.match(submitResult, /label="League"[\s\S]*to="\/submit-game\?eventId=event-league-season-2&gameType=event"/, 'League choice must enter the league event submission path.')
 assert.match(submitResult, /label="Tournament"[\s\S]*to="\/submit-game\?eventId=event-august-2026-team-tournament&gameType=event"/, 'Tournament choice must enter the tournament event submission path.')
 assert.match(submitResult, /label="Casual"[\s\S]*to="\/submit-game\?gameType=casual"/, 'Casual choice must enter the casual submission path.')
 assert.match(submitResult, /const shouldShowGameTypeSelector = !selectedGameType/, 'The chooser must be shown whenever no game type is explicit or inferred.')
