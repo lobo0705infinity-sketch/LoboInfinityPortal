@@ -12,6 +12,7 @@ import { loadGunfighterBenchmarkCatalog } from './gunfighter-catalog-store.mjs'
 import { loadAroBenchmarkCatalog } from './aro-catalog-store.mjs'
 import { loadCloseCombatCatalog } from './close-combat-catalog-store.mjs'
 import { loadMobilityCatalog } from './mobility-catalog-store.mjs'
+import { roleLine } from './llr/effectiveness.mjs'
 import { calculate } from './llr/run.mjs'
 import { plans } from './llr/missions.mjs'
 import { assessLieutenantPackage, roleCoverage, rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
@@ -202,7 +203,7 @@ export async function buildListResponses({ faction, mission, mustInclude = '', p
         lieutenantPlan:assessLieutenantPackage(list.profiles,fireteams,list.missionPlan)}
     }
     const tts = ttsDiscordAttachment({ armyCode: list.code, payload: source.payload, metadata: source.metadata })
-    const assessment=list.fireteams.filter(t=>t.effect).map(t=>t.effect.role+' · '+t.effect.score+'/100 · '+t.effect.notes.join(' ')).join('\n')
+    const assessment=list.fireteams.filter(t=>t.effect).map(t=>t.effect.role+' · '+t.effect.score+'/100\n'+roleLine(t.effect)+'\n'+t.effect.notes.join(' ')).join('\n')
     const notes=[assessment,unmetTargetExplanation(list,{points,mustInclude})].filter(Boolean).join('\n\n').slice(0,2000)
     const response = { allowedMentions: { parse: [] }, content: formatBuiltList(list, index + 1), files: tts.files, embeds: [{ description: tts.text.slice(0,3500) }, { description: notes }] }
     const classifieds = assessGeneratedListClassifieds({ code: list.code, payload: source.payload, metadata: source.metadata })

@@ -188,3 +188,15 @@ const [built]=await calculate([code],{mission:'Hardlock'})
 assert.equal(built.capability,rating.capability)
 assert.ok(built.teams.length && built.teams.every(t=>t.effect.score>0 && t.effect.score<=100))
 console.log('PASS Fireteam range, command, partial linked gains and builder parity')
+
+for(const [type,size] of [['DUO',2],['HARIS',3],['CORE',5]]){
+ for(const [expected,name,gun,aro] of [['Assault','Submachine Gun',95,15],['Defensive','Sniper Rifle',15,95],['Offensive','Heavy Machine Gun',95,15]]){
+  const squad=Array.from({length:size},(_,i)=>({...example[0],id:i+1,key:String(i),lt:false,weapons:[{name}],gun:[gun,gun],aro:[aro,aro]}))
+  const result=assessTeam({type,level:1,ids:squad.map(m=>m.id),converted:[]},squad)
+  assert.deepEqual(Object.keys(result.ratings).sort(),['Assault','Complementary','Defensive','Offensive','Specialist','Support'])
+  assert.equal(result.ratings.Specialist,0)
+  assert.ok(result.role.startsWith(expected+' '),JSON.stringify(result.ratings))
+  assert.ok(Object.values(result.ratings).every(v=>Number.isFinite(v)&&v>=0&&v<=100))
+ }
+}
+console.log('PASS all six roles on Duo, Haris and Core, including assault and defensive winners')

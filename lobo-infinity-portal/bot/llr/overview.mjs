@@ -1,4 +1,4 @@
-import {assessTeam,explain} from './effectiveness.mjs'
+import {assessTeam,explain,roleLine} from './effectiveness.mjs'
 import {explainMatches,missionText,pages} from './presentation.mjs'
 import {classify} from './archetypes.mjs'
 import {enumerate} from './teams.mjs'
@@ -83,7 +83,10 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
   return byId(id)+(m?.lt?' (Lt)':m?.roles.includes('Chain of Command')?' (CoC)':m?.has(/\bNCO\b/)?' (NCO)':m?.roles.includes('Doctor')?' (Doctor)':'')
  }
  const team=t=>t.type+' L'+t.level+' · '+quantities(t.ids.map(member))
- const combos=[...new Set(legal.map(team))]
+ const combos=[...new Set(legal.map(t=>{
+  const e=assessTeam(t,ms)
+  return team(t)+' · '+e.role+' '+e.score+'/100\n'+roleLine(e)
+ }))]
  const concentrated=legal.find(t=>!r.teams.some(x=>x.type===t.type&&x.ids.join()===t.ids.join())&&t.ids.some(id=>ms.find(m=>m.id===id)?.lt)&&t.ids.some(id=>ms.find(m=>m.id===id)?.roles.includes('Chain of Command')))
  const caution=concentrated?'\n\n**Alternative with shared command risk**\n'+team(concentrated)+'\n'+explain({...concentrated,effect:assessTeam(concentrated,ms)}):''
  const archetypes=classify(ms,r).labels

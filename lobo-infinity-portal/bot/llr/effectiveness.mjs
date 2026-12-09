@@ -21,12 +21,12 @@ const defensive=[5,10,20,35,30],moving=[15,25,30,20,10],close=[30,35,25,10,0]
 const standard=[25,20,15,15,10,10,5]
 // Power, coverage, useful improvement, command safety, synergy, resilience, orders.
 const roles={
- 'Defensive Core':[defensive,[25,25,15,15,5,10,5]],
- 'Offensive Core':[moving,standard],
- 'Assault Haris':[close,[30,20,15,10,10,10,5]],
- 'Specialist Haris':[moving,[15,15,10,15,20,10,15]],
- 'Support team':[moving,[10,10,10,20,25,10,15]],
- 'Complementary Duo':[moving,[20,20,10,10,20,10,10]]
+ 'Defensive':[defensive,[25,25,15,15,5,10,5]],
+ 'Offensive':[moving,standard],
+ 'Assault':[close,[30,20,15,10,10,10,5]],
+ 'Specialist':[moving,[15,15,10,15,20,10,15]],
+ 'Support':[moving,[10,10,10,20,25,10,15]],
+ 'Complementary':[moving,[20,20,10,10,20,10,10]]
 }
 const readings=new WeakMap()
 export function reach(m){
@@ -64,19 +64,25 @@ export function assessTeam(t,ms){
  const synergy=cap(.25+.22*combo.filter(Boolean).length+.12*utility-.12*duplicate)
  const readiness=cap(.5*mean(a.map(m=>m.dur))+.25*a.filter(m=>Math.max(m.gun[0],m.aro[0])>=60).length)
  const efficiency=cap(mean(a.map(m=>Number(m.reg||t.converted.includes(m.id))))-.15*mixed)
- const choices=t.type==='CORE'?['Defensive Core','Offensive Core']:t.type==='HARIS'?['Assault Haris']:['Complementary Duo']
- if(t.type==='HARIS'&&a.some(m=>m.specialist))choices.push('Specialist Haris')
- if(utility>=2&&!(t.type==='HARIS'&&a.filter(m=>m.specialist).length>=2&&a.some(m=>m.gun[0]>=65)))choices.push('Support team')
- const results=choices.map(role=>{
-  const [bands,weights]=roles[role],def=role==='Defensive Core',support=role==='Support team'
+ // Size controls legal membership and bonuses, never the roles tested.
+ const specialists=a.filter(m=>m.specialist)
+ const title={CORE:'Core',HARIS:'Haris',DUO:'Duo'}[t.type]??t.type
+ const results=Object.keys(roles).map(role=>{
+  const [bands,weights]=roles[role],def=role==='Defensive',support=role==='Support'
   const key=def?'aro':'gun'
   const movingRisk=def||support?.08:.55
   const security=lt?cap(1-(1-lt.dur)*(movingRisk+(long?0:.27))+(backup?.23:0)):1
   const fire=max(a.map((m,i)=>((t.level>=2?m[key][1]:null)??m[key][0])/100*weighted(ranges[i],bands)))
   const benefit=t.level<2?synergy:max(a.map((m,i)=>cap(((m[key][1]??m[key][0])-m[key][0])/20)*weighted(ranges[i],bands)))
   const values=[fire,weighted(coverage,bands),benefit,security,synergy,readiness,efficiency]
-  const score=Math.round(100*weighted(values,weights))
-  return {role,score,parts:values.map(v=>Math.round(v*100)),weights}
+  // No objective runner means no specialist role, even with excellent guns.
+  // Similarly, support and complementarity require actual utility or a pairing.
+  const fit=role==='Specialist'?cap(specialists.length*.5+max(specialists.map(m=>m.wip||0))/30)
+   :support?cap(utility*.5)
+   :role==='Complementary'?cap(.45+.28*combo.filter(Boolean).length)
+   :1
+  const score=Math.round(100*weighted(values,weights)*fit)
+  return {role,score,fit,parts:values.map(v=>Math.round(v*100)),weights}
  }).sort((x,y)=>y.score-x.score)
  const notes=[]
  if(!long)notes.push('No sustained long-range gun. Cover 24–32″ elsewhere.')
@@ -87,13 +93,19 @@ export function assessTeam(t,ms){
  if(duplicate>1)notes.push('Repeated profiles limit flexibility.')
  const labels=['Smoke and MSV','Repair support','Medical support','NCO access','Specialist escort','Complementary ranges']
  if(combo.some(Boolean))notes.push(labels.filter((_,i)=>combo[i]).join(' · '))
- return {...results[0],notes,coverage:coverage.map(v=>Math.round(v*100)),sharedBackup:!!together&&!backup}
+ return {...results[0],role:results[0].role+' '+title,
+  ratings:Object.fromEntries(results.map(r=>[r.role,r.score])),notes,coverage:coverage.map(v=>Math.round(v*100)),sharedBackup:!!together&&!backup}
 }
 function mappedMax(rows){return Array.from({length:5},(_,i)=>max(rows.map(r=>r[i])))}
 export function explain(t){
  const e=t.effect
  if(!e)return ''
- return e.role+' · '+e.score+'/100\nRange coverage 0–8 / 8–16 / 16–24 / 24–32 / 32–48″ · '+e.coverage.join(' / ')+
+ return e.role+' · '+e.score+'/100'+(e.fit<1?' (role fit ×'+e.fit.toFixed(2)+')':'')+
+ '\n'+roleLine(e)+'\nRange coverage 0–8 / 8–16 / 16–24 / 24–32 / 32–48″ · '+e.coverage.join(' / ')+
  '\n'+['Power','Range','Bonus','Command','Synergy','Resilience','Orders'].map((x,i)=>x+' '+e.parts[i]+' ('+e.weights[i]+'%)').join(' · ')+
  '\n'+e.notes.join(' ')
+}
+
+export function roleLine(effect){
+ return Object.entries(effect.ratings).map(([k,v])=>k+' '+v).join(' · ')
 }
