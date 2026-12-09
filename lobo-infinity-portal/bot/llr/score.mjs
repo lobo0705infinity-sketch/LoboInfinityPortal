@@ -1,3 +1,4 @@
+import {missionFit} from './presentation.mjs'
 import {overview} from './overview.mjs'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
@@ -48,12 +49,12 @@ export async function evaluate(code,details=false,{season17=false}={}){
  if(!details)return compact
  const {run,pool}=scenario(army,best)
  const risk=pool.map(m=>[m.unitName,run([m.id]).delta]).sort((a,b)=>b[1]-a[1]).slice(0,4)
- const fit=plans.map(p=>[p[1],Math.max(...options.map(o=>score(p,features(o.ms,scenario(army,o).run([]),p[0]))))]).sort((a,b)=>b[1]-a[1])
+ const fit=missionFit(plans,options.map(o=>({ms:o.ms,x:scenario(army,o).run([])})),features,score)
  const plan=decoded.combatGroups.length===2&&!ms.some(m=>m.peripheral||jump(m))?regroup(ms,r.teams):null
- const {summary,views:extra,linkedKeys,rankText}=await overview({army,best,options,fit,risk,plan,lookup,total})
+ const {summary,panels,views:extra,linkedKeys,rankText}=await overview({army,best,options,fit,risk,plan,lookup,total})
  const views={
  capability:['Capability',labels.map((l,i)=>l+'  '+r.scores[i]+'/'+[20,15,20,20,10,5,5,5][i]).join('\n')+'\n\nMost costly single losses in this opening\n'+risk.map(([n,v])=>n+'  '+fmt(v)+' points lost').join('\n')+'\n\nArmy '+base.version+' · '+benchmark+' · '+stamp.slice(0,10)+'\nRank among '+total+' benchmark states. Linked figures require an available L2+ team. Capability is a checklist score.'],
  ...extra
  }
- return {...compact,summary,linkedKeys,rankText,views:Object.fromEntries(Object.entries(views).map(([k,[label,content]])=>[k,{label,payload:content.length<=1990?{content}:{content:content.slice(0,1930)+'… See the full breakdown attached.',files:[{name:k+'.txt',attachment:Buffer.from(content)}]}}]))}
+ return {...compact,summary,panels,linkedKeys,rankText,views:Object.fromEntries(Object.entries(views).map(([k,[label,content,embeds]])=>[k,{label,payload:embeds?{content,embeds}:content.length<=1990?{content}:{content:content.slice(0,1930)+'… See the full breakdown attached.',files:[{name:k+'.txt',attachment:Buffer.from(content)}]}}]))}
 }

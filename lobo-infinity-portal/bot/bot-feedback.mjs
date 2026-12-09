@@ -27,6 +27,11 @@ export async function reportableResponse(payload, context, { dir = directory() }
   await mkdir(join(dir, 'contexts'), { recursive: true })
   await pruneContexts(dir)
   await writeFile(join(dir, 'contexts', `${id}.json`), JSON.stringify({ id, at: new Date().toISOString(), ...context, output: outputOf(payload) }), { mode: 0o600 })
+  const menu=payload.components?.flatMap(row=>row.components).find(c=>c.type===3&&c.custom_id?.startsWith('lobo-detail:')&&c.custom_id.endsWith(':explore'))
+  if(menu){
+    menu.options.push({label:'Report incorrect answer',value:'bot-report:'+id})
+    return payload
+  }
   return { ...payload, components: [...(payload.components || []), { type: 1, components: [{ type: 2, style: 2, label: 'Report incorrect answer', custom_id: `bot-report:${id}` }] }] }
 }
 
@@ -60,8 +65,10 @@ export function createBotFeedbackHandler({ dir = directory(), logger = console }
         records = records.filter(x => x.guildId === interaction.guildId).slice(-25)
         await interaction.editReply({ content: `${records.length} recent reports for this server. Inputs, returned text, attachment fingerprints and source message links are included.`, files: records.length ? [{ attachment: Buffer.from(JSON.stringify(records, null, 2)), name: 'bot-reports.json' }] : [], allowedMentions: { parse: [] } }); return true
       }
-      if (interaction.isButton?.() && interaction.customId.startsWith('bot-report:')) {
-        const id = interaction.customId.slice('bot-report:'.length)
+      const reportId = interaction.isStringSelectMenu?.() && interaction.customId?.startsWith('lobo-detail:') && interaction.customId.endsWith(':explore')
+        ? interaction.values?.[0] : interaction.isButton?.() ? interaction.customId : ''
+      if (reportId?.startsWith('bot-report:')) {
+        const id = reportId.slice('bot-report:'.length)
         if (!safeId(id) || interaction.message?.author?.id !== interaction.client.user.id) return false
         await interaction.showModal({ custom_id: `bot-report-submit:${id}`, title: 'Report incorrect answer', components: [{ type: 1, components: [{ type: 4, custom_id: 'reason', label: 'What is wrong? Include a source if available.', style: 2, required: true, max_length: 1500 }] }] }); return true
       }

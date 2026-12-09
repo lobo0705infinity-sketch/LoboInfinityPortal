@@ -45,7 +45,13 @@ export async function prepareInteractiveResponse(payload, context, {dir=director
   if(Buffer.byteLength(encoded)>20*1024*1024)throw Error('Detail snapshot exceeds storage limit')
   const entries=[...Object.entries(snapshot.views).map(([key,view])=>button(id,key,view.label)),...Object.entries(snapshot.actions).map(([key,action])=>button(id,key,action.label))]
   const components=[]
-  for(let offset=0;offset<entries.length;offset+=5)components.push({type:1,components:entries.slice(offset,offset+5)})
+  if(details.layout==='analysis'){
+    const quick=['army','classifieds','identify']
+    const actions=quick.flatMap(key=>entries.filter(e=>e.custom_id.endsWith(':'+key)))
+    const options=Object.entries(snapshot.views).filter(([key])=>!quick.includes(key)).map(([value,v])=>({label:v.label,value}))
+    components.push({type:1,components:actions})
+    if(options.length)components.push({type:1,components:[{type:3,custom_id:'lobo-detail:'+id+':explore',placeholder:'Explore analysis',options}]})
+  }else for(let offset=0;offset<entries.length;offset+=5)components.push({type:1,components:entries.slice(offset,offset+5)})
   // Leave room for the report button appended by the feedback layer.
   if(components.length>4)throw Error('Too many detail buttons')
   const pending=cacheWrites.catch(()=>{}).then(async()=>{
@@ -86,17 +92,22 @@ export function createDetailInteractionHandler({handlers,report,dir=directory(),
     try{return await report(payload,context)}catch(error){logger.error?.('Detail report context could not be saved:',error.message);return payload}
   }
   return async interaction=>{
-    if(!interaction.isButton?.() || !interaction.customId.startsWith('lobo-detail:'))return false
+    const menu=interaction.isStringSelectMenu?.()
+    if((!menu&&!interaction.isButton?.()) || !interaction.customId.startsWith('lobo-detail:'))return false
+    if(menu&&(interaction.values?.length!==1||interaction.values[0].startsWith('bot-report:')))return false
     if(interaction.message?.author?.id!==interaction.client.user.id)return false
     const parts=interaction.customId.split(':')
     if(parts.length!==3)return false
-    const [,id,key]=parts
+    const [,id,actionKey]=parts
+    if(menu&&actionKey!=='explore')return false
+    const key=menu?interaction.values[0]:actionKey
     if(!validId(id) || !/^[a-z0-9-]{1,30}$/.test(key || ''))return false
     try{
       await interaction.deferReply({flags:64})
       const snapshot=await loadResponseSnapshot(id,{dir,now:now()})
       if(snapshot.context.guildId!==interaction.guildId || (!interaction.guildId&&snapshot.context.requesterId!==interaction.user.id))throw Error('This result belongs to another conversation.')
       const context={...snapshot.context,requesterId:interaction.user.id,detail:key,sourceMessageUrl:interaction.message.url || null}
+      if(menu&&!Object.hasOwn(snapshot.views,key))throw Error('Unknown analysis view')
       const view=snapshot.views[key]
       if(view){
         let response=unpack(view.payload)

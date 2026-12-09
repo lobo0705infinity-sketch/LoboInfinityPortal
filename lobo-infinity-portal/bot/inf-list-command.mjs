@@ -118,15 +118,24 @@ export async function createInfListResponse({
   const budget = Math.max(0,1990-url.length-legal.length)
   const summary = full.length<=budget?full:full.slice(0,Math.max(0,budget-1))+'…'
   const compact = [legal,summary,url.length<1700?url:SUCCESS_TEXT].filter(Boolean).join('\n\n').slice(0,2000)
-  const overview = rating.views && full.length<=4096 ? {
-    content: [legal,url.length<1700?url:SUCCESS_TEXT].join('\n'),
-    embeds: [{title:[rating.faction,result.tacticalAnalysis?.army?.listName].filter(Boolean).join(' · ').slice(0,256),description:full,color:legal.startsWith('✅')?0x17664a:legal.startsWith('❌')?0xab3636:0xab7a25,
-      footer:{text:rating.scorer+' · Army '+rating.army+' · '+rating.rules},image:result.readableImageBuffer?{url:'attachment://infinity-army-list-readable.png'}:undefined}]
+  const clip=(s,n)=>s.length<=n?s:s.slice(0,n-1)+'…'
+  const armyTitle=clip([rating.faction,result.tacticalAnalysis?.army?.listName].filter(Boolean).join(' · '),224)
+  const overview = rating.panels ? {
+    content: url.length<1700?url:SUCCESS_TEXT,
+    embeds: [
+      {title:'🟢 Army Overview · '+armyTitle,description:clip(legal,450)+'\n\n'+clip(full,1670),
+        color:legal.startsWith('✅')?0x19845a:legal.startsWith('❌')?0xab3636:0xab7a25},
+      {title:'🔵 Tactical Assessment',description:clip(rating.panels.tactical,1910),color:0x347bc1},
+      {title:'🟣 Mission Assessment',description:clip(rating.panels.missions,1430),color:0x8555bb,
+        footer:{text:clip(rating.scorer+' · Army '+rating.army+' · '+rating.rules+' · Readiness and mission fit are estimates, not win probabilities.',152)}}
+    ]
   } : {content:compact,embeds:[]}
   return withResponseDetails(response, {
-    initial: { ...overview, files: files.filter(file => file.name === 'infinity-army-list-readable.png') },
+    layout: 'analysis',
+    initial: { ...overview, files: [] },
     views: {
       ...rating.views,
+      ...(result.readableImageBuffer?{army:{label:'Army List',payload:{content:url.length<1900?url:'Your submitted Army list',files:files.filter(file=>file.name==='infinity-army-list-readable.png')}}}:{}),
       tactical: { label: 'Tactical Brief', payload: { content: 'Tactical brief for this submitted list.', files: files.filter(file => file.name.startsWith('infinity-army-tactical-brief')) } },
       ratings: { label: 'Ratings', payload: { content: rating.rankText || 'Combat rating explanations for this submitted list.', files: files.filter(file => file.name === 'rating-explanations.txt') } },
       classifieds: { label: 'Classifieds', payload: { embeds: formatInfListClassifiedEmbeds(result.classifiedCoverage) } },

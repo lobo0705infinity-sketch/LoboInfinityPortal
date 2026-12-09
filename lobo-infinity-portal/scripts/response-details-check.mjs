@@ -3,7 +3,7 @@ import {mkdtemp,rm,readFile,readdir,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {resolve,join} from 'node:path'
 import {withResponseDetails,prepareInteractiveResponse,loadResponseSnapshot,createDetailInteractionHandler,listActions,briefSummary} from '../bot/response-details.mjs'
-import {reportableResponse} from '../bot/bot-feedback.mjs'
+import {reportableResponse,createBotFeedbackHandler} from '../bot/bot-feedback.mjs'
 import {createInfListResponse,createInfListInteractionHandler} from '../bot/inf-list-command.mjs'
 import {readArtifact} from './benchmark-artifacts.mjs'
 import {buildRandomListResponse} from '../bot/random-list-command.mjs'
@@ -30,31 +30,39 @@ try {
   const render=async()=>({officialArmyUrl:'https://infinitytheuniverse.com/army',legality:{},readableImageBuffer:Buffer.from('readable'),tacticalPages:[{imageBuffer:Buffer.from('tactical')}],tacticalAnalysis:analysis,classifiedCoverage})
   const raw=await createInfListResponse({armyCode:'QUJDRA==',render})
   const compact=await reportableResponse(raw,context)
-  assert.deepEqual(compact.files.map(x=>x.name),['infinity-army-list-readable.png'])
+  assert.deepEqual(compact.files,[])
   assert.equal(compact.embeds.length,0);assert.match(compact.content,/Test · Top 15%/)
-  assert.deepEqual(buttons(compact).map(x=>x.label),['Tactical Brief','Ratings','Classifieds','TTS Notes','Create ID Sheet','Report incorrect answer'])
+  assert.deepEqual(compact.components[0].components.map(x=>x.label),['Army List','Classifieds','Create ID Sheet'])
+  const menu=compact.components[1].components[0]
+  const select=(label,guild)=>Object.assign(new Button(menu.custom_id,guild),{isStringSelectMenu:()=>true,isButton:()=>false,values:[menu.options.find(x=>x.label===label).value]})
+  assert.deepEqual(menu.options.map(o=>o.label),['Tactical Brief','Ratings','TTS Notes','Report incorrect answer'])
+  let modal
+  const feedback=select('Report incorrect answer');feedback.showModal=async m=>{modal=m}
+  await createBotFeedbackHandler()(feedback);assert.match(modal.custom_id,/^bot-report-submit:/)
   assert.ok(compact.components.every(row=>row.components.length<=5));assert.ok(compact.components.length<=5)
   // Reload from disk through a new handler, as happens after deployment/restart.
   const handler=createDetailInteractionHandler({handlers:{},report:reportableResponse,logger:quiet})
   for(const [label,name] of [['Tactical Brief','infinity-army-tactical-brief.png'],['Ratings','rating-explanations.txt']]) {
-    const i=new Button(find(compact,label));assert.equal(await handler(i),true);assert.equal(i.outputs[0].files[0].name,name)
+    const i=select(label);assert.equal(await handler(i),true);assert.equal(i.outputs[0].files[0].name,name)
     const id=find(i.outputs[0],'Report incorrect answer').split(':')[1]
     const saved=JSON.parse(await readFile(join(dir,'feedback','contexts',`${id}.json`),'utf8'))
     assert.equal(saved.detail,label==='Ratings'?'ratings':'tactical');assert.equal(saved.sourceMessageUrl,i.message.url)
   }
+  const army=new Button(find(compact,'Army List'));await handler(army)
+  assert.equal(army.outputs[0].files[0].name,'infinity-army-list-readable.png')
   const cards=new Button(find(compact,'Classifieds'));await handler(cards)
   assert.equal(cards.outputs[0].embeds.flatMap(x=>x.fields||[]).length,20)
-  const foreign=new Button(find(compact,'Ratings'),'other');await handler(foreign);assert.match(foreign.outputs[0].content,/could not be loaded/)
-  const forged=new Button(find(compact,'Ratings'));forged.message.author.id='other';assert.equal(await handler(forged),false);assert.equal(forged.deferred,undefined)
-  const key=find(compact,'Ratings').split(':')[1];const snapshot=await loadResponseSnapshot(key)
+  const foreign=select('Ratings','other');await handler(foreign);assert.match(foreign.outputs[0].content,/could not be loaded/)
+  const forged=select('Ratings');forged.message.author.id='other';assert.equal(await handler(forged),false);assert.equal(forged.deferred,undefined)
+  const key=menu.custom_id.split(':')[1];const snapshot=await loadResponseSnapshot(key)
   await assert.rejects(loadResponseSnapshot(key,{now:snapshot.at+7*86400000+1}),/expired/)
-  const expired=new Button(find(compact,'Ratings'));await createDetailInteractionHandler({handlers:{},report:reportableResponse,logger:quiet,now:()=>snapshot.at+7*86400000+1})(expired);assert.match(expired.outputs[0].content,/expired/)
-  assert.equal(await handler(new Button(find(compact,'Ratings')+':extra')),false)
+  const expired=select('Ratings');await createDetailInteractionHandler({handlers:{},report:reportableResponse,logger:quiet,now:()=>snapshot.at+7*86400000+1})(expired);assert.match(expired.outputs[0].content,/expired/)
+  assert.equal(await handler(new Button(menu.custom_id+':extra')),false)
   // Connected analysis reuses its exact code and produces a private compact result.
   const generated=await prepareInteractiveResponse(withResponseDetails({content:'Option',files:[]},{actions:listActions('QUJDRA==')}),context)
   let captured
   const actions=createDetailInteractionHandler({handlers:{'inf-list':createInfListInteractionHandler({render:async args=>{captured=args.input;return render()},logger:quiet}),'inf-id':async i=>{assert.equal(i.commandName,'inf-id');assert.equal(i.options.getString('army-code',true),'QUJDRA==');await i.deferReply();await i.editReply({content:'ID sheet',files:[{name:'id.png',attachment:Buffer.from('id')}]})}},report:reportableResponse,logger:quiet})
-  const analyse=new Button(find(generated,'Analyse This List'));await actions(analyse);assert.equal(captured,'QUJDRA==');assert.equal(analyse.outputs[0].files.length,1);assert.ok(find(analyse.outputs[0],'Ratings'))
+  const analyse=new Button(find(generated,'Analyse This List'));await actions(analyse);assert.equal(captured,'QUJDRA==');assert.equal(analyse.outputs[0].files.length,0);assert.ok(find(analyse.outputs[0],'Army List'))
   const identify=new Button(find(generated,'Create ID Sheet'));await actions(identify);assert.equal(identify.outputs[0].files[0].name,'id.png')
   const source=await readArtifact(resolve(import.meta.dirname,'..','data','infinity-army','benchmark-official-source.json.gz.b64'))
   const payload=source.payloads.find(p=>p.url?.endsWith('/units/en/502'))
@@ -80,7 +88,7 @@ try {
   const a=busy(new Button(find(generated,'Analyse This List'))),b=busy(new Button(find(generated,'Analyse This List')))
   await new Promise(r=>setTimeout(r,20));const third=new Button(find(generated,'Analyse This List'));await busy(third);assert.match(third.outputs[0],/already running/);release();await Promise.all([a,b])
   const recovered=new Button(find(generated,'Analyse This List'));await busy(recovered);assert.doesNotMatch(recovered.outputs[0].content,/already running/)
-  const fallback=new Button(find(compact,'Ratings'));await createDetailInteractionHandler({handlers:{},report:async()=>{throw Error('disk')},logger:quiet})(fallback);assert.equal(fallback.outputs[0].files[0].name,'rating-explanations.txt')
+  const fallback=select('Ratings');await createDetailInteractionHandler({handlers:{},report:async()=>{throw Error('disk')},logger:quiet})(fallback);assert.equal(fallback.outputs[0].files[0].name,'rating-explanations.txt')
   const before=(await readdir(process.env.BOT_RESPONSE_PATH)).length
   await assert.rejects(prepareInteractiveResponse(withResponseDetails({content:'bad'},{actions:Object.fromEntries(Array.from({length:21},(_,i)=>[`a${i}`,{label:'Action',command:'inf-list',values:{}}]))}),context),/Too many/)
   assert.equal((await readdir(process.env.BOT_RESPONSE_PATH)).length,before)

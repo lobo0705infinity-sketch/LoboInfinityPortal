@@ -1,3 +1,4 @@
+import {explainMatches,missionText,pages} from './presentation.mjs'
 import {classify} from './archetypes.mjs'
 import {enumerate} from './teams.mjs'
 import {loadAroBenchmarkCatalog} from '../aro-catalog-store.mjs'
@@ -47,7 +48,7 @@ function readiness(ms,r){
  return tests.map(([name,...keys])=>{
   keys.sort((a,b)=>tools[b]-tools[a])
   const score=Math.round(100*keys.reduce((s,k)=>s+tools[k],0)/keys.length)
-  return {name,score,reason:keys.map(k=>k+' '+Math.round(100*tools[k])).join(' · ')}
+  return {name,score,checks:keys.map(k=>[k,tools[k]]),reason:keys.map(k=>k+' '+Math.round(100*tools[k])).join(' · ')}
  }).sort((a,b)=>b.score-a.score)
 }
 export async function overview({army,best,options,fit,risk,plan,lookup,total}){
@@ -96,10 +97,18 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
  const share=Math.round(100*cost.reduce((s,m)=>s+(m.packagePoints??m.points),0)/army.models.reduce((s,m)=>s+m.points,0))
  const cats=['Active fire','ARO','Orders and deployment','Specialists','Assault','Vision','Electronic warfare','Command'].map((name,i)=>({name,value:r.scores[i]/[20,15,20,20,10,5,5,5][i]})).sort((a,b)=>b.value-a.value)
  const match=readiness(core,r)
- const bands=[['🟢 Favorable',x=>x>=75],['🟡 Balanced',x=>x>=55&&x<75],['🔴 Challenging',x=>x<55]].flatMap(([s,f])=>{
-  const names=match.filter(m=>f(m.score)).map(m=>m.name)
-  return names.length?[s+' · '+names.join(', ')]:[]
- })
+ const matchText=explainMatches(match,core,r,methods,deploy)
+ const missions=missionText(fit)
+ const strengths=cats.slice(0,2).map(x=>'• '+x.name+' · '+Math.round(x.value*100)+'% of available points')
+ if(r.coverage.length===20)strengths.push('• All 20 Classifieds covered')
+ if(vision.length>=2)strengths.push('• '+vision.length+' ways to control vision')
+ const warnings=['• '+share+'% of points in '+names(cost),'• Lieutenant · '+(lt?.unitName||'Unknown')+' · '+security]
+ if(!core.some(m=>m.has(deploy)))warnings.push('• No superior deployment')
+ if(exposure.length)warnings.push('• '+exposure.length+' hackable profiles, including '+names(exposure.slice(0,2)))
+ const panels={
+  tactical:['**Strengths**',...strengths,'','**Vulnerabilities**',...warnings,'','**Archetype matchups**',matchText.intro,'','Explore analysis → Matchups for all 12 opponents.'].join('\n'),
+  missions:missions.intro
+ }
  const summary=[
   '**Capability** '+r.total.toFixed(1)+'/100 · '+(archetypes.slice(0,2).join(' · ')||'Mixed force'),
   '**Order economy**\n'+orders.join('\n'),active,reactive,
@@ -107,18 +116,13 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
   '**Specialists** '+specialists.length+' · '+quantities(specialists.flatMap(m=>m.roles))+(bots.length?' · '+bots.length+' optional ancillary':''),
   '**Vision Control** '+(vision.join(' · ')||'None'),
   '**Superior Deployment** '+names(core.filter(m=>m.has(deploy))),
-  '**Lieutenant security** '+(lt?.unitName||'Unknown')+' · '+security,
-  '**Strengths** '+cats.slice(0,2).map(x=>x.name).join(' · '),
-  '**Watch** '+cats.slice(-2).reverse().map(x=>x.name).join(' · ')+' · '+share+'% in two models',
-  '**Matchup readiness · estimated**\n'+bands.join('\n'),
-  '**Strongest missions** '+fit.slice(0,3).map(x=>x[0].replace(' · ',' – ')).join(', '),
-  '**Weakest missions** '+fit.slice(-3).reverse().map(x=>x[0].replace(' · ',' – ')).join(', ')]
+  '**Fireteams · modeled opening**\n'+(r.teams.map(team).join('\n')||'No team selected')]
  const views={
-  matchups:['Matchups','**Matchup readiness · experimental**\nFour equally weighted checks per opponent. Scores measure tools, not win odds. Favorable ≥75 · Balanced 55–74 · Challenging <55.\n\n'+match.map(x=>x.name+' **'+x.score+'/100** · '+x.reason).join('\n')],
-  missions:['Missions',fit.map(([n,v])=>v.toFixed(1)+'  '+n).join('\n')+'\n\nBest ancillary choice per mission. Terrain and opponent decisions can change the outcome.'],
+  matchups:['Matchups','**Matchup readiness** · Four equal checks per opponent. Favorable ≥75 · Balanced 55–74 · Challenging <55. Scores estimate available tools, not win odds.',pages(matchText.all,0x347bc1)],
+  missions:['Missions','**Mission fit** · Scores out of 100. Each component shows its score and weight. Best ancillary choice per mission. Terrain and opposition can change the result.',pages(missions.all,0x8555bb)],
   teams:['Fireteams','**Modeled opening**\n'+(r.teams.map(t=>team(t)+' · '+t.bonuses.join(', ')).join('\n')||'No team selected')+'\n\n**Available combinations · '+combos.length+'**\n'+(combos.join('\n')||'None')+'\n\nAlternatives may compete for members. Linked benchmarks require L2 or higher. Deploying an ancillary removes its controller from the team.'],
   risks:['Vulnerabilities',['**Lieutenant** '+lt?.unitName+' · '+security,'Veteran · '+names(core.filter(m=>m.has(/\bVeteran\b/i))),'Hackable profiles · '+names(exposure),'Points concentration · '+names(cost)+' account for '+share+'%','Recovery · '+names(ms.filter(m=>m.has(/Doctor|Engineer|MediKit|GizmoKit|Tech Recovery|Technoorganic/i))),'Marker options · '+names(ms.filter(m=>m.has(/Camouflage|Hidden Deployment|Impersonation|Holoprojector/i))),'**Defensive tools**',...def,'**Capability lost on removal**',...risk.map(([n,v])=>n+' · '+v.toFixed(1))].join('\n')],
   orders:['Orders',orders.join('\n')+'\nEffective orders · '+r.effective+'\nAncillary specialists · '+names(bots)+'\n'+(plan?.moves.length?'Proposed group 1 · '+quantities(plan.group1.map(byId))+'\nRemaining models in group 2.':'Retain submitted groups.')+'\n\n'+core.map(m=>'G'+m.group+' · '+m.unitName+' · '+m.orders.join(', ')+(m.has(/Tactical Awareness/)&&!m.orders.includes('TACTICAL')?' · Tactical Awareness':'')).join('\n')]
  }
- return {summary,views,linkedKeys:core.filter(m=>linked.has(m.id)).map(m=>m.combinedId),rankText:ranks.join('\n')+'\nLinked figures show eligible alternatives in the modeled opening. Percentile bands round up. Exact ranks count benchmark states, including ties.'}
+ return {summary,panels,views,linkedKeys:core.filter(m=>linked.has(m.id)).map(m=>m.combinedId),rankText:ranks.join('\n')+'\nLinked figures show eligible alternatives in the modeled opening. Percentile bands round up. Exact ranks count benchmark states, including ties.'}
 }
