@@ -21,3 +21,9 @@ A local Elo computation expires after three minutes. A Portal cutoff older than 
 Check game dates against the lock and accepted receipt in Eastern time. Check an explicit start instant when available. Same-day dates alone cannot prove a pregame lock. The dashboard denominator is locked exchanges, including failed predictions. It excludes games played outside the exchange. Predictions remain private.
 
 Team-Ops profiles use the existing submitted-profile benchmark and selected upgrade labels. The optional season17 flag is exclusively for historical replay of the seasonal Sāchā profile. Never infer present eligibility from a replay. In the December 9 replay, 264 of 272 individual lists matched the archived capability scores, with 128 complete pairs. Three malformed inputs, three roster checks and two profiles outside the selected season remained excluded. These counts measure coverage only.
+
+## Discord list overview
+
+Active and reactive leaders use independent global benchmark percentiles rounded up to a whole top percentage. Exact positions count higher-rated states plus one. Each candidate must have an available same-group Fireteam at level 2 or above for a linked comparison in the modeled opening. Alternate combinations need not be simultaneously available. The calculated Capability and Model D weights are unchanged.
+
+The experimental readiness screen gives equal weight to four indicators for each of twelve opponents. Component indicators use the achieved share of their maximum. Equipment and skill indicators saturate at the target number of providers in bot/llr/overview.mjs. Scores of 75 or more display as favorable, 55 through 74 as balanced, and lower scores as challenging. These bands have no empirical win-rate interpretation. Mission fit and readiness are separate from private competitive validation.

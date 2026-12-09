@@ -79,7 +79,12 @@ export async function createInfListResponse({
   withRenderSlot = sharedRenderLimiter,
 } = {}) {
   const validatedArmyCode = validateArmyCode(armyCode)
-  const result = await withRenderSlot(() => render({ input: validatedArmyCode, ...(mobileGunfighter ? { mobileGunfighter: true } : {}) }))
+  let scoring
+  const result = await withRenderSlot(() => {
+    scoring=calculate([validatedArmyCode],true)
+    const eligibility=render===renderInfListPng ? {linkedKeys:scoring.then(([r])=>r.linkedKeys||[])} : {}
+    return render({ input: validatedArmyCode, ...eligibility, ...(mobileGunfighter ? { mobileGunfighter: true } : {}) })
+  })
   const files = []
   if (result.readableImageBuffer) {
     files.push({ attachment: result.readableImageBuffer, name: 'infinity-army-list-readable.png' })
@@ -101,7 +106,8 @@ export async function createInfListResponse({
     embeds: appendTtsEmbed(formatInfListClassifiedEmbeds(result.classifiedCoverage), tts),
     files,
   }
-  const [rating] = await calculate([validatedArmyCode],true)
+  const [rating] = await scoring
+  for(const view of Object.values(rating.views||{}))for(const f of view.payload.files||[])f.attachment=Buffer.from(f.attachment)
   const full = briefSummary(result.tacticalAnalysis, result.classifiedCoverage, rating, result.resolvedProfiles)
   if (rating.views?.capability) {
     const current = result.ttsSource?.payload?.version
@@ -112,12 +118,17 @@ export async function createInfListResponse({
   const budget = Math.max(0,1990-url.length-legal.length)
   const summary = full.length<=budget?full:full.slice(0,Math.max(0,budget-1))+'…'
   const compact = [legal,summary,url.length<1700?url:SUCCESS_TEXT].filter(Boolean).join('\n\n').slice(0,2000)
+  const overview = rating.views && full.length<=4096 ? {
+    content: [legal,url.length<1700?url:SUCCESS_TEXT].join('\n'),
+    embeds: [{title:[rating.faction,result.tacticalAnalysis?.army?.listName].filter(Boolean).join(' · ').slice(0,256),description:full,color:legal.startsWith('✅')?0x17664a:legal.startsWith('❌')?0xab3636:0xab7a25,
+      footer:{text:rating.scorer+' · Army '+rating.army+' · '+rating.rules},image:result.readableImageBuffer?{url:'attachment://infinity-army-list-readable.png'}:undefined}]
+  } : {content:compact,embeds:[]}
   return withResponseDetails(response, {
-    initial: { content: compact, files: files.filter(file => file.name === 'infinity-army-list-readable.png'), embeds: [] },
+    initial: { ...overview, files: files.filter(file => file.name === 'infinity-army-list-readable.png') },
     views: {
       ...rating.views,
       tactical: { label: 'Tactical Brief', payload: { content: 'Tactical brief for this submitted list.', files: files.filter(file => file.name.startsWith('infinity-army-tactical-brief')) } },
-      ratings: { label: 'Ratings', payload: { content: 'Combat rating explanations for this submitted list.', files: files.filter(file => file.name === 'rating-explanations.txt') } },
+      ratings: { label: 'Ratings', payload: { content: rating.rankText || 'Combat rating explanations for this submitted list.', files: files.filter(file => file.name === 'rating-explanations.txt') } },
       classifieds: { label: 'Classifieds', payload: { embeds: formatInfListClassifiedEmbeds(result.classifiedCoverage) } },
       tts: { label: 'TTS Notes', payload: { embeds: [{ description: tts.text.slice(0,4000) }], files: tts.files.filter(file => file.name === 'tts-validation.txt') } },
     },

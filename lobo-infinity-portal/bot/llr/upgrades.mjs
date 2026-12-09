@@ -18,7 +18,7 @@ export async function upgrade(decoded,member,base){
    const states=cat.entries[0].result.states
    m[k]=['normal','fireteam'].map(id=>states.find(x=>x.id===id)?.percentile??null)
    if(!Number.isFinite(m[k][0]))throw Error('custom')
-   if(k==='gun')m.ranks=m[k].map((v,i)=>v==null?null:1+gunfighterCatalog.entries.reduce((n,e)=>n+e.result.states.filter(s=>s.rating>states.find(x=>x.id===(i?'fireteam':'normal')).rating).length,0))
+   m[k==='gun'?'ranks':'aroRanks']=m[k].map((v,i)=>v==null?null:1+(k==='gun'?gunfighterCatalog:aroCatalog).entries.reduce((n,e)=>n+e.result.states.filter(s=>s.rating>states.find(x=>x.id===(i?'fireteam':'normal')).rating).length,0))
   }
  }})
  const labels=teamOpsUpgradeLabels(member.modifiers,metadata,payload)

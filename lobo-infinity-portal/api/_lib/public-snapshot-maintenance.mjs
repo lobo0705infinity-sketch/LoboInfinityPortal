@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { put } from '@vercel/blob'
 
 const ORIGIN = 'https://ecwefvuvauaqpary.public.blob.vercel-storage.com/'
@@ -20,6 +21,25 @@ export async function refreshPublicSnapshotIfDue(apiUrl, workerToken, {
   const lastSuccess = Math.max(Number.isFinite(lastRefresh) ? lastRefresh : 0,
     Number.isFinite(lastPublication) ? lastPublication : 0)
   if (pointer && lastSuccess <= timestamp && timestamp - lastSuccess < REFRESH_INTERVAL_MS) {
+    return { attempted: false, snapshotId: pointer.snapshotId, success: true }
+  }
+
+  // Building even an unchanged snapshot writes 15 new files to the owner's Drive.
+  // Probe the canonical recent results first. Never treat a probe as a verified export.
+  let gameDigest
+  try {
+    const url = new URL(apiUrl)
+    url.searchParams.set('action', 'recentGames')
+    url.searchParams.set('gameType', 'all')
+    const probe = await fetchObject(url.href, { cache: 'no-store', signal: AbortSignal.timeout(20000) })
+    const data = await probe.json()
+    if (probe.ok && data.success === true && Array.isArray(data.games) && data.games.length &&
+        data.games.every(g => g?.id != null && g.date && g.winner)) {
+      gameDigest = createHmac('sha256', workerToken).update(JSON.stringify(data.games)).digest('hex')
+    }
+  } catch { /* A failed probe must never suppress publication. */ }
+  if (gameDigest && pointer && status?.snapshotId === pointer.snapshotId &&
+      status.gameDigest === gameDigest && lastSuccess <= timestamp && timestamp - lastSuccess < 6 * 3600000) {
     return { attempted: false, snapshotId: pointer.snapshotId, success: true }
   }
 
@@ -50,7 +70,7 @@ export async function refreshPublicSnapshotIfDue(apiUrl, workerToken, {
     throw new Error('Snapshot refresh receipt does not match the live pointer.')
   }
   await putObject(STATUS_PATH, JSON.stringify({
-    schemaVersion: 1, snapshotId: activated.snapshotId,
+    schemaVersion: 1, snapshotId: activated.snapshotId, gameDigest,
     lastSuccessfulRefreshAt: new Date(now()).toISOString(),
   }), { access: 'public', addRandomSuffix: false, allowOverwrite: true,
     contentType: 'application/json', cacheControlMaxAge: 0 })

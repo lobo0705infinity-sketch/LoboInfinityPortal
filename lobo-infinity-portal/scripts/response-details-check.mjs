@@ -31,7 +31,7 @@ try {
   const raw=await createInfListResponse({armyCode:'QUJDRA==',render})
   const compact=await reportableResponse(raw,context)
   assert.deepEqual(compact.files.map(x=>x.name),['infinity-army-list-readable.png'])
-  assert.equal(compact.embeds.length,0);assert.match(compact.content,/Test · 85 global percentile/)
+  assert.equal(compact.embeds.length,0);assert.match(compact.content,/Test · Top 15%/)
   assert.deepEqual(buttons(compact).map(x=>x.label),['Tactical Brief','Ratings','Classifieds','TTS Notes','Create ID Sheet','Report incorrect answer'])
   assert.ok(compact.components.every(row=>row.components.length<=5));assert.ok(compact.components.length<=5)
   // Reload from disk through a new handler, as happens after deployment/restart.

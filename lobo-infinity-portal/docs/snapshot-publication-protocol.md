@@ -39,13 +39,13 @@ manifests, and preservation of the live pointer on failure.
 
 The authenticated automation queue worker now checks snapshot maintenance before
 processing announcements. If the last verified publication or successful refresh
-is at least 15 minutes old, it invokes the existing protected
+is at least 15 minutes old, it compares a keyed digest of recent canonical results. A matching digest defers the next full export for at most six hours from the last successful publication check. Changes or a failed probe trigger the existing protected
 `refreshArmyIntelligence` API with an empty snapshot list and
 `publishPublicSnapshot=true`. The credential stays inside the deployed runtime;
 local secret export and Apps Script Execution API access are unnecessary.
 
 It verifies the publisher receipt against the live pointer before allowing queue
-processing. `public-snapshots/refresh-status.json` records only the snapshot ID and
+processing. `public-snapshots/refresh-status.json` records the keyed digest, snapshot ID and
 last successful refresh time, so unchanged data is throttled across cold starts.
 Failures do not record success and are retried at the next scheduled invocation.
 Actual refresh latency also depends on the installed scheduler cadence.

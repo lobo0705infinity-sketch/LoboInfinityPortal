@@ -126,22 +126,28 @@ export function listActions(code) {return {
   analyse:{label:'Analyse This List',command:'inf-list',values:{'army-code':code}},
   identify:{label:'Create ID Sheet',command:'inf-id',values:{'army-code':code}},
 }}
+function counted(items) {
+  return [...new Set(items)].map(n=>n+(items.filter(x=>x===n).length>1?' ×'+items.filter(x=>x===n).length:'')).join(', ')
+}
 export function briefSummary(analysis,classifiedCoverage,rating,profiles=[]) {
   const lines = [...(rating?.summary || [])]
-  if (!lines.some(x=>x.startsWith('**Gunfighters'))) {
-    const guns=(analysis?.categories?.gunfighters || []).filter(x=>Number.isFinite(x.nonLinked?.percentile)).slice(0,3)
-    if(guns.length) lines.push('**Gunfighters** '+guns.map(x=>x.unitName+' · '+x.nonLinked.percentile+' global percentile').join(' · '))
+  if (!lines.some(x=>x.startsWith('**Active turn'))) {
+    const cats=analysis?.categories||{}
+    for(const [label,profiles] of [['Active turn',cats.gunfighters||[]],['Reactive turn · ARO',[...(cats.valuableAro||[]),...(cats.disposableAro||[])]]]){
+      const best=profiles.filter(x=>Number.isFinite(x.nonLinked?.percentile)).sort((a,b)=>b.nonLinked.percentile-a.nonLinked.percentile).slice(0,3)
+      if(best.length)lines.push('**'+label+' · global**\n'+best.map(x=>x.unitName+' · Top '+Math.max(1,Math.ceil(100-x.nonLinked.percentile))+'%').join('\n'))
+    }
   }
   if (profiles.length) {
-    const tags = profiles.map(p=>[p.unitName+' #'+p.rosterPosition,
+    const tags = profiles.map(p=>[/Team-Ops/i.test(p.unitName)&&p.profileName?p.profileName:p.unitName,
       [...(p.skills||[]),...(p.equipment||[]),...(p.hackingPrograms||[]),...(p.teamOpsUpgrades||[]),...(p.weapons||[]).map(w=>w.name)].join('|')])
     const methods=[['Disco Baller',/disco ?baller/i],['Smoke',/smoke grenades?\b(?! launcher)/i],['Smoke launcher',/smoke grenade launcher/i],['Eclipse',/eclipse grenade/i],['White Noise',/white noise|hacking device plus/i],['Mirrorball',/mirro?rball|symbiobomb/i]]
     const vision=methods.flatMap(([label,re])=>{
       const matched=tags.filter(([,s])=>re.test(s)).map(([name])=>name)
-      return matched.length?[label+' · '+matched.join(', ')]:[]
+      return matched.length?[label+' · '+counted(matched)]:[]
     })
     const superior=tags.filter(([,s])=>/forward deployment|strategic deployment|parachutist|combat jump|hidden deployment|impersonation/i.test(s)).map(([name])=>name)
-    for (const [label,items] of [['Vision Control',vision],['Superior Deployment',superior]]) {
+    for (const [label,items] of [['Vision Control',vision],['Superior Deployment',superior.length?[counted(superior)]:[]]]) {
       const index=lines.findIndex(l=>l.startsWith('**'+label+'**'))
       const line='**'+label+'** '+(items.join(' · ')||'None')
       if (index<0) lines.push(line)

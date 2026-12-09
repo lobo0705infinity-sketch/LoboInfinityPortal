@@ -312,7 +312,7 @@ export async function requestRendererView(armyCode, { fetchImpl = fetch, timeout
   }
 }
 
-export async function renderInfListPng({ input, outputPath, mobileGunfighter = false, browserType = chromium, fetchImpl } = {}) {
+export async function renderInfListPng({ input, outputPath, linkedKeys, mobileGunfighter = false, browserType = chromium, fetchImpl } = {}) {
   const armyCode = validateArmyCode(input)
   const decoded = decodeArmyCode(armyCode)
   const rendererViewUrl = await requestRendererView(armyCode, { fetchImpl })
@@ -359,6 +359,15 @@ export async function renderInfListPng({ input, outputPath, mobileGunfighter = f
     const { gunfighterRatings, aroRatings, closeCombatRatings } = await rateSubmittedTeamOps({ decoded, profiles: submittedProfiles, metadata, payload: classificationData.payload, gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog })
     const mobileCatalog = mobileGunfighter ? await loadMobileGunfighterCatalog() : null
     if (mobileGunfighter && (!mobileCatalog || mobileCatalog.gunfighterFingerprint !== gunfighterCatalog?.fingerprint || mobileCatalog.mobilityFingerprint !== mobilityCatalog?.fingerprint)) throw new InfListRenderError('classification_unavailable', 'Mobile Gunfighter catalog is unavailable or out of date.')
+    if (linkedKeys) {
+      const eligible = new Set(await linkedKeys)
+      for (const row of [...gunfighterRatings, ...aroRatings]) {
+        if (!eligible.has(row.key)) {
+          row.fireteam = null
+          row.fireteamLinked = null
+        }
+      }
+    }
     const tacticalAnalysis = classifyTacticalBrief(submittedProfiles, {
       aroCatalogFingerprint: aroCatalog?.fingerprint,
       closeCombatCatalogFingerprint: closeCombatCatalog?.fingerprint,

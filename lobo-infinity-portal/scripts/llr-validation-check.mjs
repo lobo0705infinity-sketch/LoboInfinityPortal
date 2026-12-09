@@ -14,7 +14,11 @@ assert.equal(invalid.issue,'decode')
 assert.ok(rating.views.missions.payload.content.includes('The Dig'))
 assert.ok(Object.values(rating.views).every(v=>v.payload.content.length<=2000))
 const summary=briefSummary(null,{cards:[{name:'A',possible:true},{name:'B',possible:false}]},rating)
-assert.match(summary,/1\/2 · Missing B/);assert.match(summary,/Gunfighters.*#\d+/)
+assert.match(summary,/1\/2 · Missing B/);assert.match(summary,/Active turn.*\n.*Top \d+%/)
+assert.match(summary,/Reactive turn · ARO.*\n.*Top \d+%/)
+assert.doesNotMatch(summary,/#\d+/)
+assert.match(rating.rankText,/#\d+/)
+assert.equal(rating.views.matchups.payload.content.match(/\/100/g).length,12)
 assert.doesNotMatch(summary,/Matched rating|candidate|prediction/i)
 const root=await mkdtemp(join(tmpdir(),'llr-')),file=join(root,'private.json')
 const A='111111111111111111',B='222222222222222222',guildId='111111111111111112'
@@ -82,10 +86,10 @@ try{
  console.log('PASS scoring, privacy, restart, timing, identity, checkpoints and summary',Date.now()-start,'ms')
 }finally{await rm(root,{recursive:true,force:true})}
 const live=briefSummary(null,null,null,[{unitName:'Kulak',rosterPosition:1,weapons:[{name:'Disco Baller'}]},{unitName:'Test',rosterPosition:2,equipment:['SymbioBomb'],hackingPrograms:['White Noise'],skills:['Impersonation (IMP-2)']}])
-assert.match(live,/Disco Baller · Kulak #1/)
-assert.match(live,/Mirrorball · Test #2/)
-assert.match(live,/White Noise · Test #2/)
-assert.match(live,/Superior Deployment\*\* Test #2/)
+assert.match(live,/Disco Baller · Kulak/)
+assert.match(live,/Mirrorball · Test/)
+assert.match(live,/White Noise · Test/)
+assert.match(live,/Superior Deployment\*\* Test/)
 const {createPlayerRatings}=await import('../bot/player-ratings.mjs')
 const {AURORA_DISCORD_GUILD_ID}=await import('../shared/aurora-registration.mjs')
 let calls=0
@@ -102,18 +106,18 @@ const d=await mkdtemp(join(tmpdir(),'llr-response-'))
 try{
  const response=await createInfListResponse({armyCode:code,render:async()=>({legality:{},officialArmyUrl:'https://example.org',readableImageBuffer:Buffer.from('sample'),classifiedCoverage:{cards:[],possible:0,total:0}})})
  const reply=await prepareInteractiveResponse(response,{}, {dir:d})
- assert.match(reply.content,/Capability\*\* 67.4/)
+ assert.match(reply.embeds[0].description,/Capability\*\* 67.4/)
  assert.ok(reply.content.length<=2000)
  assert.ok(reply.files.every(f=>!f.name.endsWith('.json')))
  assert.ok(reply.components.length<=4&&reply.components.every(row=>row.components.length<=5))
- assert.ok(reply.components.flatMap(r=>r.components).some(c=>c.label==='Mission fit'))
+ assert.ok(reply.components.flatMap(r=>r.components).some(c=>c.label==='Missions'))
  console.log('PASS owner check and compact response',reply.content.length,'characters',reply.components.length,'button rows')
 }finally{await rm(d,{recursive:true,force:true})}
 
 import {encodeArmyCode} from './infinity-army-encode.mjs'
 import {snapshotMonitor} from '../bot/llr/refresh.mjs'
 const bakunin=encodeArmyCode({sectorialId:503,sectorialSlug:'bakunin',combatGroups:[
- ['1931.2.4','1931.1.6','1931.3.1','1931.3.2','1605.1.1','422.1.4','412.1.1','410.1.1','426.1.1','403.1.1'],
+ ['1931.2.4','1931.1.6','1931.3.1','1601.1.3','1605.1.1','422.1.4','412.1.1','410.1.1','426.1.1','403.1.1'],
  ['399.1.1','414.1.1','414.1.9','403.1.1','1762.1.4']
 ].map(group=>({members:group.map((k,i)=>{
  const [unitId,groupId,optionId]=k.split('.').map(Number)
@@ -122,6 +126,12 @@ const bakunin=encodeArmyCode({sectorialId:503,sectorialSlug:'bakunin',combatGrou
 const [custom]=await calculate([bakunin],true)
 assert.ok(Number.isFinite(custom.capability),custom.issue)
 assert.match(custom.summary.join(' '),/White Noise/)
+assert.match(custom.views.teams.payload.content,/DUO L1.*STIGMATON/)
+assert.ok(!custom.linkedKeys.some(k=>k.startsWith('503:1605:')))
+assert.ok(custom.linkedKeys.some(k=>k.startsWith('503:1762:')))
+assert.equal(custom.summary.join('\n').split('\n').filter(x=>x.startsWith('STIGMATON')&&!x.includes('linked')).length,2)
+assert.match(custom.summary.join(' '),/MORLOCK ×2/)
+assert.match(custom.summary.join(' '),/ROUNDER .*linked/)
 let requests=0
 const snapshot={snapshotId:'same',sourceCutoff:new Date(100).toISOString()}
 const monitor=snapshotMonitor({workerToken:'test',apiUrl:'test',logger:{},fetchObject:async(_,options)=>{

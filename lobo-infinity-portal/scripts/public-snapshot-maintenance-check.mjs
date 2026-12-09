@@ -9,12 +9,13 @@ const fresh = pointer('20261005T195900Z', '2026-10-05T19:59:00Z')
 
 function fixture({ initial = old, activated = fresh, receipt = { success: true,
   publication: { success: true, snapshotId: fresh.snapshotId } }, status,
-  rawReceipt, httpStatus = 200 } = {}) {
+  gameId = 99, rawReceipt, httpStatus = 200 } = {}) {
   const apiCalls = []; const writes = []; let live = initial
   const fetchObject = async (url, options) => {
     if (url.endsWith('/current.json')) return new Response(JSON.stringify(live), { status: 200 })
     if (url.endsWith('/refresh-status.json')) return status
       ? new Response(JSON.stringify(status)) : new Response('', { status: 404 })
+    if (url.includes('action=recentGames')) return Response.json({success:true,games:[{id:gameId,date:'2026-10-05',winner:'test-player'}]})
     apiCalls.push(options)
     live = activated
     return new Response(rawReceipt ?? JSON.stringify(receipt), { status: httpStatus })
@@ -45,6 +46,16 @@ const checked = fixture({ status: JSON.parse(unchanged.writes[0][1]) })
 assert.equal((await refreshPublicSnapshotIfDue('https://example.invalid/api', 'secret', checked.options)).attempted, false,
   'a successful unchanged refresh is durably throttled across cold starts')
 
+const quietStatus = JSON.parse(unchanged.writes[0][1])
+assert.ok(quietStatus.gameDigest)
+assert.doesNotMatch(unchanged.writes[0][1], /test-player/)
+quietStatus.lastSuccessfulRefreshAt = new Date(now - 3600000).toISOString()
+const quiet = fixture({status:quietStatus})
+assert.equal((await refreshPublicSnapshotIfDue('https://example.invalid/api','secret',quiet.options)).attempted,false)
+const changed = fixture({status:quietStatus,gameId:100})
+assert.equal((await refreshPublicSnapshotIfDue('https://example.invalid/api','secret',changed.options)).attempted,true)
+const forced = fixture({status:{...quietStatus,lastSuccessfulRefreshAt:new Date(now - 6*3600000).toISOString()}})
+assert.equal((await refreshPublicSnapshotIfDue('https://example.invalid/api','secret',forced.options)).attempted,true)
 for (const bad of [
   { rawReceipt: 'A server error has occurred', httpStatus: 500 },
   { receipt: { success: false, publication: { success: false, error: 'chunk upload failed' } } },
