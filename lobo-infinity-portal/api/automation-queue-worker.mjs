@@ -52,6 +52,25 @@ export default async function handler(request, response) {
 
     response.status(200).json({ ...payload, snapshotPublication })
   } catch (error) {
+    // Record only known failure classes. Upstream text can include private records.
+    const reason = String(error?.message || '')
+    const classes = {
+      auth: /permission|authoriz|credential|access denied|forbidden/i,
+      quota: /quota|too many|limit exceeded/i,
+      timeout: /timed out|timeout|execution time/i,
+      identity: /canonical|duplicate|game id/i,
+      model: /persisted|read model|json position|unterminated|unexpected end|syntaxerror/i,
+      validation: /validation|not sane|fixture|mismatch/i,
+      sheet: /sheet|range|column/i,
+      trigger: /trigger/i,
+      pointer: /pointer|activation/i,
+      transport: /non-JSON|fetch failed/i,
+    }
+    console.warn('Portal maintenance failure', {
+      type: Object.entries(classes).find(([, pattern]) => pattern.test(reason))?.[0] || 'unknown',
+      stage: reason.startsWith('Snapshot refresh') ? 'refresh' : 'worker',
+      status: reason.match(/HTTP (\d{3})/)?.[1] || 'unknown',
+    })
     response.status(500).json({
       error: error instanceof Error ? error.message : String(error),
       success: false,
