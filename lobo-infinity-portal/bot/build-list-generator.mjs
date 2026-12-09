@@ -253,7 +253,7 @@ export function availableProfiles({ payload, metadata, sectorialId, rosterSlugs,
 }
 
 export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog,
-  aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence, mission, mustInclude = [], points = 300, count = 3, seed } = {}) {
+  aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence, mission, allCandidates = false, mustInclude = [], points = 300, count = 3, seed } = {}) {
   const faction = metadata?.factions?.find(item => Number(item.id) === Number(sectorialId))
   if (!faction) throw new ListBuilderError('Unknown Infinity Army faction.')
   if (!String(mission || '').trim() || String(mission).length > 60) throw new ListBuilderError('Enter a mission name of 60 characters or fewer.')
@@ -400,6 +400,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
   }
   if (!options.length) throw new ListBuilderError('I could not make a legal list with those required profiles and points.')
   const ranked = options.sort((a, b) => b.score - a.score)
+  if (allCandidates) return ranked
   const minTroopers = points >= 300 ? 12 : points >= 200 ? 10 : 0
   const viable = ranked.filter(item => item.legality.totals.troopers >= minTroopers)
   const fullEnough = viable.filter(item => item.score >= ranked[0].score - 12)

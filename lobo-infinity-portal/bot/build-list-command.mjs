@@ -12,7 +12,9 @@ import { loadGunfighterBenchmarkCatalog } from './gunfighter-catalog-store.mjs'
 import { loadAroBenchmarkCatalog } from './aro-catalog-store.mjs'
 import { loadCloseCombatCatalog } from './close-combat-catalog-store.mjs'
 import { loadMobilityCatalog } from './mobility-catalog-store.mjs'
-import { availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
+import { calculate } from './llr/run.mjs'
+import { plans } from './llr/missions.mjs'
+import { rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
   resolveRequiredProfile } from './build-list-generator.mjs'
 import { loadTeamTypeEvidence } from './build-list-team-evidence.mjs'
 
@@ -156,6 +158,19 @@ async function cachedJson(key, url, fetchImpl) {
   return value
 }
 
+export function selectMissionBuilds(candidates, ratings) {
+  const ranked = candidates.flatMap((list,i) => {
+    const r = ratings[i]
+    return Number.isFinite(r?.rating) ? [{...list, rating:r.rating, capability:r.capability, branches:r.branches, fireteams:r.teams}] : []
+  }).sort((a,b)=>b.rating-a.rating || b.capability-a.capability || b.score-a.score)
+  if (!ranked.length) return []
+  const first = ranked[0]
+  const next = ranked.find(x=>rosterDistance(first.profiles,x.profiles) >= 0.15)
+  if (next && Math.round(first.rating*100)-Math.round(next.rating*100)<=500) return [first,next]
+  first.varietyNotes = [next ? 'Closest distinct alternative scored '+next.rating.toFixed(2)+'/100, more than five mission rating points behind.' : 'No other distinct rated roster found.']
+  return [first]
+}
+
 export async function buildListResponses({ faction, mission, mustInclude = '', points = 300,
   getSource = getCurrentArmySource, getCatalog = loadGunfighterBenchmarkCatalog,
   getAroCatalog = loadAroBenchmarkCatalog, getCloseCombatCatalog = loadCloseCombatCatalog,
@@ -165,11 +180,19 @@ export async function buildListResponses({ faction, mission, mustInclude = '', p
   const [gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence] = await Promise.all([
     getCatalog(), getAroCatalog(), getCloseCombatCatalog(), getMobilityCatalog(), getTeamEvidence(),
   ])
-  const lists = buildArmyListOptions({ ...source, sectorialId: Number(source.faction.id),
+  const chart = plans.find(p=>normalize(p[1].split(' · ')[0])===normalize(mission))
+  const rated = points===300 && !!chart
+  const candidates = buildArmyListOptions({ ...source, sectorialId: Number(source.faction.id),
     rosterSlugs: LIVE_ROSTER_UNIT_SLUGS.get(Number(source.faction.id)), gunfighterCatalog,
     aroCatalog, closeCombatCatalog, mobilityCatalog,
     mission, mustInclude: (Array.isArray(mustInclude) ? mustInclude : [mustInclude])
-      .flatMap(value => String(value).split(',').map(name => name.trim()).filter(Boolean)), points, teamTypeEvidence, count: 3 })
+      .flatMap(value => String(value).split(',').map(name => name.trim()).filter(Boolean)), points, teamTypeEvidence, count: 2, allCandidates:rated })
+  let lists=[]
+  if (rated) {
+    const ratings=await calculate(candidates.map(c=>c.code),{mission:chart[1].split(' · ')[0]})
+    lists=selectMissionBuilds(candidates,ratings)
+  }
+  if (!lists.length) lists=[{...candidates[0],varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
   return lists.map((list, index) => {
     const tts = ttsDiscordAttachment({ armyCode: list.code, payload: source.payload, metadata: source.metadata })
     const response = { allowedMentions: { parse: [] }, content: formatBuiltList(list, index + 1), files: tts.files, embeds: [{ description: tts.text.slice(0,3500) }, { description: unmetTargetExplanation(list, { points, mustInclude }).slice(0,2000) }] }
@@ -185,7 +208,7 @@ export async function buildListResponses({ faction, mission, mustInclude = '', p
 export function formatBuiltList(list, index = 1) {
   const fireteams = list.fireteams.length
     ? list.fireteams.map(team => `• **${team.type} · Level ${team.level}** (${team.name}, Group ${team.combatGroup}): ${team.members.map(name => name.split(' · ')[0]).join(' + ')}${team.level >= 2 ? ' · BS Attack (+1 SD)' : ''}`).join('\n')
-    : '• No legal Level 2 Fireteam found in this roster.'
+    : '• No Fireteam selected for this roster.'
   const quality = list.quality ? [
     `**Combat coverage (global S target; A fallback)** Guns ${list.quality.sGunfighters}/3 S (${list.quality.gunfighters}/3 A+) · ARO ${list.quality.sAro}/3 S (${list.quality.aro}/3 A+) · CC ${list.quality.sCc}/3 S (${list.quality.cc}/3 A+) · Specialists ${list.quality.specialists}${list.quality.specialistTarget ? `/${list.quality.specialistTarget}` : ' (optional)'}`,
     ...[['Guns', list.quality.gunfighterTiers], ['ARO', list.quality.aroTiers], ['CC', list.quality.ccTiers]]
@@ -205,7 +228,8 @@ export function formatBuiltList(list, index = 1) {
           : `**Lieutenant plan** ${ltPlan?.lieutenant?.optionName || 'No Lieutenant plan available'}`
   const header = `**Option ${index} · ${list.faction} · ${list.mission}** · ${list.points}/${list.legality.limits.points} pts · ${list.swc}/${list.legality.limits.swc} SWC`
   const missionNote = `**Mission plan** ${list.missionSummary || list.missionPlan?.focus || 'Complete mission objectives'}`
-  const body = [header, `**Proposed fireteams**\n${fireteams}`, quality, missionNote, leadershipNote].filter(Boolean).join('\n')
+  const rating = Number.isFinite(list.rating) ? '**Mission rating** '+list.rating.toFixed(2)+'/100'+(list.branches>1?' (average across variants)':'')+' · Capability '+list.capability.toFixed(2)+'/100' : ''
+  const body = [header, rating, `**Proposed fireteams**\n${fireteams}`, quality, missionNote, leadershipNote].filter(Boolean).join('\n')
   const ending = `[Open in Infinity Army](${list.url})`
   const links = rosterConnections(list.profiles)
   for (let size = links.length; size >= 0; size--) {
@@ -213,6 +237,7 @@ export function formatBuiltList(list, index = 1) {
     const message = `${body}\n${support}\n${ending}`
     if (message.length <= 1990) return message
   }
+  if (rating) return [header,rating,missionNote.slice(0,300),ending].join('\n')
   throw new ListBuilderError('The generated list is too long for Discord; try fewer required profiles.')
 }
 

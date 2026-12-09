@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib'
 import { assessLieutenantPackage, buildArmyListOptions, availableProfiles, fireteamUsefulness, impactAnchorValue, impetuousWarbandValue, ListBuilderError, matchingLieutenantDecoy, missionSpecialistPenalty, ncoCombatValue, optimizeCombatGroups,
   projectedRegularOrders, proposedFireteams, resolveRequiredProfile, roleCoverage,
   combatCoreDistance, hasTag, hasActiveLieutenant, rosterConnections, rosterDistance, rosterSignature, rosterRedundancy, rosterSynergy } from '../bot/build-list-generator.mjs'
-import { BUILD_LIST_COMMAND_DEFINITION, BUILD_LIST_EXTRA_MODEL_OPTIONS, buildListResponses, createBuildListAutocompleteHandler,
+import { BUILD_LIST_COMMAND_DEFINITION, BUILD_LIST_EXTRA_MODEL_OPTIONS, selectMissionBuilds, buildListResponses, createBuildListAutocompleteHandler,
   createBuildListInteractionHandler, ensureBuildListCommand, formatBuiltList, getCurrentArmySource,
   searchBuildListFactions, searchBuildListMissions, searchBuildListUnits } from '../bot/build-list-command.mjs'
 import { LIVE_ROSTER_UNIT_SLUGS } from '../bot/official-army-rosters.mjs'
@@ -547,10 +547,16 @@ const messages = await buildListResponses({ faction: 'Corregidor', mission: 'Har
   getCatalog: async () => catalog, getAroCatalog: async () => aroCatalog,
   getCloseCombatCatalog: async () => closeCombatCatalog, getMobilityCatalog: async () => mobilityCatalog,
   getTeamEvidence: async () => null })
-assert.ok(messages.length >= 1 && messages.length <= 3, '/build-list sends the distinct armies actually found')
+const pair=[1,2,3].map(unitId=>({profiles:[{unitId,id:unitId,points:300}]}))
+const rate=(...scores)=>selectMissionBuilds(pair,scores.map(rating=>({rating,capability:80}))).map(x=>x.rating)
+assert.deepEqual(rate(85,90,82),[90,85])
+assert.deepEqual(rate(84.99,90,81),[90])
+assert.deepEqual(rate(95,90.01,97),[97,95])
+assert.ok(messages.length >= 1 && messages.length <= 2, '/build-list sends the distinct armies actually found')
 assert.equal(new Set(messages.map(message => message.content.match(/\[Open in Infinity Army\]\(([^)]+)\)/)?.[1])).size, messages.length,
   'all responses link to distinct full rosters')
 for (const [index, message] of messages.entries()) {
+  assert.match(message.content,/Mission rating\*\* \d+\.\d{2}\/100/)
   assert.ok(message.content.length <= 2000)
   assert.match(message.content, new RegExp(`\\*\\*Option ${index + 1} · .*Corregidor · Hardlock\\*\\*`))
   assert.doesNotMatch(message.content, /· option \d+/)
