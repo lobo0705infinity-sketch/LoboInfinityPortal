@@ -5,6 +5,7 @@ import { randomInt } from 'node:crypto'
 import { encodeArmyCode } from '../scripts/infinity-army-encode.mjs'
 import { decodeArmyCode } from '../scripts/infinity-army-decode.mjs'
 import { validateInfListLegality } from './inf-list-legality.mjs'
+import {opening,strategosLevel} from './llr/initiative.mjs'
 import { lookupMobility } from './mobility-lookup.mjs'
 import { deploymentCoverage, deploymentPositionValue, missionPlan, missionScore, missionSummary } from './build-list-missions.mjs'
 
@@ -162,7 +163,7 @@ export function availableProfiles({ importedMember, payload, metadata, sectorial
       swcBonus: swcString.startsWith('+') ? swcAmount : 0,
       ava, avaKey: `${unit.id}:${group.id}:${base.id}`, slots,
       troopType: Number(base.type), armor: Number(base.arm || 0), wounds: Number(base.w || 1),
-      lieutenant, side, disguiseKey,
+      lieutenant, side, disguiseKey, wip:Number(base.wip), strategos:lieutenant?strategosLevel(skills):0,
       regular: (choice.orders || []).some(order => String(order.type).toUpperCase() === 'REGULAR'),
       irregular: (choice.orders || []).some(order => String(order.type).toUpperCase() === 'IRREGULAR'),
       // The extra order is restricted to its own trooper, so it earns only a
@@ -306,7 +307,7 @@ function importSelections(input, profiles, sectorialId, points, context) {
 function profilePrior(p, plan) {
   const combat = Math.min(5,p.gunfighter/13) + Math.min(3,p.aroRating/15) + Math.min(2,p.ccRating/18)
   const support = Number(p.regular) + Number(p.linkable) + Math.min(p.deploymentPosition || 0,plan?.stagingCap??Infinity) + Math.min(2,p.armor/4+p.wounds/3)
-  return (combat + support + missionScore([p],plan)*.35) / (1+p.points/35+p.swc*.35)
+  return (combat + support + (p.lieutenant?opening(p.wip,p.strategos,1).credit:0) + missionScore([p],plan)*.35) / (1+p.points/35+p.swc*.35)
 }
 
 export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog,
@@ -744,7 +745,7 @@ export function ncoCombatValue(item) {
 
 function addLieutenantNco(profiles, selected, constraints, attempt) {
   const lieutenant = selected.find(item => item.lieutenant)
-  if (!lieutenant || selected.some(item => item.nco && !item.lieutenant && !item.startsOffTable)) return
+  if (!lieutenant || lieutenant.strategos || selected.some(item => item.nco && !item.lieutenant && !item.startsOffTable)) return
   const cheapPair = lieutenant.troopType === 1 && lieutenant.points <= 20
     && selected.some(item => matchingLieutenantDecoy(lieutenant, item))
   if (lieutenant.lieutenantOrders <= 1 && !cheapPair) return
@@ -768,8 +769,9 @@ export function assessLieutenantPackage(profiles, fireteams = [], plan = {}) {
   const cheap = lieutenant.troopType === 1 && lieutenant.points <= 20 && Boolean(decoy)
   const nco = profiles.filter(item => item.nco && !item.lieutenant && !item.startsOffTable)
     .sort((a, b) => ncoCombatValue(b) - ncoCombatValue(a))[0] || null
-  const ncoNeeded = lieutenant.lieutenantOrders > 1 || cheap && !plan.tacticalLink
-  const ncoScore = ncoNeeded ? nco ? 11 + Math.min(8, ncoCombatValue(nco) * .55) : -10 : 0
+  const ncoNeeded = !lieutenant.strategos && (lieutenant.lieutenantOrders > 1 || cheap && !plan.tacticalLink)
+  const commandCredit = opening(lieutenant.wip,lieutenant.strategos,new Set(profiles.map(p=>p.combatGroup)).size).credit
+  const ncoScore = 4*commandCredit + (ncoNeeded ? nco ? 11 + Math.min(8, ncoCombatValue(nco) * .55) : -10 : 0)
   if (plan.tacticalLink) return { kind: apex ? 'apex-open' : 'fallback', lieutenant, partner: null, grade,
     score: (apex ? 16 : grade === 'A' ? 8 : 0)
       - (successor ? 8 : 0) - (decoy ? 7 : 0) + ncoScore, nco }
@@ -1091,6 +1093,7 @@ function groupActivity(members, teams, ncoOrders = 0) {
   const teamMembers = new Set(teams.flatMap(team => team.members))
   for (const item of members) {
     if (item.regular && !item.startsOffTable) orders++
+    if(item.lieutenant && item.strategos)orders+=item.lieutenantOrders||1
     const action = actionPotential(item)
     const selfOrderWeight = Math.min(1, Math.max(.2, action / 3 + (teamMembers.has(item) ? .25 : 0)))
     tactical += (item.tacticalOrders || 0) * selfOrderWeight
@@ -1127,7 +1130,7 @@ export function optimizeCombatGroups(profiles, chart, side = null, teamPreferenc
   const totalSlots = profiles.reduce((sum, item) => sum + item.slots, 0)
   if (totalSlots <= 10) return profiles
   const teams = proposedFireteams(profiles, chart, side, teamPreference)
-  const lieutenantOrders = profiles.reduce((sum, item) => sum + (item.lieutenantOrders || 0), 0)
+  const lieutenantOrders = profiles.reduce((sum, item) => sum + (item.strategos ? 0 : item.lieutenantOrders || 0), 0)
   const claimed = new Set()
   const blocks = []
   for (const team of teams) {
@@ -1375,7 +1378,7 @@ function scoreList(profiles, fireteams, mission, points, teamPreference = {}, pl
     members: membersInTeam(profiles, team, usedTeamMembers) }))
   const linkedMembers = new Set(resolvedTeams.filter(team => team.level >= 2).flatMap(team => team.members))
   const teamGroups = [1, 2].map(group => resolvedTeams.filter(team => team.combatGroup === group))
-  const lieutenantOrders = profiles.reduce((sum, item) => sum + (item.lieutenantOrders || 0), 0)
+  const lieutenantOrders = profiles.reduce((sum, item) => sum + (item.strategos ? 0 : item.lieutenantOrders || 0), 0)
   return (Math.min(specialists, plan.target) * 6) + regular * 2
     + cheapFlashOrders * 1.5 + (cheapFlashOrders === 2 ? 3.5 : 0)
     + racerOrders * 5 + cheapDisco * 3 + (hackingPackageComplete(profiles) ? cheapPitcher * 3 : 0)

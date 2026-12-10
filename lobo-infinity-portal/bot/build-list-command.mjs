@@ -235,7 +235,7 @@ export function formatBuiltList(list, index = 1) {
       .map(([role, tiers]) => `**${role} tiers** ${tiers.map(item => `${item.name} ${item.army || '—'}/${item.global || '—'}${item.linked ? ' linked' : ''}`).join(' · ') || 'None'} (army/global)`),
   ].join('\n') : ''
   const ltPlan = list.lieutenantPlan
-  const ncoNote = ltPlan?.nco && (ltPlan.kind === 'cheap-decoy' || ltPlan.lieutenant.lieutenantOrders > 1)
+  const ncoNote = ltPlan?.nco && !ltPlan.lieutenant.strategos && (ltPlan.kind === 'cheap-decoy' || ltPlan.lieutenant.lieutenantOrders > 1)
     ? ` · ${ltPlan.nco.optionName} NCO` : ''
   const leadershipNote = ltPlan?.kind === 'cheap-decoy'
     ? `**Lieutenant plan** ${ltPlan.lieutenant.optionName} + identical non-Lt decoy${ncoNote}`

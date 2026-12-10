@@ -1,3 +1,4 @@
+import {opening,strategosLevel} from './initiative.mjs'
 import {workerData} from 'node:worker_threads'
 import {assessTeam} from './effectiveness.mjs'
 const legacy=workerData?.details?.frozen===true
@@ -57,6 +58,7 @@ function base(ms){
 
  if(!legacy){
   const leader=eligible.find(m=>m.lt)
+  if(leader)command.push(opening(leader.wip,strategosLevel(leader.skills),new Set(eligible.map(m=>m.group)).size).credit)
   command[1]=Math.max(command[1],leader?.has(/Strategos|Lieutenant \+1 Order/) ? .5 : 0)
   command[2]=Math.max(command[2],.75*(leader?.dur||0))
   command[3]=Math.max(command[3],eligible.some(m=>m.has(/\bNCO\b|Number 2/)) ? .35 : 0)
@@ -105,6 +107,7 @@ function rate(ms,chart,b,reserve,free=false,locked=null,continuing=[]){
  }
  const command=[...b.command,reserve]
  if(teams.some(t=>t.effect?.sharedBackup))command[0]*=.5
+ if(!legacy)command.push(cap(sum(command),5)-sum(command))
  const components=[active,reactive,orders,b.mission,b.close,b.vision,b.hack,command]
  const scores=components.map(a=>round(sum(a))),total=round(sum(scores))
  const tie=teams.reduce((s,t)=>s+t.level*t.ids.length*(legacy?1:(t.effect.score-45)/100),0)

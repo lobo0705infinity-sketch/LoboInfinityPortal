@@ -14,7 +14,8 @@ for(const [id,key,cost] of [[801,'1940.1.2',33],[404,'1546.1.1',60],[404,'1548.1
 const code='Zw9taWxpdGFyeS1vcmRlcnMJIDIgc2VyYXBogSwBAQEACgAoAQMAAACF0QEDAAAAHgECAAAAIgEBAAAAIgEBAAAAg6cBAgAAAIY0AQEAAAATAQEAAAAmAQEAAAAmAQIAAA=='
 const start=Date.now()
 const [rating,invalid]=await calculate([code,'QUJDRA=='],true)
-assert.equal(rating.capability,1.94)
+assert.equal(rating.capability,(await import('../bot/llr/calibration.mjs')).percentile('Capability',rating.rawCapability))
+assert.match(rating.views.capability.payload.content,/Lieutenant WIP \d+ · \d+\.\d% initiative vs WIP 13/)
 assert.equal(rating.rawCapability,Math.round(rating.scores.reduce((a,b)=>a+b,0)*100)/100)
 assert.equal((await calculate([code],{frozen:true}))[0].capability,67.36)
 assert.equal(invalid.issue,'decode')
@@ -190,6 +191,17 @@ const example=prepare(['Rifle','Rifle','Panzerfaust','Heavy Machine Gun'].map((n
  equipment:[],weapons:[{name}],orders:i===0?['LIEUTENANT','REGULAR']:['REGULAR'],hackingPrograms:[],
  w:1,arm:1,gun:[40,60],aro:[30,55],wip:12,points:15,cc:12
 })))
+const {initiativeChance,opening}=await import('../bot/llr/initiative.mjs')
+assert.equal(initiativeChance(13),.5)
+assert.equal(initiativeChance(15),.59375)
+assert.equal(opening(13,0,1).credit,0)
+const checkLeader=(wip,level=0,groups=1)=>fixedScore(prepare(example.map((m,i)=>({...m,
+ group:i===3?groups:1,wip:i?12:wip,skills:i||!level?m.skills:['Strategos L'+level]}))),{},[])
+assert.ok(checkLeader(15).scores[7]>checkLeader(13).scores[7])
+assert.equal(checkLeader(13,2).scores[7],checkLeader(13,1).scores[7])
+assert.equal(checkLeader(13,2,2).scores[7],checkLeader(13,1,2).scores[7]+.25)
+assert.equal(checkLeader(13,1).effective,checkLeader(13).effective+1)
+assert.equal(checkLeader(13,2).effective,checkLeader(13,1).effective)
 const testTeam={ids:[1,2,3],level:2,type:'CORE',converted:[]}
 const weak=assessTeam(testTeam,example)
 assert.ok(weak.sharedBackup && weak.notes.some(x=>x.includes('No sustained')))
