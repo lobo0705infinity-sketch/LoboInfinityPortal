@@ -575,6 +575,7 @@ for (const [index, message] of messages.entries()) {
   assert.deepEqual(message.files, [])
   assert.equal(message.embeds.length,3)
   assert.match(message.embeds[0].title,/Army Overview/)
+  assert.match(message.embeds[0].description,/^🔷 \*\*Capability \d+\.\d{2}\/100 · Global top \d+%\*\*\n/)
   assert.match(message.embeds[1].title,/Tactical Assessment/)
   assert.match(message.embeds[2].title,/Mission Assessment/)
   const details = message[RESPONSE_DETAILS]

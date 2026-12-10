@@ -1,3 +1,4 @@
+import { capabilityLine } from './llr/calibration.mjs'
 import { RESPONSE_DETAILS } from './response-details.mjs'
 import { createInfListResponse } from './inf-list-command.mjs'
 import { assessGeneratedListClassifieds } from './generated-list-classifieds.mjs'
@@ -160,7 +161,7 @@ async function cachedJson(key, url, fetchImpl) {
 export function selectMissionBuilds(candidates, ratings) {
   const ranked = candidates.flatMap((list,i) => {
     const r = ratings[i]
-    return Number.isFinite(r?.rating) ? [{...list, rating:r.rating, rawRating:r.rawRating, capability:r.capability, branches:r.branches, fireteams:r.teams}] : []
+    return Number.isFinite(r?.rating) ? [{...list, rating:r.rating, rawRating:r.rawRating, capability:r.capability, rawCapability:r.rawCapability, branches:r.branches, fireteams:r.teams}] : []
   }).sort((a,b)=>b.rating-a.rating || (b.rawRating??0)-(a.rawRating??0) || b.capability-a.capability || b.score-a.score)
   if (!ranked.length) return []
   const first = ranked[0]
@@ -247,7 +248,7 @@ export function formatBuiltList(list, index = 1) {
           : `**Lieutenant plan** ${ltPlan?.lieutenant?.optionName || 'No Lieutenant plan available'}`
   const header = `**Option ${index} · ${list.faction} · ${list.mission}** · ${list.points}/${list.legality.limits.points} pts · ${list.swc}/${list.legality.limits.swc} SWC`
   const missionNote = `**Mission plan** ${list.missionSummary || list.missionPlan?.focus || 'Complete mission objectives'}`
-  const rating = Number.isFinite(list.rating) ? '**Mission rating** '+list.rating.toFixed(2)+'/100'+(list.branches>1?list.mission==='All Comers'?' (average of '+list.branches+' missions)':' (average across variants)':'')+' · Capability '+list.capability.toFixed(2)+'/100' : ''
+  const rating = Number.isFinite(list.rating) ? '**Mission rating** '+list.rating.toFixed(2)+'/100'+(list.branches>1?list.mission==='All Comers'?' (average of '+list.branches+' missions)':' (average across variants)':'')+(Number.isFinite(list.rawCapability)?'\n'+capabilityLine(list.rawCapability):'') : ''
   const kept = list.profiles.filter(p=>p.locked).length
   const locked = kept ? 'Kept '+kept+' submitted selections in their original groups.' : ''
   const body = [header, rating, locked, `**Proposed fireteams**\n${fireteams}`, quality, missionNote, leadershipNote].filter(Boolean).join('\n')

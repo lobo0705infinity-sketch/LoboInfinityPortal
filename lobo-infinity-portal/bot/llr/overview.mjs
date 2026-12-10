@@ -1,4 +1,4 @@
-import {percentile,standing} from './calibration.mjs'
+import {capabilityLine} from './calibration.mjs'
 import {assessTeam,explain,roleLine} from './effectiveness.mjs'
 import {explainMatches,missionText,pages} from './presentation.mjs'
 import {classify} from './archetypes.mjs'
@@ -121,7 +121,7 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
   missions:missions.intro
  }
  const summary=[
-  '**Capability** '+percentile('Capability',r.total).toFixed(2)+'/100 · '+standing(percentile('Capability',r.total))+' · Raw '+r.total.toFixed(2)+'/100\n'+(archetypes.slice(0,2).join(' · ')||'Mixed force'),
+  capabilityLine(r.total),'*'+(archetypes.slice(0,2).join(' · ')||'Mixed force')+'*',
   '**Order economy**\n'+orders.join('\n'),active,reactive,
   '**Defensive tools** '+(def.map(x=>x.split(' · ')[0]).join(' · ')||'None identified'),
   '**Specialists** '+specialists.length+' · '+quantities(specialists.flatMap(m=>m.roles))+(bots.length?' · '+bots.length+' optional ancillary':''),

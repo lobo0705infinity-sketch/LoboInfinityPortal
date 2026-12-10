@@ -169,7 +169,9 @@ export function briefSummary(analysis,classifiedCoverage,rating,profiles=[]) {
   if (rating?.issue) lines.push('Capability unavailable for this profile or list format. No score assigned.')
   if (classifiedCoverage?.cards?.length) {
     const missing=classifiedCoverage.cards.filter(c=>!c.possible).map(c=>c.name)
-    lines.unshift('**Classifieds** '+(classifiedCoverage.cards.length-missing.length)+'/'+classifiedCoverage.cards.length+(missing.length?' · Missing '+missing.join(', '):' · All covered'))
+    lines.splice(lines[0]?.startsWith('🔷')?2:0,0,'**Classifieds** '+(classifiedCoverage.cards.length-missing.length)+'/'+classifiedCoverage.cards.length+(missing.length?' · Missing '+missing.join(', '):' · All covered'))
   }
+  if(lines[0]?.startsWith('🔷'))return lines.map((line,i)=>
+    i>0&&/^\*\*(Classifieds|Order economy|Active turn|Reactive turn|Defensive tools|Fireteams)/.test(line)?'\n'+line:line).join('\n')
   return lines.join('\n')
 }

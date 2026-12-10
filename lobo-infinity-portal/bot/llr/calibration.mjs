@@ -19,3 +19,4 @@ export function percentile(name,raw){
  return hundredths(50*(bound(false)+bound(true))/a.length)
 }
 export const standing=rating=>'Global top '+Math.max(1,Math.ceil(100-rating))+'%'
+export const capabilityLine=raw=>'🔷 **Capability '+raw.toFixed(2)+'/100 · '+standing(percentile('Capability',raw))+'**'

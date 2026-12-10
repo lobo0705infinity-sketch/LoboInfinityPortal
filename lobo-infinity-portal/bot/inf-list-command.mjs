@@ -119,11 +119,16 @@ export async function createInfListResponse({
   const summary = full.length<=budget?full:full.slice(0,Math.max(0,budget-1))+'…'
   const compact = [legal,summary,url.length<1700?url:SUCCESS_TEXT].filter(Boolean).join('\n\n').slice(0,2000)
   const clip=(s,n)=>s.length<=n?s:s.slice(0,n-1)+'…'
-  const armyTitle=clip([rating.faction,result.tacticalAnalysis?.army?.listName].filter(Boolean).join(' · '),224)
+  const armyTitle=clip([rating.faction,result.tacticalAnalysis?.army?.listName?.trim()].filter(x=>x&&x!=='-').join(' · '),224)
+  const headline=rating.summary?.[0]
+  const lead=headline?.startsWith('🔷')&&full.startsWith(headline)
+  const overviewText=lead
+    ? headline+'\n'+clip(legal,450)+'\n'+clip(full.slice(headline.length).trimStart(),1670-headline.length)
+    : clip(legal,450)+'\n\n'+clip(full,1670)
   const overview = rating.panels ? {
     content: url.length<1700?url:SUCCESS_TEXT,
     embeds: [
-      {title:'🟢 Army Overview · '+armyTitle,description:clip(legal,450)+'\n\n'+clip(full,1670),
+      {title:'🟢 Army Overview · '+armyTitle,description:overviewText,
         color:legal.startsWith('✅')?0x19845a:legal.startsWith('❌')?0xab3636:0xab7a25},
       {title:'🔵 Tactical Assessment',description:clip(rating.panels.tactical,1910),color:0x347bc1},
       {title:'🟣 Mission Assessment',description:clip(rating.panels.missions,1430),color:0x8555bb,

@@ -1,5 +1,5 @@
 import {edition} from './geist.mjs'
-import {percentile, hundredths, population} from './calibration.mjs'
+import {percentile, hundredths, population, capabilityLine} from './calibration.mjs'
 import {workerData} from 'node:worker_threads'
 import {missionFit} from './presentation.mjs'
 import {overview} from './overview.mjs'
@@ -84,7 +84,7 @@ export async function evaluate(code,details=false,{season17=false}={}){
  const plan=decoded.combatGroups.length===2&&!ms.some(m=>m.peripheral||jump(m))?regroup(ms,r.teams):null
  const {summary,panels,views:extra,linkedKeys,rankText}=await overview({army,best,options,fit,risk,plan,lookup,total})
  const views={
- capability:['Capability','Global rating '+compact.capability+'/100 · Raw capability '+r.total+'/100\nCompared with '+population.toLocaleString('en-US')+' generated lists. Category points add up to the raw score.\n\n'+labels.map((l,i)=>l+'  '+r.scores[i]+'/'+[20,15,20,20,10,5,5,5][i]).join('\n')+'\n\nMost costly single losses in this opening\n'+risk.map(([n,v])=>n+'  '+fmt(v)+' points lost').join('\n')+'\n\nArmy '+base.version+' · '+benchmark+' · '+stamp.slice(0,10)+'\nRank among '+total+' benchmark states. Linked figures require an available L2+ team. Capability is a checklist score.'],
+ capability:['Capability',capabilityLine(r.total)+'\nCompared with '+population.toLocaleString('en-US')+' generated lists. Category points add up to the Capability score.\n\n'+labels.map((l,i)=>l+'  '+r.scores[i]+'/'+[20,15,20,20,10,5,5,5][i]).join('\n')+'\n\nMost costly single losses in this opening\n'+risk.map(([n,v])=>n+'  '+fmt(v)+' points lost').join('\n')+'\n\nArmy '+base.version+' · '+benchmark+' · '+stamp.slice(0,10)+'\nRank among '+total+' benchmark states. Linked figures require an available L2+ team. Capability is a checklist score.'],
  ...extra
  }
  return {...compact,summary,panels,linkedKeys,rankText,views:Object.fromEntries(Object.entries(views).map(([k,[label,content,embeds]])=>[k,{label,payload:embeds?{content,embeds}:content.length<=1990?{content}:{content:content.slice(0,1930)+'… See the full breakdown attached.',files:[{name:k+'.txt',attachment:Buffer.from(content)}]}}]))}
