@@ -286,7 +286,7 @@ const exactPublicationSandbox = {
   } },
 }
 vm.createContext(exactPublicationSandbox)
-for (const name of ['getLatestValidatedPublicSnapshotId_', 'requestPublicSnapshotPublication_', 'publishLatestPublicSnapshotV1_', 'runPublishPublicSnapshot20260903T194207ZProof']) {
+for (const name of ['snapshotReadText_', 'snapshotExpandText_', 'getLatestValidatedPublicSnapshotId_', 'requestPublicSnapshotPublication_', 'publishLatestPublicSnapshotV1_', 'runPublishPublicSnapshot20260903T194207ZProof']) {
   vm.runInContext(backendFunctions.get(name).body, exactPublicationSandbox)
 }
 assert.equal(exactPublicationSandbox.runPublishPublicSnapshot20260903T194207ZProof().snapshotId, exactSnapshotId)
@@ -341,7 +341,7 @@ const functions = [
   'isPublicSnapshotCurrentLeagueGame_', 'getPublicSnapshotCurrentLeagueDivisions_',
   'isPublicSnapshotCompletedGame_', 'buildPublicSnapshotRemainingMatchups_',
   'validatePublicSnapshotRemainingMatchups_', 'buildPublicSnapshotStandings_',
-  'stablePublicSnapshotJson_', 'assertPublicSnapshotSafe_', 'validatePublicSnapshotFile_',
+  'snapshotReadText_', 'snapshotExpandText_', 'stablePublicSnapshotJson_', 'assertPublicSnapshotSafe_', 'validatePublicSnapshotFile_',
   'calculatePublicSnapshotLeagueRecord_', 'validatePublicSnapshotArmyUsage_', 'validatePublicSnapshotTop40Registrations_',
   'validatePublicSnapshotDatasets_',
   'buildPublicSnapshotArmyLink_', 'buildPublicSnapshotArmyLists_', 'buildPublicSnapshotDecodedArmy_',
