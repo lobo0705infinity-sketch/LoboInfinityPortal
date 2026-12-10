@@ -16,5 +16,14 @@
       "Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip.part3"
     ],
     "sha256": "133d603eccd2b089dee95dd8ada66b938ef0caba16725d9726279deadffb2896"
+  },
+  {
+    "output": "public/assets/maps/dec10-four/Lobo-Four-Workshop-Installer.zip",
+    "parts": [
+      "Lobo-Four-Workshop-Installer.zip.part1",
+      "Lobo-Four-Workshop-Installer.zip.part2",
+      "Lobo-Four-Workshop-Installer.zip.part3"
+    ],
+    "sha256": "b32342c239faa755804a8dc9493a688eba2f06a6145f45f679bfe89bebfaea9b"
   }
 ]
