@@ -139,6 +139,7 @@ export function buildSubmittedProfiles({ armyCode, cards = [], officialPayloads 
       skills,
       structure: base?.str === true,
       troopClassification: Number.isInteger(Number(group?.category)) ? Number(group.category) : null,
+      armyChars: (base?.chars || []).map(Number),
       troopType: Number.isInteger(Number(base?.type)) ? Number(base.type) : null,
       unitId: Number(member.unitId),
       unitName: (member.compositeComponent ? group?.isc : null) || unit?.isc || unit?.name || card.unitName || card.profileName || 'Unit unavailable',
