@@ -1,3 +1,4 @@
+import {isHackable} from './hackability.mjs'
 import {capabilityLine} from './calibration.mjs'
 import {assessTeam,explain,roleLine} from './effectiveness.mjs'
 import {explainMatches,missionText,pages} from './presentation.mjs'
@@ -28,7 +29,7 @@ function readiness(ms,r){
   'discovery':depth(/Sensor|Multispectral Visor|Discover \+/i),
   'templates':depth(methods.Templates,3),'area denial':depth(methods.Deployables),
   'hacking protection':depth(/Firewall|TinBot|Killer Hacking|Trinity|Zero Pain/i),
-  'independent attackers':Math.min(1,ms.filter(m=>![3,4,5].includes(m.troopType)&&!m.has(/Hackable|Hacking Device|\bHacker\b/i)&&m.gun[0]>=65).length/2),
+  'independent attackers':Math.min(1,ms.filter(m=>!isHackable(m)&&m.gun[0]>=65).length/2),
   'alternate routes':depth(/Super-Jump|Climbing Plus|Parachutist|Combat Jump|Infiltration|Impersonation/i),
   'visor counters':depth(/White Noise|Hacking Device Plus|Eclipse|Albedo|Sixth Sense/i),
   'repair and healing':depth(/Doctor|Engineer|Medikit|GizmoKit/i),
@@ -103,7 +104,7 @@ export async function overview({army,best,options,fit,risk,plan,lookup,total}){
  const def=Object.entries(methods).flatMap(([k,re])=>ms.some(m=>m.has(re))?[k+' · '+names(ms.filter(m=>m.has(re)))]:[])
  const lt=core.find(m=>m.lt),backup=core.filter(m=>m.has(/Chain of Command/i))
  const security=backup.length?'Chain of Command · '+names(backup):'No Chain of Command'
- const exposure=core.filter(m=>[3,4,5].includes(m.troopType)||m.has(/Hacker|Hackable/i))
+ const exposure=core.filter(isHackable)
  const cost=core.slice().sort((a,b)=>(b.packagePoints??b.points)-(a.packagePoints??a.points)).slice(0,2)
  const share=Math.round(100*cost.reduce((s,m)=>s+(m.packagePoints??m.points),0)/army.models.reduce((s,m)=>s+m.points,0))
  const cats=['Active fire','ARO','Orders and deployment','Specialists','Assault','Vision','Electronic warfare','Command'].map((name,i)=>({name,value:r.scores[i]/[20,15,20,20,10,5,5,5][i]})).sort((a,b)=>b.value-a.value)

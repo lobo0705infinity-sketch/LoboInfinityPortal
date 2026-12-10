@@ -71,7 +71,7 @@ for(const p of payloads){
    for(const profile of g.profiles)found.add([id,u.id,g.id,o.id,profile.id].join(':'))
    const refs=k=>[...(base[k]||[]),...(o[k]||[])]
    const equipment=values(refs('equip'),equip,extras)
-   const model={ava:base.ava,ph:base.ph,cube:!!base.chars?.some(c=>c===1||c===20),key,combinedId,slug:u.slug,unitName:o.name?.trim()||base.name,
+   const model={armyChars:(base.chars||[]).map(Number),ava:base.ava,ph:base.ph,cube:!!base.chars?.some(c=>c===1||c===20),key,combinedId,slug:u.slug,unitName:o.name?.trim()||base.name,
     points:Number(o.points),swc:parseFloat(o.swc)||0,orders:(o.orders||[]).map(x=>x.type),troopClassification:g.category??null,troopType:base.type,
     cc:base.cc,wip:base.wip,arm:base.arm,w:base.w,skills:values(refs('skills'),skills,extras),equipment,
     weapons:values(refs('weapons'),weapons,extras).map(name=>({name})),vita:!base.str,structure:!!base.str,
