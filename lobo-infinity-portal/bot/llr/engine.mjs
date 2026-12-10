@@ -1,3 +1,4 @@
+import {isHackable} from './hackability.mjs'
 import {opening,strategosLevel} from './initiative.mjs'
 import {workerData} from 'node:worker_threads'
 import {assessTeam} from './effectiveness.mjs'
@@ -52,7 +53,7 @@ function base(ms){
   close[2]=weighted(top(delivery,3),[1.5,1,.5])
  }
  const hackers=eligible.filter(m=>m.roles.includes('Hacker')||m.has(/Hacking Device/))
- const exposed=sum(eligible.map(m=>[3,4,5].includes(m.troopType)||hackers.includes(m)?m.points*(m.has(/Firewall|ECM: Hacker|TinBot/)?.5:1):0))
+ const exposed=sum(eligible.map(m=>isHackable(m)?m.points*(m.has(/Firewall|ECM: Hacker|TinBot/)?.5:1):0))
  const hack=[depth(hackers.length,[1,.5,.25]),hackers.some(m=>m.has(/Trinity|Killer Hacking|Zero Pain/))?.75:0,hackers.length?depth(n(/Repeater|Pitcher/),[.5,.25,.15,.1]):0,1.5*cap(1-exposed/Math.max(1,sum(eligible.map(m=>m.points))))]
  const command=[+!!n(/Chain of Command|Mnemonica/),.75*!!n(/Counterintelligence/),.75*ms.some(m=>m.lt&&(m.cam||m.has(/Holomask/)||ms.some(x=>!x.lt&&x.unitName===m.unitName&&x.weapons[0]?.name===m.weapons[0]?.name))),.5*!!n(/Command Token/)]
 
