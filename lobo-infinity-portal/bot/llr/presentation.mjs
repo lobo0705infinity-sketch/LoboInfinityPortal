@@ -1,3 +1,4 @@
+import {percentile} from './calibration.mjs'
 const definitions={
  'Heavy armor':'Durable troops rely on armor to win exchanges.',
  'Elite firepower':'A few exceptional shooters dominate open lanes.',
@@ -94,16 +95,16 @@ export function missionFit(plans,states,features,score){
    if(['activate','sequence','deliver','extract','roundDelivery','deepDelivery'].includes(k))return ms.some(m=>m.specialist)?'Specialists include '+group(ms.filter(m=>m.specialist))+'.':'No available specialist to complete activations.'
    return 'The model counts '+x.regular+' regular orders and '+core.filter(m=>m.mobility||m.fast||m.dep).length+' mobile or advanced troops.'
   }
-  return {name:p[1],value,checks,detail}
- }).sort((a,b)=>b.value-a.value)
+  return {name:p[1],value:percentile(p[1],value),raw:value,checks,detail}
+ }).sort((a,b)=>b.value-a.value||b.raw-a.raw)
 }
 export function missionText(fit){
  const explain=(row,low)=>{
   const focus=[...row.checks].sort((a,b)=>b.w*(low?1-b.v:b.v)-a.w*(low?1-a.v:a.v))[0]
-  return '**'+row.name+'**\n'+row.detail(focus.k)+' '+focus.w+'% of the score comes from '+objectives[focus.k]+' ('+Math.round(focus.v*100)+'/100).'
+  return '**'+row.name+'** · '+row.value.toFixed(2)+'/100 global · Raw '+row.raw.toFixed(2)+'/100\n'+row.detail(focus.k)+' '+focus.w+'% of the score comes from '+objectives[focus.k]+' ('+Math.round(focus.v*100)+'/100).'
  }
  const blocks=[fit[0],fit.at(-1)].map((row,j)=>['🟢 **Strongest mission**','🔴 **Weakest mission**'][j]+'\n'+explain(row,j))
- return {intro:blocks.join('\n\n'),all:fit.map(row=>'**'+row.value.toFixed(1)+' · '+row.name+'**\n'+row.checks.map(({k,w,v})=>objectives[k]+' '+Math.round(v*100)+' ('+w+'%)').join(' · '))}
+ return {intro:blocks.join('\n\n'),all:fit.map(row=>'**'+row.value.toFixed(2)+' · '+row.name+'** · Raw '+row.raw.toFixed(2)+'/100\n'+row.checks.map(({k,w,v})=>objectives[k]+' '+Math.round(v*100)+' ('+w+'%)').join(' · '))}
 }
 export function pages(lines,color){
  const embeds=[]

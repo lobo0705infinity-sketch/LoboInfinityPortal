@@ -160,8 +160,8 @@ async function cachedJson(key, url, fetchImpl) {
 export function selectMissionBuilds(candidates, ratings) {
   const ranked = candidates.flatMap((list,i) => {
     const r = ratings[i]
-    return Number.isFinite(r?.rating) ? [{...list, rating:r.rating, capability:r.capability, branches:r.branches, fireteams:r.teams}] : []
-  }).sort((a,b)=>b.rating-a.rating || b.capability-a.capability || b.score-a.score)
+    return Number.isFinite(r?.rating) ? [{...list, rating:r.rating, rawRating:r.rawRating, capability:r.capability, branches:r.branches, fireteams:r.teams}] : []
+  }).sort((a,b)=>b.rating-a.rating || (b.rawRating??0)-(a.rawRating??0) || b.capability-a.capability || b.score-a.score)
   if (!ranked.length) return []
   const first = ranked[0]
   const next = ranked.find(x=>rosterDistance(first.profiles,x.profiles) >= 0.15)
@@ -213,7 +213,7 @@ export async function buildListResponses({ faction, mission, partialList = '', m
     const kept = list.profiles.filter(p => p.locked).length
     const heading = [
       `**Option ${index + 1} · ${list.faction} · ${list.mission}**`,
-      Number.isFinite(list.rating) && `**Mission rating** ${list.rating.toFixed(2)}/100` +
+      Number.isFinite(list.rating) && `**Mission rating** ${list.rating.toFixed(2)}/100 global · Raw ${list.rawRating.toFixed(2)}/100` +
         (all ? ` (average of ${list.branches} missions)` : list.branches > 1 ? ' (average across variants)' : ''),
       kept && `Kept ${kept} submitted selections in their original groups.`,
       ...(list.varietyNotes || []),

@@ -1,3 +1,4 @@
+import searchPriors from './llr/search-priors.json' with {type:'json'}
 import { applyTeamOpsToUnit, teamOpsAttributes } from './team-ops-upgrades.mjs'
 import { isInLiveArmyRoster } from './official-army-rosters.mjs'
 import { randomInt } from 'node:crypto'
@@ -359,7 +360,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
   const requiredUnits = new Set(forced.map(item => item.unitId))
   const options = []
   const seen = new Set()
-  const attemptLimit = count > 1 ? 192 : 96
+  const attemptLimit = allCandidates && count > 1 ? 240 : count > 1 ? 192 : 96
   for (let attempt = 0; attempt < attemptLimit; attempt++) {
     const selected = []
     const baseAttempt = attempt % 48
@@ -390,7 +391,23 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
       if (!canAdd(selected, item, group, buildConstraints)) throw new ListBuilderError('Required profiles conflict with the selected Army limits or Surface/Deepspace restriction.')
       selected.push({ ...item, combatGroup: group })
     }
-    const design = attempt >= 168 ? 'active-lieutenant' : attempt >= 144 ? 'tag' : null
+    // Additional starts use aggregate unit frequencies from successful builds
+    // and historical submissions. This changes search, never scoring.
+    if (attempt >= 192) {
+      const preferred = searchPriors[sectorialId] || []
+      const picks = profiles.filter(p => preferred.includes(p.unitId) && !p.lieutenant)
+        .sort((a,b) => (buildConstraints.prior.get(b.id) || 0) - (buildConstraints.prior.get(a.id) || 0))
+      for (const offset of [0, 5]) {
+        const unit = preferred[(baseAttempt + offset) % preferred.length]
+        const choices = picks.filter(p => p.unitId === unit)
+        const candidate = choices[Math.floor(baseAttempt / 16) % choices.length]
+        if (candidate && !selected.some(p=>p.unitId===unit)) {
+          const placed = placeProfile(selected,candidate,buildConstraints)
+          if (placed) selected.push(placed)
+        }
+      }
+    }
+    const design = attempt >= 192 ? null : attempt >= 168 ? 'active-lieutenant' : attempt >= 144 ? 'tag' : null
     if (design && !selected.some(item => design === 'tag' ? item.troopType === 4 : potentialActiveLieutenant(item))) {
       if (design === 'active-lieutenant' && selected.some(item => item.lieutenant)) continue
       const anchors = profiles.filter(item => design === 'tag' ? item.troopType === 4 : potentialActiveLieutenant(item))
@@ -491,7 +508,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     const fireteams = proposedFireteams(grouped, payload.fireteamChart, buildConstraints.side, teamPreference)
     const quality = roleCoverage(grouped, fireteams, mission, plan)
     const lieutenantPlan = assessLieutenantPackage(grouped, fireteams, plan)
-    options.push({ code, url: `https://infinitytheuniverse.com/army/list/${encodeURIComponent(code)}`, profiles: grouped, fireteams,
+    options.push({ searchAttempt: attempt, code, url: `https://infinitytheuniverse.com/army/list/${encodeURIComponent(code)}`, profiles: grouped, fireteams,
       legality, mission, missionPlan: plan, missionSummary: missionSummary(grouped, plan), lieutenantPlan,
       faction: faction.name, payloadVersion: payload.version, quality,
       specialistCount: grouped.filter(item => item.specialist).length,

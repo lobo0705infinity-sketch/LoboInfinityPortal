@@ -14,7 +14,8 @@ for(const [id,key,cost] of [[801,'1940.1.2',33],[404,'1546.1.1',60],[404,'1548.1
 const code='Zw9taWxpdGFyeS1vcmRlcnMJIDIgc2VyYXBogSwBAQEACgAoAQMAAACF0QEDAAAAHgECAAAAIgEBAAAAIgEBAAAAg6cBAgAAAIY0AQEAAAATAQEAAAAmAQEAAAAmAQIAAA=='
 const start=Date.now()
 const [rating,invalid]=await calculate([code,'QUJDRA=='],true)
-assert.equal(rating.capability,66.68)
+assert.equal(rating.capability,1.94)
+assert.equal(rating.rawCapability,Math.round(rating.scores.reduce((a,b)=>a+b,0)*100)/100)
 assert.equal((await calculate([code],{frozen:true}))[0].capability,67.36)
 assert.equal(invalid.issue,'decode')
 assert.ok(rating.views.missions.payload.embeds.some(e=>e.description.includes('The Dig')))
@@ -112,7 +113,7 @@ const d=await mkdtemp(join(tmpdir(),'llr-response-'))
 try{
  const response=await createInfListResponse({armyCode:code,render:async()=>({legality:{},officialArmyUrl:'https://example.org',readableImageBuffer:Buffer.from('sample'),classifiedCoverage:{cards:[],possible:0,total:0}})})
  const reply=await prepareInteractiveResponse(response,{requesterId:"test"}, {dir:d})
- assert.match(reply.embeds[0].description,/Capability\*\* 66.7/)
+ assert.match(reply.embeds[0].description,/Capability\*\* 1\.94/)
  assert.ok(reply.content.length<=2000)
  assert.ok(reply.files.every(f=>!f.name.endsWith('.json')))
  assert.ok(reply.components.length<=4&&reply.components.every(row=>row.components.length<=5))
@@ -214,3 +215,16 @@ for(const [type,size] of [['DUO',2],['HARIS',3],['CORE',5]]){
  }
 }
 console.log('PASS all six roles on Duo, Haris and Core, including assault and defensive winners')
+
+const {percentile,population}=await import('../bot/llr/calibration.mjs')
+const {plans:charts}=await import('../bot/llr/missions.mjs')
+assert.equal(population,12609)
+for(const name of new Set(['Capability','All Comers',...charts.flatMap(p=>[p[1],p[1].split(' · ')[0]])])){
+ const ranks=Array.from({length:101},(_,i)=>percentile(name,i))
+ assert.ok(ranks.every((v,i)=>v>=0 && v<=100 && (!i || v>=ranks[i-1])))
+}
+assert.equal(built.rating,percentile('Hardlock',built.rawRating))
+assert.ok(rating.panels.missions.includes('global · Raw'))
+assert.doesNotMatch(summary,/faction standing|sectorial standing/i)
+assert.ok(percentile('Outbreak',78)>percentile('Akial Interference',85))
+console.log('PASS global and mission calibration, including variant curves')

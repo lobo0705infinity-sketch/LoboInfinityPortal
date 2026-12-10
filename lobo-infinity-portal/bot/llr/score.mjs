@@ -1,3 +1,4 @@
+import {percentile, hundredths, population} from './calibration.mjs'
 import {workerData} from 'node:worker_threads'
 import {missionFit} from './presentation.mjs'
 import {overview} from './overview.mjs'
@@ -10,6 +11,9 @@ import {enumerate,regroup} from './teams.mjs'
 import {scenario} from './attrition.mjs'
 import {features,plans,score} from './missions.mjs'
 const {db,lookup,total,stamp,benchmark}=JSON.parse(gunzipSync(Buffer.from(readFileSync(new URL(workerData?.details?.frozen?'./frozen/catalog.b64':'./catalog.b64',import.meta.url),'utf8'),'base64')))
+import {validateInfListLegality} from '../inf-list-legality.mjs'
+import {readArtifact} from '../../scripts/benchmark-artifacts.mjs'
+let source
 const fail=reason=>{throw Error(reason)}
 const fmt=x=>x.toFixed(1)
 const labels=['Active','Reactive','Orders and deployment','Specialists','Assault','Vision','Electronic warfare','Command']
@@ -35,18 +39,25 @@ export async function evaluate(code,details=false,{season17=false}={}){
   }
  }
  const points=models.reduce((s,m)=>s+m.points,0)
- if(points<290||points>300||models.length>24||models.filter(m=>m.orders.includes('LIEUTENANT')).length!==1||models.reduce((s,m)=>s+m.swc,0)>6.001)fail('roster')
  const jump=m=>m.skills.includes('G: Jumper')
+ if(!details?.frozen && !season17){
+  source??=readArtifact(new URL('../../data/infinity-army/benchmark-official-source.json.gz.b64',import.meta.url).pathname)
+  const payload=(await source).payloads.find(p=>p.url.endsWith('/'+decoded.sectorialId))
+  if(validateInfListLegality({decoded,payload}).status!=='legal')fail('roster')
+ }else{
+ if(points<290||points>300||models.length>24||models.filter(m=>m.orders.includes('LIEUTENANT')).length!==1||models.reduce((s,m)=>s+m.swc,0)>6.001)fail('roster')
+
  if(new Set(models.filter(jump).map(m=>m.group)).size>1)fail('group')
  const slots=ms=>ms.filter(m=>m.orders.length&&!jump(m)).length+Number(ms.some(jump))
  if(slots(models)>15||decoded.combatGroups.some(g=>slots(models.filter(m=>m.group===g.combatGroup))>10))fail('group')
+ }
  const army={models,chart:base.chart}
  if(enumerate(prepare(models),army.chart).length>600||models.filter(m=>included(m).some(x=>x.kind==='Peripheral Ancillary')).length>4)fail('complexity')
  army.teams=screen(army).teams
  const options=states(army).sort((a,b)=>b.start.total-a.start.total)
  const best=options[0],{ms,start:r}=best
  if(!r.scores.every(Number.isFinite))fail('incomplete')
- const compact={faction:base.name,capability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.3.2',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
+ const compact={faction:base.name,capability:details?.frozen?r.total:percentile('Capability',r.total),rawCapability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.4',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
  if(details?.mission){
   const all=details.mission==='All Comers'
   const selected=all ? plans : plans.filter(p=>p[1].split(' · ')[0].toLowerCase()===details.mission.toLowerCase())
@@ -61,7 +72,9 @@ export async function evaluate(code,details=false,{season17=false}={}){
   }
   const values=[...grouped.values()].map(rows=>rows.reduce((a,b)=>a+b,0)/rows.length)
   const teams=army.teams.map(t=>({name:t.name,type:t.type,level:t.level,effect:t.effect,combatGroup:models.find(m=>m.id===t.ids[0]).group,keys:t.ids.map(id=>models.find(m=>m.id===id).key),members:t.members.map(m=>m.name)}))
-  return {rating:Math.round(values.reduce((a,b)=>a+b,0)*100/values.length)/100,branches:all?values.length:selected.length,capability:r.total,teams}
+  const rawRating=hundredths(values.reduce((a,b)=>a+b,0)/values.length)
+  const rating=percentile(all?'All Comers':selected[0][1].split(' · ')[0],rawRating)
+  return {rating,rawRating,branches:all?values.length:selected.length,capability:compact.capability,rawCapability:r.total,teams}
  }
  if(!details||details.frozen)return compact
  const {run,pool}=scenario(army,best)
@@ -70,7 +83,7 @@ export async function evaluate(code,details=false,{season17=false}={}){
  const plan=decoded.combatGroups.length===2&&!ms.some(m=>m.peripheral||jump(m))?regroup(ms,r.teams):null
  const {summary,panels,views:extra,linkedKeys,rankText}=await overview({army,best,options,fit,risk,plan,lookup,total})
  const views={
- capability:['Capability',labels.map((l,i)=>l+'  '+r.scores[i]+'/'+[20,15,20,20,10,5,5,5][i]).join('\n')+'\n\nMost costly single losses in this opening\n'+risk.map(([n,v])=>n+'  '+fmt(v)+' points lost').join('\n')+'\n\nArmy '+base.version+' · '+benchmark+' · '+stamp.slice(0,10)+'\nRank among '+total+' benchmark states. Linked figures require an available L2+ team. Capability is a checklist score.'],
+ capability:['Capability','Global rating '+compact.capability+'/100 · Raw capability '+r.total+'/100\nCompared with '+population.toLocaleString('en-US')+' generated lists. Category points add up to the raw score.\n\n'+labels.map((l,i)=>l+'  '+r.scores[i]+'/'+[20,15,20,20,10,5,5,5][i]).join('\n')+'\n\nMost costly single losses in this opening\n'+risk.map(([n,v])=>n+'  '+fmt(v)+' points lost').join('\n')+'\n\nArmy '+base.version+' · '+benchmark+' · '+stamp.slice(0,10)+'\nRank among '+total+' benchmark states. Linked figures require an available L2+ team. Capability is a checklist score.'],
  ...extra
  }
  return {...compact,summary,panels,linkedKeys,rankText,views:Object.fromEntries(Object.entries(views).map(([k,[label,content,embeds]])=>[k,{label,payload:embeds?{content,embeds}:content.length<=1990?{content}:{content:content.slice(0,1930)+'… See the full breakdown attached.',files:[{name:k+'.txt',attachment:Buffer.from(content)}]}}]))}

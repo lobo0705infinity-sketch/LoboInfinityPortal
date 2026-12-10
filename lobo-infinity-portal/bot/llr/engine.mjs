@@ -37,14 +37,30 @@ function base(ms){
  const mission=[8*coverage.length/deck.length,3*backups/deck.length,cap(unique.length*.75,3),depth(spec.length,[1,.75,.55,.4,.2,.1]),sum(top(spec.map(m=>cap((m.wip-10)/5)),3))]
  const sources=ms.filter(m=>m.vision.length),methods=[...new Set(sources.flatMap(m=>m.vision))]
  const vision=[depth(sources.length,[2,.75,.25]),depth(new Set(methods.map(x=>x.startsWith('Smoke')?'Smoke':x)).size,[0,1,.5,.5])]
+ if(!legacy)vision.splice(0,2,depth(sources.length,[2.25,1,.25]),depth(new Set(methods.map(x=>x.startsWith('Smoke')?'Smoke':x)).size,[0,1.5]))
  const combatants=ms.filter(m=>!m.ancillary),cc=combatants.map(m=>cap((m.melee??(m.cc-12)*6)/100))
  const assault=combatants.map((m,i)=>({m,skill:cc[i],template:m.has(/Chain Rifle|Chain-colt|Pulzar|Nanopulser|Flamethrower|Riotstopper|E\/Marat|Zapper/)}))
  const close=[weighted(top(cc,3),[3,1.5,.5]),depth(assault.filter(x=>x.template).length,[1,.6,.3,.1]),depth(assault.filter(x=>(x.skill>=.75||x.template)&&(x.m.mobility||x.m.has(/Berserk|Dodge \+/))).length,[1.5,1,.5])]
+ if(!legacy){
+  // Distinguish specialist assault profiles from incidental template coverage.
+  const delivery=assault.map(({m,skill,template})=>{
+   const access=cap(.2+.25*Number(m.mobility||m.fast)+.35*Math.min(1,m.dep)+.2*Number(m.cam||m.has(/Berserk|Dodge \+/))+.25*m.dur)
+   return access*Math.max(skill,template ? .65 : 0)
+  })
+  close[0]=weighted(top(cc.map(q=>q**3),3),[2.5,1.5,1])
+  close[2]=weighted(top(delivery,3),[1.5,1,.5])
+ }
  const hackers=eligible.filter(m=>m.roles.includes('Hacker')||m.has(/Hacking Device/))
  const exposed=sum(eligible.map(m=>[3,4,5].includes(m.troopType)||hackers.includes(m)?m.points*(m.has(/Firewall|ECM: Hacker|TinBot/)?.5:1):0))
  const hack=[depth(hackers.length,[1,.5,.25]),hackers.some(m=>m.has(/Trinity|Killer Hacking|Zero Pain/))?.75:0,hackers.length?depth(n(/Repeater|Pitcher/),[.5,.25,.15,.1]):0,1.5*cap(1-exposed/Math.max(1,sum(eligible.map(m=>m.points))))]
  const command=[+!!n(/Chain of Command|Mnemonica/),.75*!!n(/Counterintelligence/),.75*ms.some(m=>m.lt&&(m.cam||m.has(/Holomask/)||ms.some(x=>!x.lt&&x.unitName===m.unitName&&x.weapons[0]?.name===m.weapons[0]?.name))),.5*!!n(/Command Token/)]
 
+ if(!legacy){
+  const leader=eligible.find(m=>m.lt)
+  command[1]=Math.max(command[1],leader?.has(/Strategos|Lieutenant \+1 Order/) ? .5 : 0)
+  command[2]=Math.max(command[2],.75*(leader?.dur||0))
+  command[3]=Math.max(command[3],eligible.some(m=>m.has(/\bNCO\b|Number 2/)) ? .35 : 0)
+ }
  return {mission,close,vision,hack,command,coverage,methods,effective}
 }
 
@@ -83,6 +99,10 @@ function rate(ms,chart,b,reserve,free=false,locked=null,continuing=[]){
  for(const t of teams)if(ms.some(m=>t.ids.includes(m.id)&&m.has(/Strategic Deployment/)))for(const id of t.ids)deployment.set(id,Math.max(.25*(legacy?1:t.effect.score/100),deployment.get(id)))
  const dep=weighted(top([...deployment.values()],ms.length),ms.map((_,i)=>i<3?1:i<6?.75:.5))
  const orders=[cap(effective*2/3,12),balance(...counts.slice().sort((a,b)=>b-a)),cap(dep,5)]
+ if(!legacy){
+  orders[0]=cap(effective*.75,12)
+  orders[2]=cap(dep*1.25,5)
+ }
  const command=[...b.command,reserve]
  if(teams.some(t=>t.effect?.sharedBackup))command[0]*=.5
  const components=[active,reactive,orders,b.mission,b.close,b.vision,b.hack,command]

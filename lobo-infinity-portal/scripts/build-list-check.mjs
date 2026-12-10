@@ -681,9 +681,9 @@ for(const reply of replies){
  assert.ok(groups[0].members.some(m=>m.unitId===1551&&m.optionId===2))
  const names=[...new Set(plans.map(p=>p[1].split(' · ')[0]))]
  const scores=await Promise.all(names.map(mission=>evaluate(code,{mission})))
- const average=scores.reduce((n,r)=>n+r.rating,0)/scores.length
+ const average=scores.reduce((n,r)=>n+r.rawRating,0)/scores.length
  const overall=await evaluate(code,{mission:'All Comers'})
- assert.ok(Math.abs(average-overall.rating)<.011)
+ assert.ok(Math.abs(average-overall.rawRating)<.011)
  assert.equal(overall.branches,names.length)
  assert.ok(reply.content.includes(overall.rating.toFixed(2)+'/100'))
 }
