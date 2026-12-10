@@ -40,8 +40,14 @@ function retentionBatch_(preview, budget) {
     const state = JSON.parse(p.getProperty('RETENTION_STATE') || '{}');
     const kept = state.kept || {};
     for (const date in kept) if (retentionTime_(date+'T235959Z') < start-30*day) delete kept[date];
+    // Prefer complete snapshots for three out of four batches. Maintain independent cursors.
+    const prioritize = !preview && (budget || ((state.round || 0) % 4 !== 3));
     let folders = root.getFolders();
-    if (!preview && state.cursor) {
+    if (prioritize) {
+      const token = p.getProperty('RETENTION_MANIFEST_CURSOR');
+      try { folders = token ? DriveApp.continueFileIterator(token) : DriveApp.getFilesByName('snapshot.json'); }
+      catch(e) { folders = DriveApp.getFilesByName('snapshot.json'); }
+    } else if (!preview && state.cursor) {
       try { folders = DriveApp.continueFolderIterator(state.cursor); }
       catch (e) { console.warn('Restarting expired scan'); }
     }
@@ -54,7 +60,13 @@ function retentionBatch_(preview, budget) {
       return meta.snapshotId === id && meta.status === 'validated';
     };
     while (Date.now()-start < (preview ? 25000 : (budget || 45000)) && folders.hasNext()) {
-      const folder = folders.next(), id = folder.getName(), date = id.slice(0,8);
+      let folder = folders.next();
+      if (prioritize) {
+        const owners = folder.getParents();
+        if (!owners.hasNext()) continue;
+        folder = owners.next();
+      }
+      const id = folder.getName(), date = id.slice(0,8);
       stats.scanned++;
       const age = start-retentionTime_(id);
       if (!(age > day) || pins.has(id) || folder.isTrashed() || start-folder.getLastUpdated().getTime() < day) continue;
@@ -99,7 +111,11 @@ function retentionBatch_(preview, budget) {
     stats.more = folders.hasNext();
     console.log(JSON.stringify(stats));
     if (preview) p.setProperty('RETENTION_PREVIEW',String(start));
-    else p.setProperty('RETENTION_STATE',JSON.stringify({cursor:stats.more ? folders.getContinuationToken() : '', kept, stats, start,
+    else {
+      const token = stats.more ? folders.getContinuationToken() : '';
+      if (prioritize) p.setProperty('RETENTION_MANIFEST_CURSOR', token);
+      p.setProperty('RETENTION_STATE',JSON.stringify({round:(state.round||0)+1,cursor:prioritize ? state.cursor : token, kept, stats, start,
       total:(state.total||0)+stats.moved, bytes:(state.bytes||0)+stats.bytes}));
+    }
   } finally { lock.releaseLock(); }
 }
