@@ -18,7 +18,10 @@ function retentionTime_(id) {
   return Number.isFinite(time) && new Date(time).toISOString().replace(/[-:]|\.000/g,'') === id ? time : NaN;
 }
 
-function retentionBatch_(preview) {
+// Manual catch-up uses a separate execution budget from scheduled maintenance.
+function catchUpSnapshotRetention() { retentionBatch_(false, 240000); }
+
+function retentionBatch_(preview, budget) {
   const lock = LockService.getUserLock();
   if (!lock.tryLock(1000)) return;
   try {
@@ -50,7 +53,7 @@ function retentionBatch_(preview) {
       const meta = JSON.parse(it.next().getBlob().getDataAsString());
       return meta.snapshotId === id && meta.status === 'validated';
     };
-    while (Date.now()-start < (preview ? 25000 : 45000) && folders.hasNext()) {
+    while (Date.now()-start < (preview ? 25000 : (budget || 45000)) && folders.hasNext()) {
       const folder = folders.next(), id = folder.getName(), date = id.slice(0,8);
       stats.scanned++;
       const age = start-retentionTime_(id);
