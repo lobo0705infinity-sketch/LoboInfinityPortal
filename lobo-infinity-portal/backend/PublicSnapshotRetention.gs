@@ -32,7 +32,7 @@ function retentionBatch_(preview, budget) {
     const pointer = JSON.parse(UrlFetchApp.fetch('https://ecwefvuvauaqpary.public.blob.vercel-storage.com/public-snapshots/current.json').getContentText());
     const latest = p.getProperty(PUBLIC_SNAPSHOT_V1_LAST_VALIDATED_PROPERTY);
     if (!retentionTime_(latest) || !retentionTime_(pointer.snapshotId)) throw Error('Missing pins');
-    const pins = new Set([latest, pointer.snapshotId]);
+    const pins = new Set([latest, pointer.snapshotId, '20260903T042240Z', '20260903T130548Z', '20260903T194207Z']);
     Object.entries(p.getProperties()).forEach(([key,value]) => {
       if (/snapshot|rollback|publication/i.test(key))
         (value.match(/\d{8}T\d{6}Z/g)||[]).forEach(id => pins.add(id));
