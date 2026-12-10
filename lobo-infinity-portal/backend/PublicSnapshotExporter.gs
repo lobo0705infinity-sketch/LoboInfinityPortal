@@ -267,7 +267,7 @@ function publishLatestPublicSnapshotV1_(activate, expectedSnapshotId) {
   PUBLIC_SNAPSHOT_PUBLIC_FILES.forEach(function(filename) {
     const fileMatches = folder.getFilesByName(filename);
     if (!fileMatches.hasNext()) throw new Error("Proof snapshot file not found: " + filename);
-    files[filename] = fileMatches.next().getBlob().getDataAsString("UTF-8");
+    files[filename] = snapshotReadText_(fileMatches.next());
     if (fileMatches.hasNext()) throw new Error("Duplicate proof snapshot file: " + filename);
   });
   const metadata = JSON.parse(files["snapshot.json"]);
@@ -1822,15 +1822,53 @@ function utf8PublicSnapshotBytes_(text) {
   return Utilities.newBlob(text).getBytes().length;
 }
 
+// Internal Drive storage only. Keep publication bytes and legacy reads unchanged.
+function snapshotStoredText_(folder, name, value, text) {
+  if (name !== 'army-intelligence-detail.json' || !Array.isArray(value.data)) return text;
+  try {
+    const data = stablePublicSnapshotJson_(value.data);
+    const digest = sha256PublicSnapshotText_(data);
+    const root = folder.getParents().next();
+    const key = 'army-detail-' + digest + '.json.gz';
+    const matches = root.getFilesByName(key);
+    if (!matches.hasNext()) {
+      const packed = Utilities.gzip(Utilities.newBlob(data, 'application/json', 'detail.json'), key);
+      root.createFile(packed);
+    }
+    const ref = JSON.stringify({storage:'army-gzip-v1',digest:digest,snapshotId:value.snapshotId,
+      schemaVersion:value.schemaVersion,sourceCutoff:value.sourceCutoff});
+    if (snapshotExpandText_(root, ref) === text) return ref;
+  } catch (e) { console.warn('Using self-contained army export'); }
+  return text;
+}
+
+function snapshotExpandText_(root, text) {
+  if (!text.startsWith('{"storage":"army-gzip-v1",')) return text;
+  const ref = JSON.parse(text);
+  if (!/^[a-f0-9]{64}$/.test(ref.digest)) throw Error('Invalid army digest');
+  const it = root.getFilesByName('army-detail-' + ref.digest + '.json.gz');
+  if (!it.hasNext()) throw Error('Missing army archive');
+  const data = Utilities.ungzip(it.next().getBlob()).getDataAsString('UTF-8');
+  if (sha256PublicSnapshotText_(data) !== ref.digest) throw Error('Army archive checksum mismatch');
+  return '{"data":' + data + ',"schemaVersion":' + JSON.stringify(ref.schemaVersion) +
+    ',"snapshotId":' + JSON.stringify(ref.snapshotId) + ',"sourceCutoff":' + JSON.stringify(ref.sourceCutoff) + '}';
+}
+
+function snapshotReadText_(file) {
+  const raw = file.getBlob().getDataAsString('UTF-8');
+  if (!raw.startsWith('{"storage":"army-gzip-v1",')) return raw;
+  return snapshotExpandText_(file.getParents().next().getParents().next(),raw);
+}
+
 function writePublicSnapshotFile_(folder, name, value) {
   const text = stablePublicSnapshotJson_(value);
-  const file = folder.createFile(name, text, MimeType.PLAIN_TEXT);
+  const file = folder.createFile(name, snapshotStoredText_(folder, name, value, text), MimeType.PLAIN_TEXT);
   const reference = {
     file: name, fileId: file.getId(), byteCount: utf8PublicSnapshotBytes_(text),
     sha256: sha256PublicSnapshotText_(text)
   };
   validatePublicSnapshotFile_(reference.fileId, value.snapshotId, value.sourceCutoff, name === "snapshot.json", name);
-  const persisted = DriveApp.getFileById(reference.fileId).getBlob().getDataAsString("UTF-8");
+  const persisted = snapshotReadText_(DriveApp.getFileById(reference.fileId));
   if (reference.sha256 !== sha256PublicSnapshotText_(persisted) ||
       reference.byteCount !== utf8PublicSnapshotBytes_(persisted))
     throw new Error("Public snapshot read-back mismatch: " + name);
@@ -1838,7 +1876,7 @@ function writePublicSnapshotFile_(folder, name, value) {
 }
 
 function validatePublicSnapshotFile_(fileId, snapshotId, sourceCutoff, metadata, filename) {
-  const text = DriveApp.getFileById(fileId).getBlob().getDataAsString("UTF-8");
+  const text = snapshotReadText_(DriveApp.getFileById(fileId));
   let value = null;
   try { value = JSON.parse(text); } catch (error) { throw new Error("Public snapshot JSON is invalid."); }
   if (!value || value.snapshotId !== snapshotId || value.sourceCutoff !== sourceCutoff)
@@ -2015,4 +2053,21 @@ function validatePublicSnapshotTop40Registrations_(registration, sourceCutoff) {
   });
   if (Object.keys(registration).sort().join(",") !== "generatedAt,players")
     throw new Error("Public Top 40 registration snapshot contains unexpected fields.");
+}
+// Verify the latest production payload without updating any published pointer.
+function verifyArmySnapshotStorage() {
+  const props = PropertiesService.getScriptProperties();
+  const root = DriveApp.getFolderById(props.getProperty(PUBLIC_SNAPSHOT_V1_ROOT_PROPERTY));
+  const id = props.getProperty(PUBLIC_SNAPSHOT_V1_LAST_VALIDATED_PROPERTY);
+  const folder = root.getFoldersByName(id).next();
+  const name = 'army-intelligence-detail.json';
+  const source = folder.getFilesByName(name).next();
+  const text = snapshotReadText_(source);
+  const value = JSON.parse(text);
+  if (value.snapshotId !== id) throw Error('Unexpected snapshot');
+  const ref = snapshotStoredText_(folder,name,value,text);
+  if (ref === text || snapshotExpandText_(root,ref) !== text) throw Error('Round trip failed');
+  const archive = root.getFilesByName('army-detail-' + JSON.parse(ref).digest + '.json.gz').next();
+  console.log(JSON.stringify({id,originalBytes:utf8PublicSnapshotBytes_(text),packedBytes:archive.getSize(),
+    referenceBytes:utf8PublicSnapshotBytes_(ref),alreadyShared:source.getSize() === utf8PublicSnapshotBytes_(ref)}));
 }
