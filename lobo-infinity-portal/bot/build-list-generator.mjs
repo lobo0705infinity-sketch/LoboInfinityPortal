@@ -162,6 +162,7 @@ export function availableProfiles({ importedMember, payload, metadata, sectorial
       swc: swcString.startsWith('+') ? 0 : swcAmount,
       swcBonus: swcString.startsWith('+') ? swcAmount : 0,
       ava, avaKey: `${unit.id}:${group.id}:${base.id}`, slots,
+      armyChars: (base?.chars || []).map(Number),
       troopType: Number(base.type), armor: Number(base.arm || 0), wounds: Number(base.w || 1),
       lieutenant, side, disguiseKey, wip:Number(base.wip), strategos:lieutenant?strategosLevel(skills):0,
       regular: (choice.orders || []).some(order => String(order.type).toUpperCase() === 'REGULAR'),
