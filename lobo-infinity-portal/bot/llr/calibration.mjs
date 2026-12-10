@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-// Fixed 7.4 reference. Sorted hundredths per metric, equal credit for ties.
+// Fixed 7.5 reference. Sorted hundredths per metric, equal credit for ties.
 const reference=JSON.parse(gunzipSync(Buffer.from(readFileSync(new URL('./reference.b64',import.meta.url),'utf8'),'base64')))
 export const population=reference.Capability.length
 export const hundredths=x=>Math.round(x*100+1e-8)/100

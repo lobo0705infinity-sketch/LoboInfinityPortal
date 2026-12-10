@@ -305,7 +305,7 @@ function importSelections(input, profiles, sectorialId, points, context) {
 // still recomputed during assembly and only full LLR scores rank final builds.
 function profilePrior(p, plan) {
   const combat = Math.min(5,p.gunfighter/13) + Math.min(3,p.aroRating/15) + Math.min(2,p.ccRating/18)
-  const support = Number(p.regular) + Number(p.linkable) + (p.deploymentPosition || 0) + Math.min(2,p.armor/4+p.wounds/3)
+  const support = Number(p.regular) + Number(p.linkable) + Math.min(p.deploymentPosition || 0,plan?.stagingCap??Infinity) + Math.min(2,p.armor/4+p.wounds/3)
   return (combat + support + missionScore([p],plan)*.35) / (1+p.points/35+p.swc*.35)
 }
 
@@ -797,7 +797,7 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
   const currentQuality = rosterQuality(selected, [], constraints.mission, constraints.points)
   const currentAnchors = constraints.points >= 300 ? impactAnchorValue(selected) : 0
   const currentMission = missionScore(selected, constraints.plan)
-  const currentDeployment = deploymentCoverage(selected)
+  const currentDeployment = deploymentCoverage(selected,constraints.plan)
   const currentWarbands = impetuousWarbandValue(selected)
   const candidates = []
   for (const item of profiles) {
@@ -847,7 +847,7 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
       + (rosterQuality([...selected, item], [], constraints.mission, constraints.points) - currentQuality) * 1.2
       + (constraints.points >= 300 ? impactAnchorValue([...selected, item]) - currentAnchors : 0) * .65
       + (missionScore([...selected, item], constraints.plan) - currentMission) * .75
-      + (deploymentCoverage([...selected, item]) - currentDeployment) * 3
+      + (deploymentCoverage([...selected, item],constraints.plan) - currentDeployment) * 3
       + (impetuousWarbandValue([...selected, item]) - currentWarbands)
       - (rosterRedundancy([...selected, item]) - currentRedundancy) * .8
       // A linked A/S gunfighter remains a candidate; the final roster verifies
@@ -1389,7 +1389,7 @@ function scoreList(profiles, fireteams, mission, points, teamPreference = {}, pl
     + groupPlacementScore(groups, teamGroups, lieutenantOrders) * .35
     + rosterSynergy(profiles) * 1.5 + rosterQuality(profiles, fireteams, mission, points)
     + (points >= 300 ? impactAnchorValue(profiles) : 0) + missionScore(profiles, plan)
-    + deploymentCoverage(profiles) * 3
+    + deploymentCoverage(profiles,plan) * 3
     + impetuousWarbandValue(profiles)
     + assessLieutenantPackage(profiles, fireteams, plan).score
     - profiles.reduce((sum, item) => sum + missionSpecialistPenalty(item, plan, linkedMembers.has(item)), 0)

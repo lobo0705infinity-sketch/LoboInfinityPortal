@@ -1,0 +1,226 @@
+{
+  "s18_akial_interference": {
+    "name": "Akial Interference",
+    "objectives": [
+      "1 OP each (max 6)",
+      "1 OP",
+      "1 OP"
+    ],
+    "classified": 1,
+    "sha256": "9309f16bfe11118c50c65aeea9169ee7e6991c07c11e1d22622e3107d5396617"
+  },
+  "s18_area_of_interest": {
+    "name": "Area of Interest",
+    "objectives": [
+      "1 OP each (max 3)",
+      "1 OP",
+      "1 OP"
+    ],
+    "classified": 1,
+    "sha256": "3b4b3b0a1d2e043dd18ad0e83ee19b724bbd940b379c8f6e4288f51b79c61c1d"
+  },
+  "s18_b_pong": {
+    "name": "B-Pong",
+    "objectives": [
+      "2 OP",
+      "1 OP",
+      "1 OP"
+    ],
+    "classified": 2,
+    "sha256": "1c2f096607c8d3636e0d03cb6aff51ba301743aa75475862d239719e8cc89ad7"
+  },
+  "s18_corporate_appropriation": {
+    "name": "Corporate Appropriation",
+    "objectives": [
+      "2 OP",
+      "1 OP",
+      "1 OP",
+      "3 OP",
+      "1 OP"
+    ],
+    "classified": 3,
+    "sha256": "a24c9fbe21fb52fc4febe3726a04a0091c769c6bad86356978e2625c45b6d64f"
+  },
+  "s18_critical_intervention": {
+    "name": "Critical Intervention",
+    "objectives": [
+      "1 OP",
+      "2 OP",
+      "1 OP",
+      "2 OP",
+      "2 OP",
+      "1 OP",
+      "1 OP",
+      "3 OP",
+      "2 OP",
+      "3 OP",
+      "2 OP"
+    ],
+    "classified": 1,
+    "sha256": "b36ab9d306f8f0f281e9c9ae4bf216cbe9c79d5830fe3dfbeb29113bbf010d16"
+  },
+  "s18_crossing_lines": {
+    "name": "Crossing Lines",
+    "objectives": [
+      "1 OP each",
+      "2 OP",
+      "1 OP each (max 2)"
+    ],
+    "classified": 0,
+    "sha256": "09a12f6cc4a76c1a08daa040e9eaa91eb23cceca54561fe18b8edf54e19d49f2"
+  },
+  "s18_evacuation": {
+    "name": "Evacuation",
+    "objectives": [
+      "1 OP each (max 4)",
+      "1 OP each (max 2)"
+    ],
+    "classified": 2,
+    "sha256": "2ca53a4ec14c6fae90cc988cc6cf1531911655c2d5f72c0e68d6c112fd313561"
+  },
+  "s18_hard_lock": {
+    "name": "Hardlock",
+    "objectives": [
+      "1 OP",
+      "1 OP",
+      "2 OP",
+      "1 OP each (max 3)"
+    ],
+    "classified": 1,
+    "sha256": "43b778bf775910b2cca6af737a86c229264e142dc0a7379844a4d0d635bc8c1d"
+  },
+  "s18_last_launch": {
+    "name": "Last Launch",
+    "objectives": [
+      "2 OP",
+      "2 OP",
+      "2 OP",
+      "1 OP",
+      "1 OP"
+    ],
+    "classified": 3,
+    "sha256": "5a42d5cc000c3abdd198784e6ca5be9c907c36b8198feacf03b0ca12d63f0158"
+  },
+  "s18_outbreak": {
+    "name": "Outbreak",
+    "objectives": [
+      "1 OP each (max 3)",
+      "2 OP",
+      "2 OP",
+      "2 OP",
+      "1 OP"
+    ],
+    "classified": 0,
+    "sha256": "445ad7ed637c9e085f163627782124d276ec7525ae62e645401b172bd6ab20be"
+  },
+  "s18_provisioning": {
+    "name": "Provisioning",
+    "objectives": [
+      "1 OP each (max 4)",
+      "3 OP",
+      "1 OP",
+      "2 OP"
+    ],
+    "classified": 1,
+    "sha256": "05b62d39abaa3fef034df323614c02325452f874731eabc9562f3527640a99e1"
+  },
+  "s18_neutralization": {
+    "name": "Neutralization",
+    "objectives": [
+      "1 OP each (max 4)",
+      "1 OP",
+      "3 OP"
+    ],
+    "classified": 1,
+    "sha256": "667e0dfa924293fcdc0423eec7b1c7ab6e342b609c74bad5b8eaabbe93110990"
+  },
+  "s18_data_harvest": {
+    "name": "Data-Harvest",
+    "objectives": [
+      "2 OP",
+      "1 OP",
+      "2 OP",
+      "1 OP"
+    ],
+    "classified": 2,
+    "sha256": "9936cdef0f717f8f18df2481c2ac3fa6414bb98d00b51ba8c45ef63ce1a3fd23"
+  },
+  "s18_the_dig": {
+    "name": "The Dig",
+    "objectives": [
+      "2 OP each (max 3)",
+      "1 OP",
+      "1 OP"
+    ],
+    "classified": 2,
+    "sha256": "a62b2066c211d0988f8aad2ad449775cf6ecef0af4d32419637332e9e17f39f7"
+  },
+  "s18_double_bind": {
+    "name": "Double Bind",
+    "objectives": [
+      "1 OP",
+      "+1 OP",
+      "2 OP each (max 3)",
+      "1 OP",
+      "+1 OP",
+      "2 OP"
+    ],
+    "classified": 1,
+    "sha256": "a4fe3f0d550848ac5fd830afc55deee00f05c15feab00ea2ec44cffd7c1c9ccc"
+  },
+  "s18_annihilation": {
+    "name": "Annihilation",
+    "objectives": [
+      "1 OP",
+      "3 OP",
+      "4 OP",
+      "1 OP",
+      "3 OP",
+      "4 OP",
+      "2 OP"
+    ],
+    "classified": 0,
+    "sha256": "cc3c4a7df9734c230ad403db211fad49be638804250958faf47bbfe38b08d4b5"
+  },
+  "s18_battleground": {
+    "name": "Battleground",
+    "objectives": [
+      "2 OP",
+      "3 OP",
+      "5 OP"
+    ],
+    "classified": 0,
+    "sha256": "4553c509d569301f9c301053a17b74fc2f218dadf1dc0ace96070bb9aa650cf0"
+  },
+  "s18_cutthroat": {
+    "name": "Cutthroat",
+    "objectives": [
+      "3 OP",
+      "2 OP",
+      "3 OP",
+      "4 OP"
+    ],
+    "classified": 0,
+    "sha256": "c8b425af1d5a166c5a0cc5d132e4fd5b40c7444cea79ff41778015b91249451b"
+  },
+  "s18_superiority": {
+    "name": "Superiority",
+    "objectives": [
+      "2 OP",
+      "1 OP each (max 4)"
+    ],
+    "classified": 0,
+    "sha256": "e0e87da648dac7747f2d87a9096f05d65776d384efeff767ca26eb691492f701"
+  },
+  "s18_uplink_center": {
+    "name": "Uplink Center",
+    "objectives": [
+      "2 OP each (max 2)",
+      "1 OP each (max 2)",
+      "3 OP",
+      "1 OP"
+    ],
+    "classified": 0,
+    "sha256": "160a7da167e0443f6e8921f99524741064759451d4b6f4e0b9c190c34c9bd08e"
+  }
+}

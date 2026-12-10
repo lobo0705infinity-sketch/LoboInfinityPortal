@@ -67,12 +67,12 @@ export function explainMatches(match,ms,r,methods,deploy){
  return {intro:rows[0]?.block??'',all:rows.map(x=>x.block+'\n'+x.score+'/100 · '+x.reason)}
 }
 const objectives={
- classified:'Classified coverage and specialist depth',tempo:'available orders',attack:'active fire and assault',survival:'durability and recovery',hunt:'mobile attack power',zones:'durable points in zones',hold:'holding ground under fire',activate:'specialist access and WIP',advance:'advancing into zones',carry:'moving objectives',contest:'contesting objectives',demolition:'delivering demolition tools',access:'reaching objectives',extract:'specialist extraction',room:'close-range room control',deny:'denying enemy access',key:'key troop quality',pressure:'mobile pressure',deepDelivery:'moving carriers deep',roundDelivery:'repeated deliveries',harvestDenial:'denial and disarming',sweep:'delivery and denial together',escort:'eligible escorts and mobility',deliver:'specialist delivery',scan:'scanning access and WIP',medical:'medical checks and delivery',supply:'supply collection',keyZone:'key troop mobility',sequence:'sequential objectives',digTempo:'movement between objectives',leadership:'Lieutenant resilience'
+ classified:'Classified coverage and specialist depth',tempo:'available orders',attack:'active fire and assault',survival:'durability and recovery',hunt:'mobile attack power',zones:'durable points in zones',hold:'holding ground under fire',activate:'specialist access and WIP',advance:'advancing into zones',carry:'moving objectives',contest:'contesting objectives',demolition:'delivering demolition tools',access:'reaching objectives',extract:'specialist extraction',room:'close-range room control',deny:'denying enemy access',ltKills:'Lieutenant attack potential',duel:'Lieutenant exchanges',evacuate:'specialists who can escort',relocate:'independent specialist movement',console:'console contact and activation',alpha:'escorting the stabilized Alpha',contact:'uncontested contact',pack:'Data Pack extraction',packSurvival:'extractor survival',returnPack:'extractor return',pressure:'mobile pressure',deepDelivery:'moving carriers deep',roundDelivery:'repeated deliveries',harvestDenial:'denial and disarming',sweep:'delivery and denial together',escort:'eligible escorts and mobility',deliver:'specialist delivery',scan:'scanning access and WIP',medical:'medical checks and delivery',supply:'supply collection',sequence:'sequential objectives',digTempo:'movement between objectives',leadership:'Lieutenant resilience'
 }
 export function missionFit(plans,states,features,score){
  return plans.map(p=>{
   const candidates=states.map(({ms,x})=>{
-   const f=features(ms,x,p[0])
+   const f=features(ms,x,p[0],true,p[1])
    return {ms,x,f,value:score(p,f)}
   })
   const {ms,x,f,value}=candidates.sort((a,b)=>b.value-a.value)[0]
@@ -80,12 +80,15 @@ export function missionFit(plans,states,features,score){
   const checks=weights.map(([k,w])=>({k,w:Math.round(100*w/total),v:f[k]}))
   const core=ms.filter(m=>!m.peripheral),eligible=core.filter(m=>m.has(/D-Charges|\b(?:DA|EXP) CC Weapon/i))
   const med=ms.filter(m=>m.roles.some(role=>['Doctor','Paramedic','Specialist Operative'].includes(role)))
-  const fo=ms.filter(m=>m.roles.includes('Forward Observer'))
+  const specialists=ms.filter(m=>m.specialist)
   const detail=k=>{
    if(k==='classified')return 'Your specialists cover '+x.cards+' of 20 Classifieds.'
    if(k==='demolition')return eligible.length?'Delivery depends on movement and durability. Carriers include '+group(eligible)+'.':'No qualifying demolition carrier was found.'
    if(k==='scan'||k==='medical')return med.length?'Eligible options include '+group(med)+(med.some(m=>m.ancillary)?' with the ancillary deployed':'')+'. '+(med.length<3?'There is limited backup.':'Movement and WIP affect repeat attempts.'):'No Doctor, Paramedic or Specialist Operative was found.'
-   if(k==='supply')return fo.length?'Forward Observer support comes from '+group(fo)+'.':'Without a Forward Observer, you miss the collection bonus.'
+   if(k==='ltKills'||k==='duel')return 'Lieutenants are public. Their own eliminations decide four points.'
+   if(k==='alpha')return 'Two points require escorting the stabilized Alpha at game end.'
+   if(k==='evacuate')return 'The Specialist using the Console must escort the target personally.'
+   if(k==='supply')return specialists.length?'Normal WIP extraction. Eligible specialists include '+group(specialists)+'.':'No available extraction specialist.'
    if(k==='hold'||k==='zones'||k==='survival'){
     const pieces=group([...core].sort((a,b)=>b.points-a.points).slice(0,2))
     if(k==='survival')return pieces+' carry the most points. '+(x.recovery>0?'Recovery support helps preserve them.':'No recovery support scored.')

@@ -14,5 +14,6 @@ export function outbreak(units,civ,move,contest,sd=true){
  const zone=best(civ,m=>carry(m)*(.5+.5*move(m)),[.5,.3,.2])
  const medical=Math.max(direct,zone)
  const escort=best(civ,carry,[.5,.3,.2])
- return {scan,medical,escort,contest:contest*Math.min(1,2*Math.max(medical,escort))}
+ const alpha=Math.sqrt(medical*best(civ,m=>carry(m)*(.6+.4*m.dur),[.75,.25]))
+ return {scan,medical,escort,alpha,contest:contest*Math.min(1,2*Math.max(medical,escort))}
 }

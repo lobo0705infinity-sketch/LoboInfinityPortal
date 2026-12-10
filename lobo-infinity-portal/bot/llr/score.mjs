@@ -1,3 +1,4 @@
+import {edition} from './geist.mjs'
 import {percentile, hundredths, population} from './calibration.mjs'
 import {workerData} from 'node:worker_threads'
 import {missionFit} from './presentation.mjs'
@@ -57,7 +58,7 @@ export async function evaluate(code,details=false,{season17=false}={}){
  const options=states(army).sort((a,b)=>b.start.total-a.start.total)
  const best=options[0],{ms,start:r}=best
  if(!r.scores.every(Number.isFinite))fail('incomplete')
- const compact={faction:base.name,capability:details?.frozen?r.total:percentile('Capability',r.total),rawCapability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.4',rules:'N5.3 / ITS 18 scoring assumptions',catalogDate:stamp.slice(0,10),historicalSeason17:season17}
+ const compact={faction:base.name,capability:details?.frozen?r.total:percentile('Capability',r.total),rawCapability:r.total,scores:r.scores,army:base.version,benchmark,stamp,scorer:details?.frozen?'LLR 7.2':'LLR 7.5',rules:'N5.3 / '+edition,catalogDate:stamp.slice(0,10),historicalSeason17:season17}
  if(details?.mission){
   const all=details.mission==='All Comers'
   const selected=all ? plans : plans.filter(p=>p[1].split(' · ')[0].toLowerCase()===details.mission.toLowerCase())
@@ -68,13 +69,13 @@ export async function evaluate(code,details=false,{season17=false}={}){
   for(const p of selected){
    const name=p[1].split(' · ')[0]
    if(!grouped.has(name))grouped.set(name,[])
-   grouped.get(name).push(Math.max(...scenarios.map(({ms,x})=>score(p,features(ms,x,p[0])))))
+   grouped.get(name).push(Math.max(...scenarios.map(({ms,x})=>score(p,features(ms,x,p[0],true,p[1])))))
   }
   const values=[...grouped.values()].map(rows=>rows.reduce((a,b)=>a+b,0)/rows.length)
   const teams=army.teams.map(t=>({name:t.name,type:t.type,level:t.level,effect:t.effect,combatGroup:models.find(m=>m.id===t.ids[0]).group,keys:t.ids.map(id=>models.find(m=>m.id===id).key),members:t.members.map(m=>m.name)}))
   const rawRating=hundredths(values.reduce((a,b)=>a+b,0)/values.length)
   const rating=percentile(all?'All Comers':selected[0][1].split(' · ')[0],rawRating)
-  return {rating,rawRating,branches:all?values.length:selected.length,capability:compact.capability,rawCapability:r.total,teams}
+  return {rating,rawRating,...(details.audit?{values,byPlan:[...grouped.values()].flat()}:{}),branches:all?values.length:selected.length,capability:compact.capability,rawCapability:r.total,teams}
  }
  if(!details||details.frozen)return compact
  const {run,pool}=scenario(army,best)
