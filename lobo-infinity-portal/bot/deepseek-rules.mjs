@@ -71,6 +71,19 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     if (/\bcyber ?mask\b/i.test(question)) sections.push('CYBERMASK')
     corpus.chunks.filter(chunk => sections.includes(chunk.section)).forEach(add)
   }
+  // State effects and the survival exceptions are on separate PDF pages.
+  const stateQuestion = normalizeRuleText(question).replace(/\buncon(?:cious|sious|scius|scous)\b/g, 'unconscious')
+  const stateTerms = new Set()
+  if (/\bunconscious\b|\bdogged\b/.test(stateQuestion) || nwi) stateTerms.add('unconscious state')
+  if (/\bdisconnected\b/.test(stateQuestion)) stateTerms.add('disconnected state')
+  if (stateTerms.size) {
+    if (/\bmim(?:etism)?\b/.test(stateQuestion)) stateTerms.add('mimetism')
+    if (/\bdogged\b/.test(stateQuestion)) stateTerms.add('dogged')
+    if (nwi) stateTerms.add('no wound incapacitation')
+    corpus.chunks.filter(chunk => chunk.sourceId === 'infinity-rules-n5.3'
+      && stateTerms.has(chunk.canonicalTerm)
+      && (chunk.section === chunk.canonicalTerm.toUpperCase() || chunk.canonicalTerm === 'mimetism')).forEach(add)
+  }
   // Select evidence for every confidently resolved concept and dependency.
   selectTerminologyEvidence(corpus, terminology).forEach(add)
   // Select the restored permission for informal break/disband/link wording.

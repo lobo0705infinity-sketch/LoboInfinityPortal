@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { buildRulesEvidencePrompt, calculateDeepSeekV4ProCost, createDeepSeekRulesAnswer, isDeepSeekPeakPeriod, readUsage, validateDirectAnswer, writeUsage } from '../bot/deepseek-rules.mjs'
 import { loadProductionRulesCorpus } from '../bot/infinity-rules-service.mjs'
 
+import { retrieveRulesReference, formatRulesDiscordResponse } from '../bot/rules-command.mjs'
+
 const corpus = {
   manifest: { sources: [
     { id: 'rules', title: 'Infinity Rules', version: 'N5.3', officialUrl: 'https://example.test/rules' },
@@ -25,6 +27,29 @@ assert.match(prompt, /Active Trooper declaring Dodge/); assert.match(prompt, /Re
 assert.doesNotMatch(prompt, /search_rules|get_related_rules|get_rule_section/)
 
 const productionCorpus = await loadProductionRulesCorpus()
+const stateBenchmark = JSON.parse(await readFile(new URL('../data/infinity-rules/rules-benchmark-state-effects-2026-12-10.json', import.meta.url), 'utf8'))
+for (const item of stateBenchmark.cases) {
+  for (const question of [item.canonicalQuestion, ...item.queryVariants.map(variant => variant.question)]) {
+    const result = await retrieveRulesReference({ question, deepSeek: async () => assert.fail('Explicit state-effect question reached the provider: ' + question) })
+    assert.equal(result.answerSource, 'APPROVED_BENCHMARK', question)
+    assert.equal(result.benchmark.id, item.id, question)
+    assert.equal(result.deepSeek.conclusion, item.approvedConclusion, question)
+    assert.deepEqual(result.deepSeek.sources.map(source => source.url), item.approvedCitations.map(source => source.url), question)
+    assert.ok(formatRulesDiscordResponse(result).embeds[0].fields.find(field => field.name === 'ANSWER').value.length <= 1024)
+  }
+}
+// Compound questions take the provider path with both the default and exception.
+for (const [question, effects] of [
+  ['Does mim shut down if the target is unconcious, and what if it activates Dogged?', /Automatic Special Skills and Automatic Equipment function normally/],
+  ['Does NWI keep Mimetism working after a wound?', /Automatic Skills and Equipment still function/],
+  ['My Peripheral is Disconnected. Does its Mimetism apply to the enemy BS Attack?', /with the exception of the Peripheral Special Skill/],
+]) {
+  const evidence = buildRulesEvidencePrompt(productionCorpus, question, { limit: 6, maxEvidenceCharacters: 12000 }).text
+  assert.match(evidence, /Automatic Special Skills and Automatic Equipment have no effect/, question)
+  assert.match(evidence, effects, question)
+  assert.match(evidence, /MIMETISM/, question)
+}
+
 for (const [question, required] of [
   ['does dodge break stealth', [/STEALTH/i, /DODGE/i]],
   ['Does Zero Pain suffer Firewall through an enemy Repeater?', [/ZERO PAIN/i, /FIREWALL/i, /REPEATER/i]],
