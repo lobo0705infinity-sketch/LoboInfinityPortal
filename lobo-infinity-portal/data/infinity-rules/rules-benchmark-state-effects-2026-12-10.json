@@ -257,6 +257,112 @@
         }
       ],
       "queryVariants": []
+    },
+    {
+      "id": "unconscious-immunity-off",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "Does Immunity shut off while Unconscious?",
+      "reviewStatus": "APPROVED",
+      "exactOnly": true,
+      "approvedAnswer": "Yes. Immunity is an Automatic Skill, so it has no effect while the Trooper is Unconscious. It continues to function while Dogged or No Wound Incapacitation is active, because those Skills let the Trooper ignore the effects of Unconscious.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "YES",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 172,
+          "section": "UNCONSCIOUS STATE — EFFECTS",
+          "url": "https://infinitythewiki.com/Unconscious"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 95,
+          "section": "IMMUNITY",
+          "url": "https://infinitythewiki.com/Immunity"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 91,
+          "section": "DOGGED — EFFECTS",
+          "url": "https://infinitythewiki.com/Dogged"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 104,
+          "section": "NO WOUND INCAPACITATION — EFFECTS",
+          "url": "https://infinitythewiki.com/No_Wound_Incapacitation"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "unconscious-immunity-off-q1",
+          "question": "Does Immunity turn off when a model goes Unconscious?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "unconscious-immunity-off-q2",
+          "question": "Does Shock Immunity turn off while Unconscious?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "unconscious-immunity-off-q3",
+          "question": "Does Immunity (Critical) shut off while Unconscious?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
+    },
+    {
+      "id": "unconscious-immunity-retained",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "Does Immunity still work while Unconscious?",
+      "reviewStatus": "APPROVED",
+      "exactOnly": true,
+      "approvedAnswer": "No. The Unconscious State suppresses Automatic Special Skills, including Immunity. A Trooper using Dogged or No Wound Incapacitation ignores that state effect while the skill is active.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "NO",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 172,
+          "section": "UNCONSCIOUS STATE — EFFECTS",
+          "url": "https://infinitythewiki.com/Unconscious"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 95,
+          "section": "IMMUNITY",
+          "url": "https://infinitythewiki.com/Immunity"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 91,
+          "section": "DOGGED — EFFECTS",
+          "url": "https://infinitythewiki.com/Dogged"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 104,
+          "section": "NO WOUND INCAPACITATION — EFFECTS",
+          "url": "https://infinitythewiki.com/No_Wound_Incapacitation"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "unconscious-immunity-retained-q1",
+          "question": "Does an Unconscious model keep Immunity?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "unconscious-immunity-retained-q2",
+          "question": "Does Immunity (Enhanced) apply while Unconscious?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "unconscious-immunity-retained-q3",
+          "question": "Does Shock Immunity still work on an already Unconscious trooper?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
     }
   ]
 }
