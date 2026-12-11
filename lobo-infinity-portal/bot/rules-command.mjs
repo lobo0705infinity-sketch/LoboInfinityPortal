@@ -27,13 +27,11 @@ export async function retrieveRulesReference({ question, deepSeek = createDeepSe
   const verified = verifiedRulesInteraction(question, corpus)
   if (verified) return verified
   const modelResolution = await resolveRulesModelMentions(question)
-  // Approved benchmark answers describe rules concepts, not the selected Army
-  // profile. A named model must take the evidence-bounded path so its actual
-  // profile facts participate in the answer.
+  // Named models may use exact, explicitly model-specific rulings.
   // Unhandled Berserk/Fireteam exceptions must not fuzzy-match an older
   // leader-only benchmark answer. They need the full evidence path.
   const berserkFireteam = /\bberserk\b/i.test(question) && /\b(?:fireteams?|link(?:ed)? teams?)\b/i.test(question)
-  const benchmark = modelResolution.models.length || berserkFireteam ? null : await findApprovedRulesAnswer(question)
+  const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark) return benchmarkResult(question, benchmark, corpus)
   if (!modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
     return electromagneticDeployableResult(question, corpus)

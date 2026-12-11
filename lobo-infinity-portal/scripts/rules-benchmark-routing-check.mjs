@@ -9,7 +9,16 @@ import './rules-em-shock-check.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const index = await loadRulesBenchmark({ force: true })
-assert.equal(index.canonicalCases, 1431)
+assert.equal(index.canonicalCases, 1432)
+
+const iguana = await retrieveRulesReference({
+  question: 'If you have a speedball upgrade picked up on the Iguana and it transmutes into the pilot (escape system), does the speedball item stay on the pilot model?',
+  deepSeek: async () => { throw new Error('Iguana Speedball ruling must work offline') },
+})
+assert.equal(iguana.benchmark.id, 'iguana-speedball-escape-system')
+assert.equal(iguana.deepSeek.conclusion, 'YES')
+assert.equal(iguana.deepSeek.sources.length, 2)
+assert.equal(await findApprovedRulesAnswer('Can the Iguana give its Speedball to a different Trooper?', { modelSpecificOnly: true }), null)
 
 const tacballDocument = JSON.parse(await readFile(resolve(root, 'data/infinity-rules/rules-benchmark-approved-updates-2026-09-15.json'), 'utf8'))
 // These are deliberately absent from the benchmark's exact variants. They

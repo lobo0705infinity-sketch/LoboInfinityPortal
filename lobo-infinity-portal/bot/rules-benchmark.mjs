@@ -71,12 +71,13 @@ export async function loadRulesBenchmark({ force = false } = {}) {
   return cachedIndex
 }
 
-export async function findApprovedRulesAnswer(question, { minimumScore = 0.86, minimumGap = 0.08 } = {}) {
+export async function findApprovedRulesAnswer(question, { minimumScore = 0.86, minimumGap = 0.08, modelSpecificOnly = false } = {}) {
   const normalized = normalizeQuestion(question)
   if (!normalized) return null
   const index = await loadRulesBenchmark()
   const corrected = normalizeQuestion(correctUnambiguousTypos(normalized, index.vocabulary))
   const exact = index.exact.get(normalized) || index.exact.get(corrected)
+  if (modelSpecificOnly && !exact?.modelSpecific) return null
   if (exact) return result(exact, 1, corrected === normalized ? 'EXACT' : 'TYPO_CORRECTED_EXACT')
 
   // A yes/no requirement question and a one-sided permission question share
@@ -113,7 +114,7 @@ export async function findApprovedRulesAnswer(question, { minimumScore = 0.86, m
 }
 
 function answerRecord(item, values) {
-  return Object.freeze({ id: item.id, category: item.category, exactOnly: item.exactOnly, fuzzyRequiredTerms: item.fuzzyRequiredTerms, fuzzyExcludedTerms: item.fuzzyExcludedTerms, ...values })
+  return Object.freeze({ id: item.id, category: item.category, modelSpecific: item.modelSpecific, exactOnly: item.exactOnly, fuzzyRequiredTerms: item.fuzzyRequiredTerms, fuzzyExcludedTerms: item.fuzzyExcludedTerms, ...values })
 }
 
 function tacballTeamOpsIntent(question) {

@@ -363,6 +363,46 @@
           "style": "PLAYER_SHORTHAND"
         }
       ]
+    },
+    {
+      "id": "iguana-speedball-escape-system",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "Does the Iguana Operator retain an unused Speedball item after Escape System triggers?",
+      "reviewStatus": "APPROVED",
+      "exactOnly": true,
+      "modelSpecific": true,
+      "approvedAnswer": "Yes. Place the unused Speedball Item Token beside the Iguana Operator. Escape System replaces the model and switches the same Trooper to its second Unit Profile. The item stays with its original holder, so the restriction on transferring Speedball items does not apply.",
+      "approvedCertainty": "EVIDENCE-BOUNDED INTERPRETATION",
+      "approvedConclusion": "YES",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Transmutation (Escape System-X)",
+          "url": "https://infinitythewiki.com/Transmutation"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Request Speedball",
+          "url": "https://infinitythewiki.com/Request_Speedball"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "iguana-speedball-escape-system-q1",
+          "question": "If you have a speedball upgrade picked up on the Iguana and it transmutes into the pilot (escape system), does the speedball item stay on the pilot model?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "iguana-speedball-escape-system-q2",
+          "question": "Does the Iguana pilot keep the Speedball after ejection?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "iguana-speedball-escape-system-q3",
+          "question": "Does the Iguana keep its Speedball item when it transmutes into the Operator?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
     }
   ]
 }
