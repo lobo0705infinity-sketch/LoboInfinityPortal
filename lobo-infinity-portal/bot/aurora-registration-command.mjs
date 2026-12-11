@@ -73,41 +73,6 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
     })
   }
   let portal, games
-  let withdrawalProcessed = false
-  async function withdrawDefuser(channels) {
-    if (withdrawalProcessed) return
-    const normalize = value => String(value ?? '').normalize('NFKC').trim().toLowerCase()
-    const cutoff = Date.parse('2026-12-11T05:27:18Z')
-    const roster = (await store.players()).filter(player => Date.parse(player.registeredAt) <= cutoff)
-    let matches = roster.filter(player => normalize(player.name) === 'defuser')
-    if (!matches.length && typeof guild.members.search === 'function') {
-      const found = await guild.members.search({ query: 'defuser', limit: 100 })
-      const exact = [...found.values()].filter(member =>
-        [member.user.username, member.user.globalName, member.displayName].some(name => normalize(name) === 'defuser'))
-      if (exact.length > 1) throw Error('Multiple Discord accounts match Defuser.')
-      if (exact.length === 1) matches = roster.filter(player => player.userId === exact[0].id)
-    }
-    if (matches.length > 1) throw Error('Multiple Aurora VII registrations match Defuser.')
-    const [player] = matches
-    if (!player) {
-      withdrawalProcessed = true
-      logger.info?.('Aurora VII Defuser withdrawal: no matching existing registration.')
-      return
-    }
-    const role = roles.get(player.faction)
-    const channel = await guild.channels.fetch(channels.get(player.faction))
-    const fetchMember = () => guild.members.fetch({ user: player.userId, force: true })
-      .catch(error => { if (Number(error.code) === 10007) return null; throw error })
-    const member = await fetchMember()
-    if (member?.roles.cache.has(role.id)) await member.roles.remove(role.id, 'Aurora VII campaign withdrawal requested by Lobo')
-    const verified = await fetchMember()
-    if (verified?.roles.cache.has(role.id)) throw Error('Faction role is still present.')
-    const visible = verified && channel.permissionsFor(verified).has(PermissionFlagsBits.ViewChannel)
-    await store.remove(player.userId)
-    if (await store.player(player.userId)) throw Error('Campaign registration is still present.')
-    withdrawalProcessed = true
-    logger.info?.(`Aurora VII Defuser withdrawal verified: faction=${player.faction}; registration removed; faction role absent; channel visible=${Boolean(visible)}.`)
-  }
   async function recover() {
     return serialize(async () => {
       try {
@@ -126,8 +91,6 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
         channelCount = channels.size
         if (!channelsReady) logger.info?.(`Aurora VII private faction channels verified: ${channelCount}; matching faction role only, plus bot and server administrators.`)
         channelsReady = true; channelIssue = ''
-        try { await withdrawDefuser(channels) }
-        catch (error) { logger.error?.(`Aurora VII Defuser withdrawal pending: ${error.message}`) }
         for (const faction of AURORA_FACTION_BRIEFINGS) {
           if (briefings[faction.id].pinned) continue
           try {
