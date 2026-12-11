@@ -354,7 +354,7 @@ function electromagneticDeployableResult(question, corpus) {
     [175, 'DEPLOYABLE'],
     [168, 'ISOLATED STATE'],
     [67, 'COMBINED AMMUNITION'],
-  ].map(([page, section], index) => ({ id: `E${String(index + 1).padStart(4, '0')}`, title: source.title, version: source.version, page: `p. ${page}`, section, url: source.officialUrl }))
+  ].map(([page, section], index) => ({ id: `E${String(index + 1).padStart(4, '0')}`, sourceId: source.id, title: source.title, version: source.version, page: `p. ${page}`, section, url: source.officialUrl }))
   return {
     question: String(question || '').trim(),
     versions: corpus.manifest.sources.map((item) => ({ id: item.id, version: item.version, label: item.id === 'its-season-18' ? 'ITS Season 18' : `${item.title} ${item.version}` })),
@@ -383,7 +383,7 @@ function publicFireteamIdentityResult(question, corpus) {
     [7, 'OPEN AND PRIVATE INFORMATION'],
     [132, 'INFINITY FIRETEAMS — FIRETEAM CREATION AND TYPES'],
     [133, 'FIRETEAMS CHART'],
-  ].map(([page, section], index) => ({ id: 'F' + String(index + 1).padStart(4, '0'), title: source.title, version: source.version, page: 'p. ' + page, section, url: source.officialUrl }))
+  ].map(([page, section], index) => ({ id: 'F' + String(index + 1).padStart(4, '0'), sourceId: source.id, title: source.title, version: source.version, page: 'p. ' + page, section, url: source.officialUrl }))
   const chartName = /\b(name|chart)\b/.test(normalizeRuleText(question))
   const answer = chartName
     ? 'Yes—if you mean the named Fireteams Chart entry used to create an on-table Fireteam, disclose that entry and its type (Duo, Haris, or Core) when asked. The members must be declared when the Fireteam is created, and the Chart entry and type determine whether it can be formed. The rules do not separately say “announce the Chart name,” so this is an interpretation of the declaration and Open Information rules. Fireteam Bonuses are a distinct Private item until a benefiting Skill is declared.'
@@ -397,7 +397,7 @@ function publicFireteamIdentityResult(question, corpus) {
   }
 }
 
-export function createRulesInteractionHandler({ retrieve = retrieveRulesReference, logger = console, quickReplyMs = 1200 } = {}) {
+export function createRulesInteractionHandler({ retrieve = retrieveRulesReference, logger = console, quickReplyMs = 1200, pageImages } = {}) {
   return async function handleRules(interaction) {
     if (!interaction?.isChatInputCommand?.() || interaction.commandName !== RULES_COMMAND) return false
     try {
@@ -417,6 +417,19 @@ export function createRulesInteractionHandler({ retrieve = retrieveRulesReferenc
       const payload = formatRulesDiscordResponse(result)
       if (interaction.deferred) await interaction.editReply(payload)
       else await interaction.reply(payload)
+      // Deliver the ruling first. Image rendering or Discord file permissions
+      // must never replace an answer that the players already received.
+      const citations = result.deepSeek?.sources
+      if (pageImages && citations?.length) {
+        try {
+          const files = (await pageImages(citations, { logger })).filter(file =>
+            file.attachment.length <= (interaction.attachmentSizeLimit || 10 * 1024 * 1024))
+          if (files.length) {
+            const previews = files.map(file => ({ title: file.description, image: { url: 'attachment://' + file.name } }))
+            await interaction.editReply({ ...payload, embeds: [...payload.embeds, ...previews], files })
+          }
+        } catch (error) { logger.warn?.('Could not attach rules evidence:', error.message) }
+      }
     } catch (error) {
       logger.error?.('Infinity rules request failed:', error); const message = { content: 'The Infinity rules assistant is temporarily unavailable.' }
       try { if (interaction.deferred || interaction.replied) await interaction.editReply(message); else await interaction.reply({ ...message, ephemeral: true }) } catch (replyError) { logger.error?.('Infinity rules Discord error response failed:', replyError) }
@@ -446,7 +459,7 @@ export function formatRulesDiscordResponse(result) {
 function benchmarkResult(question, benchmark, corpus) {
   const sources = benchmark.citations.map((citation, index) => {
     const source = corpus.manifest.sources.find((item) => item.id === citation.sourceId)
-    return { id: `B${String(index + 1).padStart(4, '0')}`, title: source?.title || citation.sourceId, version: source?.version, page: citation.page == null ? undefined : `p. ${citation.page}`, section: citation.section, url: citation.url || source?.officialUrl }
+    return { id: `B${String(index + 1).padStart(4, '0')}`, sourceId: citation.sourceId, title: source?.title || citation.sourceId, version: source?.version, page: citation.page == null ? undefined : `p. ${citation.page}`, section: citation.section, url: citation.url || source?.officialUrl }
   })
   return {
     question: String(question || '').trim(),
