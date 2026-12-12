@@ -1,7 +1,7 @@
 {
   "workshopId": "3719263238",
-  "updatedAt": "2026-12-10",
-  "download": "/assets/maps/dec10-four/Lobo-Infinity-Map-Bags.zip",
+  "updatedAt": "2026-12-12",
+  "download": "/assets/maps/dec12-redoubt-canopy/Lobo-Infinity-Map-Bags.zip",
   "maps": [
     {
       "index": 36,
@@ -56,11 +56,11 @@
         "Annihilation"
       ],
       "exactDuplicateOf": null,
-      "objectCount": 82,
-      "sourceNote": "Approved Canopy Blacksite R4: jungle research buildings with furnished interiors, large ancient trunks to interrupt cross-table fire and an additional central building. Tree controls, independent DZ guides, Booty/Metachemistry and backgrounds retained. Matching Top 40 Losers Round 1 map. Offline geometry/control checks passed; native TTS playtesting remains unverified.",
+      "objectCount": 86,
+      "sourceNote": "Approved Archive Ladders revision. Includes the Sample Archive interior and Red and Blue army-spawner buttons.",
       "overhead": "/assets/maps/library-previews-20261118/annihilation-2-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/annihilation-2-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/100135.json",
+      "download": "/assets/maps/dec12-redoubt-canopy/100135.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -75,7 +75,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/annihilation-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/annihilation-2-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/annihilation-2-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/annihilation-2-angled-thumb.webp",
+      "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 6,
@@ -1237,11 +1239,67 @@
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/uplink-center-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/uplink-center-2-overhead-thumb.webp",
       "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp"
+    },
+    {
+      "index": 121,
+      "id": "3719263238:9ed000",
+      "guid": "9ed000",
+      "slug": "the-ninth-redoubt",
+      "name": "The Ninth Redoubt",
+      "workshopName": "ITS18 B-Pong - The Ninth Redoubt",
+      "workshopBagName": "SET_ITS18 B-Pong - The Ninth Redoubt",
+      "collectionTitle": "ITS Season 18",
+      "family": "Trench battlefield",
+      "layoutKey": 2121,
+      "missionSetups": [
+        "B-Pong"
+      ],
+      "exactDuplicateOf": null,
+      "objectCount": 98,
+      "sourceNote": "B-Pong R13. Two-tier firing steps, observation cupola and a Load Army Spawner button on each sideboard.",
+      "download": "/assets/maps/dec12-redoubt-canopy/9ed000.json",
+      "isCurrent": true,
+      "missionUrl": "https://experience.corvusbelli.com/en/game-content/6ddda242-17c9-41ad-b432-5ef1c665fd7e",
+      "labelAliases": [
+        "Ninth Redoubt"
+      ],
+      "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
+      "angled": "/assets/maps/dec12-redoubt-canopy/redoubt.webp",
+      "previewKind": "geometry",
+      "usesCollectionInstaller": true
+    },
+    {
+      "index": 122,
+      "id": "3719263238:9ed000",
+      "guid": "9ed000",
+      "slug": "the-ninth-redoubt",
+      "name": "The Ninth Redoubt",
+      "workshopName": "ITS18 B-Pong - The Ninth Redoubt",
+      "workshopBagName": "SET_ITS18 B-Pong - The Ninth Redoubt",
+      "collectionTitle": "ITS Season 18",
+      "family": "Trench battlefield",
+      "layoutKey": 2122,
+      "missionSetups": [
+        "B-Pong"
+      ],
+      "exactDuplicateOf": null,
+      "objectCount": 98,
+      "sourceNote": "B-Pong R13. Two-tier firing steps, observation cupola and a Load Army Spawner button on each sideboard.",
+      "download": "/assets/maps/dec12-redoubt-canopy/9ed000.json",
+      "isCurrent": true,
+      "missionUrl": "https://experience.corvusbelli.com/en/game-content/6ddda242-17c9-41ad-b432-5ef1c665fd7e",
+      "labelAliases": [
+        "Ninth Redoubt"
+      ],
+      "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
+      "angled": "/assets/maps/dec12-redoubt-canopy/redoubt.webp",
+      "previewKind": "geometry",
+      "usesCollectionInstaller": true
     }
   ],
-  "downloadRevision": "dec10-four",
-  "installer": "/assets/maps/dec10-four/Lobo-Four-Workshop-Installer.zip",
-  "releaseInventory": "/assets/maps/dec10-four/release-inventory.json",
+  "downloadRevision": "dec12-redoubt-canopy",
+  "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
+  "releaseInventory": "/assets/maps/dec12-redoubt-canopy/release-inventory.json",
   "previewUpdatedAt": "2026-12-10",
-  "workshopSaveName": "Lobo Maps - December 10 - Workshop Collection"
+  "workshopSaveName": "Lobo Maps - Ninth Redoubt and Canopy Blacksite - Workshop Collection"
 }
