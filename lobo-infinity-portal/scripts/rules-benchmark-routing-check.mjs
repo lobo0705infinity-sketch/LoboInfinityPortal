@@ -9,7 +9,21 @@ import './rules-em-shock-check.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const index = await loadRulesBenchmark({ force: true })
-assert.equal(index.canonicalCases, 1432)
+assert.equal(index.canonicalCases, 1433)
+
+for (const question of [
+  "an active model declares “move” & “bs attack” as its skills. The bs attack is made with a direct template weapon, what happens if the template is placed such that it touches where the model was at the beginning of the order",
+  "Can I move and fire a Chain Rifle back across my starting position?",
+  "Can a moving Trooper fire a Direct Template Weapon across its own starting position?"
+]) {
+  const result = await retrieveRulesReference({
+    question,
+    deepSeek: async () => { throw new Error('Direct template starting-position ruling must work offline') },
+  })
+  assert.equal(result.benchmark?.id, 'direct-template-own-starting-position')
+  assert.equal(result.answerSource, 'APPROVED_BENCHMARK')
+  assert.match(result.deepSeek.answer, /Resolve the attack normally/)
+}
 
 const iguana = await retrieveRulesReference({
   question: 'If you have a speedball upgrade picked up on the Iguana and it transmutes into the pilot (escape system), does the speedball item stay on the pilot model?',
