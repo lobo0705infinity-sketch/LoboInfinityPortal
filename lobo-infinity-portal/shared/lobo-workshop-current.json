@@ -71,9 +71,9 @@
         "ITS18 Annihilation — The Iron Yard — REVISED",
         "The Iron Yard"
       ],
-      "previewBagSha256": "0ac73edd129e84405aee5e45d7666b0146f97f23b49e034d41ac1da3f85a36bc",
+      "previewBagSha256": "d591a211e7e9c08288051f69eea9b46860d63bf7714791ce8f698999793b7daa",
       "previewUpdatedAt": "2026-11-18",
-      "previewManifest": "/assets/maps/army-sideboards-20261126/previews/annihilation-2-preview.json",
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/annihilation-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/annihilation-2-overhead-thumb.webp",
       "angledThumb": "/assets/maps/library-previews-20261118/annihilation-2-angled-thumb.webp",
       "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
@@ -263,7 +263,8 @@
       "overhead": "/assets/maps/dec10-four/imperial-curfew-overhead.webp",
       "overheadThumb": "/assets/maps/dec10-four/imperial-curfew-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/imperial-curfew-angled.webp",
-      "angledThumb": "/assets/maps/dec10-four/imperial-curfew-angled-thumb.webp"
+      "angledThumb": "/assets/maps/dec10-four/imperial-curfew-angled-thumb.webp",
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/imperial-curfew-preview.json"
     },
     {
       "index": 11,
@@ -931,7 +932,8 @@
       "overhead": "/assets/maps/dec10-four/poictesme-overhead.webp",
       "overheadThumb": "/assets/maps/dec10-four/poictesme-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/poictesme-angled.webp",
-      "angledThumb": "/assets/maps/dec10-four/poictesme-angled-thumb.webp"
+      "angledThumb": "/assets/maps/dec10-four/poictesme-angled-thumb.webp",
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/poictesme-preview.json"
     },
     {
       "index": 32,
@@ -1008,7 +1010,8 @@
       "overhead": "/assets/maps/dec10-four/lazarus-institute-overhead.webp",
       "overheadThumb": "/assets/maps/dec10-four/lazarus-institute-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/lazarus-institute-angled.webp",
-      "angledThumb": "/assets/maps/dec10-four/lazarus-institute-angled-thumb.webp"
+      "angledThumb": "/assets/maps/dec10-four/lazarus-institute-angled-thumb.webp",
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/lazarus-institute-preview.json"
     },
     {
       "index": 34,
@@ -1124,7 +1127,8 @@
       "overhead": "/assets/maps/dec10-four/kitefall-ward-overhead.webp",
       "overheadThumb": "/assets/maps/dec10-four/kitefall-ward-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/kitefall-ward-angled.webp",
-      "angledThumb": "/assets/maps/dec10-four/kitefall-ward-angled-thumb.webp"
+      "angledThumb": "/assets/maps/dec10-four/kitefall-ward-angled-thumb.webp",
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/kitefall-ward-preview.json"
     },
     {
       "index": 38,
@@ -1266,35 +1270,10 @@
       "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
       "angled": "/assets/maps/dec12-redoubt-canopy/redoubt.webp",
       "previewKind": "geometry",
-      "usesCollectionInstaller": true
-    },
-    {
-      "index": 122,
-      "id": "3719263238:9ed000",
-      "guid": "9ed000",
-      "slug": "the-ninth-redoubt",
-      "name": "The Ninth Redoubt",
-      "workshopName": "ITS18 B-Pong - The Ninth Redoubt",
-      "workshopBagName": "SET_ITS18 B-Pong - The Ninth Redoubt",
-      "collectionTitle": "ITS Season 18",
-      "family": "Trench battlefield",
-      "layoutKey": 2122,
-      "missionSetups": [
-        "B-Pong"
-      ],
-      "exactDuplicateOf": null,
-      "objectCount": 98,
-      "sourceNote": "B-Pong R13. Two-tier firing steps, observation cupola and a Load Army Spawner button on each sideboard.",
-      "download": "/assets/maps/dec12-redoubt-canopy/9ed000.json",
-      "isCurrent": true,
-      "missionUrl": "https://experience.corvusbelli.com/en/game-content/6ddda242-17c9-41ad-b432-5ef1c665fd7e",
-      "labelAliases": [
-        "Ninth Redoubt"
-      ],
-      "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
-      "angled": "/assets/maps/dec12-redoubt-canopy/redoubt.webp",
-      "previewKind": "geometry",
-      "usesCollectionInstaller": true
+      "usesCollectionInstaller": true,
+      "overhead": "/assets/maps/dec12-redoubt-canopy/redoubt-overhead.webp",
+      "previewBagSha256": "57910ad5c511b514b5adf91409eb6045149bc7f8830516cbf817f606ea372e00",
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/the-ninth-redoubt-preview.json"
     }
   ],
   "downloadRevision": "dec12-redoubt-canopy",
