@@ -37,6 +37,7 @@ const ratingText = (status: RatingsStatus, rating?: MapRating) => status === 're
 
 function MapIndex({ ratings, ratingsStatus }: { ratings: Map<number, MapRating>; ratingsStatus: RatingsStatus }) {
   const [params, setParams] = useSearchParams()
+  const angled = params.get('view') === 'angled'
   const query = params.get('q') ?? ''
   const mission = missionOptions.includes(params.get('mission') ?? '') ? params.get('mission')! : ''
   const sort = params.get('sort') === 'name' ? 'name' : 'mission'
@@ -78,11 +79,29 @@ function MapIndex({ ratings, ratingsStatus }: { ratings: Map<number, MapRating>;
       </div>
       <div className="lobo-maps-controls lobo-maps-toolbar">
         <div><label htmlFor="map-search">Search maps</label><input autoComplete="off" id="map-search" onChange={event => filter('q', event.target.value)} placeholder="Map name or terrain…" type="search" value={query} /></div>
-        <div><label htmlFor="map-mission">Mission</label><select id="map-mission" value={mission} onChange={event => filter('mission', event.target.value)}><option value="">All missions</option>{missionOptions.map(option => <option key={option} value={option}>{option}</option>)}</select></div>
+        <div><label htmlFor="map-mission">Compare maps by mission</label><select id="map-mission" value={mission} onChange={event => filter('mission', event.target.value)}><option value="">All missions</option>{missionOptions.map(option => <option key={option} value={option}>{option}</option>)}</select></div>
         <div><label htmlFor="map-sort">Sort by</label><select id="map-sort" value={sort} onChange={event => filter('sort', event.target.value === 'mission' ? '' : event.target.value)}><option value="mission">Mission A–Z</option><option value="name">Map name A–Z</option></select></div>
         {(query || mission || sort !== 'mission') && <button className="lobo-maps-reset" type="button" onClick={() => setParams({}, { replace: true })}>Reset</button>}
       </div>
-      {visibleMaps.length ? <div className="lobo-maps-grid lobo-maps-catalogue">{visibleMaps.map(map => {
+      {mission && <section className="mission-map-comparison" aria-label={mission + ' map comparison'}>
+        <h2>{mission} maps</h2>
+        <div role="group" aria-label="Compare terrain views">
+          <button type="button" aria-pressed={!angled} onClick={() => filter('view', '')}>Overhead</button>
+          <button type="button" aria-pressed={angled} onClick={() => filter('view', 'angled')}>Angled</button>
+        </div>
+        <div className="lobo-maps-grid lobo-maps-catalogue">{visibleMaps.map(map => {
+          const image = angled ? map.angled : map.overhead
+          return <article key={map.id} className="lobo-map-card">
+            {image && <a href={image} aria-label={'Open full-size ' + map.name + ' preview'}><img src={image} alt={map.name + (angled ? ' angled view' : ' overhead view')} loading="lazy" style={{ width: '100%', height: 'auto', objectFit: 'contain' }} /></a>}
+            <div className="lobo-map-card-info">
+              <Link to={'/maps/' + map.slug} state={{ libraryReturnTo: returnTo }}><strong>{map.name}</strong></Link>
+              <small>{map.family}</small>
+              {map.download && <a download href={mapDownloadUrl(map.download)}>Download {mission} map bag</a>}
+            </div>
+          </article>
+        })}</div>
+      </section>}
+      {!mission && visibleMaps.length ? <div className="lobo-maps-grid lobo-maps-catalogue">{visibleMaps.map(map => {
         const rating = ratings.get(map.layoutKey)
         return <Link data-preview={map.previewKind} className="lobo-map-card" id={`maps-${sectionForSave(map)?.id}`} key={map.id} to={`/maps/${map.slug}`} state={{ libraryReturnTo: returnTo }}>
           <div className="lobo-map-card-preview">
@@ -97,7 +116,7 @@ function MapIndex({ ratings, ratingsStatus }: { ratings: Map<number, MapRating>;
             <span className="lobo-map-card-open">View map & downloads <span aria-hidden="true">→</span></span>
           </span>
         </Link>
-      })}</div> : <div className="lobo-maps-empty"><p>No maps match your search and mission filter.</p><button className="lobo-maps-reset" type="button" onClick={() => setParams({}, { replace: true })}>Show all maps</button></div>}
+      })}</div> : visibleMaps.length === 0 ? <div className="lobo-maps-empty"><p>No maps match your search and mission filter.</p><button className="lobo-maps-reset" type="button" onClick={() => setParams({}, { replace: true })}>Show all maps</button></div> : null}
     </section>
     <details className="lobo-maps-downloads">
       <summary>Collection downloads & installation</summary>
