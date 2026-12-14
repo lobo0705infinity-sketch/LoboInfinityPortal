@@ -46,7 +46,7 @@ export async function prepareInteractiveResponse(payload, context, {dir=director
   const entries=[...Object.entries(snapshot.views).map(([key,view])=>button(id,key,view.label)),...Object.entries(snapshot.actions).map(([key,action])=>button(id,key,action.label))]
   const components=[]
   if(details.layout==='analysis'){
-    const quick=['army','classifieds','identify']
+    const quick=['army','classifieds','identify','copy-code']
     const actions=quick.flatMap(key=>entries.filter(e=>e.custom_id.endsWith(':'+key)))
     const options=Object.entries(snapshot.views).filter(([key])=>!quick.includes(key)).map(([value,v])=>({label:v.label,value}))
     components.push({type:1,components:actions})

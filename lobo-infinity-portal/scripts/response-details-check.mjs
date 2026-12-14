@@ -32,7 +32,7 @@ try {
   const compact=await reportableResponse(raw,context)
   assert.deepEqual(compact.files,[])
   assert.equal(compact.embeds.length,0);assert.match(compact.content,/Test · Top 15%/)
-  assert.deepEqual(compact.components[0].components.map(x=>x.label),['Army List','Classifieds','Create ID Sheet'])
+  assert.deepEqual(compact.components[0].components.map(x=>x.label),['Army List','Classifieds','Create ID Sheet','Copy Code'])
   const menu=compact.components[1].components[0]
   const select=(label,guild)=>Object.assign(new Button(menu.custom_id,guild),{isStringSelectMenu:()=>true,isButton:()=>false,values:[menu.options.find(x=>x.label===label).value]})
   assert.deepEqual(menu.options.map(o=>o.label),['Tactical Brief','Ratings','TTS Notes','Report incorrect answer'])
@@ -48,6 +48,8 @@ try {
     const saved=JSON.parse(await readFile(join(dir,'feedback','contexts',`${id}.json`),'utf8'))
     assert.equal(saved.detail,label==='Ratings'?'ratings':'tactical');assert.equal(saved.sourceMessageUrl,i.message.url)
   }
+  const copy=new Button(find(compact,'Copy Code'));await handler(copy)
+  assert.equal(copy.outputs[0].content,['```','QUJDRA==','```'].join('\n'))
   const army=new Button(find(compact,'Army List'));await handler(army)
   assert.equal(army.outputs[0].files[0].name,'infinity-army-list-readable.png')
   const cards=new Button(find(compact,'Classifieds'));await handler(cards)
