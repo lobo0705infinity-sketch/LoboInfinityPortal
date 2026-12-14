@@ -124,7 +124,7 @@ try{
  assert.equal(reply.embeds.length,3)
  assert.equal(reply.components.length,2)
  assert.equal(reply.files.length,0)
- assert.deepEqual(reply.components[0].components.map(b=>b.label),['Army List','Classifieds','Create ID Sheet'])
+ assert.deepEqual(reply.components[0].components.map(b=>b.label),['Army List','Classifieds','Create ID Sheet','Copy Code'])
  const menu=reply.components[1].components[0]
  assert.equal(menu.type,3);assert.equal(menu.options.length,9)
  assert.ok(menu.options.some(o=>o.label==='Missions'))
