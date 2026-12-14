@@ -1,6 +1,6 @@
 {
   "workshopId": "3719263238",
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "download": "/assets/maps/dec12-redoubt-canopy/Lobo-Infinity-Map-Bags.zip",
   "maps": [
     {
@@ -466,11 +466,11 @@
         "Crossing Lines"
       ],
       "exactDuplicateOf": null,
-      "objectCount": 71,
-      "sourceNote": "Current published Workshop setup. Later review revisions have not yet been integrated.",
-      "overhead": "/assets/maps/library-previews-20261118/veyra-gate-overhead.webp",
-      "angled": "/assets/maps/library-previews-20261118/veyra-gate-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/810108.json",
+      "objectCount": 91,
+      "sourceNote": "Approved Veyra Gate customs crossing with separate passenger and freight approaches.",
+      "overhead": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-overhead.webp",
+      "angled": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-angled.webp",
+      "download": "/assets/maps/veyra-gate-approved-20261213/810108.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -481,12 +481,13 @@
         "SET_ITS18 Crossing Lines — Veyra Gate",
         "ITS18 Crossing Lines — Veyra Gate"
       ],
-      "previewBagSha256": "5eb9ec8c550c152a99b962a3ae3567bf180837f6057e63133a6101d18074cfb2",
-      "previewUpdatedAt": "2026-11-18",
-      "previewManifest": "/assets/maps/army-sideboards-20261126/previews/veyra-gate-preview.json",
-      "reviewStatus": "pending",
-      "overheadThumb": "/assets/maps/library-previews-20261118/veyra-gate-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/veyra-gate-angled-thumb.webp"
+      "previewBagSha256": "c4f2ed2bf4350d1f52b1592c9b5e4827e2335da3ff93ab6d9d845a1a920f2ec7",
+      "previewUpdatedAt": "2026-12-13",
+      "previewManifest": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-preview.json",
+      "reviewStatus": "approved",
+      "overheadThumb": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-overhead-thumb.webp",
+      "angledThumb": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-angled-thumb.webp",
+      "installer": "/assets/maps/veyra-gate-approved-20261213/Veyra-Gate-Approved-Workshop-Installer.zip"
     },
     {
       "index": 17,
