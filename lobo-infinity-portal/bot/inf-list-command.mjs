@@ -72,6 +72,40 @@ export function createConcurrencyLimiter(limit = 2) {
 
 const sharedRenderLimiter = createConcurrencyLimiter(2)
 
+const metaKey = process.env.INFINITYTHEMETA_API_KEY
+let metaRows = new Map()
+let nextMetaRefresh = 0
+let pendingMetaRefresh
+const normalizeFaction = value => String(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+async function refreshTournamentResults() {
+  if (pendingMetaRefresh) return pendingMetaRefresh
+  if (!metaKey || Date.now() < nextMetaRefresh) return
+  pendingMetaRefresh = (async () => {
+    nextMetaRefresh = Date.now() + 60_000
+    const response = await fetch('https://api.infinitythemeta.com/v1/factions/stats?season=18&tier=300&limit=1000', {
+      headers: { Authorization: 'Bearer ' + metaKey }, redirect: 'error', signal: AbortSignal.timeout(4000),
+    })
+    if (!response.ok) {
+      const retry = Number(response.headers.get('retry-after'))
+      if (Number.isFinite(retry) && retry > 60) nextMetaRefresh = Date.now() + retry * 1000
+      throw Error('HTTP ' + response.status)
+    }
+    const { data } = await response.json()
+    const rows = new Map()
+    for (const row of data) {
+      if (row.season === '18' && row.games > 0 && Number.isFinite(row.win_rate)) rows.set(normalizeFaction(row.faction), row)
+    }
+    metaRows = rows
+    nextMetaRefresh = Date.now() + 3_600_000
+    console.info('InfinityTheMeta loaded Season 18 tournament records for', rows.size, 'factions')
+  })().catch(error => console.warn('InfinityTheMeta refresh failed:', error.message))
+    .finally(() => { pendingMetaRefresh = undefined })
+  return pendingMetaRefresh
+}
+
+void refreshTournamentResults()
+
 export async function createInfListResponse({
   armyCode,
   mobileGunfighter = false,
@@ -107,6 +141,8 @@ export async function createInfListResponse({
     files,
   }
   const [rating] = await scoring
+  await refreshTournamentResults()
+  const tournament = [rating.faction, result.officialArmyUrl?.split("/").at(-2)].map(normalizeFaction).map(key => metaRows.get(key)).find(Boolean)
   for(const view of Object.values(rating.views||{}))for(const f of view.payload.files||[])f.attachment=Buffer.from(f.attachment)
   const full = briefSummary(result.tacticalAnalysis, result.classifiedCoverage, rating, result.resolvedProfiles)
   if (rating.views?.capability) {
@@ -140,6 +176,15 @@ export async function createInfListResponse({
     initial: { ...overview, files: [] },
     views: {
       ...rating.views,
+      ...(tournament ? { tournament: {
+        label: 'Tournament Results',
+        payload: { content: [
+          '**' + rating.faction + ' · ITS Season 18 · 300 points**',
+          tournament.wins + ' wins · ' + tournament.draws + ' draws · ' + tournament.losses + ' losses',
+          (100 * tournament.win_rate).toFixed(1) + '% wins across ' + tournament.games + ' faction appearances.',
+          'Source: InfinityTheMeta. This is the faction’s recorded tournament performance.',
+        ].join('\n') },
+      } } : {}),
       'copy-code': {
         label: 'Copy Code',
         payload: validatedArmyCode.length <= 1992
