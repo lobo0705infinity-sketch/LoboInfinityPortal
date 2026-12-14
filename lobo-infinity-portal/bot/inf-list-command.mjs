@@ -140,6 +140,12 @@ export async function createInfListResponse({
     initial: { ...overview, files: [] },
     views: {
       ...rating.views,
+      'copy-code': {
+        label: 'Copy Code',
+        payload: validatedArmyCode.length <= 1992
+          ? { content: ['```', validatedArmyCode, '```'].join('\n') }
+          : { files: [{ name: 'army-code.txt', attachment: Buffer.from(validatedArmyCode) }] },
+      },
       ...(result.readableImageBuffer?{army:{label:'Army List',payload:{content:url.length<1900?url:'Your submitted Army list',files:files.filter(file=>file.name==='infinity-army-list-readable.png')}}}:{}),
       tactical: { label: 'Tactical Brief', payload: { content: 'Tactical brief for this submitted list.', files: files.filter(file => file.name.startsWith('infinity-army-tactical-brief')) } },
       ratings: { label: 'Ratings', payload: { content: rating.rankText || 'Combat rating explanations for this submitted list.', files: files.filter(file => file.name === 'rating-explanations.txt') } },
