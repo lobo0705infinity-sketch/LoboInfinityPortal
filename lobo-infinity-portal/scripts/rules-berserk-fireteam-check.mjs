@@ -1,3 +1,4 @@
+import { createRulesAnswerCache } from '../bot/rules-answer-cache.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
@@ -11,6 +12,7 @@ const corpus = { manifest: { sources: [
 ] } }
 let providerCalls = 0, benchmarkCalls = 0, modelCalls = 0
 const context = vm.createContext({
+  createRulesAnswerCache, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 }, setTimeout, clearTimeout,
   normalizeRuleText: value => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,

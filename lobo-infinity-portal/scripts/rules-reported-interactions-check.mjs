@@ -1,3 +1,4 @@
+import { createRulesAnswerCache } from '../bot/rules-answer-cache.mjs'
 import assert from 'node:assert/strict'
 import './rules-berserk-fireteam-check.mjs'
 import { readFile } from 'node:fs/promises'
@@ -7,6 +8,7 @@ const corpus = { manifest: { sources: [{ id: 'infinity-rules-n5.3', title: 'Infi
 const source = await readFile(new URL('bot/rules-command.mjs', root), 'utf8')
 let providerCalls = 0, benchmarkCalls = 0
 const context = vm.createContext({
+  createRulesAnswerCache, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 },
   normalizeRuleText: (value) => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,
@@ -87,7 +89,7 @@ for (const [question, conclusion, detail] of cases) {
   assert.ok(payload.embeds[0].fields.find((field) => field.name === 'ANSWER').value.length <= 1024)
 }
 assert.equal(providerCalls, 0)
-assert.equal(benchmarkCalls, 0)
+assert.equal(benchmarkCalls, cases.length, 'check approved corrections before verified answers')
 const cautious = await context.retrieveRulesReference({ question: cases[0][0] })
 assert.equal(cautious.deepSeek.certainty, 'EVIDENCE-BOUNDED INTERPRETATION')
 assert.equal(cautious.deepSeek.interpretationRequired, true)
