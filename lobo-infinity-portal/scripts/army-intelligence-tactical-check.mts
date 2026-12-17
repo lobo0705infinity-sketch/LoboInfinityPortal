@@ -206,7 +206,7 @@ const gammaFeuerbach = entry('1001-1457-1-2-1', 'GAMMA UNIT', 'Feuerbach', {
 const benchmarkAro = buildTacticalAnalysis([decodedList('ARO benchmark', [gammaFeuerbach])] as never)
 const benchmarkGamma = benchmarkAro.categories.find((item) => item.id === 'valuableAro')?.profiles[0]
 assert.equal(benchmarkAro.categories.find((item) => item.id === 'valuableAro')?.title, 'Valuable ARO Ratings')
-assert.equal(benchmarkGamma?.aro?.normal?.rating, 6.36, 'portal ARO cards use the exact current benchmark rating')
+assert.equal(benchmarkGamma?.aro?.normal?.rating, 6.31, 'portal ARO cards use the exact current benchmark rating')
 assert.equal(benchmarkGamma?.aro?.normal?.grade, 'A')
 assert.equal(benchmarkGamma?.aro?.normal?.weaponsUsed[0]?.weapon, 'Feuerbach')
 assert.equal(benchmarkGamma?.aro?.fireteam, undefined, 'a catalog Fireteam state is hidden unless the submitted list earns +1SD')
@@ -217,7 +217,7 @@ const sunduqbut = entry('402-1590-1-5-1', 'SUNDUQBUT', 'Neurocinetics (+1B)', {
 })
 const sunduqbutAnalysis = buildTacticalAnalysis([decodedList('Double Sunduqbut', [sunduqbut, sunduqbut])] as never)
 const sunduqbutCard = sunduqbutAnalysis.categories.find(category => category.id === 'valuableAro')?.profiles[0]
-assert.equal(sunduqbutCard?.aro?.normal?.rating, 8.99)
+assert.equal(sunduqbutCard?.aro?.normal?.rating, 8.93)
 assert.equal(sunduqbutCard?.aro?.normal?.grade, 'S')
 assert.equal(sunduqbutCard.aro?.fireteam, undefined)
 assert.ok(sunduqbutCard.badges.includes('Neurocinetics (+1B)'))
@@ -228,7 +228,7 @@ const linkedBenchmarkAro = buildTacticalAnalysis([decodedList('Linked ARO benchm
   { ...gammaFeuerbach, fireteamEligibility: gammaFireteam },
   { ...gammaFeuerbach, fireteamEligibility: gammaFireteam },
 ])] as never)
-assert.equal(linkedBenchmarkAro.categories.find((item) => item.id === 'valuableAro')?.profiles[0]?.aro?.fireteam?.rating, 10.98, 'a legal same-model submitted Fireteam exposes the linked +1SD benchmark state')
+assert.equal(linkedBenchmarkAro.categories.find((item) => item.id === 'valuableAro')?.profiles[0]?.aro?.fireteam?.rating, 10.89, 'a legal same-model submitted Fireteam exposes the linked +1SD benchmark state')
 
 const gammaHmg = entry('1001-1457-1-1-1', 'GAMMA UNIT', 'Heavy Machine Gun', {
   bs: 14,

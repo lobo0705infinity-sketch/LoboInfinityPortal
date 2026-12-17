@@ -255,7 +255,7 @@ export async function renderTacticalBrief({ analysis, browser }) {
       })
       .map(([key, title]) => ({ key, title, entries: analysis.categories[key] }))
     const measured = await measureBlocks(page, analysis, categoryBlocks)
-    const pages = paginateBlocks(measured, maxImageHeight - 250, measured.length > 1 ? 2 : 1)
+    const pages = paginateBlocks(measured, maxImageHeight - 250, measured.length > 1 && categoryBlocks.some(block => block.entries?.length) ? 2 : 1)
     const results = []
     for (let index = 0; index < pages.length; index += 1) {
       await page.setContent(markup(analysis, pages[index], index, pages.length), { waitUntil: 'load' })

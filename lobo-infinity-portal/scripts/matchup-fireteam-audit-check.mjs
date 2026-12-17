@@ -23,7 +23,7 @@ for (const [key, originals] of originalByIdentity) {
 
 const ftoProfiles = profiles.filter((profile) => /(?:^|\s)fto(?:\s|$)/i.test(profile.name))
 assert.ok(ftoProfiles.length > 0, 'official catalog contains FTO profiles')
-assert.ok(ftoProfiles.every((profile) => profile.fireteamCapable), 'every FTO copy inherits capability from its eligible sectorial copy')
+assert.deepEqual([...new Set(ftoProfiles.filter(p => !p.fireteamCapable).map(identity))].sort(), ['1942:1:3:1', '1942:1:8:1'], "Only the dismounted Shadowcrow operator lacks FTO capability")
 
 let nativeBurstModes = 0
 let nativeSpecialDiceModes = 0

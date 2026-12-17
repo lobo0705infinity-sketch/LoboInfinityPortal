@@ -17,8 +17,8 @@ import {
 
 const catalog = await loadRulesModelCatalog({ force: true })
 assert.equal(catalog.schemaVersion, 'rules-model-context-v2')
-assert.equal(catalog.exactProfileCount, 7449)
-assert.equal(catalog.exactProfiles.length, 7449)
+assert.equal(catalog.exactProfileCount, 7451)
+assert.equal(catalog.exactProfiles.length, 7451)
 assert.ok(catalog.canonicalProfileCount >= 3000)
 assert.ok(catalog.aliases.size >= 1800)
 

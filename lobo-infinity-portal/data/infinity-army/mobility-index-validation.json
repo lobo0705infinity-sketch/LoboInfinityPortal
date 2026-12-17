@@ -1,6 +1,6 @@
 {
   "version": "mobility-index-v2",
-  "fingerprint": "232961bbad7f0532e5329cafbc6a7b2d18cece30a019ef7ab8922522642e35a1",
+  "fingerprint": "c4ac6b23c16e64364c4bd3ea0bd707a7ec3e24796b5d0cf5b07b75daa1ae0945",
   "weights": {
     "attackReach": 25,
     "travel": 15,
@@ -13,8 +13,8 @@
     "dodge": 5
   },
   "coverage": {
-    "entries": 7449,
-    "rated": 7429,
+    "entries": 7451,
+    "rated": 7431,
     "noMovement": 16,
     "unresolved": [
       {
