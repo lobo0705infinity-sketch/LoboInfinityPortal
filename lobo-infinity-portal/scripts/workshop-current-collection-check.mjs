@@ -10,7 +10,7 @@ import { describePublicSearchPage } from '../shared/public-search-content.mjs'
 
 const release = JSON.parse(readFileSync('public'+current.releaseInventory, 'utf8'))
 const tableCount = 34
-const standaloneGuidBySlug = new Map([['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000'], ['bellwether-incline', 'be7400'], ['provisioning-2-satellite', '8102b2']])
+const standaloneGuidBySlug = new Map([['veyra-gate', '810108'], ['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000'], ['bellwether-incline', 'be7400'], ['provisioning-2-satellite', '8102b2']])
 const twoLayoutMissions = new Set(['B-Pong', 'Battleground', 'Neutralization', 'Outbreak', 'Superiority', 'Area of Interest', 'Cutthroat', 'Corporate Appropriation', 'Critical Intervention', 'Crossing Lines', 'Data Harvest', 'Double Bind', 'Hardlock', 'The Dig'])
 assert.equal(loboWorkshopMaps.length, tableCount)
 assert.equal(new Set(loboWorkshopMaps.map(map=>map.id)).size, tableCount)
@@ -31,6 +31,7 @@ for(const map of loboWorkshopMaps){
  }
  const bytes=readFileSync('public'+map.download)
  const bagSha256=createHash('sha256').update(bytes).digest('hex')
+ if (map.slug === 'veyra-gate') assert.equal(bagSha256, 'c4f2ed2bf4350d1f52b1592c9b5e4827e2335da3ff93ab6d9d845a1a920f2ec7', 'Standalone Veyra Gate approved December 13')
  assert.equal(map.previewBagSha256,bagSha256,`${map.name}: previews match the current published bag`)
  const preview=JSON.parse(readFileSync('public'+map.previewManifest,'utf8'))
  assert.equal(preview.bagSha256,bagSha256)
