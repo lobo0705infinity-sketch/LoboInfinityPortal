@@ -258,6 +258,7 @@ function slashCommandMatches(command) {
 
 export function messageForError(error) {
   if (error instanceof InfListRenderError) {
+    if (error.code === 'army_decode_failed') return "I couldn’t read this Army code. Copy a fresh code from Infinity Army and paste it in full. If it still fails, report it to Lobo with the code."
     if (malformedCodes.has(error.code)) return "That doesn't look like a valid Infinity Army code."
     if (error.code === 'renderer_rejected') return 'That Army code could not be rendered.'
     if (unavailableRenderer.has(error.code)) {

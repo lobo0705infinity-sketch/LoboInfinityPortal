@@ -314,7 +314,12 @@ export async function requestRendererView(armyCode, { fetchImpl = fetch, timeout
 
 export async function renderInfListPng({ input, outputPath, linkedKeys, mobileGunfighter = false, browserType = chromium, fetchImpl } = {}) {
   const armyCode = validateArmyCode(input)
-  const decoded = decodeArmyCode(armyCode)
+  let decoded
+  try {
+    decoded = decodeArmyCode(armyCode)
+  } catch (cause) {
+    throw new InfListRenderError('army_decode_failed', 'Unable to decode this Army export.', { cause })
+  }
   const rendererViewUrl = await requestRendererView(armyCode, { fetchImpl })
   const classificationData = await fetchOfficialClassificationData(decoded.sectorialId, fetchImpl)
   const enrichment = validateExactSectorialData({ armyCode, ...classificationData })

@@ -189,6 +189,53 @@ export function decodeArmyCode(input) {
   offset += armyNameLength
   const maxPoints = readVli()
   const combatGroupCount = readVli()
+  // Member IDs can be nonzero. Determine optional fields once per export,
+  // never from the zeros around a single member (which may be the next ID).
+  const start = offset
+  const flag = () => {
+    const value = bytes.readUInt8(offset++)
+    if (value > 1) throw Error('Invalid Army presence flag')
+    return value
+  }
+  for (const version of [3, 2, 1]) {
+    offset = start
+    try {
+      const groups = []
+      for (let i = 0; i < combatGroupCount; i++) {
+        const combatGroupId = readVli()
+        const versionSwitch = version >= 2 ? flag() : 0
+        const reinforcement = versionSwitch ? flag() : null
+        const size = readVli()
+        const members = []
+        let fillerZero = null
+        for (let j = 0; j < size; j++) {
+          const memberId = readVli()
+          if (versionSwitch && j === 0) fillerZero = memberId
+          const unitId = readVli(), groupId = readVli(), optionId = readVli()
+          if (!unitId || !optionId || flag()) throw Error('Unsupported member or custom Spec-Ops entry')
+          const modifiers = []
+          if (version === 3 && flag()) {
+            const count = readVli()
+            for (let k = 0; k < count; k++) {
+              const raw = readString()
+              JSON.parse(raw)
+              modifiers.push(raw)
+            }
+          }
+          members.push({ combinedId: `${sectorialId}-${unitId}-${groupId}-${optionId}-1`, groupId, modifiers, optionId, unitId })
+        }
+        groups.push({ combatGroup: i + 1, combatGroupId, fillerZero, members, reinforcement, versionSwitch })
+      }
+      if (offset === bytes.length) return {
+        byteLength: bytes.length, combatGroupCount, combatGroups: groups,
+        listName: armyName, maxPoints, sectorialId, sectorialSlug,
+      }
+    } catch {
+      // Retry the entire buffer under the preceding schema.
+    }
+  }
+  // Retain support for older mixed exports and their existing diagnostics.
+  offset = start
   const combatGroups = []
 
   for (let index = 0; index < combatGroupCount; index += 1) {

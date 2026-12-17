@@ -61,3 +61,15 @@ assert.deepEqual(JSON.parse(specOpsMembers[3].modifiers[1]), [
 assert.equal(ARMY_INTELLIGENCE_DECODER_VERSION, 'army-intelligence-decoder-v5')
 
 console.log('Infinity Army member framing regression passed.')
+
+// Non-zero member IDs follow both optional flags in modern Army exports.
+// The former zero-run heuristic lost alignment and failed at byte 51.
+const numbered = Buffer.from([
+  130, 93, 9, ...Buffer.from('next-wave'), 20, ...Buffer.from('X'.repeat(20)),
+  129, 44, 1, 1, 1, 0, 2,
+  1, 135, 143, 1, 6, 0, 0,
+  2, 135, 143, 1, 6, 0, 0,
+])
+assert.deepEqual(decodeArmyCode(numbered.toString('base64')).combatGroups[0].members.map(m => m.combinedId),
+  ['605-1935-1-6-1', '605-1935-1-6-1'])
+assert.throws(() => decodeArmyCode(numbered.subarray(0, -4).toString('base64')))
