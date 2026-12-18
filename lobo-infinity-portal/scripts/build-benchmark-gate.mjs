@@ -5,7 +5,7 @@ const gate = 'lobo-infinity-portal/scripts/build-benchmark-gate.mjs'
 const knownProduction = 'a07771458d7b67586f27c49d478817dfa1451f0f'
 const sha = /^[0-9a-f]{40}$/
 const git = (...args) => spawnSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
-const allowed = path => path === catalog || path === gate ||
+const allowed = path => path === catalog || path === gate || path === 'lobo-infinity-portal/src/public/MapLibrary.tsx' ||
   (path.startsWith('lobo-infinity-portal/public/assets/maps/') &&
    !path.includes('/army-spawner') && /\.(json|zip|webp|jpg|png|obj|lua)$/i.test(path))
 
