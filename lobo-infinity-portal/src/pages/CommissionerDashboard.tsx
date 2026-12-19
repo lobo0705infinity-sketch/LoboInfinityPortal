@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import EventManagerPanel from '../components/EventManagerPanel'
+import MarketingGrowth from './MarketingGrowth'
 import Loading from '../components/Loading'
 import Skeleton from '../components/Skeleton'
 import {
@@ -802,6 +803,8 @@ function PageHeader() {
 }
 
 function CompactCommandCenter() {
+  const auth = useAuth()
+  const [expanded, setExpanded] = useState(false)
   const sections = [
     ['Events', 'Event setup, registration, participants, League operations, brackets, teams, and pairings.', '/commissioner/events'],
     ['Games & Army Lists', 'Game search, score corrections, historical Army List links, and Army Code Validation.', '/commissioner/game-center'],
@@ -823,6 +826,16 @@ function CompactCommandCenter() {
           </Link>
         ))}
       </section>
+      {auth.hasPermission('manageSettings') && (
+        <section className="panel operations-panel">
+          <h2>Marketing &amp; Growth</h2>
+          <p className="operations-empty">Traffic trends, active players and returning players</p>
+          <div><button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            {expanded ? 'Close dashboard' : 'Open dashboard'}
+          </button></div>
+          {expanded && <MarketingGrowth />}
+        </section>
+      )}
     </main>
   )
 }
