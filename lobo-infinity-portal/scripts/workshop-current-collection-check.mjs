@@ -65,6 +65,19 @@ for(const map of loboWorkshopMaps){
   for(const angle of fields.slice(3).map(Number))assert.ok(Math.abs(angle-Math.fround(angle))<.0005,'Native rotation meets the Stage alignment tolerance')
  }
  for(const object of bag.ContainedObjects)assert.ok(ids.has(object.GUID),'Every root has a deployment record')
+ // The SHA-pinned standalone December 13 save uses the Meridian drawer.
+ // Check its actual controller and bindings independently of the standard API.
+ if (map.slug === 'veyra-gate') {
+  const owners=bag.ContainedObjects.filter(o=>o.LuaScript?.includes('function loboDrawerAction(') || o.LuaScript?.includes('LOBO_STANDARD_VERSION=1'))
+  assert.equal(owners.length,1,'Veyra Gate: one drawer owner')
+  assert.equal(owners[0].GUID,'4e0002')
+  const lua=owners[0].LuaScript
+  for(const fn of ['loboRotateMap180','meridianGrid','meridianMission','meridianScoring','meridianExclusion','meridianPhysical','meridianViewMenu','veyraRestoreGate','loboChooseBackground','loboUniversalDeployment0','loboUniversalDeployment4','loboUniversalDeployment8']){
+   assert.ok(lua.includes('function '+fn+'('),'Veyra Gate: '+fn)
+   if(fn!=='loboRotateMap180') assert.ok(lua.includes("'"+fn+"'"),'Veyra Gate binding: '+fn)
+  }
+  continue
+ }
  const controllers=bag.ContainedObjects.filter(o=>o.LuaScript?.includes('LOBO_STANDARD_VERSION=1'))
  assert.equal(controllers.length,1,`${map.slug}: one approved controller`)
  const controls=controllers[0]
