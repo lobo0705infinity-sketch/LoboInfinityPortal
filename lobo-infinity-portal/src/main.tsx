@@ -17,3 +17,30 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Count visits on the public host only. Keep routes, player IDs and query
+// parameters out of analytics, including on client-side navigation.
+function initializeVisitorCounts() {
+  if (!import.meta.env.PROD || location.hostname !== 'lobo-infinity-portal.vercel.app') return
+  if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview|monitoring|pagespeed|pingdom|uptimerobot|prerender/i.test(navigator.userAgent)) return
+
+  const src = '/_vercel/insights/script.js'
+  if (document.querySelector('script[src="' + src + '"]')) return
+  const analytics = window as Window & {
+    va?: (...args: unknown[]) => void
+    vaq?: unknown[][]
+  }
+  analytics.va ??= (...args) => {
+    analytics.vaq ??= []
+    analytics.vaq.push(args)
+  }
+  analytics.va('beforeSend', (event: { type: string; url: string }) =>
+    event.type === 'pageview' ? { ...event, url: location.origin + '/' } : null,
+  )
+  const script = document.createElement('script')
+  script.src = src
+  script.defer = true
+  document.head.appendChild(script)
+}
+
+initializeVisitorCounts()
