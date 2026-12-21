@@ -78,6 +78,20 @@ export async function decodeArmyList({ input, signal } = {}) {
 }
 
 export function repairAppendedScoreSuffix(armyCode) {
+  // Form submissions sometimes paste the literal label "list" onto a complete code.
+  // Never scan arbitrary text or truncate a code that already parses.
+  if (armyCode.endsWith('list')) {
+    try { decodeArmyCode(armyCode); return null } catch { /* incomplete frame */ }
+    const candidate = armyCode.slice(0, -4)
+    try {
+      const base64 = decodeURIComponent(candidate)
+      if (Buffer.from(base64,'base64').toString('base64') !== base64) return null
+      const codeData = decodeArmyCode(candidate)
+      if (!codeData.sectorialId || !codeData.sectorialSlug || !codeData.maxPoints ||
+          !codeData.combatGroups.length || codeData.combatGroups.some(g => !g.members.length)) return null
+      return {armyCode:candidate, codeData, suffix:'list'}
+    } catch { return null }
+  }
   if (!/\d$/.test(armyCode)) return null
   const repairs = []
   for (let count = 1; count <= Math.min(6, armyCode.length); count += 1) {

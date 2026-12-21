@@ -24,7 +24,8 @@ export default function SnapshotArmyIntelligence() {
   const [params, set] = useSearchParams()
   const selected = readArmyIntelligenceFactionParam(params)
   const view = tools.find((t) => t[0] === params.get('view'))?.[0] || (selected ? 'scout' : '')
-  const summary = useSnapshotData<{ options: string[]; available: boolean }[]>('army-intelligence-summary')
+  const summary = useSnapshotData<{ options: string[]; available: boolean; decodedLists?: number; failedLists?: number; pendingLists?: number }[]>('army-intelligence-summary')
+  const counts = summary.data?.[0]
   const options = summary.data?.[0]?.options || []
   const faction = options.find((n) => n.toLowerCase() === selected.toLowerCase()) || ''
   const [recent, remember] = useState('')
@@ -80,6 +81,11 @@ export default function SnapshotArmyIntelligence() {
         <p role="status">Loading armies…</p>
       ) : (
         <>
+          {counts && [counts.decodedLists,counts.pendingLists,counts.failedLists].every(Number.isInteger) &&
+            <details>
+              <summary>List coverage · {counts.decodedLists} decoded · {counts.pendingLists} pending · {counts.failedLists} failed</summary>
+              <p>Statistics use decoded lists. Pending lists are waiting for processing. Failed lists could not be read and are excluded.</p>
+            </details>}
           <div className="pick">
             <label>
               Choose a faction or sectorial

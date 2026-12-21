@@ -265,10 +265,10 @@ export function engagedAlertBenchmark(question,index) {
     .replace(/^(can|may) /,'').replace(/ targetted /,' targeted ')
     .replace(/^(?:an? |the )?(?:model|trooper|i|you) (?:who is |that is )?(?:in |while )?(?:the )?engaged(?: state)? /,'')
     .replace(/^(?:an? |the )?engaged (?:model|trooper) /,'')
-    .replace(/^(?:i|you|(?:an? |the )?(?:model|trooper)) (.+?) (?:while in|while|in) (?:the )?engaged(?: state)?$/,'$1')
+    .replace(/^(?:i|you|(?:an? |the )?(?:model|trooper)) (.+?) (?:while in|while|when|in) (?:the )?engaged(?: state)?$/,'$1')
   if (!/\bengaged\b/i.test(question)) return null
   const category=/^(?:use|activate|benefit from) (?:the )?(?:no wound incapacitation|nwi)(?: skill)?$/.test(q)?'nwi'
-    :/^(?:use|activate|benefit from) (?:an? )?automatic skills?$/.test(q)?'automatic':null
+    :/^(?:use|activate|benefit from) (?:(?:an?|their|its) )?automatic skills?$/.test(q)?'automatic':null
   const declare=/^(?:declare (?:the )?alert|(?:declare|use|perform) (?:the |an? )?alert (?:(?:as )?(?:an? |the )?)aro)$/.test(q)
   if (!category && !declare && !/^(?:use (?:the )?alert(?: skill)?|change (?:its |their |my )?facing (?:with alert|after being targeted by an attack)|turn around after being attacked)$/.test(q)) return null
   const id='engaged-alert-'+(category||(declare?'declaration':'facing'))

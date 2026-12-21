@@ -34,8 +34,8 @@
 .lp-bar{padding:10px 3%}.lp-bar nav{justify-content:space-around;gap:8px}.lp-bar nav .lp-brand{width:100%;justify-content:center;font-size:16px}.lp-bar nav a{font-size:13px}
 .lp-start{padding:15px 0}.lp-start h1{font-size:clamp(24px,6.8vw,30px);margin-bottom:14px}
 .lp-grid{gap:10px}.lp-card{padding:10px;height:clamp(165px,23svh,230px);border-radius:12px}
-.lp-card h2{font-size:clamp(17px,4.6vw,23px);text-wrap:balance}.lp-card p{font-size:12px}
-.lp-go{width:22px;height:22px;top:34%;right:9px;font-size:15px}.lp-tag{font-size:8px;letter-spacing:.5px;padding:5px}
+.lp-card h2{font-size:clamp(17px,4.6vw,23px);text-wrap:balance}.lp-card p{font-size:14px}
+.lp-go{width:22px;height:22px;top:34%;right:9px;font-size:15px}.lp-tag{font-size:11px;letter-spacing:.5px;padding:5px}
 .lp-league img{object-position:60% center}.lp-top img{object-position:64% center}.lp-stats img{object-position:78% center}.lp-army img{object-position:85% center}
 }
 .lp-heading,.lp-actions{display:flex;align-items:center;gap:10px}
@@ -44,7 +44,7 @@
 .lp-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#97e6ff;color:#061421;padding:8px 15px;border-radius:9px;font:700 14px/1.25 system-ui;text-decoration:none}
 .lp-actions a+a{background:#2b201a;color:#ffcb86;border:1px solid #956137}
 .lp-actions a:hover{text-decoration:underline;filter:brightness(1.1)}
-@media(max-width:760px){.lp-actions{width:100%;gap:8px}.lp-actions a{flex:1;font-size:13px;padding:6px 4px}.lp-heading{margin-bottom:12px}.lp-grid .lp-card{height:clamp(154px,21svh,220px)}}
+@media(max-width:760px){.lp-actions{width:100%;gap:8px}.lp-actions a{flex:1;font-size:13px;padding:6px 4px}.lp-heading{margin-bottom:12px}.lp-grid .lp-card{height:auto;min-height:clamp(180px,23svh,236px)}}
 
 @media(min-width:1150px){.lp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .lp-card.lp-igl{background:radial-gradient(ellipse at 50% 35%,#295268,#0d1b2a 74%);cursor:pointer}
@@ -53,3 +53,6 @@
 .lp-igl .igl-mark img{z-index:0;object-fit:contain;border-radius:50%;background:#102336}
 .lp-igl .igl-mark img[hidden]{display:none}
 .lp-igl>div{z-index:1}
+
+@media(max-width:760px){.lp-card .lp-tag{display:none}.lp-card>div{margin-top:auto}.lp-card .lp-go{top:10px}.lp-start .lp-actions a,.lp-bar nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
+.lp-start a:focus-visible,.lp-bar a:focus-visible{outline:3px solid #84e5ff;outline-offset:3px}

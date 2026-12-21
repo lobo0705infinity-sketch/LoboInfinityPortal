@@ -48,13 +48,13 @@ export function PortalStart(){
  </div></div>
  <div className="lp-grid">{destinations.map(([key,title,description,tag,to,image])=>
  <Link key={key} to={to} className={'lp-card lp-'+key} aria-label={title}>
- <img src={'/assets/portal-artwork/'+image} alt="" />
+ <img loading={['aurora','top','league','stats'].includes(key)?'eager':'lazy'} src={'/assets/portal-artwork/'+image} alt="" />
  <span className="lp-tag">{tag}</span>
  <div><h2>{title}</h2><p>{description}</p></div><span aria-hidden="true" className="lp-go">→</span>
  </Link>)}
  <Link className="lp-card lp-igl" to="/igl" aria-label="IGL Satellite 2027">
  <span className="lp-tag">Satellite 2027</span>
- <span className="igl-mark" aria-hidden="true">IGL<img alt="" src="/api/igl-logo" onError={e=>{e.currentTarget.hidden=true}}/></span>
+ <span className="igl-mark" aria-hidden="true">IGL<img loading="lazy" alt="" src="/api/igl-logo" onError={e=>{e.currentTarget.hidden=true}}/></span>
  <div><h2>IGL</h2><p>Infinity Global League</p></div>
  <span aria-hidden="true" className="lp-go">→</span></Link></div>
  </main>
