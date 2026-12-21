@@ -16,8 +16,8 @@ for(const map of TOP40_ROUND_MAPS) {
  if (map.key === 'losers-8') {
   assert.equal(map.name, 'Meridian Exchange')
   assert.equal(map.mission, 'Critical Intervention')
-  assert.equal(map.download, undefined, 'Meridian is distributed through the Workshop')
- } else {
+ }
+ {
   assert.ok(map.download && existsSync('public'+map.download),map.download)
   const save=JSON.parse(readFileSync('public'+map.download,'utf8'))
   const bag=save.ObjectStates[0]
