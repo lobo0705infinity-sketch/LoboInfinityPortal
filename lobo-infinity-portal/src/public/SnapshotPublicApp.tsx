@@ -1,3 +1,4 @@
+import workshopSetups from '../../shared/workshop-r27.json'
 import { januaryPreference, regions } from './januaryLeagueRegions'
 import './JanuaryLeaguePlayers.css'
 import { januaryReturningDivisions } from './januaryLeaguePlacement'
@@ -88,6 +89,7 @@ export default function SnapshotPublicApp() {
     <Route path="/factions" element={<Factions />} />
     <Route path="/factions/:name" element={<FactionProfile />} />
     <Route path="/faction/:name" element={<FactionProfile />} />
+    <Route path="/mission-results" element={<Missions />} />
     <Route path="/missions" element={<Missions />} />
     <Route path="/menu" element={<Suspense fallback={<Loading />}><MobileMenu /></Suspense>} />
     <Route path="/explore" element={<Suspense fallback={<Loading />}><Explore /></Suspense>} />
@@ -382,8 +384,12 @@ function MissionsDirectory({missions,events,games,catalog}:{missions:PublicMissi
         <option value="all">All Events</option>{events.map(event=><option key={event.id} value={event.id}>{event.name}</option>)}
       </select>
     </section>
-    <section className="panel snapshot-missions-table-panel" aria-label="Mission directory">{visibleMissions.length?<div className="table-wrapper"><table className="snapshot-data-table"><thead><tr><th scope="col">Mission</th><th scope="col">Games Played</th><th scope="col">First-Turn Win Rate</th></tr></thead><tbody>{visibleMissions.map(mission=><tr key={mission.mission}><td><Link to={`/missions/${encodeURIComponent(mission.mission)}${selectedEventId==='all'?'':`?eventId=${encodeURIComponent(selectedEventId)}`}`}>{mission.mission}</Link><MissionCatalogNavigation mission={mission} catalog={catalog}/></td><td>{mission.games}</td><td>{formatPercent(mission.firstTurnWinRate)}</td></tr>)}</tbody></table></div>:<PublicEmptyState message="No missions are available for this event in the current snapshot."/>}</section>
+    <section className="panel snapshot-missions-table-panel" aria-label="Mission directory">{visibleMissions.length?<div className="table-wrapper"><table className="snapshot-data-table"><thead><tr><th scope="col">Mission</th><th scope="col">Games Played</th><th scope="col">First-Turn Win Rate</th></tr></thead><tbody>{visibleMissions.map(mission=><tr key={mission.mission}><td><Link to={`/missions/${encodeURIComponent(mission.mission)}${selectedEventId==='all'?'':`?eventId=${encodeURIComponent(selectedEventId)}`}`}>{mission.mission}</Link><MissionCatalogNavigation mission={mission} catalog={catalog}/><MissionMapsLink name={mission.mission}/></td><td>{mission.games}</td><td>{formatPercent(mission.firstTurnWinRate)}</td></tr>)}</tbody></table></div>:<PublicEmptyState message="No missions are available for this event in the current snapshot."/>}</section>
   </main>
+}
+function MissionMapsLink({name}:{name:string}) {
+  if (!workshopSetups.some(setup=>setup.mission===name)) return null
+  return <div><Link to={`/maps?mission=${encodeURIComponent(name)}#browse-maps`}>View maps for {name}</Link></div>
 }
 function MissionProfile(){
   const {missionName=''}=useParams()
@@ -405,7 +411,7 @@ function MissionProfile(){
           <p className="eyebrow">Mission Intelligence</p>
           <h2>{m.mission}</h2>
           <p>{summary.games ? summary.games+' recorded '+(summary.games===1?'game':'games')+(selectedEventId==='all'?' across all events.':' in this event.') : 'No games recorded yet for this mission in this event.'}</p>
-          <MissionCatalogNavigation mission={m} catalog={catalog.data!.missions}/>
+          <MissionCatalogNavigation mission={m} catalog={catalog.data!.missions}/><MissionMapsLink name={m.mission}/>
         </article>
         <div className="snapshot-mission-primary-metrics"><MetricGrid items={[['Games',summary.games],['Average TP',formatMissionAverage(summary.averageTP)],['Average OP',formatMissionAverage(summary.averageOP)],['Average VP',formatMissionAverage(summary.averageVP)],['First-turn Win Rate',summary.games?formatPercent(summary.firstTurnWinRate):'—']]}/></div>
       </section>

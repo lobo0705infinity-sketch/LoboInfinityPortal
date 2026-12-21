@@ -9,11 +9,11 @@ const destinations = [
  ['league','Lobo League','Season 2 · Jan–Mar 2027','League','/event/event-league-season-2','events-joan-v2.webp'],
  ['stats','Statistics','Rankings and results','Player data','/elo','elo-main-man-v1.webp'],
  ['army','Army Intelligence','Factions, lists and tools','Army tools','/army-intelligence','army-lists-approved-v1.webp'],
- ['maps','Missions & Maps','Mission guides and TTS maps','ITS18','/missions','home-maps.webp']
+ ['maps','Missions & Maps','Mission guides and TTS maps','ITS18','/maps','home-maps.webp']
 ] as const
 
 const groups = [
- [['Rankings','/elo'],['Players','/players'],['Faction results','/factions'],['Mission results','/missions'],['Battle reports','/games']],
+ [['Rankings','/elo'],['Players','/players'],['Faction results','/factions'],['Mission results','/mission-results'],['Battle reports','/games']],
  [['Faction analysis','/army-intelligence'],['Army lists','/army-lists'],['Lobo’s Little Helper','/little-helper']],
  [['Missions','/missions'],['Map library','/maps']],
  [['Top 40','/event/lobos-top-40'],['Bracket','/event/lobos-top-40/bracket'],['Results','/event/lobos-top-40/results'],['Rules','/event/lobos-top-40/rules'],['Submit game','/submit-game']],
