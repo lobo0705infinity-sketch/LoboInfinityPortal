@@ -56,9 +56,7 @@ export default function Igl(){
       <ol>{[...rounds,['Final','TBA']].map(([name,date],i)=><li key={name}><b>{i===6?'F':i+1}</b><strong>{name}</strong><span>{date}</span></li>)}</ol>
       <p>Check CorvuSphere for changes and exact deadlines.</p>
       <button onClick={addDates}>Add round starts to calendar ↓</button></section>}
-    {tab===2&&<section><small>Official results</small><h2>Standings</h2>
-      <p>CorvuSphere holds the official pairings and standings. No verified results have been imported here.</p>
-      <a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">View tournament ↗</a></section>}
+    {tab===2&&<Standings/>}
     {tab===3&&<section><small>Organized by BlessedBe</small><h2>Announcements</h2>
       <p>The 2027 Satellite opens with Battleground on January 11. The two finalists play a seventh game.</p>
       <a href={discord} target="_blank" rel="noreferrer">Follow live announcements on IGL Discord ↗</a>
@@ -66,4 +64,33 @@ export default function Igl(){
       <a href={handbook} target="_blank" rel="noreferrer">Previous tournament handbook ↗</a></section>}
     {tab!==3&&<button className="igl-info" onClick={()=>setTab(3)}>Announcements &amp; handbook →</button>}
   </main>
+}
+
+// Public ranking snapshot only. Preserve official order once results exist.
+type Standing={player:string,rank:number|null,games:number,tp:number,op:number,vp:number}
+const standings:Standing[]=[
+  'Xenghow','Sirlolol','Yipikayey','norfolkot','Gheist','DerPfadlose','retrofuturist','Foxbringer',
+  'Gulf16','Pripekarius','kotenok','xtapro','Apestrong','kagemaru','KakTusGalaxus','Sitsu',
+  'tau24','Yaeshna','Heletilla','Genghis Cohen','El_titan','pronouncedDead','Magekiller','Zhukov2',
+  'Lobo0705','FriendlyFatOctopus','mahtamori','Tsutsula','GloriousEND','Eiha','Theronth','Loulle',
+  'lusavi','BlessedBe','vermisse','Arg','PAtreide','Serpentis','O.L.E.G','Kenobi-Chan',
+  'Defuser','Archy_Foxtrot','Chainsaw','vsvoboden','Doozer','Ozymandias','mr_spock','Sparrow2137'
+].sort((a,b)=>a.localeCompare(b,'en')).map(player=>({player,rank:null,games:0,tp:0,op:0,vp:0}))
+
+function Standings(){
+  const [query,setQuery]=useState('')
+  const rows=standings.filter(r=>r.player.toLowerCase().includes(query.trim().toLowerCase()))
+  return <section className="igl-board">
+    <small>CorvuSphere snapshot · Dec 21, 2026</small>
+    <h2>Standings</h2>
+    <p>{standings.length} players · No matches recorded. Players appear alphabetically until the first results.</p>
+    <input type="search" aria-label="Find a player" placeholder="Find a player" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <table aria-label="IGL Satellite 2027 standings">
+      <thead><tr><th aria-label="Rank">#</th><th>Player</th><th aria-label="Games played">GP</th><th>TP</th><th>OP</th><th>VP</th></tr></thead>
+      <tbody>{rows.map(r=><tr key={r.player}><td>{r.rank??'—'}</td><th scope="row">{r.player}</th><td>{r.games}</td><td>{r.tp}</td><td>{r.op}</td><td>{r.vp}</td></tr>)}</tbody>
+    </table>
+    {!rows.length&&<p role="status">No players match your search.</p>}
+    <p>GP = games played · TP = tournament points · OP = objective points · VP = victory points</p>
+    <a href={sphere} target="_blank" rel="noreferrer">Check latest results on CorvuSphere ↗</a>
+  </section>
 }
