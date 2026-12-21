@@ -185,7 +185,9 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
       if (existing) await existing.edit(AURORA_COMMAND_DEFINITION)
       else await guild.commands.create(AURORA_COMMAND_DEFINITION)
       await recover()
-      portal = createPortalRegistration({ clientId: client.application?.id || client.user?.id, register: registerPortal, joinServer: async (userId, accessToken) => {
+      portal = createPortalRegistration({
+        profile: id => client.playerRatings.verifiedPlayer(id),
+        clientId: client.application?.id || client.user?.id, register: registerPortal, joinServer: async (userId, accessToken) => {
         try { await guild.members.fetch(userId); return } catch { /* Discord OAuth consent permits joining. */ }
         await guild.members.add(userId, { accessToken })
       }, player: userId => store.player(userId), summary: () => store.summary() })

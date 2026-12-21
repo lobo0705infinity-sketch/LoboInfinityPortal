@@ -1,3 +1,4 @@
+import { confirmedPlayer } from './portal-profile.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
@@ -218,6 +219,11 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     return running
   }
   return { tick, summary: () => report,
+    async verifiedPlayer(id) {
+      if (!guild || dataIssue || linking || !directory.length) throw Error('Directory unavailable')
+      const {links} = await store.read()
+      return confirmedPlayer(id, links, directory, ratingKey)
+    },
     async privateCode(body) {
       if (!guild || dataIssue || linking || typeof body?.token!=='string' || body.token.length!==24) return null
       return profiles.run(body,directory,(await store.read()).links,owner())
