@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { refreshPublicSnapshotIfDue } from './_lib/public-snapshot-maintenance.mjs'
 
-const DEFAULT_BATCH_LIMIT = 1
+const DEFAULT_BATCH_LIMIT = 4
 
 export default async function handler(request, response) {
   if (request.method !== 'POST') {
@@ -40,7 +40,7 @@ export default async function handler(request, response) {
         const unsupported = outcomes.filter(item => item?.status === 'Unsupported').length
         const deferred = outcomes.filter(item => item?.deferred === true).length
         console.info(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
-          attempted: result.attempted, failed: result.failed, unsupported, deferred,
+          phase: result.stage, attempted: result.attempted, failed: result.failed, unsupported, deferred,
           recoveryAttempted: recovery?.attempted, recoveryPending: recovery?.required,
           lockTimeout: /lock timeout/i.test(recovery?.error || ''),
           success: result.success && !result.failed && recovery?.success !== false }))
@@ -66,7 +66,7 @@ export default async function handler(request, response) {
         const text = await upstream.text()
         const payload = text ? JSON.parse(text) : {}
 
-        if (!upstream.ok || payload.success !== true) throw new Error('Queue failed HTTP ' + upstream.status)
+        if (!upstream.ok || (payload.success !== true && !payload.canonicalRebuildRecovery)) throw new Error('Queue failed HTTP ' + upstream.status)
         return payload
       }),
       run('publication', () => refreshPublicSnapshotIfDue(apiUrl, workerToken, { signal })),
@@ -74,7 +74,7 @@ export default async function handler(request, response) {
     if (queue.status === 'rejected') throw queue.reason
     if (publication.status === 'rejected') throw publication.reason
     const payload = queue.value
-    response.status(200).json({ ...payload, snapshotPublication: publication.value })
+    response.status(payload.success === true ? 200 : 502).json({ ...payload, snapshotPublication: publication.value })
   } catch (error) {
     // Record only known failure classes. Upstream text can include private records.
     const reason = String(error?.message || '')
