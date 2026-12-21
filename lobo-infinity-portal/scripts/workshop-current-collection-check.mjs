@@ -8,7 +8,27 @@ import current from '../shared/lobo-workshop-current.json' with { type: 'json' }
 import communityArchive from '../shared/lobo-workshop-community-archive-20261116.json' with { type: 'json' }
 import { describePublicSearchPage } from '../shared/public-search-content.mjs'
 
-const release = JSON.parse(readFileSync('public'+current.releaseInventory, 'utf8'))
+const release = JSON.parse(readFileSync('public'+current.previewInventory, 'utf8'))
+// Layout images retain their original source hashes. Verify the separate playable release too.
+const active = JSON.parse(readFileSync('public'+current.releaseInventory,'utf8'))
+const setups = JSON.parse(readFileSync('shared/workshop-r27.json','utf8'))
+assert.equal(active.maps.length,146)
+assert.equal(new Set(setups.map(x=>x.guid)).size,146)
+const counts=new Map()
+for(const entry of active.maps){
+ const setup=setups.find(x=>x.guid===entry.guid)
+ assert.ok(setup)
+ const bytes=readFileSync('public'+entry.download)
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256)
+ const bag=JSON.parse(bytes).ObjectStates[0]
+ assert.equal(bag.GUID,entry.guid)
+ if(setup.mission){
+  assert.ok(loboWorkshopMaps.some(m=>m.name===setup.terrain))
+  counts.set(setup.mission,(counts.get(setup.mission)||0)+1)
+ }
+}
+assert.equal(counts.size,20)
+for(const count of counts.values())assert.equal(count,4)
 const tableCount = 34
 const standaloneGuidBySlug = new Map([['veyra-gate', '810108'], ['long-watch', 'b70cff'], ['scarif-archive-seven', 'ac7000'], ['bellwether-incline', 'be7400'], ['provisioning-2-satellite', '8102b2']])
 const twoLayoutMissions = new Set(['B-Pong', 'Battleground', 'Neutralization', 'Outbreak', 'Superiority', 'Area of Interest', 'Cutthroat', 'Corporate Appropriation', 'Critical Intervention', 'Crossing Lines', 'Data Harvest', 'Double Bind', 'Hardlock', 'The Dig'])

@@ -14,7 +14,7 @@ type WorkshopMap = (typeof loboWorkshopMaps)[number]
 const setups = collection.filter(bag => bag.mission).map(bag => {
   const layout = loboWorkshopMaps.find(item => item.name === bag.terrain)
   if (!layout) throw new Error('Missing layout for ' + bag.terrain)
-  return { ...layout, guid: bag.guid, workshopBagName: 'SET_ITS18 ' + bag.mission + ' - ' + bag.terrain,
+  return {  ...layout, usesCollectionInstaller: true, sourceNote: '', guid: bag.guid, workshopBagName: 'SET_ITS18 ' + bag.mission + ' - ' + bag.terrain,
     missionSetups: [bag.mission], download: '/assets/maps/r27/' + bag.guid + '.json' }
 })
 const missionOptions = [...new Set(setups.flatMap((map) => map.missionSetups))].sort((a, b) => a.localeCompare(b))
@@ -36,7 +36,7 @@ function ITSMapLibrary({ slug }: { slug?: string }) {
   const [params] = useSearchParams()
   const selected = setups.find(item => item.slug === slug && item.guid === params.get('setup'))
   return slug
-    ? <MapDetail games={games} map={selected ?? loboWorkshopMapBySlug.get(slug)} ratings={ratings} ratingsStatus={ratingsStatus} />
+    ? <MapDetail games={games} map={selected ?? setups.find(item => item.slug === slug && item.guid === loboWorkshopMapBySlug.get(slug)?.guid) ?? loboWorkshopMapBySlug.get(slug)} ratings={ratings} ratingsStatus={ratingsStatus} />
     : <MapIndex ratings={ratings} ratingsStatus={ratingsStatus} />
 }
 
