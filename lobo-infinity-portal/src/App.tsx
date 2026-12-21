@@ -25,6 +25,7 @@ import { recordRouteDiagnostic } from './services/diagnostics'
 import { recordComponentMount } from './services/rumMetrics'
 import './App.css'
 import './DesktopRefinements.css'
+import { PortalStart, PortalBar, portalSection } from './public/PortalStart'
 import SnapshotUpdated from './components/SnapshotUpdated'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 
@@ -92,6 +93,8 @@ function AuthShell() {
   const location = useLocation()
   const routeKey = `${location.pathname}${location.search}${location.hash}`
   const campaignRoute = location.pathname === '/campaign/aurora-vii' || location.pathname.startsWith('/campaign/aurora-vii/')
+  const home = location.pathname === '/'
+  const focused = home || Boolean(portalSection(location.pathname))
   const commissionerRoute =
     location.pathname.startsWith('/commissioner') ||
     location.pathname === '/diagnostics' ||
@@ -111,18 +114,18 @@ function AuthShell() {
 
   return (
     <SettingsProvider enabled={!commissionerRoute}>
-      <div className={`app-shell auth-ready${campaignRoute ? ' aurora-focused-shell' : ''}`}>
+      <div className={`app-shell auth-ready${focused ? (home ? ' lp-focus lp-home' : ' lp-focus') : ''}${campaignRoute ? ' aurora-focused-shell' : ''}`}>
         <SpeedInsights />
         <a className="skip-link" href="#main-content">Skip to content</a>
         <RouteMeta />
         <UserActivityTracker />
         <RouteScrollReset />
-        {!campaignRoute ? <Sidebar /> : null}
+        {!campaignRoute && !focused ? <Sidebar /> : null}
         <div className="app-main">
-          {!campaignRoute ? <><Header /><Breadcrumbs /></> : null}
+          {focused ? <PortalBar path={location.pathname}/> : !campaignRoute ? <><Header /><Breadcrumbs /></> : null}
           <div id="main-content" tabIndex={-1}><ApplicationErrorBoundary componentName="RouteContent" resetKey={routeKey}>
             <Suspense fallback={<RouteLoading />}>
-              {!commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
+              {home ? <PortalStart/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
                 <Route path="/" element={<MeasuredRoute name="Dashboard"><Dashboard /></MeasuredRoute>} />
                 <Route path="/standings" element={<MeasuredRoute name="Standings"><Standings /></MeasuredRoute>} />
                 <Route path="/league-operations" element={<Navigate replace to="/events" />} />
@@ -248,10 +251,10 @@ function AuthShell() {
             </Suspense>
           </ApplicationErrorBoundary>
           </div>
-          {!commissionerRoute && !campaignRoute && <SnapshotUpdated/>}
-          {!campaignRoute ? <GlobalFooter /> : null}
+          {!home && !commissionerRoute && !campaignRoute && <SnapshotUpdated/>}
+          {!home && !campaignRoute ? <GlobalFooter /> : null}
         </div>
-        {!campaignRoute ? <MobileBottomNavigation /> : null}
+        {!focused && !campaignRoute ? <MobileBottomNavigation /> : null}
       </div>
     </SettingsProvider>
   )
