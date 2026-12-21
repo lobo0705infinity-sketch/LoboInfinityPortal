@@ -35,7 +35,17 @@ export function matchProfiles(players, meta, links={}) {
 
 // No private data is included in the ratings projection. Keys are short lived,
 // one-use and issued only to a verified Discord account in an ephemeral reply.
-export function privateProfiles(file,clock=Date.now) {
+export function privateProfiles(file,clock=Date.now,initial=process.env.PRIVATE_PROFILE_SEED) {
+  // An owner-supplied seed initializes a new volume once. Never overwrite edits.
+  async function initialize() {
+    if(!initial)return
+    const entries=JSON.parse(initial)
+    if(!Array.isArray(entries)||entries.some(r=>!r.key||ratingKey(r.key)!==r.key||!/^[A-Z0-9-]{3,24}$/.test(r.code)) ||
+       new Set(entries.map(r=>r.key)).size!==entries.length||new Set(entries.map(r=>r.code)).size!==entries.length)throw Error('Invalid private profile seed')
+    await mkdir(dirname(file),{recursive:true})
+    try {await writeFile(file,JSON.stringify(entries),{mode:0o600,flag:'wx'})}
+    catch(err){if(err.code!=='EEXIST')throw err}
+  }
   const tickets=new Map(), sessions=new Map()
   let queue=Promise.resolve()
   function grant(map,scope){
@@ -74,7 +84,7 @@ export function privateProfiles(file,clock=Date.now) {
     sessions.delete(token)
     return {saved:true}
   }
-  return {issue,run(...args){
+  return {issue,initialize,run(...args){
     const result=queue.then(()=>access(...args))
     queue=result.catch(()=>{})
     return result

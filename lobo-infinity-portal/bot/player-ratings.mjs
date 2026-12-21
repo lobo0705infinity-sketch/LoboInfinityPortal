@@ -151,7 +151,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
   linkedPlayers = async () => [], campaignGames = async () => [], loadSnapshot = loadRatingSnapshot, loadMeta = loadMetaRatings, now = () => new Date(), logger = console } = {}) {
   const profiles=privateProfiles(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','private-player-codes.json'))
   const owner=()=>process.env.LLR_COMMISSIONER_ID || guild?.ownerId
-  let directory=[]
+  let directory=[], lastMeta
   const monitor=snapshotMonitor({logger})
   let guild, running, timer, validationData, projection, report = { status: 'starting' }, meta, metaAt = 0, dataIssue = true, linking = false
   let portalAccounts = new Map(), metaAccounts = new Map()
@@ -171,7 +171,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       const elo = calculatePortalElo([...snapshot.games, ...campaignEloGames(campaign, snapshot.players)], { asOf: calculatedAt })
       const names = new Map(snapshot.players.map(p => [ratingKey(p.player), p.displayName]))
       elo.leaderboard.forEach(p => { p.displayName = names.get(ratingKey(p.player)) || p.displayName })
-      projection = { ...elo, snapshotId: snapshot.snapshotId, sourceCutoff: snapshot.sourceCutoff, generatedAt: new Date(calculatedAt).toISOString() }
+      projection = { ...elo, ...lastMeta, snapshotId: snapshot.snapshotId, sourceCutoff: snapshot.sourceCutoff, generatedAt: new Date(calculatedAt).toISOString() }
       const people = new Map(snapshot.players.map(p => [ratingKey(p.player), 1500]))
       for (const p of elo.leaderboard) people.set(ratingKey(p.player), p.rating)
       const results = new Map(snapshot.games.map(g => ['portal:' + g.id, g]))
@@ -192,7 +192,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
         catch { metaIssue = 'Infinity the Meta import failed; existing Meta roles were preserved.' }
       }
       const profileMatches = meta ? matchProfiles(roster,meta,state.links) : null
-      if (profileMatches) projection = {...projection,metaRatings:profileMatches.resolved,metaCutoff:meta.run?.closed_week_cutoff,metaStale:Boolean(metaIssue)}
+      if (profileMatches) { lastMeta={metaRatings:profileMatches.resolved,metaCutoff:meta.run?.closed_week_cutoff,metaStale:Boolean(metaIssue)}; projection={...projection,...lastMeta} }
       const metaUnmatched = []
       const metaCandidates = []
       if (meta && !metaIssue) for (const member of members) {
@@ -228,6 +228,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     async start(client) {
       guild = client.guilds.cache.get(AURORA_DISCORD_GUILD_ID)
       if (!guild) throw Error('Lobo Discord is not connected.')
+      await profiles.initialize().catch(()=>logger.error?.('Private player code initialization unavailable.'))
       const commands = await guild.commands.fetch(), existing = commands.find(c => c.name === 'ratings')
       if (existing) await existing.edit(RATINGS_COMMAND); else await guild.commands.create(RATINGS_COMMAND)
       const elo = commands.find(c => c.name === 'elo')

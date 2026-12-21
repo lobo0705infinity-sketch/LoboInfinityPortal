@@ -137,7 +137,8 @@ import {privateProfiles,matchProfiles} from '../bot/profile-directory.mjs'
  const folder=await mkdtemp(join(tmpdir(),'profile-check-'))
  try {
   let now=0
-  const svc=privateProfiles(join(folder,'private.json'),()=>now)
+  const svc=privateProfiles(join(folder,'private.json'),()=>now,JSON.stringify([{key:'one',code:'B1234'}]))
+  await svc.initialize()
   const players=[{player:'One'},{player:'Two'},{player:'Other',displayName:'Two'},{player:'Unknown'}]
   const links={one:{userId:'member'}}
   const records=matchProfiles(players,{rows:['One','Two'].map((name,i)=>({name,person_id:String(i),rating:1800.1}))})
@@ -148,9 +149,11 @@ import {privateProfiles,matchProfiles} from '../bot/profile-directory.mjs'
   const token=svc.issue('member',false,links)
   assert.equal(await run({action:'open',token,player:'Two'}),null)
   const open=await run({action:'open',token,player:'One'})
+  assert.equal(open.code,'B1234')
   assert.equal(await run({action:'open',token,player:'One'}),null)
   assert.equal(await run({action:'save',token:open.session,player:'Two',code:'A1234'}),null)
   assert.ok((await run({action:'save',token:open.session,player:'One',code:'A1234'})).saved)
+  await svc.initialize()
   const admin=()=>svc.issue('boss',true,links)
   const view=await run({action:'open',token:admin(),player:'One'})
   assert.equal(view.code,'A1234')
