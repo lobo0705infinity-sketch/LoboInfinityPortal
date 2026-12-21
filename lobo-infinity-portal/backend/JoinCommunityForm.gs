@@ -20,6 +20,7 @@ function createJoinCommunityForm(responseSpreadsheetId) {
     "Enter the public Lobo/Infinity handle you use for games."
   );
 
+  lifAddText_(form,LIF_FORMS.FIELDS.CB_CODE,true,"Enter the player code shown in your CorvuSphere account. Do not enter your army list code.");
   lifEnsureJoinCommunityFormDestination_(form, responseSpreadsheetId);
 
   return form;

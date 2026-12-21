@@ -32,7 +32,8 @@ const LIF_FORMS = Object.freeze({
     OPPONENT_OP: "Opponent Objective Points", PLAYER_VP: "Player Victory Points",
     OPPONENT_VP: "Opponent Victory Points", GAME_RESULT: "Game Result",
     FIRST_TURN: "First Turn", BEST_MOMENT: "Best Moment", NOTES: "Optional Notes",
-    PLAYER_HANDLE: "Player Name / Handle"
+    PLAYER_HANDLE: "Player Name / Handle",
+    CB_CODE: "Corvus Belli player code"
   }),
   CANONICAL_HEADERS: Object.freeze([
     "Timestamp", "Division", "Date", "Mission", "Player 1", "Player 2",

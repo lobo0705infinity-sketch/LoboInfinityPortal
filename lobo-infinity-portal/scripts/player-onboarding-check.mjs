@@ -13,7 +13,7 @@ const mobileNavigation = read('src/pages/MobileMenu.tsx')
 const sidebarNavigation = read('src/components/sidebarNavigation.ts')
 
 const checks = [
-  ['Join form has one required Handle field', form.includes('LIF_FORMS.FIELDS.PLAYER_HANDLE') && form.includes('setCollectEmail(false)') && !form.includes('Discord Name') && !form.includes('Real Name')],
+  ['Join form requires handle and private code', form.includes('LIF_FORMS.FIELDS.CB_CODE,true') && importer.includes('LIF_FORMS.FIELDS.CB_CODE') && form.includes('LIF_FORMS.FIELDS.PLAYER_HANDLE') && form.includes('setCollectEmail(false)') && !form.includes('Discord Name') && !form.includes('Real Name')],
   ['Join submissions route through the existing Forms trigger', importer.includes('LIF_FORMS.TYPES.JOIN') && importer.includes('lifImportCommunityPlayer_')],
   ['Canonical Players schema is used', registry.includes('function createCanonicalPlayer') && registry.includes('row[columns.player] = handle') && registry.includes('row[columns.active] = true')],
   ['Duplicate Handles use canonical case-insensitive semantics', registry.includes('handle.toLowerCase()') && registry.includes('duplicate: true')],

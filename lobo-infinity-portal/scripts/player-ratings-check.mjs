@@ -131,3 +131,33 @@ assert.equal(calculatePortalElo([g(1,'B')],{asOf:'2026-06-30'}).leaderboard.find
 assert.deepEqual(calculatePortalElo([g(1)],{asOf:'2026-06-30'}),floorBoard, 'Deleting a return game restores the original inactivity clock')
 console.log('PASS approved decay: 30-day grace, daily linear deductions, 1500 floor at day 180, inactive status, return-game expectations, monthly play, corrections, deletion, Eastern calendar dates, replay and refresh idempotence.')
 console.log('PASS player ratings: ELO outcomes, chronology, replay, corrections, deletion, campaign eligibility, source validation, identity ambiguity, permissions, role isolation/idempotence, and independent Portal availability.')
+
+import {privateProfiles,matchProfiles} from '../bot/profile-directory.mjs'
+{
+ const folder=await mkdtemp(join(tmpdir(),'profile-check-'))
+ try {
+  let now=0
+  const svc=privateProfiles(join(folder,'private.json'),()=>now)
+  const players=[{player:'One'},{player:'Two'},{player:'Other',displayName:'Two'},{player:'Unknown'}]
+  const links={one:{userId:'member'}}
+  const records=matchProfiles(players,{rows:['One','Two'].map((name,i)=>({name,person_id:String(i),rating:1800.1}))})
+  assert.equal(records.resolved.length,1)
+  assert.equal(records.review.length,3)
+  const run=(args)=>svc.run(args,players,links,'boss')
+  assert.equal(svc.issue('outsider',false,links),undefined)
+  const token=svc.issue('member',false,links)
+  assert.equal(await run({action:'open',token,player:'Two'}),null)
+  const open=await run({action:'open',token,player:'One'})
+  assert.equal(await run({action:'open',token,player:'One'}),null)
+  assert.equal(await run({action:'save',token:open.session,player:'Two',code:'A1234'}),null)
+  assert.ok((await run({action:'save',token:open.session,player:'One',code:'A1234'})).saved)
+  const admin=()=>svc.issue('boss',true,links)
+  const view=await run({action:'open',token:admin(),player:'One'})
+  assert.equal(view.code,'A1234')
+  const second=await run({action:'open',token:admin(),player:'Two'})
+  assert.ok((await run({action:'save',token:second.session,player:'Two',code:'a1234'})).error)
+  now=310000
+  assert.equal(await run({action:'save',token:second.session,player:'Two',code:'A5432'}),null)
+ }finally{await rm(folder,{recursive:true,force:true})}
+}
+console.log('PASS private code access, expiration, duplicates, exact identity collision checks')

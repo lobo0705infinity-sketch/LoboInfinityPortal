@@ -1,3 +1,4 @@
+import { matchProfiles, privateProfiles } from './profile-directory.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
@@ -148,6 +149,9 @@ export function eloCommandReply({ projection, portalPlayer, metaPlayer, name }) 
 
 export function createPlayerRatings({ validationReport, store = createTop40Store(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','player-ratings.json')),
   linkedPlayers = async () => [], campaignGames = async () => [], loadSnapshot = loadRatingSnapshot, loadMeta = loadMetaRatings, now = () => new Date(), logger = console } = {}) {
+  const profiles=privateProfiles(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','private-player-codes.json'))
+  const owner=()=>process.env.LLR_COMMISSIONER_ID || guild?.ownerId
+  let directory=[]
   const monitor=snapshotMonitor({logger})
   let guild, running, timer, validationData, projection, report = { status: 'starting' }, meta, metaAt = 0, dataIssue = true, linking = false
   let portalAccounts = new Map(), metaAccounts = new Map()
@@ -157,6 +161,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     let published = false
     running = (async () => {
       const state = await store.read(), snapshot = await loadSnapshot()
+      directory=snapshot.players
       const confirmed = await linkedPlayers()
       const links = { ...Object.fromEntries(confirmed.map(p => [ratingKey(p.playerName || p.name), { userId: p.userId }])), ...state.links }
       const canonical = new Map(Object.entries(links).map(([name, p]) => [p.userId, snapshot.players.find(v => ratingKey(v.player) === name)?.player]))
@@ -186,6 +191,8 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
         try { meta = await loadMeta(); metaAt = Date.now() }
         catch { metaIssue = 'Infinity the Meta import failed; existing Meta roles were preserved.' }
       }
+      const profileMatches = meta ? matchProfiles(roster,meta,state.links) : null
+      if (profileMatches) projection = {...projection,metaRatings:profileMatches.resolved,metaCutoff:meta.run?.closed_week_cutoff,metaStale:Boolean(metaIssue)}
       const metaUnmatched = []
       const metaCandidates = []
       if (meta && !metaIssue) for (const member of members) {
@@ -205,12 +212,16 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       report = { status: freshness.stale || metaIssue || sync.failed.length ? 'attention' : 'current', snapshotId: snapshot.snapshotId, updatedAt: projection.generatedAt,
         portalPlayers: elo.leaderboard.length, portalGames: elo.gameCount, portalMatched: matched.matches.size,
         metaMatched: assignments.filter(a => a.source === 'meta').length, metaCutoff: meta?.run.closed_week_cutoff,
-        metaIssue, portalUnmatched: matched.unresolved, metaUnmatched, ...sync }
+        metaIssue, profileReview:profileMatches?.review, portalUnmatched: matched.unresolved, metaUnmatched, ...sync }
       logger.info?.(`Player rating sync: ${JSON.stringify({ status: report.status, portalGames: report.portalGames, portalMatched: report.portalMatched, metaMatched: report.metaMatched, failed: sync.failed.length })}`)
     })().catch(error => { if (!published) dataIssue = true; report = { ...report, status: dataIssue ? 'unavailable' : 'attention', issue: error.message }; logger.error?.(`Player rating sync: ${error.message}`) }).finally(() => { running = null })
     return running
   }
   return { tick, summary: () => report,
+    async privateCode(body) {
+      if (!guild || dataIssue || linking || typeof body?.token!=='string' || body.token.length!==24) return null
+      return profiles.run(body,directory,(await store.read()).links,owner())
+    },
     publicSummary: () => Object.fromEntries(['status','updatedAt','snapshotId','portalPlayers','portalGames','portalMatched','metaMatched','metaCutoff'].map(key => [key, report[key]])),
     validationContext: () => dataIssue ? null : validationData,
     publicProjection: () => { if (!projection || dataIssue) throw Error('Player ratings are temporarily unavailable.'); return projection },
@@ -232,6 +243,10 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
         const account = interaction.options.getUser('player') || interaction.user
         const member = interaction.options.getMember?.('player') || (account.id === interaction.user.id ? interaction.member : null)
         const reply = eloCommandReply({projection,portalPlayer:portalAccounts.get(account.id),metaPlayer:metaAccounts.get(account.id),name:member?.displayName || account.globalName || account.username})
+        if (account.id===interaction.user.id) {
+          const ticket=profiles.issue(account.id,account.id===owner(),(await store.read()).links)
+          reply.content+=ticket ? '\nPrivate Portal profile key (5 min, one use)  `'+ticket+'`\nKeep this key private.' : '\nTo manage your Corvus Belli code, ask Lobo to confirm your Discord link.'
+        }
         await interaction.editReply(reply)
         return true
       }
@@ -251,6 +266,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
           return true
         }
         if (action === 'link') {
+          if(interaction.user.id!==owner())throw Error('Only the Commissioner can confirm a private profile link.')
           linking = true
           // Serialize links with the sync so a background write cannot overwrite them.
           if (running) await running

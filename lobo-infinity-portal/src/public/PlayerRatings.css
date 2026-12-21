@@ -27,3 +27,10 @@
 @media(max-width:680px){.elo-filters{flex-wrap:wrap}.elo-search{flex-basis:100%}.elo-filters select{flex:1;max-width:none}.elo-detail-grid{min-width:0}.elo-detail-numbers{min-width:0}.elo-detail dl>div{flex-wrap:wrap}}
 
 .elo-profile-link .elo-profile-inactive{color:#e7bd6a}
+
+.profile-ratings{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-start}
+.profile-ratings .elo-profile-link{flex-wrap:wrap;max-width:100%}
+.cb-profile{max-width:100%}.cb-profile button{cursor:pointer}
+.cb-profile form{max-width:26rem;padding:1rem;background:#122331;color:#edf6ff;border-radius:8px}
+.cb-profile input,.cb-profile form button{font:inherit;padding:.6rem;border:1px solid #598393;border-radius:6px;background:#071825;color:white;width:100%;margin-top:.5rem}
+.cb-profile form button{background:#70d5ec;color:#061723;font-weight:700}

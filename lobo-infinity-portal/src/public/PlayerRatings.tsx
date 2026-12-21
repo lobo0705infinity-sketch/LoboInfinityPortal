@@ -7,7 +7,7 @@ type Inactivity = { inactiveDays: number; inactive: boolean; daysApplied: number
 type Decay = { player: string; date: string; lastPlayed: string; startsOn: string; days: number; dailyRate: number; before: number; after: number; change: number; sequence: number }
 type Rating = { player: string; displayName: string; elo: number; games: number; wins: number; losses: number; draws: number; rank: number; provisional: boolean; lastChange: number; band: string; lastPlayed?: string; inactivity?: Inactivity; totalDecay?: number }
 type Change = { id: string; date: string; player1: string; player2: string; winner: string; player1Before: number; player2Before: number; player1After: number; player2After: number; sequence?: number }
-type Ratings = { version: number; generatedAt: string; sourceCutoff: string; snapshotId: string; gameCount: number; leaderboard: Rating[]; history: Change[]; decayHistory?: Decay[]; ratingDate?: string }
+type Ratings = { metaRatings?: Array<{player:string;rating:number;provisional:boolean}>; metaCutoff?:string; metaStale?:boolean;  version: number; generatedAt: string; sourceCutoff: string; snapshotId: string; gameCount: number; leaderboard: Rating[]; history: Change[]; decayHistory?: Decay[]; ratingDate?: string }
 let cached: Ratings | undefined
 let pending: Promise<Ratings> | undefined
 const key = (name: string) => name.normalize('NFKC').trim().toLocaleLowerCase()
@@ -45,10 +45,59 @@ export function useRatings() {
   return { value, error, retry: () => setAttempt(value => value + 1) }
 }
 
+function MetaRating({value,player}:{value?:Ratings;player:string}) {
+  const record=value?.metaRatings?.find(p=>key(p.player)===key(player))
+  return <span className="elo-profile-link" title="InfinityTheMeta Glicko-2 rating. Separate from Portal Elo.">
+    <span>InfinityTheMeta</span><strong>{record?.rating ?? (value?.metaRatings?'Needs review':'Unavailable')}</strong>
+    {record?.provisional && <small>Provisional</small>}
+    {record && <small>{value?.metaStale?'Last known · ':''}{value?.metaCutoff}</small>}
+  </span>
+}
+
+function PrivateCode({player}:{player:string}) {
+  const [open,toggle]=useState(false)
+  const [token,setToken]=useState('')
+  const [code,setCode]=useState('')
+  const [session,setSession]=useState('')
+  const [message,setMessage]=useState('')
+  const [busy,setBusy]=useState(false)
+  const clear=()=>{setSession('');setCode('');setToken('');setMessage('')}
+  useEffect(()=>{
+    if(!session)return
+    const id=setTimeout(()=>{clear();toggle(false)},290000)
+    return ()=>clearTimeout(id)
+  },[session])
+  async function submit(){
+    setBusy(true);setMessage('')
+    try{
+      const response=await fetch('/api/player-ratings',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({player,token:session||token.trim(),action:session?'save':'open',code:session?code:undefined})})
+      const result=await response.json()
+      if(response.status===403){clear();setMessage('Request a fresh key with /elo on the Lobo Discord. Only confirmed players and the Commissioner can unlock this profile.');return}
+      if(!response.ok)throw Error()
+      if(result.error){setMessage(result.error);return}
+      if(result.saved){clear();toggle(false);setMessage('Private code saved.');return}
+      if(!result.session)throw Error()
+      setToken('');setSession(result.session);setCode(result.code||'')
+    }catch{setMessage('Private profiles are temporarily unavailable. Please try again.')}
+    finally{setBusy(false)}
+  }
+  return <div className="cb-profile">
+    <button type="button" disabled={busy} className="elo-profile-link" aria-expanded={open} onClick={()=>{clear();toggle(!open)}}>{open?'Close private details':'Corvus Belli code · Private'}</button>
+    {open&&<form onSubmit={e=>{e.preventDefault();void submit()}} autoComplete="off">
+      {!session&&<p>Run /elo in the Lobo Discord and paste the private key from your reply. Ask Lobo to confirm your account if no key appears.</p>}
+      <label>{session?'Corvus Belli player code':'One-time access key'}
+        <input key={session?'code':'token'} type={session?'text':'password'} value={session?code:token} required maxLength={session?24:40} disabled={busy} autoComplete="off" onChange={e=>session?setCode(e.target.value):setToken(e.target.value)}/>
+      </label><button disabled={busy} type="submit">{busy?'Please wait…':session?'Save code':'Unlock'}</button>
+    </form>}
+    {message&&<p role="status">{message}</p>}
+  </div>
+}
+
 export function PlayerRating({ player }: { player: string }) {
   const { value, error } = useRatings()
   const rating = value?.leaderboard.find(p => key(p.player) === key(player))
-  return <Link className="elo-profile-link" to={`/elo?player=${encodeURIComponent(player)}`}><PortalIcon name="hall"/><span>Portal ELO</span><strong>{rating ? rating.elo : error ? 'Unavailable' : value ? 'Unrated' : '…'}</strong>{rating?.provisional ? <small>Provisional</small> : null}{rating?.inactivity?.inactive ? <small className="elo-profile-inactive">Inactive</small> : null}<span aria-hidden="true">↗</span></Link>
+  return <div className="profile-ratings"><Link className="elo-profile-link" to={`/elo?player=${encodeURIComponent(player)}`}><PortalIcon name="hall"/><span>Portal ELO</span><strong>{rating ? rating.elo : error ? 'Unavailable' : value ? 'Unrated' : '…'}</strong>{rating?.provisional ? <small>Provisional</small> : null}{rating?.inactivity?.inactive ? <small className="elo-profile-inactive">Inactive</small> : null}<span aria-hidden="true">↗</span></Link><MetaRating value={value} player={player}/><PrivateCode key={player} player={player}/></div>
 }
 
 function RatingTrend({ games, player, decays = [], compact = false }: { games: Change[]; player: string; decays?: Decay[]; compact?: boolean }) {
@@ -104,7 +153,7 @@ export default function PlayerRatings() {
       <section className="elo-leaders" aria-label="Top three players">{value.leaderboard.slice(0,3).map(p => <Link className={`elo-leader elo-leader-${p.rank}`} key={p.player} to={`/elo?player=${encodeURIComponent(p.player)}`}><span className="elo-leader-rank">{p.rank === 1 ? <PortalIcon name="hall"/> : `0${p.rank}`}</span><div className="elo-leader-player"><span>{p.rank === 1 ? 'TOP OF THE TABLE' : `RANK ${p.rank}`}</span><strong>{p.displayName || p.player}</strong><small>{p.inactivity?.inactive ? 'Inactive · ' : ''}{p.games} games · {p.provisional ? 'Provisional' : 'Established'}</small></div><div className="elo-leader-score"><strong>{p.elo}</strong><span className={p.lastChange >= 0 ? 'elo-up' : 'elo-down'}>{changeText(p.lastChange)}</span></div></Link>)}</section>
       {selectedPlayer ? <PlayerDetail player={selectedPlayer} history={value.history} decays={value.decayHistory}/> : selected ? <div className="elo-notice">No completed Portal games found for this player.</div> : null}
       <section className="elo-standings" aria-labelledby="elo-standings-heading"><div className="elo-standings-toolbar"><div><p className="elo-kicker">THE STANDINGS</p><h2 id="elo-standings-heading">Who's climbing?</h2></div><div className="elo-filters"><label className="elo-search" htmlFor="elo-search"><PortalIcon name="search"/><span className="sr-only">Find a player</span><input id="elo-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a player…"/></label><label className="sr-only" htmlFor="elo-status">Rating status</label><select id="elo-status" value={status} onChange={e => setStatus(e.target.value)}><option value="all">All players</option><option value="established">Established</option><option value="provisional">Provisional</option></select><label className="sr-only" htmlFor="elo-activity">Player activity</label><select id="elo-activity" value={activity} onChange={e => setActivity(e.target.value)}><option value="all">All activity</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div></div>
-        <div className="elo-table-wrap"><table className="elo-table"><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Portal ELO</th><th scope="col">Last game</th><th scope="col">Form</th><th scope="col">Games</th><th scope="col">W–L–D</th><th scope="col" className="elo-trend-column">Journey</th></tr></thead><tbody>{rows.map(p => <tr className={key(p.player) === key(selected) ? 'elo-selected-row' : ''} key={p.player}><td><span className={`elo-rank ${p.rank <= 3 ? 'elo-rank-top' : ''}`}>{String(p.rank).padStart(2,'0')}</span></td><td><Link className="elo-table-player" to={`/elo?player=${encodeURIComponent(p.player)}`}>{p.displayName || p.player}<span aria-hidden="true">↗</span></Link><small className="elo-table-status">{p.inactivity ? <span className={`elo-activity ${p.inactivity.inactive ? 'elo-inactive' : ''}`}>{p.inactivity.inactive ? 'Inactive' : 'Active'} · </span> : null}{p.provisional ? 'Provisional' : 'Established'}</small></td><td className="elo-table-rating">{p.elo}{p.inactivity && p.inactivity.amount > 0 ? <small className="elo-table-decay" title="Inactivity deduction since the last rated game">−{p.inactivity.amount.toFixed(1)} inactivity</small> : null}</td><td className={`elo-change ${p.lastChange >= 0 ? 'elo-up' : 'elo-down'}`}><span aria-hidden="true">{p.lastChange > 0 ? '↗' : p.lastChange < 0 ? '↘' : '–'}</span> {changeText(p.lastChange)}</td><td><RecentForm games={gamesByPlayer.get(p.player) || []} player={p.player}/></td><td>{p.games}</td><td className="elo-table-record">{p.wins}–{p.losses}–{p.draws}</td><td className="elo-trend-column"><RatingTrend compact games={gamesByPlayer.get(p.player) || []} player={p.player} decays={value.decayHistory}/></td></tr>)}</tbody></table></div>
+        <div className="elo-table-wrap"><table className="elo-table"><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Portal ELO</th><th scope="col">Meta rating</th><th scope="col">Last game</th><th scope="col">Form</th><th scope="col">Games</th><th scope="col">W–L–D</th><th scope="col" className="elo-trend-column">Journey</th></tr></thead><tbody>{rows.map(p => <tr className={key(p.player) === key(selected) ? 'elo-selected-row' : ''} key={p.player}><td><span className={`elo-rank ${p.rank <= 3 ? 'elo-rank-top' : ''}`}>{String(p.rank).padStart(2,'0')}</span></td><td><Link className="elo-table-player" to={`/elo?player=${encodeURIComponent(p.player)}`}>{p.displayName || p.player}<span aria-hidden="true">↗</span></Link><small className="elo-table-status">{p.inactivity ? <span className={`elo-activity ${p.inactivity.inactive ? 'elo-inactive' : ''}`}>{p.inactivity.inactive ? 'Inactive' : 'Active'} · </span> : null}{p.provisional ? 'Provisional' : 'Established'}</small></td><td className="elo-table-rating">{p.elo}{p.inactivity && p.inactivity.amount > 0 ? <small className="elo-table-decay" title="Inactivity deduction since the last rated game">−{p.inactivity.amount.toFixed(1)} inactivity</small> : null}</td><td title="InfinityTheMeta · Glicko-2">{value.metaRatings?.find(row=>key(row.player)===key(p.player))?.rating ?? "—"}</td><td className={`elo-change ${p.lastChange >= 0 ? 'elo-up' : 'elo-down'}`}><span aria-hidden="true">{p.lastChange > 0 ? '↗' : p.lastChange < 0 ? '↘' : '–'}</span> {changeText(p.lastChange)}</td><td><RecentForm games={gamesByPlayer.get(p.player) || []} player={p.player}/></td><td>{p.games}</td><td className="elo-table-record">{p.wins}–{p.losses}–{p.draws}</td><td className="elo-trend-column"><RatingTrend compact games={gamesByPlayer.get(p.player) || []} player={p.player} decays={value.decayHistory}/></td></tr>)}</tbody></table></div>
         {!rows.length ? <p className="elo-empty">No players match these filters.</p> : null}<div className="elo-table-footer"><span>{rows.length} of {value.leaderboard.length} players</span><span>Form: last five games, oldest → newest</span></div>
       </section>
       <footer className="elo-page-footer"><details><summary>How Portal ELO works</summary><p>Everyone starts at 1500. Ratings change with win, draw, or loss and opponent strength (K = 32). All completed league, tournament, casual, and confirmed campaign games count. Ratings are provisional until ten games. Corrected results recalculate later games. Infinity the Meta ratings are independent.</p><p>After 30 days without a rated game, ELO above 1500 decays daily by (last post-game rating − 1500) ÷ 150. It reaches 1500 after 180 inactive days; ratings below 1500 do not decay. Players are marked Inactive at 180 days. A rated game restores Active status and resets the 30-day grace period. Daily updates use Eastern Time. Inactivity deductions appear separately from game results.</p><p>Discord: use <code>/elo</code> to view ratings, or open a member’s profile to see their rating-band roles.</p></details><p>Published Portal results through <time dateTime={value.sourceCutoff}>{new Date(value.sourceCutoff).toLocaleString()}</time>. Confirmed campaign reports checked <time dateTime={value.generatedAt}>{new Date(value.generatedAt).toLocaleTimeString([], { hour:'numeric',minute:'2-digit' })}</time>.</p></footer>
