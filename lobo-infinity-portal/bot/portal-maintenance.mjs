@@ -32,15 +32,30 @@ export async function processJob(job,call) {
   return 'rebuilt'
 }
 
+// Retry only an explicit lock rejection before a step receipt. Never replay
+// a timed-out write or a step with an ambiguous transport failure.
+export async function withLockRetry(send,pause){
+  for(let attempt=0; ;attempt++){
+    const result=await send()
+    if(result.railJob||result.success!==false||attempt>=3||
+        !/lock timeout|timed out waiting for (?:the )?lock|could not acquire (?:the )?lock/i.test(String(result.error||result.message||'')))return result
+    await pause([8000,20000,40000][attempt])
+  }
+}
 async function run(job,token){
   const call=async(step,generation='')=>{
     const start=Date.now()
     let ok=false
     try{
       const body=new URLSearchParams({action:'processAutomationQueueBatch',workerToken:token,railStep:step,railJob:job.id,generation:String(generation)})
-      const response=await fetch(url,{method:'POST',body,signal:AbortSignal.timeout(380000)})
-      if(!response.ok)throw Error('transport')
-      const result=await response.json()
+      const result=await withLockRetry(async()=>{
+        const response=await fetch(url,{method:'POST',body,signal:AbortSignal.timeout(380000)})
+        if(!response.ok)throw Error('transport')
+        return response.json()
+      },async delay=>{
+        log({id:job.id,step,retryLockMs:delay})
+        await new Promise(resolve=>setTimeout(resolve,delay))
+      })
       if(result.railJob!==job.id||result.step!==step)throw Error('receipt')
       ok=result.success===true
       if(step==='publish'||step==='start')log({id:job.id,step,required:result.required===true,attempted:result.attempted===true,ok})

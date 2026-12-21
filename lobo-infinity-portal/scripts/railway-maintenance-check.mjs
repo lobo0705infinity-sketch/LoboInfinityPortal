@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
 import {calculate,project} from '../bot/portal-compute.mjs'
-import {processJob,serveMaintenance} from '../bot/portal-maintenance.mjs'
+import {processJob,serveMaintenance,withLockRetry} from '../bot/portal-maintenance.mjs'
 const read=name=>readFileSync('backend/'+name+'.gs','utf8')
 const data=new Map()
 const prop={getProperty:k=>data.get(k),setProperty:(k,v)=>data.set(k,v),deleteProperty:k=>data.delete(k),setProperties:o=>Object.entries(o).forEach(([k,v])=>data.set(k,v))}
@@ -60,3 +60,13 @@ let status
 await serveMaintenance({method:'POST',headers:{}},{writeHead:n=>status=n,end:noop})
 assert.equal(status,403)
 console.log('PASS engine parity, analytics redaction, checkpoint resume, publication rotation, lease expiry, stale generation, unauthenticated requests')
+
+let attempts=0
+const lockFailure={success:false,error:'Lock timeout'}
+assert.equal((await withLockRetry(async()=>++attempts<3?lockFailure:{success:true},noop)).success,true)
+assert.equal(attempts,3)
+attempts=0
+await withLockRetry(async()=>{attempts++;return lockFailure},noop)
+assert.equal(attempts,4)
+await withLockRetry(async()=>({...lockFailure,railJob:'job'}),assert.fail)
+await assert.rejects(withLockRetry(async()=>{throw Error('transport')},assert.fail),/transport/)

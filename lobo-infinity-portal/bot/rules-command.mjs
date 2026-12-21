@@ -1,7 +1,7 @@
 import { rulesDesk } from './rules-desk.mjs'
 import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
-import { createDeepSeekRulesAnswer } from './deepseek-rules.mjs'
+import { openAIRules } from './deepseek-rules.mjs'
 import { createRulesAnswerCache } from './rules-answer-cache.mjs'
 import { findApprovedRulesAnswer, loadRulesBenchmark } from './rules-benchmark.mjs'
 import { resolveRulesModelMentions } from './rules-model-context.mjs'
@@ -25,10 +25,10 @@ export async function ensureRulesCommand(client) {
   return registered
 }
 
-const defaultProvider = request => createDeepSeekRulesAnswer()(request)
+const defaultProvider = openAIRules
 const providerCaches = new WeakMap()
 
-export async function retrieveRulesReference({ question, deepSeek = defaultProvider, its=true, lang='en', prior }) {
+export async function retrieveRulesReference({ question, deepSeek = defaultProvider, its=true, lang="en", prior, pending }) {
   const full = await loadProductionRulesCorpus()
   const corpus = its ? full : {...full,revision:full.revision+'-core',
     manifest:{...full.manifest,sources:full.manifest.sources.filter(s=>s.id!=='its-season-18')},
@@ -36,10 +36,10 @@ export async function retrieveRulesReference({ question, deepSeek = defaultProvi
     ruleCatalog:full.ruleCatalog.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18')}
   const version = JSON.stringify([full.indexMetadata?.generatedAt,corpus.manifest.sources.map(s=>[s.id,s.version,s.sha256])])
   if(prior?.version===version)return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
-  const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang})
+  const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version})
   return {...result,deskVersion:version}
 }
-async function resolveDeskQuestion({question,deepSeek,corpus,its,lang}) {
+async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version}) {
   const localRuling = loboBerserkFireteamRuling(question, corpus)
   if (localRuling) return localRuling
   const modelResolution = await resolveRulesModelMentions(question)
@@ -58,6 +58,7 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang}) {
     return publicFireteamIdentityResult(question, corpus)
   const request = { question, corpus:lang==='es'?{...corpus,revision:corpus.revision+'-es',deskLanguage:'es'}:corpus, modelResolution }
   // Keep injected test providers isolated from live results.
+  if(deepSeek===defaultProvider && pending)return pending(version,modelResolution,()=>defaultProvider(request))
   if (!providerCaches.has(deepSeek)) providerCaches.set(deepSeek, createRulesAnswerCache())
   return providerCaches.get(deepSeek)(request, benchmarkIndex, deepSeek)
 }

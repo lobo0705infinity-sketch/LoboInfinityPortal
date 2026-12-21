@@ -52,4 +52,33 @@ try{
   }
   assert.equal((await retrieveRulesReference({question:'unmatched purple asteroids',its:false,deepSeek})).status,'test')
   console.log('PASS rules UI, EN/ES, owner isolation, correction override, ITS filtering')
+  const q='Can a model Dodge through a doorway in a blue building?'
+  const saved=globalThis.fetch
+  let calls=0
+  process.env.OPENAI_API_KEY='mock-only'
+  globalThis.fetch=async(url,opts)=>{
+    calls++
+    assert.equal(url,'https://api.openai.com/v1/chat/completions')
+    const body=JSON.parse(opts.body)
+    assert.equal(body.model,'gpt-5.4-mini')
+    const citationIds=[body.messages[0].content.match(/"id":"(C\d{4})"/)[1]]
+    const content=JSON.stringify({questionMeaning:q,questionType:'BINARY',conclusion:'YES',answer:'Yes. Mock response.',certainty:'EXPLICIT RULES ANSWER',practicalResult:'Mock',requestedOutcomeApplies:true,assumptions:[],materialAmbiguities:[],citationIds,requirementChecks:[{requirement:'mock',satisfied:true,explanation:'mock',citationIds}]})
+    return Response.json({usage:{prompt_tokens:200,completion_tokens:80},choices:[{finish_reason:'stop',message:{content}}]})
+  }
+  try{
+    assert.match((await result({q:'Can I be engaged with a turret'})).embeds[0].title,/Verified/)
+    assert.equal(calls,0)
+    const replies=await Promise.all([result({q}),result({q})])
+    assert.match(replies[0].embeds[0].title,/Pending/,JSON.stringify(replies[0]).slice(0,250))
+    assert.equal(calls,1)
+    delete process.env.OPENAI_API_KEY
+    assert.match((await result({q})).embeds[0].description,/Mock response/)
+    const candidate=await result({review:true,user:'owner'})
+    assert.match(candidate.content,/1 pending/)
+    await result({customId:action(candidate,0),user:'owner'})
+    assert.match((await result({q})).embeds[0].title,/Commissioner/)
+    assert.match((await result({q,its:false})).embeds[0].description,/not configured/)
+    assert.equal(calls,1)
+    console.log('PASS OpenAI fallback, pending reuse, approval, ITS isolation')
+  }finally{globalThis.fetch=saved}
 }finally{await rm(temp,{recursive:true,force:true})}

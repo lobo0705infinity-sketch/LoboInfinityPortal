@@ -75,6 +75,8 @@ const pairedHashes={
   "direct-template-own-starting-position": "bcb1709295a6d977a70f48c0f93375981fb8733f9e17d627d9299740835f7c5f"
 }
 function badge(r){
+  if(r.answerSource==='PENDING_OPENAI')return '🟡 AI answer · Pending Commissioner review'
+  if(/No relevant official|No verifiable/.test(r.limitation||''))return '🔴 Insufficient evidence'
   if(/DeepSeek was unavailable.*402/i.test(r.limitation||''))return '🟠 AI unavailable · API balance issue'
   if(/UNAVAILABLE/.test(r.status||''))return '🟠 Rules service unavailable'
   if(r.discrepancy)return '🟠 Language discrepancy · Commissioner review'
@@ -108,12 +110,31 @@ async function review(i){
     const record=await get('reports',name.slice(0,-5))
     if(record.guild===i.guildId&&!record.closed)pending.push(record)
   }
-  const item=pending.sort((a,b)=>a.reported-b.reported)[0]
+  const item=pending.sort((a,b)=>Number(!!a.auto)-Number(!!b.auto)||a.reported-b.reported)[0]
   if(!item)return i.editReply({content:'No pending rules reports in this server.'})
   const {id,result:r}=item
   const file=[r.question,item.answer,details(r),JSON.stringify(r.versions),r.benchmark?.id,item.reason].join('\n\n')
   return i.editReply({...quiet,content:pending.length+' pending • '+(item.its?'ITS included':'Core only')+'\n'+clip(r.question,400)+'\n\n'+clip(item.answer,650)+'\n\nReported issue\n'+clip(item.reason,600),
     files:[{attachment:Buffer.from(file),name:'ruling.txt'}],components:[row(button('approve',id,'Approve Answer',3),button('correct',id,'Correct Answer',1),button('dismiss',id,'Dismiss Report'))]})
+}
+const generating=new Map()
+async function pendingAnswer({key,version,models,lang,its,guild},ask){
+  const id=digest(JSON.stringify([key,version,models,lang])).slice(0,32)
+  if(generating.has(id))return generating.get(id)
+  const work=(async()=>{
+    const old=await get('reports',id)
+    if(old&&!old.closed)return old.result
+    if(old?.action==='dismiss')return {question:old.result.question,versions:old.result.versions,status:'INSUFFICIENT',limitation:'This suggestion was dismissed. No verified ruling is available.'}
+    const result=await ask()
+    if(result.answerSource==='PENDING_OPENAI'&&result.deepSeek.sources.length){
+      const at=Date.now()
+      await save('reports',id,{id,key,version,lang,its,guild,result,at,reported:at,answer:result.deepSeek.answer,
+        reason:'Automatic OpenAI candidate — check the cited rules before approving.',auto:true})
+    }
+    return result
+  })()
+  generating.set(id,work)
+  try{return await work}finally{generating.delete(id)}
 }
 const busy=new Set()
 async function control(i,action,id){
@@ -141,6 +162,9 @@ async function control(i,action,id){
   try{
     if((await get('reports',id)).closed)return privateReply(i,'Already resolved.')
     if(action!=='dismiss'){
+      const current=await get('approved',item.key)
+      if(action==='approve'&&current?.at>=item.at&&current.version===item.version)
+        return privateReply(i,'A newer ruling exists. Dismiss this item or correct it explicitly.')
       const answer=action==='save'?i.fields.getTextInputValue('answer').trim():r.deepSeek?.answer
       const reference=action==='save'?i.fields.getTextInputValue('reference').trim():details(r)
       if(!answer||!reference||(!r.deepSeek?.answer&&action==='approve'))return privateReply(i,'A ruling and source are required.')
@@ -171,7 +195,8 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
       let timer
       const task=(async()=>{
         const prior=await get('approved',key).catch(e=>{if(e.code==='EACCES'||e.code==='EROFS')return undefined;throw e})
-        const result=await retrieve({question,its,lang,prior})
+        const pending=(version,models,ask)=>pendingAnswer({key,version,models,lang,its,guild:i.guildId},ask)
+        const result=await retrieve({question,its,lang,prior,pending})
         const answer=String(result.deepSeek?.answer||result.limitation||'No reliable answer available.').replace(/\bC\d{4}\b/g,'').trim()
         const profile=format(result).embeds[0].fields.find(f=>f.name==='OFFICIAL ARMY PROFILE')?.value
         const record={id:randomUUID(),guild:i.guildId,at:Date.now(),its,lang,key,version:result.deskVersion,result,answer,profile}

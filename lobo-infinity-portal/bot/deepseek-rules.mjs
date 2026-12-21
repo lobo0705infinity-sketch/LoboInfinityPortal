@@ -452,3 +452,65 @@ export async function readUsage(path, logger = console) {
   }
 }
 export async function writeUsage(path, usage) { await mkdir(dirname(path), { recursive: true }); const temp = `${path}.${process.pid}.tmp`; await writeFile(temp, `${JSON.stringify({ records: usage.records })}\n`, 'utf8'); await rename(temp, path) }
+
+// Share the evidence builder and strict citation checks with the original provider.
+// Serialize paid calls so concurrent questions cannot overspend a shared ledger.
+let paymentQueue = Promise.resolve()
+export function openAIRules(request, fetchImpl = fetch) {
+  const task = paymentQueue.then(() => openAICompletion(request, fetchImpl))
+  paymentQueue = task.catch(() => {})
+  return task
+}
+
+async function openAICompletion({question, corpus, modelResolution}, fetchImpl) {
+  const versions = buildVersions(corpus)
+  const fail = reason => unavailable(question, versions, reason)
+  const key = process.env.OPENAI_API_KEY?.trim()
+  if (!key) return fail('OpenAI is not configured. Local rulings are still available.')
+  const model = 'gpt-5.4-mini'
+  const path = resolve(process.env.BOT_FEEDBACK_PATH || '/data/bot-feedback','rules-v1','openai-usage.json')
+  let evidence
+  try { evidence = buildRulesEvidencePrompt(corpus,question,{modelResolution}) }
+  catch { return fail('No relevant official rules evidence was found.') }
+  try {
+    const now=Date.now()
+    const usage=await readUsage(path,{warn(){throw Error('ledger')}})
+    const records=usage.records.filter(r=>now-r.timestamp<32*86400000)
+    const cost=(input,output)=>(input*0.75+output*4.50)/1e6
+    const reserve=cost(Buffer.byteLength(evidence.text+question)+256,MAX_OUTPUT_TOKENS)
+    const spend=filter=>records.filter(filter).reduce((total,r)=>total+Number(r.cost),0)
+    const hourly=Number(process.env.OPENAI_HOURLY_LIMIT_USD||process.env.DEEPSEEK_HOURLY_LIMIT_USD||1)
+    const monthly=Number(process.env.OPENAI_MONTHLY_LIMIT_USD||process.env.DEEPSEEK_MONTHLY_LIMIT_USD||10)
+    if (!(spend(r=>now-r.timestamp<3600000)+reserve<=hourly &&
+          spend(r=>calendarMonth(r.timestamp)===calendarMonth(now))+reserve<=monthly))
+      return fail('OpenAI spending limit reached.')
+    const entry={timestamp:now,cost:reserve,model}
+    records.push(entry)
+    await writeUsage(path,{records})
+    const response=await fetchImpl('https://api.openai.com/v1/chat/completions',{
+      method:'POST',signal:AbortSignal.timeout(55000),
+      headers:{authorization:'Bearer '+key,'content-type':'application/json'},
+      body:JSON.stringify({model,store:false,reasoning_effort:'low',max_completion_tokens:MAX_OUTPUT_TOKENS,
+        response_format:{type:'json_object'},messages:[{role:'system',content:evidence.text+'\nReturn JSON only.'},{role:'user',content:question}]})
+    })
+    if (!response.ok) {
+      if(response.status>=400&&response.status<500) {records.pop();await writeUsage(path,{records})}
+      return fail('OpenAI was unavailable (HTTP '+response.status+').')
+    }
+    const payload=await response.json()
+    const {prompt_tokens,completion_tokens}=payload.usage||{}
+    if(Number.isFinite(prompt_tokens)&&Number.isFinite(completion_tokens)){
+      entry.cost=cost(prompt_tokens,completion_tokens)
+      await writeUsage(path,{records})
+    }
+    const choice=payload.choices?.[0]
+    if(choice?.finish_reason!=='stop'||choice.message?.refusal)return fail('OpenAI did not complete the ruling.')
+    const answer=JSON.parse(choice.message.content)
+    if(!validateDirectAnswer(answer,corpus,evidence.evidenceIds).ok||answer.conclusion==='UNRESOLVED'||!answer.citationIds.length)
+      return fail('No verifiable answer was returned.')
+    return {question,versions,status:'OPENAI RULES ANSWER',answerSource:'PENDING_OPENAI',
+      spanish:corpus.deskLanguage==='es',modelContext:publicRulesModelResolution(modelResolution),
+      deepSeek:{answer:answer.answer.trim(),conclusion:answer.conclusion,certainty:answer.certainty,
+        interpretationRequired:answer.certainty==='EVIDENCE-BOUNDED INTERPRETATION',sources:mapCitations(answer.citationIds,corpus)}}
+  } catch {return fail('OpenAI or its usage ledger was unavailable.')}
+}

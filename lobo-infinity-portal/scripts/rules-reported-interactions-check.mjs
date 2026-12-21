@@ -13,7 +13,7 @@ const context = vm.createContext({
   normalizeRuleText: (value) => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,
   resolveRulesModelMentions: async () => ({ models: [] }),
-  createDeepSeekRulesAnswer: () => async () => { providerCalls++; return { fallback: true } },
+  openAIRules: async () => { providerCalls++; return { fallback: true } },
   findApprovedRulesAnswer: async () => { benchmarkCalls++; return null },
 })
 vm.runInContext(source.replace(/^import .*$/gm, '').replace(/\bexport /g, ''), context)
