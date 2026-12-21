@@ -1,3 +1,4 @@
+import { buildOffThread } from './build-search-worker.mjs'
 import { capabilityLine } from './llr/calibration.mjs'
 import { RESPONSE_DETAILS } from './response-details.mjs'
 import { createInfListResponse } from './inf-list-command.mjs'
@@ -13,7 +14,7 @@ import { loadCloseCombatCatalog } from './close-combat-catalog-store.mjs'
 import { loadMobilityCatalog } from './mobility-catalog-store.mjs'
 import { calculate } from './llr/run.mjs'
 import { plans } from './llr/missions.mjs'
-import { rosterDistance, availableProfiles, buildArmyListOptions, ListBuilderError, rosterConnections,
+import { rosterDistance, availableProfiles, ListBuilderError, rosterConnections,
   resolveRequiredProfile } from './build-list-generator.mjs'
 import { loadTeamTypeEvidence } from './build-list-team-evidence.mjs'
 
@@ -184,7 +185,7 @@ export async function buildListResponses({ faction, mission, partialList = '', m
   ])
   const chart = plans.find(p=>normalize(p[1].split(' · ')[0])===normalize(mission))
   const rated = points===300 && (all || !!chart)
-  const candidates = buildArmyListOptions({ ...source, sectorialId: Number(source.faction.id),
+  const candidates = await buildOffThread({ ...source, sectorialId: Number(source.faction.id),
     rosterSlugs: LIVE_ROSTER_UNIT_SLUGS.get(Number(source.faction.id)), gunfighterCatalog,
     aroCatalog, closeCombatCatalog, mobilityCatalog,
     mission, partialList, mustInclude: (Array.isArray(mustInclude) ? mustInclude : [mustInclude])

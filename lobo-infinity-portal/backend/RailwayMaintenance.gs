@@ -78,16 +78,28 @@ function railStep_(p,a) {
       engine:function(){railEngine_(gen);}, lists:rebuildArmyListsReadModel, intel:rebuildArmyIntelligenceReadModel,
       legacy:function(){return {updated:0};}, standings:rebuildStandings,
       players:rebuildPlayerAnalytics, factions:rebuildFactionAnalytics, missions:rebuildMissionAnalytics,
-      achievements:evaluateAchievementsForAllPlayers
+      achievements:function(){
+        const players=getAchievementLeaguePlayers().filter(function(name){return !progress.after || name>progress.after;});
+        for(let i=0;i<players.length;i++){
+          evaluateAchievementsForPlayer(players[i]);
+          if(i+1<players.length && (i>=39 || Date.now()-started>=90000)){
+            SpreadsheetApp.flush();
+            p.setProperty(checkpoint,JSON.stringify({gen:gen,next:s,after:players[i]}));
+            return {more:true,processed:i+1};
+          }
+        }
+        return {more:false,processed:players.length};
+      }
     };
     const names=Object.keys(steps);
     if (names.indexOf(s)<0) throw Error("Invalid stage");
     clearLeagueData();
     const result=steps[s]();
     if (result&&result.success===false) throw Error("Rebuild step failed");
+    if (result && result.more) return reply(result);
     SpreadsheetApp.flush();
     p.setProperty(checkpoint,JSON.stringify({gen:gen,next:names[names.indexOf(s)+1]||"finish"}));
-    return reply({});
+    return reply(s==="achievements"?result:{});
   }catch(error){
     failCanonicalRebuildObligation_(gen,s,error);
     console.error("Railway step failed "+id+" "+s+" "+error.name);

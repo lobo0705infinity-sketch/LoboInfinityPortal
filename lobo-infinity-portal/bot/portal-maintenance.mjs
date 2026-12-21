@@ -25,7 +25,11 @@ export async function processJob(job,call) {
   const offset=stages.indexOf(start.next)
   if(offset<0)throw Error('checkpoint')
   for(const step of stages.slice(offset)){
-    const r=await call(step,start.generation)
+    let r=await call(step,start.generation)
+    for(let batch=1;step==='achievements' && r.success===true && r.more===true;batch++){
+      if(batch>=32 || !(r.processed>0))throw Error('achievement checkpoint')
+      r=await call(step,start.generation)
+    }
     if(r.success!==true)throw Error(step)
     if(step==='finish'&&r.cleared!==true)throw Error('pending')
   }
@@ -58,6 +62,7 @@ async function run(job,token){
       })
       if(result.railJob!==job.id||result.step!==step)throw Error('receipt')
       ok=result.success===true
+      if(step==='achievements')log({id:job.id,step,processed:result.processed,more:result.more===true,ok})
       if(step==='publish'||step==='start')log({id:job.id,step,required:result.required===true,attempted:result.attempted===true,ok})
       return result
     }finally{log({id:job.id,step,ok,ms:Date.now()-start})}

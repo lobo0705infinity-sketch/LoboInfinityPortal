@@ -311,7 +311,11 @@ function profilePrior(p, plan) {
   return (combat + support + (p.lieutenant?opening(p.wip,p.strategos,1).credit:0) + missionScore([p],plan)*.35) / (1+p.points/35+p.swc*.35)
 }
 
-export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog,
+export function buildArmyListOptions(input) {
+  return searchPreparedArmy(prepareArmySearch(input))
+}
+
+export function prepareArmySearch({ payload, metadata, sectorialId, rosterSlugs, gunfighterCatalog,
   aroCatalog, closeCombatCatalog, mobilityCatalog, teamTypeEvidence, mission, allCandidates = false, partialList = '', mustInclude = [], points = 300, count = 3, seed } = {}) {
   const faction = metadata?.factions?.find(item => Number(item.id) === Number(sectorialId))
   if (!faction) throw new ListBuilderError('Unknown Infinity Army faction.')
@@ -323,6 +327,11 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     gunfighterCatalog, aroCatalog, closeCombatCatalog, mobilityCatalog })
   const locked = importSelections(partialList, profiles, sectorialId, points,
     {payload,metadata,rosterSlugs,gunfighterCatalog,aroCatalog,closeCombatCatalog,mobilityCatalog})
+  return { payload, sectorialId, faction, profiles, locked, mission, points, count, seed, teamTypeEvidence, allCandidates, mustInclude }
+}
+
+// Catalogs stay on the main thread. Only the selected faction crosses to the worker.
+export function searchPreparedArmy({ payload, sectorialId, faction, profiles, locked, mission, points, count, seed, teamTypeEvidence, allCandidates, mustInclude }) {
   const priors = new Map()
   if (allCandidates || locked.length) {
     for (let variant=0;variant<3;variant++) {
@@ -351,7 +360,10 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     : forced.some(item => item.slug === 'gator-squadron') ? 'Deepspace' : locked.find(p=>p.side)?.side || null
   constraints.side = side
   const teamPreference = teamTypeEvidence?.preferences?.[Number(sectorialId)] || teamTypeEvidence?.preferences?.global || {}
-  const seeds = starterTeams(profiles, payload.fireteamChart, constraints, side, teamPreference)
+  // Keep caches local to this build. Never mutate shared Army data.
+  const chart = { ...payload.fireteamChart, membership: new WeakMap() }
+  const specialistPool = profiles.filter(item => item.specialist)
+  const seeds = starterTeams(profiles, chart, constraints, side, teamPreference)
   const support = profiles.filter(item => item.slots === 1 && (item.flashPulse || item.racerBot) && !item.specialist
     && !item.lieutenant && (item.regular && item.repairable && item.points <= 9
       || item.racerBot && item.regular && item.points <= 12
@@ -373,7 +385,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     const core = baseline ? [...combatCore(baseline.profiles, requiredUnits)] : []
     const excludedUnits = new Set(core.length > 2 ? [core[baseAttempt % core.length],
       core[(baseAttempt + 1 + Math.floor(baseAttempt / core.length)) % core.length]] : [])
-    const starterPool = seeds.filter(team => team.members.every(item => !excludedUnits.has(item.unitId)))
+    const starterPool = !excludedUnits.size ? seeds : seeds.filter(team => team.members.every(item => !excludedUnits.has(item.unitId)))
     const seed = locked.length && attempt % 3 === 0 ? null : starterPool[baseAttempt % Math.max(1, starterPool.length)]
     const plan = missionPlan(mission, attempt % 3)
     const buildConstraints = { ...constraints, plan, prior: priors.get(plan.variant), excludedUnits, side: side || (/\bSurface\b/i.test(seed?.name || '') ? 'Surface'
@@ -453,7 +465,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     const targetSpecialists = plan.target
     for (let i = 0; i < targetSpecialists; i++) {
       if (selected.filter(item => item.specialist).length >= targetSpecialists) break
-      const specialist = bestNext(profiles.filter(item => item.specialist), selected, buildConstraints, baseAttempt, 'specialist')
+      const specialist = bestNext(specialistPool, selected, buildConstraints, baseAttempt, 'specialist')
       if (!specialist) break
       selected.push(specialist)
     }
@@ -487,7 +499,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
       selected.push(next)
     }
     if (!hackingPackageComplete(selected)) continue
-    const grouped = optimizeCombatGroups(selected, payload.fireteamChart, buildConstraints.side, teamPreference)
+    const grouped = optimizeCombatGroups(selected, chart, buildConstraints.side, teamPreference)
     const groups = [1, 2].map(index => ({ members: grouped.filter(item => item.combatGroup === index)
       .map(({ unitId, groupId, optionId, modifiers }) => ({ unitId, groupId, optionId, modifiers })) })).filter(group => group.members.length)
     const code = encodeArmyCode({ sectorialId: Number(sectorialId), sectorialSlug: faction.slug,
@@ -507,7 +519,7 @@ export function buildArmyListOptions({ payload, metadata, sectorialId, rosterSlu
     const signature = rosterSignature(grouped) + (plan.focus.startsWith('Encryption:') ? `:objective:${plan.variant}` : '')
     if (seen.has(signature)) continue
     seen.add(signature)
-    const fireteams = proposedFireteams(grouped, payload.fireteamChart, buildConstraints.side, teamPreference)
+    const fireteams = proposedFireteams(grouped, chart, buildConstraints.side, teamPreference)
     const quality = roleCoverage(grouped, fireteams, mission, plan)
     const lieutenantPlan = assessLieutenantPackage(grouped, fireteams, plan)
     options.push({ searchAttempt: attempt, code, url: `https://infinitytheuniverse.com/army/list/${encodeURIComponent(code)}`, profiles: grouped, fireteams,
@@ -802,9 +814,10 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
   const currentMission = missionScore(selected, constraints.plan)
   const currentDeployment = deploymentCoverage(selected,constraints.plan)
   const currentWarbands = impetuousWarbandValue(selected)
-  const candidates = []
+  let best
+  const groupOne = selected.reduce((n,p) => p.combatGroup === 1 ? n + p.slots : n, 0)
   for (const item of profiles) {
-    const group = selected.filter(profile => profile.combatGroup === 1).reduce((n, profile) => n + profile.slots, 0) + item.slots <= 10 ? 1 : 2
+    const group = groupOne + item.slots <= 10 ? 1 : 2
     if (!canAdd(selected, item, group, constraints)) continue
     if (item.lieutenant || item.slots > 1 && count > 8) continue
     // Peripheral helpers take a list slot but do not add a trooper or an
@@ -839,6 +852,7 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
       ? Math.max(0, item.points / item.slots - remaining / (15 - count)) * .3
       : count < 12 ? Math.max(0, item.points - remaining / Math.max(1, 14 - count) * 1.6) * .10 : 0
     const prior = constraints.prior?.get(item.id) ?? 0
+    const extended = [...selected, item]
     const value = (attempt % 2 ? .6 * prior : 0) + regular + missionValue + engineer + coverage + Math.min(5, item.gunfighter / 13)
       + (item.racerBot ? 7 : 0)
       + (item.discoBaller && item.linkable && item.points <= 25 ? 5 : 0)
@@ -846,13 +860,13 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
       + (selected.some(profile => profile.ccRating > 10) ? 0 : item.ccRating / 14)
       + (item.specialist ? item.mobility / 80 : 0)
       + spend - item.points * .075 - existing * .35 - affordable + variation
-      + (rosterSynergy([...selected, item]) - currentSynergy) * .9
-      + (rosterQuality([...selected, item], [], constraints.mission, constraints.points) - currentQuality) * 1.2
-      + (constraints.points >= 300 ? impactAnchorValue([...selected, item]) - currentAnchors : 0) * .65
-      + (missionScore([...selected, item], constraints.plan) - currentMission) * .75
-      + (deploymentCoverage([...selected, item],constraints.plan) - currentDeployment) * 3
-      + (impetuousWarbandValue([...selected, item]) - currentWarbands)
-      - (rosterRedundancy([...selected, item]) - currentRedundancy) * .8
+      + (rosterSynergy(extended) - currentSynergy) * .9
+      + (rosterQuality(extended, [], constraints.mission, constraints.points) - currentQuality) * 1.2
+      + (constraints.points >= 300 ? impactAnchorValue(extended) - currentAnchors : 0) * .65
+      + (missionScore(extended, constraints.plan) - currentMission) * .75
+      + (deploymentCoverage(extended,constraints.plan) - currentDeployment) * 3
+      + (impetuousWarbandValue(extended) - currentWarbands)
+      - (rosterRedundancy(extended) - currentRedundancy) * .8
       // A linked A/S gunfighter remains a candidate; the final roster verifies
       // that the Fireteam really exists before granting that exemption.
       - missionSpecialistPenalty(item, constraints.plan, item.fireteamEligible
@@ -861,10 +875,11 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
       - (constraints.plan.tacticalLink && matchingLieutenantDecoy(selected.find(profile => profile.lieutenant), item) ? 7 : 0)
       - (!constraints.plan.tacticalLink && selected.some(profile => profile.lieutenant && profile.troopType === 1)
         && item.chainOfCommand ? 3 : 0)
-    candidates.push({ ...item, combatGroup: group, value })
+    if (mode === 'specialist' ? !item.specialist : !(value > -.5)) continue
+    if (!best || value > best.value || (value === best.value && item.points < best.points))
+      best = { ...item, combatGroup: group, value }
   }
-  candidates.sort((a, b) => b.value - a.value || a.points - b.points)
-  return mode === 'specialist' ? candidates.find(item => item.specialist) : candidates.find(item => item.value > -.5)
+  return best
 }
 
 export function impetuousWarbandValue(profiles) {
@@ -1202,11 +1217,9 @@ function starterTeams(profiles, chart, constraints, side, teamPreference = {}) {
           for (const partner of partners) {
             const thirdOptions = size === 2 ? [null] : [
               ...eligible.filter(profile => profile.id !== item.id && profile.id !== partner.id)
-                .sort((a, b) => {
-                  const value = profile => rosterSynergy([item, partner, profile]) * 1.5
-                    + (profile.specialist ? 1 : 0) + profile.gunfighter / 17 - profile.points * .09
-                  return value(b) - value(a)
-                }).slice(0, 8),
+                .map(profile => ({ profile, value: rosterSynergy([item, partner, profile]) * 1.5
+                  + (profile.specialist ? 1 : 0) + profile.gunfighter / 17 - profile.points * .09 }))
+                .sort((a,b) => b.value - a.value).map(entry => entry.profile).slice(0, 8),
               item,
             ]
             for (const third of thirdOptions) {
@@ -1215,7 +1228,8 @@ function starterTeams(profiles, chart, constraints, side, teamPreference = {}) {
               if (type === 'CORE') {
                 let extended = initial
                 for (let length = 4; length <= 5; length++) {
-                  const options = eligible.filter(candidate => canAdd(extended.map(profile => ({ ...profile, combatGroup: 1 })), candidate, 1, constraints))
+                  const base = extended.map(profile => ({ ...profile, combatGroup: 1 }))
+                  const options = eligible.filter(candidate => canAdd(base, candidate, 1, constraints))
                     .map(candidate => {
                       const members = [...extended, candidate].map(profile => ({ ...profile, combatGroup: 1 }))
                       const plan = validTeam(members, team, type, chart)
@@ -1331,6 +1345,15 @@ export function validTeam(members, team, type, chart = { teams: [] }) {
 }
 
 function membershipRows(item, team, chart) {
+  if (!(chart.membership instanceof WeakMap)) return resolveRows(item, team, chart)
+  let entries = chart.membership.get(team)
+  if (!entries) chart.membership.set(team, entries = new Map())
+  const key = JSON.stringify([item.slug, item.optionName, item.unitName])
+  if (!entries.has(key)) entries.set(key, resolveRows(item, team, chart))
+  return entries.get(key)
+}
+
+function resolveRows(item, team, chart) {
   const wildcard = (chart.teams || []).filter(entry => !entry.type?.length && !/no wildcards/i.test(team.obs || ''))
     .filter(entry => { const scope = normalize(entry.name).replace(/\bwildcards?\b/g, '').trim(); return !scope || normalize(team.name).includes(scope) })
     .flatMap(entry => entry.units || [])

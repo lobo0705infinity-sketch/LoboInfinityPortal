@@ -495,6 +495,23 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl) 
     })
     if (!response.ok) {
       if(response.status>=400&&response.status<500) {records.pop();await writeUsage(path,{records})}
+      if(response.status===429){
+        const payload=await response.json().catch(()=>null)
+        const code=String(payload?.error?.code||'')
+        const kind=String(payload?.error?.type||'')
+        const reasons=new Map([
+          ['credit_balance_exhausted','API credit balance exhausted'],
+          ['insufficient_quota','API quota unavailable. Check billing and usage limits'],
+          ['organization_spend_limit_exceeded','API organization spending limit reached'],
+          ['api_key_spend_limit_exceeded','API key spending limit reached'],
+          ['rate_limit_exceeded','API rate limit reached. Try again later'],
+          ['tokens','Token rate limit reached. Try again later'],
+          ['requests','Request rate limit reached. Try again later']
+        ])
+        const category=reasons.has(code)?code:reasons.has(kind)?kind:'unknown'
+        console.warn(JSON.stringify({event:'llh_openai_limit',category,status:429}))
+        return fail('OpenAI (HTTP 429). '+(reasons.get(category)||'Limit type unavailable.'))
+      }
       return fail('OpenAI was unavailable (HTTP '+response.status+').')
     }
     const payload=await response.json()

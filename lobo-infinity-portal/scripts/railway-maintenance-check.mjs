@@ -7,6 +7,8 @@ const read=name=>readFileSync('backend/'+name+'.gs','utf8')
 const data=new Map()
 const prop={getProperty:k=>data.get(k),setProperty:(k,v)=>data.set(k,v),deleteProperty:k=>data.delete(k),setProperties:o=>Object.entries(o).forEach(([k,v])=>data.set(k,v))}
 const noop=()=>{}
+const players=Array.from({length:85},(_,i)=>'P'+String(i).padStart(3,'0'))
+const evaluated=[]
 let current=1, required=true, fail=true, writes=0, publishes=0
 const fixture=[new Date(),1,new Date(),'M','P1','P2',3,0,9,1,250,8,'P1','pano','Yu Jing','moment','','league','','AA','BB','','','','',1]
 const rows=[fixture,[],...['Draw','Player 2 Victory','Player 1 Victory'].map((s,i)=>{const row=[...fixture];row[18]=s;row[25]=i+2;return row})]
@@ -19,7 +21,7 @@ const ctx=vm.createContext({
   clearLeagueData:noop,clearPortalCache:noop,markCanonicalRebuildRecoveryProjectionsDirty_:noop,SpreadsheetApp:{flush:noop},
   rebuildArmyListsReadModel:noop,rebuildArmyIntelligenceReadModel:noop,syncLegacyArmyIntelligenceSnapshotsForCurrentSources:noop,
   rebuildStandings:()=>{if(fail)throw Error('temporary')},rebuildPlayerAnalytics:noop,rebuildFactionAnalytics:noop,
-  rebuildMissionAnalytics:noop,evaluateAchievementsForAllPlayers:noop,buildArmyIntelligenceForGameEngineRows:()=>[],
+  rebuildMissionAnalytics:noop,getAchievementLeaguePlayers:()=>players,evaluateAchievementsForPlayer:name=>evaluated.push(name),buildArmyIntelligenceForGameEngineRows:()=>[],
   validatePersistedGameEngineState_:noop,jsonOutput:r=>r,
   persistGameEngineState:(engine,analytics)=>{
     writes++
@@ -43,7 +45,16 @@ assert.equal(required,true)
 callback('release')
 fail=false
 start()
+await assert.rejects(processJob({phase:'rebuild'},(step,gen)=>{
+  if(step==='achievements' && evaluated.length)throw Error('interrupted')
+  return callback(step,gen)
+}),/interrupted/)
+assert.equal(evaluated.length,40)
+assert.equal(required,true)
+callback('release')
+start()
 assert.equal(await processJob({phase:'rebuild'},callback),'rebuilt')
+assert.deepEqual(evaluated,players)
 assert.equal(writes,1)
 callback('release')
 assert.equal(dispatch().queued,true)

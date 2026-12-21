@@ -79,6 +79,13 @@ try{
     assert.match((await result({q})).embeds[0].title,/Commissioner/)
     assert.match((await result({q,its:false})).embeds[0].description,/not configured/)
     assert.equal(calls,1)
+    process.env.OPENAI_API_KEY='mock-only'
+    for(const [code,reason] of [['insufficient_quota',/quota/],['rate_limit_exceeded',/rate limit/],['private-error',/type unavailable/]]){
+      globalThis.fetch=async()=>Response.json({error:{code,message:'sensitive detail'}},{status:429})
+      const msg=(await result({q,its:false})).embeds[0].description
+      assert.match(msg,reason)
+      assert.doesNotMatch(msg,/private-error|sensitive detail/)
+    }
     console.log('PASS OpenAI fallback, pending reuse, approval, ITS isolation')
   }finally{globalThis.fetch=saved}
 }finally{await rm(temp,{recursive:true,force:true})}
