@@ -1,0 +1,1024 @@
+[
+  {
+    "guid": "e6e0ab",
+    "name": "ITS18 Akial Interference - Cairnfall Sanctuary",
+    "offset": 90,
+    "size": 68555,
+    "sha256": "6613fbe5ede23ee45f14577694d0bb4b30b8cfdcbf275b9d8a5582dc5546c845"
+  },
+  {
+    "guid": "8d6ac8",
+    "name": "ITS18 Akial Interference - Kestrel Lunar Base",
+    "offset": 68734,
+    "size": 67077,
+    "sha256": "89b887388777dcadeeb38e7efc4de2a1c2a6a9bfeb2b10deac85f00a04cfddaa"
+  },
+  {
+    "guid": "a9f7d0",
+    "name": "ITS18 Akial Interference - Night Shift at the Spinner Impound",
+    "offset": 135916,
+    "size": 71582,
+    "sha256": "0d301b9ff436d2656291853895c0d7af3111d8b4be43d3d42d87383b594ee87e"
+  },
+  {
+    "guid": "100f89",
+    "name": "ITS18 Akial Interference - Switchback Quarter",
+    "offset": 207587,
+    "size": 67458,
+    "sha256": "c1ec945553f50951a54f1c90b87529e51aa949adbf5f20fa1fce562a2503520f"
+  },
+  {
+    "guid": "100135",
+    "name": "ITS18 Annihilation - Canopy Blacksite",
+    "offset": 275126,
+    "size": 91265,
+    "sha256": "c63ff3fb192e21f9a4cfc839b54f1c1c84dffe1f5cb2f6780e7e438cee7b937b"
+  },
+  {
+    "guid": "3f4496",
+    "name": "ITS18 Annihilation - Leviathan’s Wake",
+    "offset": 366474,
+    "size": 63727,
+    "sha256": "8fbde67fca9b1f221d10d952b80c509666d179fd2e656609a86b4878ad4c0c5b"
+  },
+  {
+    "guid": "95a9a6",
+    "name": "ITS18 Annihilation - Neon Shogunate",
+    "offset": 430280,
+    "size": 136276,
+    "sha256": "cd6a7f0ba15c9d3ac6531ba33dbdbf107f902a3d5bebe60bd8eb50e2f755b18c"
+  },
+  {
+    "guid": "d1b088",
+    "name": "ITS18 Annihilation - The Ninth Redoubt",
+    "offset": 566638,
+    "size": 63000,
+    "sha256": "9d0b75c55601ed5970ad9adc495e7a0cf9628a5bfa501449676518c06d36b647"
+  },
+  {
+    "guid": "4a1c70",
+    "name": "ITS18 Area of Interest - Halcyon Thermal Baths",
+    "offset": 629728,
+    "size": 52524,
+    "sha256": "2fccd98cc180d83aa15e71475bf4e4c68604d90b38b487ead51ad4664667cc38"
+  },
+  {
+    "guid": "e4f706",
+    "name": "ITS18 Area of Interest - Lazarus Institute",
+    "offset": 682338,
+    "size": 55251,
+    "sha256": "b2a135f5b4f807247fada472e04d05b3a652630c84d35f2da354166e97c9a13d"
+  },
+  {
+    "guid": "1002d9",
+    "name": "ITS18 Area of Interest - Saltwick Floodgate",
+    "offset": 737676,
+    "size": 55785,
+    "sha256": "e78b7762e3dce418fbe29c551f6861e3e9673498b04d09b9bf7c6465628229f3"
+  },
+  {
+    "guid": "fa9e00",
+    "name": "ITS18 Area of Interest - The Prawn Exchange",
+    "offset": 793548,
+    "size": 53306,
+    "sha256": "cb7a9efb84182794be7f3d2850471924cbb103b1d0ca4101544743aa6b523acb"
+  },
+  {
+    "guid": "78b56c",
+    "name": "ITS18 B-Pong - Fort Frolic",
+    "offset": 846924,
+    "size": 53299,
+    "sha256": "8bc87f863310ac1e538ce74b13f91b2a8a13c51cb1fc7dee990ef55ea00b1b70"
+  },
+  {
+    "guid": "c82745",
+    "name": "ITS18 B-Pong - Frostline Relay",
+    "offset": 900297,
+    "size": 48640,
+    "sha256": "1bceb20e9dc824a71545ad50df7155f2b48ffe962eda78850aa32ed7af77f0fc"
+  },
+  {
+    "guid": "9ed000",
+    "name": "ITS18 B-Pong - The Ninth Redoubt",
+    "offset": 949013,
+    "size": 60267,
+    "sha256": "74206c15cb92c551ff7ea80e1a4a75dae6628a416d88da68f5c2b382dc0d4b3b"
+  },
+  {
+    "guid": "810053",
+    "name": "ITS18 B-Pong - Vanta Customs Yard",
+    "offset": 1009357,
+    "size": 53201,
+    "sha256": "0fd6437a7ee40e3397a69c338aa5d35c145900f390e7aca4ca222ff11ff2c954"
+  },
+  {
+    "guid": "ab9981",
+    "name": "ITS18 Battleground - Bellwether Incline",
+    "offset": 1062641,
+    "size": 49993,
+    "sha256": "d2bc31fdca8fd1ec217105d536234c40629201eef79ccd331b6f08857643129c"
+  },
+  {
+    "guid": "100326",
+    "name": "ITS18 Battleground - Cairnfall Sanctuary",
+    "offset": 1112718,
+    "size": 54181,
+    "sha256": "35076b9316510ce2fba43dc30ac4cb3462b7175564ce55050d4b30c1a02f9010"
+  },
+  {
+    "guid": "da7700",
+    "name": "ITS18 Battleground - Imperial Curfew",
+    "offset": 1166979,
+    "size": 48674,
+    "sha256": "35bcc860fd0778d5680f07a817fc1a7d406ce17995222ba4dd6c4d133ce732a8"
+  },
+  {
+    "guid": "2e6431",
+    "name": "ITS18 Battleground - Kestrel Lunar Base",
+    "offset": 1215736,
+    "size": 50896,
+    "sha256": "30ed9e7bd795d125eff49cdd850ac02a71cfe339c419f0ab4b023f9426588423"
+  },
+  {
+    "guid": "8100c6",
+    "name": "ITS18 Corporate Appropriation - Asterion Research Campus",
+    "offset": 1266732,
+    "size": 64885,
+    "sha256": "6e7ec841b90c2eead0350c2d1d0bf743d8ac67024a5996061d96d4db7da0ac4d"
+  },
+  {
+    "guid": "be7400",
+    "name": "ITS18 Corporate Appropriation - Bellwether Incline",
+    "offset": 1331711,
+    "size": 48990,
+    "sha256": "692ca436014bd1787840c77d27ad461c3343c9ea94018d159270baf624a9e723"
+  },
+  {
+    "guid": "153002",
+    "name": "ITS18 Corporate Appropriation - Poictesme",
+    "offset": 1380786,
+    "size": 50637,
+    "sha256": "a22a75d445aab313b8497a773e906879b5c6203a2588fd35f51d339f31eb3200"
+  },
+  {
+    "guid": "6cfe54",
+    "name": "ITS18 Corporate Appropriation - Vanta Customs Yard",
+    "offset": 1431517,
+    "size": 49038,
+    "sha256": "add21cc377574fde1581d12debae7bf7a08330c40088fbb3db1b83fb33885d22"
+  },
+  {
+    "guid": "6c414e",
+    "name": "ITS18 Critical Intervention - Ironveil Complex",
+    "offset": 1480645,
+    "size": 49674,
+    "sha256": "c7c9b630d310228514133d80f1c8e38bcd7e6f681cd9e6fbb8f9a593f92e5e53"
+  },
+  {
+    "guid": "1005e4",
+    "name": "ITS18 Critical Intervention - Meridian Exchange",
+    "offset": 1530410,
+    "size": 63687,
+    "sha256": "c2d6b661f3079389029aef98ffb7cb2c2a8e73ccc532b2067529a5658d594594"
+  },
+  {
+    "guid": "c70512",
+    "name": "ITS18 Critical Intervention - Port Meridian",
+    "offset": 1594184,
+    "size": 138772,
+    "sha256": "5c09a129cca73b9700f3d894dfcc223981a372078426b6ae9858354f58b1b2c9"
+  },
+  {
+    "guid": "ac7000",
+    "name": "ITS18 Critical Intervention - Scarif: Archive Seven",
+    "offset": 1733051,
+    "size": 50218,
+    "sha256": "28876a7c773844df3ddee509f7a906c356f4ce181fca014aedebd772ef833ec5"
+  },
+  {
+    "guid": "87b699",
+    "name": "ITS18 Crossing Lines - Azure Palace",
+    "offset": 1783348,
+    "size": 39977,
+    "sha256": "216895e56e35d59c7a813fa7c2d319f93439ac9074986e524a6127d77553886d"
+  },
+  {
+    "guid": "ca7011",
+    "name": "ITS18 Crossing Lines - Canopy Blacksite",
+    "offset": 1823408,
+    "size": 53618,
+    "sha256": "e7741e77e1090937b4472dd67a353a1298eceed43d6d3581327e6aefd83da946"
+  },
+  {
+    "guid": "c70503",
+    "name": "ITS18 Crossing Lines - Poictesme",
+    "offset": 1877102,
+    "size": 53027,
+    "sha256": "e36d114d3a6d4ddb7e5a1a63dc5e359006b8754be7fc43d3904fddb7816b1de7"
+  },
+  {
+    "guid": "810108",
+    "name": "ITS18 Crossing Lines — Veyra Gate",
+    "offset": 1930208,
+    "size": 48856,
+    "sha256": "24651db147a418294f01c3def8cd9572611598ade106074f064ca4c1148bb8aa"
+  },
+  {
+    "guid": "426b0e",
+    "name": "ITS18 Cutthroat - Kitefall Ward",
+    "offset": 1979139,
+    "size": 51373,
+    "sha256": "602949965c381e158e94f78bfd1212f36af4ba44b91516ffe850018317f85c4e"
+  },
+  {
+    "guid": "11e0c6",
+    "name": "ITS18 Cutthroat - Long Watch",
+    "offset": 2030584,
+    "size": 41881,
+    "sha256": "72c4dc98117e93191774cff964f86709b74eaa471866c1f8eb4cf30e68533968"
+  },
+  {
+    "guid": "1007ad",
+    "name": "ITS18 Cutthroat - Redline Interchange",
+    "offset": 2072546,
+    "size": 63783,
+    "sha256": "32b93f5efe769641ad284b3ffd2c7ce4b63c52ec2a469d91d1a8867ba3e83adb"
+  },
+  {
+    "guid": "e71c00",
+    "name": "ITS18 Cutthroat - Tree of Life",
+    "offset": 2136403,
+    "size": 41761,
+    "sha256": "6600f1a5f8a829dbbe52896606050a06a2246f3fd39d981012cd5e0aa109ab5e"
+  },
+  {
+    "guid": "1008da",
+    "name": "ITS18 Data Harvest - Kestrel Lunar Base",
+    "offset": 2178247,
+    "size": 57190,
+    "sha256": "fa46cbc26d5db53ab92df4656ae2fdf3027cbf051f3dc9c268b8b344ef31557d"
+  },
+  {
+    "guid": "b70cff",
+    "name": "ITS18 Data Harvest - Long Watch",
+    "offset": 2235512,
+    "size": 44592,
+    "sha256": "65c3564bc709d798595a3e4b5e6dc14ba98e71113abc763837db53e517ffdccf"
+  },
+  {
+    "guid": "988c34",
+    "name": "ITS18 Data Harvest - Scarif: Archive Seven",
+    "offset": 2280190,
+    "size": 56736,
+    "sha256": "6f3285a0fc94678ed84d9a83be9891c5733bbfa624f46412693b8e89275f618c"
+  },
+  {
+    "guid": "fcbf0b",
+    "name": "ITS18 Data Harvest - Verdant Exchange",
+    "offset": 2337007,
+    "size": 55482,
+    "sha256": "fd51ede584299684f7013c532540f4769dcb12929bae33b59842292c7a3e7747"
+  },
+  {
+    "guid": "f08001",
+    "name": "ITS18 Double Bind - Fort Frolic",
+    "offset": 2392564,
+    "size": 52432,
+    "sha256": "246b088c06d7761f49f00cbb1c4492da11e235d46a091262f96f666eefd0fa63"
+  },
+  {
+    "guid": "7759f1",
+    "name": "ITS18 Double Bind - Ironveil Complex",
+    "offset": 2445076,
+    "size": 50184,
+    "sha256": "80b26b6e9a37404b75e1f8b8ef242fc1e7a0c504a5e33fe4613b0d954cd4931d"
+  },
+  {
+    "guid": "db5e04",
+    "name": "ITS18 Double Bind - Meridian Exchange",
+    "offset": 2495341,
+    "size": 55535,
+    "sha256": "d42a85483491c80ed0f7c6564f41030a4d1d8b2b895c0022667a2ca7eb82ab69"
+  },
+  {
+    "guid": "100993",
+    "name": "ITS18 Double Bind - Neon Shogunate",
+    "offset": 2550954,
+    "size": 132199,
+    "sha256": "1cc949dfaa439e1ba562111c2bb5ac41185de5ef23f80034760b49b17f2b03ef"
+  },
+  {
+    "guid": "eac001",
+    "name": "ITS18 Evacuation - Azure Palace",
+    "offset": 2683228,
+    "size": 43364,
+    "sha256": "9709637a66edcd24062c108d78474b415f724889a4518edaa3411e5377ef4f54"
+  },
+  {
+    "guid": "76ce69",
+    "name": "ITS18 Evacuation - Canopy Blacksite",
+    "offset": 2726671,
+    "size": 63419,
+    "sha256": "f9be4eeb32d61b27abb7dee485393bb59672644ee3974313ec4c849ba36b721c"
+  },
+  {
+    "guid": "eac002",
+    "name": "ITS18 Evacuation - Frostline Relay",
+    "offset": 2790168,
+    "size": 50556,
+    "sha256": "bd0cb1d48ce350382f8db5c562df2a2ee90034f6dde4a35630b410bc8c0b171d"
+  },
+  {
+    "guid": "af0667",
+    "name": "ITS18 Evacuation - Leviathan’s Wake",
+    "offset": 2840805,
+    "size": 49351,
+    "sha256": "b88c64c4b708a937b308db7c62f6b520725eaa68bb1540d0de4291b774b95f85"
+  },
+  {
+    "guid": "26d55a",
+    "name": "ITS18 Hardlock - Asterion Research Campus",
+    "offset": 2890241,
+    "size": 49298,
+    "sha256": "8a82bd4fb2dfc0d619bfcba0de5c51fe60c694ed0fbc18c4dd4d99598106a62e"
+  },
+  {
+    "guid": "8101d2",
+    "name": "ITS18 Hardlock - Ironveil Complex",
+    "offset": 2939616,
+    "size": 52051,
+    "sha256": "c197216992e5b5395bd89d90389b8c30b5b24df26a2abeaa4a9c7e90ddd57c6e"
+  },
+  {
+    "guid": "b44000",
+    "name": "ITS18 Hardlock - Night Shift at the Spinner Impound",
+    "offset": 2991762,
+    "size": 58336,
+    "sha256": "407d9ec33827f4535d33d233dac92375f78478e163524ba2afadd78d6c20451a"
+  },
+  {
+    "guid": "5aee1f",
+    "name": "ITS18 Hardlock - The Ninth Redoubt",
+    "offset": 3050176,
+    "size": 44109,
+    "sha256": "e6704f163e492811586d88911bac229ad2592811d265a2f94404925c38c94967"
+  },
+  {
+    "guid": "1a5702",
+    "name": "ITS18 Last Launch - Meridian Exchange",
+    "offset": 3094366,
+    "size": 58996,
+    "sha256": "c3d6659cefe2e72c5aca703da750e6aa08d3b10aad5143707f71068ce550fca7"
+  },
+  {
+    "guid": "100ca1",
+    "name": "ITS18 Last Launch - Port Meridian",
+    "offset": 3153439,
+    "size": 166859,
+    "sha256": "a83882ee49d2722ba6cf86fb917cbd14ab2d27498c6116579b62ccc0fcf474b9"
+  },
+  {
+    "guid": "1a5706",
+    "name": "ITS18 Last Launch - Switchback Quarter",
+    "offset": 3320380,
+    "size": 70692,
+    "sha256": "d399b5bb88c702aeae1525917be4dd3f9d8d12c637917d67b260879af6081dfe"
+  },
+  {
+    "guid": "e7195b",
+    "name": "ITS18 Last Launch - Vanta Customs Yard",
+    "offset": 3391154,
+    "size": 53261,
+    "sha256": "de207e5e9613b775593892314bac89d7e420fce65813e648a2944eca571be5b0"
+  },
+  {
+    "guid": "90ccc0",
+    "name": "ITS18 Neutralization - Cairnfall Sanctuary",
+    "offset": 3444501,
+    "size": 56681,
+    "sha256": "ee1b87ae71d15c9b977a69e5a2a1621b5a827e0d35c9706939f55936d77aed52"
+  },
+  {
+    "guid": "ac4d71",
+    "name": "ITS18 Neutralization - Imperial Curfew",
+    "offset": 3501264,
+    "size": 52957,
+    "sha256": "980c52da985880a8b85255f8f4c471593c64bdec28ea9af2e4af154f048e4ce7"
+  },
+  {
+    "guid": "c17e07",
+    "name": "ITS18 Neutralization - Poictesme",
+    "offset": 3554297,
+    "size": 56983,
+    "sha256": "d537a2738ea898a48e3526ec4d153ba74bd1e8f5d572732c46889ccd94e1145a"
+  },
+  {
+    "guid": "810241",
+    "name": "ITS18 Neutralization - Vesper Glassworks",
+    "offset": 3611364,
+    "size": 63662,
+    "sha256": "26d5bb5187997656e259bebba0565f0f18e7de4158764a58c1b6b14830556d4e"
+  },
+  {
+    "guid": "100e3e",
+    "name": "ITS18 Outbreak - Halcyon Thermal Baths",
+    "offset": 3675108,
+    "size": 55548,
+    "sha256": "1844ad743a5bf7da3db8824989e29981dc9c0f541423e42e0694e84f159dd908"
+  },
+  {
+    "guid": "ab8020",
+    "name": "ITS18 Outbreak - Lazarus Institute",
+    "offset": 3730734,
+    "size": 57732,
+    "sha256": "a34d3aedd9188fa3e2a141a6baf4b3241b2b564915a52e7fb559c2b22b3a0b22"
+  },
+  {
+    "guid": "54f342",
+    "name": "ITS18 Outbreak - Old Quarter Excavation",
+    "offset": 3788549,
+    "size": 59367,
+    "sha256": "7d42a2afe034801cb9f91277bf285c59a79de2394267e25f658cba3888630da6"
+  },
+  {
+    "guid": "bab149",
+    "name": "ITS18 Outbreak - Saltwick Floodgate",
+    "offset": 3847995,
+    "size": 60278,
+    "sha256": "0cc9f8575bfa4f66e711c104995d4ae9e2dba5ad0b37ef6bead55a4b7cf1c981"
+  },
+  {
+    "guid": "a9ce56",
+    "name": "ITS18 Provisioning - Halcyon Thermal Baths",
+    "offset": 3908359,
+    "size": 57582,
+    "sha256": "3dc4ee4f7e3c1850b4dd9129e0e6e7e7d7b94968a2dd5f826d3c226f91822868"
+  },
+  {
+    "guid": "8102b2",
+    "name": "ITS18 Provisioning - Sirocco Wells",
+    "offset": 3966019,
+    "size": 63499,
+    "sha256": "f9f9241cac38a0a9d09c3c9aa1537583d37d642da3f7749977c5689dab3c9ca3"
+  },
+  {
+    "guid": "9f9784",
+    "name": "ITS18 Provisioning - The Find at Bore 03",
+    "offset": 4029602,
+    "size": 54925,
+    "sha256": "a2fd22c3ab2d460c6e90a16a7dfadc7baab595ec8d024f6b9dc271ceab976bbc"
+  },
+  {
+    "guid": "7f40c5",
+    "name": "ITS18 Provisioning - The Prawn Exchange",
+    "offset": 4084610,
+    "size": 59279,
+    "sha256": "11f0e991d554b30c3f23c8628e6b20c9d153bae2243fa7fce63d457f3e106d52"
+  },
+  {
+    "guid": "100f50",
+    "name": "ITS18 Superiority - Frostline Relay",
+    "offset": 4143968,
+    "size": 63290,
+    "sha256": "e33fb99eb20f680902e39fd3d2cebaec7979eb656f1923122d37fb9a9072612d"
+  },
+  {
+    "guid": "dc9200",
+    "name": "ITS18 Superiority - Kitefall Ward",
+    "offset": 4207335,
+    "size": 66201,
+    "sha256": "90d7c1f1b04e32a085b0a7e47d9990a876edbcbebd6b73f29c9189cc4493869b"
+  },
+  {
+    "guid": "ab5e71",
+    "name": "ITS18 Superiority - Tree of Life",
+    "offset": 4273612,
+    "size": 46115,
+    "sha256": "53ab23a7ee28a3796e49539482d6219cda98ea7eaf584502517316e2f329b38f"
+  },
+  {
+    "guid": "ab5e72",
+    "name": "ITS18 Superiority - Vesper Glassworks",
+    "offset": 4319808,
+    "size": 60242,
+    "sha256": "a1b1dfcc4007a0b89cb28b1de90e3b8a62358561fe5500636ceb6f6f2dc7a7d0"
+  },
+  {
+    "guid": "3960ef",
+    "name": "ITS18 The Dig - Lazarus Institute",
+    "offset": 4380127,
+    "size": 77253,
+    "sha256": "ecaffc1b34226465c487621a9b1c672aaaafc337633d5fc40e3d663e1eb9b959"
+  },
+  {
+    "guid": "810340",
+    "name": "ITS18 The Dig - Old Quarter Excavation",
+    "offset": 4457462,
+    "size": 79623,
+    "sha256": "5eb43da3b194a6afcae9cc62e6883b1b8b9bee34ba8ae2853e682cec023d4e9e"
+  },
+  {
+    "guid": "6b3687",
+    "name": "ITS18 The Dig - Sirocco Wells",
+    "offset": 4537158,
+    "size": 81165,
+    "sha256": "f529a566a5eb5876b10b1ebf0492f4ea969b4e5ca17db606fe6a6da6a70e8713"
+  },
+  {
+    "guid": "d73100",
+    "name": "ITS18 The Dig - The Find at Bore 03",
+    "offset": 4618402,
+    "size": 71776,
+    "sha256": "dc504d80045d4d42205f1f5f1e18f0108d3332034a331e12322cc6d7a9485fb5"
+  },
+  {
+    "guid": "4ca224",
+    "name": "ITS18 Uplink Center - Imperial Curfew",
+    "offset": 4690259,
+    "size": 49728,
+    "sha256": "4543611e4be2920aee54a6faa70e75e3b108bd81f64ae7c36a4d605632288d65"
+  },
+  {
+    "guid": "a4b5cf",
+    "name": "ITS18 Uplink Center - Scarif: Archive Seven",
+    "offset": 4740074,
+    "size": 51221,
+    "sha256": "8107e61b66806a0629735a32647e77bb2d8641bbdb2ab245d877fe061e9edc27"
+  },
+  {
+    "guid": "e91ad9",
+    "name": "ITS18 Uplink Center - Switchback Quarter",
+    "offset": 4791379,
+    "size": 70044,
+    "sha256": "238f6f6f0b292cb49130300a24fd0ed88eaff4efc5beee0edf6dc5af55b06fde"
+  },
+  {
+    "guid": "1010b1",
+    "name": "ITS18 Uplink Center - Verdant Exchange",
+    "offset": 4861505,
+    "size": 52221,
+    "sha256": "c28a8478dcbf68a1b321c1cddae42a302c9df508722a24255fd288e2feec3c0d"
+  },
+  {
+    "guid": "ca7100",
+    "name": "Lobo's Top 40 Winners Round 1 Map",
+    "offset": 4913803,
+    "size": 64911,
+    "sha256": "189418caa9691f587b12b2a3b34c836bc559deaf42272b106fa062c2146b6b46"
+  },
+  {
+    "guid": "3d6a97",
+    "name": "Lobo's Top 40 Winners Round 2 Map",
+    "offset": 4978791,
+    "size": 63319,
+    "sha256": "5aef776b1f3b87127613ff93141b3897a82364046bac0a1de7dd12afcd8ae1bc"
+  },
+  {
+    "guid": "03c892",
+    "name": "Lobo's Top 40 Winners Round 3 Map",
+    "offset": 5042187,
+    "size": 52245,
+    "sha256": "0f22ff9d7ea7f8beb65424cb6c6f7c39ee8e03279d50f1da4ef0c2afafebffa8"
+  },
+  {
+    "guid": "8a1c29",
+    "name": "Lobo's Top 40 Winners Round 4 Map",
+    "offset": 5094509,
+    "size": 79665,
+    "sha256": "4e805ee769ae078c8bed093958267de77ce9cfda24074b0b5154731025261988"
+  },
+  {
+    "guid": "f50418",
+    "name": "Lobo's Top 40 Winners Round 5 Map",
+    "offset": 5174251,
+    "size": 55785,
+    "sha256": "e72e1d56b390c9161a56d040fec61944860ae37b179a89edddb74799d5cc72b2"
+  },
+  {
+    "guid": "a7c0c1",
+    "name": "Lobo's Top 40 Losers Round 1 Map",
+    "offset": 5230112,
+    "size": 91295,
+    "sha256": "2ced9ea9c32fbc55c4bf8a837c558c708f635f74d53ad52818fd06a66d4d47df"
+  },
+  {
+    "guid": "bc0000",
+    "name": "Lobo's Top 40 Losers Round 3 Map",
+    "offset": 5321483,
+    "size": 63814,
+    "sha256": "08afde6f02006f635f5abc259d411621f84c71c59891fb297a3f8bdd678d3be8"
+  },
+  {
+    "guid": "bc005f",
+    "name": "Lobo's Top 40 Losers Round 7 Map",
+    "offset": 5385373,
+    "size": 52079,
+    "sha256": "5340217ebc3eebc34bdcfe172fda42bab077a829fe7f10adea0831807c12910f"
+  },
+  {
+    "guid": "bc00b7",
+    "name": "Lobo's Top 40 Losers Round 4 Map",
+    "offset": 5437528,
+    "size": 54204,
+    "sha256": "988b96bbcb74430b078c2a7e1ae700549f352e2892c7755b2aff31b8ae4211f0"
+  },
+  {
+    "guid": "bc0117",
+    "name": "Lobo's Top 40 Losers Round 5 Map",
+    "offset": 5491808,
+    "size": 63712,
+    "sha256": "4178a4a40683542f74159d06b24e920be9a30a3ef835746c84d830619c688c92"
+  },
+  {
+    "guid": "bd0003",
+    "name": "Lobo's Top 40 Losers Round 6 Map",
+    "offset": 5555596,
+    "size": 55470,
+    "sha256": "de1cfe7cf64fcd51ff0d2e673baa4ccae372bbf293d2225838388244dc7b2818"
+  },
+  {
+    "guid": "ff1100",
+    "name": "Lobo's Top 40 Final Map",
+    "offset": 5611133,
+    "size": 132219,
+    "sha256": "f3373de04d32451d37ae1d1f2cdc6ac6023b68808fd4c2abe1a3403680d6ce2f"
+  },
+  {
+    "guid": "1e880b",
+    "name": "Lobo's Top 40 Losers Round 2 Map",
+    "offset": 5743428,
+    "size": 63492,
+    "sha256": "3a494bacb9bd54d75cfcc624ceaec3a9a4f1645025cc73fa41307d06504be595"
+  },
+  {
+    "guid": "df2866",
+    "name": "Lobo's Top 40 Losers Round 8 Map",
+    "offset": 5806996,
+    "size": 63716,
+    "sha256": "3ed21d32e0e28786734bee0a1fe9c05b8689f929087f699818c1f41538ffa8bd"
+  },
+  {
+    "guid": "d18e74",
+    "name": "Verde Wilds · Greenwood River Crossing · Frontline",
+    "offset": 5870808,
+    "size": 92744,
+    "sha256": "574f8d58599bd4532c692ce64f66c2455119a1bd1b5e42d689e36b8b158fc562"
+  },
+  {
+    "guid": "a4b621",
+    "name": "Verde Wilds · Greenwood Station Jungle Outpost · Frontline",
+    "offset": 5963656,
+    "size": 82784,
+    "sha256": "f390e78b87963f3fc981c54245ff3e02744c1707bd89f711895a413bb0afb9f6"
+  },
+  {
+    "guid": "9cddc2",
+    "name": "Verde Wilds · Greenwood River Crossing · Supremacy",
+    "offset": 6046536,
+    "size": 93245,
+    "sha256": "d48866006208b93bd3ebf14076a2915ebccfd1d1d2de9297e7607b965d9a3d80"
+  },
+  {
+    "guid": "236caf",
+    "name": "Verde Wilds · Greenwood Station Jungle Outpost · Supremacy",
+    "offset": 6139885,
+    "size": 83979,
+    "sha256": "cd46a50e38ab65db06fc6091208d8d0d9f7b6da6f4bc46bb4dfb5db2e49b20e1"
+  },
+  {
+    "guid": "d5bae0",
+    "name": "Echo Shores · Freeport Echo · Frontline",
+    "offset": 6223949,
+    "size": 72365,
+    "sha256": "7ab9e5d7a4710c4cced8286d0c10e97103bed7c653a7559094d8a769a0093fbe"
+  },
+  {
+    "guid": "487169",
+    "name": "Echo Shores · Freeport Echo · Supremacy",
+    "offset": 6296399,
+    "size": 72889,
+    "sha256": "caea4adad9a89b161e51132a5c015aecb9c7e91128b4185999a37c9909394a23"
+  },
+  {
+    "guid": "07a508",
+    "name": "Echo Shores · Dockside Operations · Supremacy",
+    "offset": 6369379,
+    "size": 67338,
+    "sha256": "4ed6e49a571c64c0c7c4dacc67f6928b0c568849d8b75c7a812f857ed0d308b4"
+  },
+  {
+    "guid": "87c15b",
+    "name": "Echo Shores · Dockside Operations · Frontline",
+    "offset": 6436808,
+    "size": 66809,
+    "sha256": "2544cabd30b9197d1bb31fe52d1035c896106153b0ce54267c76f072ea797dbd"
+  },
+  {
+    "guid": "d1d70c",
+    "name": "Harmony Province · Courtyard District · Supremacy",
+    "offset": 6503712,
+    "size": 75312,
+    "sha256": "c31b165b738f8d061f59a62f6ba39785d2c0a461ee86fd79039d8b53dd71f430"
+  },
+  {
+    "guid": "41f84f",
+    "name": "Harmony Province · Courtyard District · Frontline",
+    "offset": 6579119,
+    "size": 74088,
+    "sha256": "96c7534819f3171b28c47766ae57eca6fc121a92a7449a26d88f9d0521603b91"
+  },
+  {
+    "guid": "6c6fea",
+    "name": "Harmony Province · Civic Gardens · Frontline",
+    "offset": 6653297,
+    "size": 72899,
+    "sha256": "fe5af7405e63416eb11ee70a924494c26afbd6f500e0e5cadba63b0745469374"
+  },
+  {
+    "guid": "401e32",
+    "name": "Harmony Province · Civic Gardens · Supremacy",
+    "offset": 6726286,
+    "size": 73566,
+    "sha256": "6ab7f4c70fc2fb5e6b8fa7fecb62466c127d19f6d7a214dd00f72f818c3b728e"
+  },
+  {
+    "guid": "d8e059",
+    "name": "Ember Highlands · Red Mesa Settlement · Frontline",
+    "offset": 6799947,
+    "size": 65045,
+    "sha256": "8bfd6005a6c593f9ef023bf12066e686ba842c44e51814d1722650592824d8ac"
+  },
+  {
+    "guid": "818ba8",
+    "name": "Ember Highlands · Red Mesa Settlement · Supremacy",
+    "offset": 6865087,
+    "size": 78820,
+    "sha256": "dc9620c416159c6398a5e2cbff46e4de3dbb3019467c7c3f47a3a9f8a657e457"
+  },
+  {
+    "guid": "fa7d83",
+    "name": "Ember Highlands · Geothermal Works · Frontline",
+    "offset": 6943999,
+    "size": 78039,
+    "sha256": "e3832bc725d9fb259d61f23723a59468973b8ed1df7e404c3d110ffc9a70b970"
+  },
+  {
+    "guid": "2baa68",
+    "name": "Ember Highlands · Geothermal Works · Supremacy",
+    "offset": 7022130,
+    "size": 78688,
+    "sha256": "122081e0207291acb75a4681ab11c01656e0e46e0188de93c811929ead9c329b"
+  },
+  {
+    "guid": "b821cb",
+    "name": "Crystal Frontier · Faultline Works · Frontline",
+    "offset": 7100910,
+    "size": 86755,
+    "sha256": "398184586bd1dcfb0248473305b6c2a85b48231533dd1ad13b3794610a798b9d"
+  },
+  {
+    "guid": "688a5f",
+    "name": "Crystal Frontier · Faultline Works · Supremacy",
+    "offset": 7187757,
+    "size": 88174,
+    "sha256": "86b4d26ff4e0c765bcae21be45dd920c2205138a12eef5721bccd1e77f94f0f8"
+  },
+  {
+    "guid": "84d955",
+    "name": "Crystal Frontier · Rift Research Station · Frontline",
+    "offset": 7276029,
+    "size": 78775,
+    "sha256": "03aad1f43612dade9a47cb8748fc6fa1f414aca7ca9fef0746a48571fa521cb6"
+  },
+  {
+    "guid": "90a405",
+    "name": "Crystal Frontier · Rift Research Station · Supremacy",
+    "offset": 7354902,
+    "size": 80243,
+    "sha256": "e1db6bf8c8fcf01c9dd4152d34a54dfd79f4218786611a3afb1034900262acae"
+  },
+  {
+    "guid": "a1004e",
+    "name": "Iron Corridor · Iron Junction Freight Yard · Frontline",
+    "offset": 7435245,
+    "size": 63681,
+    "sha256": "083382370f76c21eba202b5144ae128525c938621366f6995baa9913cc179726"
+  },
+  {
+    "guid": "a10145",
+    "name": "Iron Corridor · Iron Junction Freight Yard · Supremacy",
+    "offset": 7499026,
+    "size": 64358,
+    "sha256": "c9ed2bd317c1bd18f32039439367957dc2cc907f44b1099d761a59b9da023bcd"
+  },
+  {
+    "guid": "a10268",
+    "name": "Iron Corridor · Transit & Maintenance Hub · Frontline",
+    "offset": 7563483,
+    "size": 63882,
+    "sha256": "5eac897f555600d0e2c5dcdaa001cfc4085132757a49fb9c786401d26ee766d6"
+  },
+  {
+    "guid": "a102d6",
+    "name": "Iron Corridor · Transit & Maintenance Hub · Supremacy",
+    "offset": 7627464,
+    "size": 64584,
+    "sha256": "e9f14901417107c14f71acd0ea7043da73557f98f7bee87df3c55b4d1abd307a"
+  },
+  {
+    "guid": "88ba6c",
+    "name": "Korin Range · Research Valley · Frontline",
+    "offset": 7692135,
+    "size": 79012,
+    "sha256": "5960e80c86a30eb46422a4dbfec576ec180f51c548fc87d8f7895a2e5bcc5188"
+  },
+  {
+    "guid": "9604da",
+    "name": "Korin Range · Research Valley · Supremacy",
+    "offset": 7771234,
+    "size": 80094,
+    "sha256": "dc58f2de6d6e1dbfc6ac3b288e8c2c7bc326d0def7170434771a475dfbc55704"
+  },
+  {
+    "guid": "aaadfb",
+    "name": "Korin Range · High Pass · Frontline",
+    "offset": 7851409,
+    "size": 82702,
+    "sha256": "8373b6b8d9d60a252a4d8be753d91ae83467610f89e26e3c045172d98dbb61d9"
+  },
+  {
+    "guid": "6201ec",
+    "name": "Korin Range · High Pass · Supremacy",
+    "offset": 7934192,
+    "size": 78851,
+    "sha256": "4784e6e941ae31623e818e88a7b189119851911128cb2ec370788b52e06e08e1"
+  },
+  {
+    "guid": "e52cec",
+    "name": "Sulfur Basin · Helios Refinery · Supremacy",
+    "offset": 8013131,
+    "size": 91636,
+    "sha256": "9fd75ecfa21473d812ef57b062514ba0dc331da244e548563dc5af05ad4a44b4"
+  },
+  {
+    "guid": "e8137b",
+    "name": "Sulfur Basin · Helios Extraction Fields · Frontline",
+    "offset": 8104864,
+    "size": 90484,
+    "sha256": "a32a03af66830e7ad5f58adb887d9f4c4031060cd169a8cf411fd7966c246065"
+  },
+  {
+    "guid": "482c74",
+    "name": "Sulfur Basin · Helios Extraction Fields · Supremacy",
+    "offset": 8195445,
+    "size": 92651,
+    "sha256": "c58231c70af0ecec1ce35502250767545be90595bbdc47de03aecf5b9bd38402"
+  },
+  {
+    "guid": "60da7b",
+    "name": "Sulfur Basin · Helios Refinery · Frontline",
+    "offset": 8288184,
+    "size": 90627,
+    "sha256": "398f7bd559856fc892b443223c5935680dbf05d54e82e602bea6bc675f4ba4f6"
+  },
+  {
+    "guid": "a4e0f0",
+    "name": "Nova Prospect · Orbital Logistics District · Frontline",
+    "offset": 8378911,
+    "size": 70325,
+    "sha256": "1827b319b5bd24069d52a7de131c8d69dcc7dd18cd1ff48be8281f83aa7bdcc7"
+  },
+  {
+    "guid": "df167e",
+    "name": "Nova Prospect · Orbital Logistics District · Supremacy",
+    "offset": 8449336,
+    "size": 71423,
+    "sha256": "8470b07e4a7d0304a9cee93663f519d4309725fe4963cc7f7093b7c9e14e76da"
+  },
+  {
+    "guid": "52658f",
+    "name": "Nova Prospect · Administrative District · Supremacy",
+    "offset": 8520856,
+    "size": 74711,
+    "sha256": "762179c851008bbf439e518779ac584405383022f6df31037b5a65cb892c5c38"
+  },
+  {
+    "guid": "fc7f35",
+    "name": "Nova Prospect · Administrative District · Frontline",
+    "offset": 8595664,
+    "size": 73370,
+    "sha256": "0c2a289c1c7f4803c85d46f28de0e0b15c91bcdba2a786dbd836f6e30223d1e3"
+  },
+  {
+    "guid": "f5f01b",
+    "name": "Northward Expanse · New Al-Medina Research Network · Frontline",
+    "offset": 8669142,
+    "size": 83232,
+    "sha256": "85331bb8528fddd59e11e6ac403c0193f60d950eeff8cf1efaba602224e6eaae"
+  },
+  {
+    "guid": "875542",
+    "name": "Northward Expanse · New Al-Medina Research Network · Supremacy",
+    "offset": 8752482,
+    "size": 83854,
+    "sha256": "29ac28f18c32189d57338d70dcbc78aa31475f84974097e8049aa05d9201204d"
+  },
+  {
+    "guid": "fbe4d5",
+    "name": "Northward Expanse · Northern Survey Frontier · Frontline",
+    "offset": 8836438,
+    "size": 81771,
+    "sha256": "7b19afa97f5218bf30f685b81a5ac4700d222274909bac0cb4fb87284227b755"
+  },
+  {
+    "guid": "c671f2",
+    "name": "Northward Expanse · Northern Survey Frontier · Supremacy",
+    "offset": 8918311,
+    "size": 82376,
+    "sha256": "a63bd4330a7f8cbce25fcef6315fcb802c0c9dd8cf263e807d413bf5cdec7709"
+  },
+  {
+    "guid": "740fb4",
+    "name": "Frostreach Wastes · Polar Expedition Zone R26 · Frontline",
+    "offset": 9000790,
+    "size": 63831,
+    "sha256": "60739d00c8ebde2b404c8240e1be63b25fdfedcafde0676aa380dce7092af5fb"
+  },
+  {
+    "guid": "f65507",
+    "name": "Frostreach Wastes · Polar Expedition Zone R26 · Supremacy",
+    "offset": 9064724,
+    "size": 64603,
+    "sha256": "59cbf96d2fa54b005020c34e3fad0eaa82fef0c8e48961ce035496d8cad7cd29"
+  },
+  {
+    "guid": "da38f7",
+    "name": "Frostreach Wastes · Frosthold Wastes R26 · Frontline",
+    "offset": 9129425,
+    "size": 66311,
+    "sha256": "86137171f1a2459e37f4ffde0dd38b0216a409d507c1b9d673d1f0bf2a7c3245"
+  },
+  {
+    "guid": "efb12f",
+    "name": "Frostreach Wastes · Frosthold Wastes R26 · Supremacy",
+    "offset": 9195834,
+    "size": 67119,
+    "sha256": "12ff212f82fd410898870156ba376c3153658315b573692b2ceae5552406e66d"
+  },
+  {
+    "guid": "ad7001",
+    "name": "Azure Coast · Tidal Infrastructure · Frontline",
+    "offset": 9263045,
+    "size": 91019,
+    "sha256": "7f14e370e7cf73ea6bf9369d731ab13d3043bfd91f8dca70d88f4107abb6a50f"
+  },
+  {
+    "guid": "acc001",
+    "name": "Azure Coast · Coastal Access · Frontline",
+    "offset": 9354150,
+    "size": 70764,
+    "sha256": "b9255a361704f392e90449642ba4ed9af526cd26d8e159cc7b0d3fde3cb09b0d"
+  },
+  {
+    "guid": "ad7002",
+    "name": "Azure Coast · Tidal Infrastructure · Supremacy",
+    "offset": 9425006,
+    "size": 93921,
+    "sha256": "3af7806d2019a6a8ad4dabab3fe090b97729daa7cb16dbc812c35ce8283663b3"
+  },
+  {
+    "guid": "acc002",
+    "name": "Azure Coast · Coastal Access · Supremacy",
+    "offset": 9519013,
+    "size": 71921,
+    "sha256": "96ae4285656301d62463e8080d74f22171c09a8f2c4907ba2537713970e3363c"
+  },
+  {
+    "guid": "4e9655",
+    "name": "Verde Wilds · Greenwood Survey Reach · The Missing Survey Team · R8",
+    "offset": 9591048,
+    "size": 72202,
+    "sha256": "d58c799dac1ea23b1d7cd1b6e7cf7b183389371117deeeb8e74c57fda620dc6c"
+  },
+  {
+    "guid": "f5452f",
+    "name": "Azure Coast · Nereid Deep R7 · Public Terrain",
+    "offset": 9663341,
+    "size": 40204,
+    "sha256": "22b54e575427ebf48665ed32f95bba961fbb14ae7333f99e783ba5f1817e8dbf"
+  },
+  {
+    "guid": "cb7100",
+    "name": "Aurora VII - Cloudbreak Array - Network Node R4.2 - Cloud Deck",
+    "offset": 9703651,
+    "size": 44840,
+    "sha256": "66591c409737da4d0ea77b447fdb8a23b59f699bd49663d238ef1745a9909374"
+  },
+  {
+    "guid": "fc2b01",
+    "name": "Aurora VII - Faultline Works - The First Ruin R3",
+    "offset": 9748583,
+    "size": 48551,
+    "sha256": "5d81c586f6e805d523cf47459bbdc8cc8d21fa494bc405a8b3513ab4ba2a5ad1"
+  }
+]

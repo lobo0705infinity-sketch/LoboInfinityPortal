@@ -1,7 +1,7 @@
 {
   "workshopId": "3719263238",
-  "updatedAt": "2026-12-13",
-  "download": "/assets/maps/dec12-redoubt-canopy/Lobo-Infinity-Map-Bags.zip",
+  "updatedAt": "2026-12-21",
+  "download": "/assets/maps/r27/Lobo-R27-Map-Bags.zip",
   "maps": [
     {
       "index": 36,
@@ -22,7 +22,7 @@
       "sourceNote": "Approved Switchback Quarter: Akial Interference setup with the standard map-control panel and the retained building layout.",
       "overhead": "/assets/maps/library-previews-20261118/superiority-2-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/superiority-2-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/100f89.json",
+      "download": "/assets/maps/r27/100f89.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -39,7 +39,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/superiority-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/superiority-2-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/superiority-2-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/superiority-2-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 4,
@@ -60,7 +62,7 @@
       "sourceNote": "Approved Archive Ladders revision. Includes the Sample Archive interior and Red and Blue army-spawner buttons.",
       "overhead": "/assets/maps/library-previews-20261118/annihilation-2-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/annihilation-2-angled.webp",
-      "download": "/assets/maps/dec12-redoubt-canopy/100135.json",
+      "download": "/assets/maps/r27/100135.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -76,7 +78,7 @@
       "previewManifest": "/assets/maps/dec12-redoubt-canopy/annihilation-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/annihilation-2-overhead-thumb.webp",
       "angledThumb": "/assets/maps/library-previews-20261118/annihilation-2-angled-thumb.webp",
-      "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
       "usesCollectionInstaller": true
     },
     {
@@ -98,7 +100,7 @@
       "sourceNote": "Working Harbour R4 approved November 26, 2026. A coastal floodgate with a working slipway, ferry landing and maintenance yards. A moored pump pontoon breaks the waterline, and the harbour buildings and equipment interrupt both long board-edge sightlines.",
       "overhead": "/assets/maps/saltwick-working-harbour-final-20261126/overhead.webp",
       "angled": "/assets/maps/saltwick-working-harbour-final-20261126/angled.webp",
-      "download": "/assets/maps/saltwick-working-harbour-final-20261126/1002d9.json",
+      "download": "/assets/maps/r27/1002d9.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -113,8 +115,9 @@
       "previewManifest": "/assets/maps/saltwick-working-harbour-final-20261126/saltwick-floodgate-preview.json",
       "overheadThumb": "/assets/maps/saltwick-working-harbour-final-20261126/overhead-thumb.webp",
       "angledThumb": "/assets/maps/saltwick-working-harbour-final-20261126/angled-thumb.webp",
-      "installer": "/assets/maps/saltwick-working-harbour-final-20261126/Lobo-Saltwick-Floodgate-Workshop-Installer-R4.zip",
-      "reviewStatus": "approved"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "reviewStatus": "approved",
+      "usesCollectionInstaller": true
     },
     {
       "index": 115,
@@ -135,7 +138,7 @@
       "sourceNote": "The MNU checkpoint and the salvage cooperative occupy opposite corners of the market. The minibus rank and municipal washhouse flank the approach to the central communications antenna.",
       "overhead": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-overhead.webp",
       "angled": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-angled.webp",
-      "download": "/assets/maps/ember-prawn-20261203/fa9e00.json",
+      "download": "/assets/maps/r27/fa9e00.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -152,7 +155,8 @@
       "overheadThumb": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-overhead-thumb.webp",
       "angledThumb": "/assets/maps/ember-prawn-20261203/the-prawn-exchange-angled-thumb.webp",
       "reviewStatus": "approved",
-      "installer": "/assets/maps/ember-prawn-20261203/Ember-Highlands-and-The-Prawn-Exchange-Workshop-Installer.zip"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 10,
@@ -173,7 +177,7 @@
       "sourceNote": "Vanta Customs Yard R4 uses Lobo’s approved TS_Save_448 layout for B-Pong. The weighbridge, customs scanner and Quarantine shore-power run follow the inspection lorry through the port.",
       "overhead": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-overhead.webp",
       "angled": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-angled.webp",
-      "download": "/assets/maps/vanta-restored-20261203/810053.json",
+      "download": "/assets/maps/r27/810053.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -184,12 +188,13 @@
         "SET_ITS18 B-Pong — Vanta Customs Yard",
         "ITS18 B-Pong — Vanta Customs Yard"
       ],
-      "installer": "/assets/maps/vanta-restored-20261203/Vanta-Customs-Yard-Workshop-Installer-R4.zip",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
       "previewBagSha256": "809316247ba288de0820ef7c8c53a8829a54d6ee52881b76515b5f03b56e0b66",
       "previewUpdatedAt": "2026-11-27",
       "previewManifest": "/assets/maps/vanta-restored-20261203/vanta-customs-yard-preview.json",
       "overheadThumb": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-angled-thumb.webp"
+      "angledThumb": "/assets/maps/vanta-customs-yard-r4-20261127/vanta-customs-yard-angled-thumb.webp",
+      "usesCollectionInstaller": true
     },
     {
       "index": 7,
@@ -210,7 +215,7 @@
       "sourceNote": "Lobo approved this Courtyards layout for Battleground and Top 40 Losers Round 4 on November 26, 2026. The archive receiving bay, herb gardens and laundry court flank the cloister. The rear garden wall, boiler wood store and autumn tree use their final table positions.",
       "overhead": "/assets/maps/cairnfall-courtyards-final-20261126/overhead.webp",
       "angled": "/assets/maps/cairnfall-courtyards-final-20261126/angled.webp",
-      "download": "/assets/maps/cairnfall-courtyards-final-20261126/100326.json",
+      "download": "/assets/maps/r27/100326.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -228,7 +233,8 @@
       "overheadThumb": "/assets/maps/cairnfall-courtyards-final-20261126/overhead-thumb.webp",
       "angledThumb": "/assets/maps/cairnfall-courtyards-final-20261126/angled-thumb.webp",
       "reviewStatus": "approved",
-      "installer": "/assets/maps/cairnfall-courtyards-final-20261126/Lobo-Cairnfall-Sanctuary-Final-Workshop-Installer.zip"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 118,
@@ -247,7 +253,7 @@
       "exactDuplicateOf": null,
       "objectCount": 67,
       "sourceNote": "Imperial Curfew R9 | Zijinchéng",
-      "download": "/assets/maps/dec10-four/da7700.json",
+      "download": "/assets/maps/r27/da7700.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "missionUrl": "https://experience.corvusbelli.com/en/game-content/aabab491-7d4b-405f-bfc0-1257171e4f0a",
@@ -264,7 +270,8 @@
       "overheadThumb": "/assets/maps/dec10-four/imperial-curfew-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/imperial-curfew-angled.webp",
       "angledThumb": "/assets/maps/dec10-four/imperial-curfew-angled-thumb.webp",
-      "previewManifest": "/assets/maps/dec12-redoubt-canopy/imperial-curfew-preview.json"
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/imperial-curfew-preview.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip"
     },
     {
       "index": 11,
@@ -285,7 +292,7 @@
       "sourceNote": "Approved Asterion Research Campus: paired laboratory wings, gardens, playable interiors, exterior ladders and rooftop cover. Latest floor ordering, quarter-inch heights, collision and map-control repairs retained. Rendered terrain previews omit asset-bundle mission markers. Offline geometry/control checks passed; native TTS playtesting remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/corporate-appropriation-1-satellite-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/corporate-appropriation-1-satellite-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/8100c6.json",
+      "download": "/assets/maps/r27/8100c6.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -302,7 +309,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/corporate-appropriation-1-satellite-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/corporate-appropriation-1-satellite-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/corporate-appropriation-1-satellite-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/corporate-appropriation-1-satellite-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 109,
@@ -325,7 +334,7 @@
       "angled": "/assets/maps/terrain-previews-20261202/bellwether-incline-angled.webp",
       "overheadThumb": "/assets/maps/terrain-previews-20261202/bellwether-incline-overhead-thumb.webp",
       "angledThumb": "/assets/maps/terrain-previews-20261202/bellwether-incline-angled-thumb.webp",
-      "download": "/assets/maps/terrain-previews-20261202/be7400.json",
+      "download": "/assets/maps/r27/be7400.json",
       "isCurrent": true,
       "reviewStatus": "approved",
       "previewKind": "geometry",
@@ -341,7 +350,9 @@
       ],
       "previewBagSha256": "8a4ff261457fe2a379146df1c47e251614f84e53941e5a92777cd3668fc2a32c",
       "previewUpdatedAt": "2026-12-02",
-      "previewManifest": "/assets/maps/terrain-previews-20261202/bellwether-incline-preview.json"
+      "previewManifest": "/assets/maps/terrain-previews-20261202/bellwether-incline-preview.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 14,
@@ -370,12 +381,14 @@
       "labelAliases": [
         "Meridian Exchange"
       ],
-      "download": "/assets/maps/army-sideboards-20261126/1005e4.json",
+      "download": "/assets/maps/r27/1005e4.json",
       "previewBagSha256": "5c46237b9fc735498248f4bd3f181e8de1aa6991d5274a3a8189364b5e9cf24d",
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/meridian-exchange-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/meridian-exchange-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/meridian-exchange-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/meridian-exchange-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 112,
@@ -396,7 +409,7 @@
       "sourceNote": "R4. A coastal archive with a cargo apron, tidal intake and fortified server vault.",
       "overhead": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-overhead.webp",
       "angled": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-angled.webp",
-      "download": "/assets/maps/current-20261202/ac7000.json",
+      "download": "/assets/maps/r27/ac7000.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -410,7 +423,9 @@
       "previewUpdatedAt": "2026-12-03",
       "previewManifest": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-preview.json",
       "overheadThumb": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-angled-thumb.webp"
+      "angledThumb": "/assets/maps/spinner-impound-20261203/scarif-archive-seven-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 107,
@@ -431,8 +446,8 @@
       "sourceNote": "Final layout approved November 26, 2026. A coastal resort with a recessed pool, accessible balconies and two standard 40 mm consoles. Includes Lobo’s saved placements for the baggage buggy, pool loungers, two banquet-table dollies and two housekeeping carts.",
       "overhead": "/assets/maps/azure-palace-final-20261126/overhead.webp",
       "angled": "/assets/maps/azure-palace-final-20261126/angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/87b699.json",
-      "installer": "/assets/maps/army-sideboards-20261126/Lobo-Azure-Palace-Workshop-Installer-R9.zip",
+      "download": "/assets/maps/r27/87b699.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
       "isCurrent": true,
       "reviewStatus": "approved",
       "previewKind": "geometry",
@@ -449,7 +464,8 @@
       "previewUpdatedAt": "2026-11-26",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/azure-palace-preview.json",
       "overheadThumb": "/assets/maps/azure-palace-final-20261126/overhead-thumb.webp",
-      "angledThumb": "/assets/maps/azure-palace-final-20261126/angled-thumb.webp"
+      "angledThumb": "/assets/maps/azure-palace-final-20261126/angled-thumb.webp",
+      "usesCollectionInstaller": true
     },
     {
       "index": 15,
@@ -470,7 +486,7 @@
       "sourceNote": "Approved Veyra Gate customs crossing with separate passenger and freight approaches.",
       "overhead": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-overhead.webp",
       "angled": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-angled.webp",
-      "download": "/assets/maps/veyra-gate-approved-20261213/810108.json",
+      "download": "/assets/maps/r27/810108.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -487,7 +503,8 @@
       "reviewStatus": "approved",
       "overheadThumb": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-overhead-thumb.webp",
       "angledThumb": "/assets/maps/veyra-gate-approved-20261213/veyra-gate-angled-thumb.webp",
-      "installer": "/assets/maps/veyra-gate-approved-20261213/Veyra-Gate-Approved-Workshop-Installer.zip"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 17,
@@ -508,7 +525,7 @@
       "sourceNote": "User-approved TS_Save_35. Approved terrain transforms, scales, meshes and active states preserved. Matching Top 40 Losers Round 3. Offline loading checks passed; native TTS remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/cutthroat-1-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/cutthroat-1-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/1007ad.json",
+      "download": "/assets/maps/r27/1007ad.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -523,7 +540,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/cutthroat-1-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/cutthroat-1-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/cutthroat-1-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/cutthroat-1-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 116,
@@ -544,7 +563,7 @@
       "sourceNote": "A spider tank has crashed through the museum vault into the Hall of Evolution. Fractured terrazzo and a crushed fossil case mark its landing beneath the Tree of Life mural.",
       "overhead": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-overhead.webp",
       "angled": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-angled.webp",
-      "download": "/assets/maps/tree-of-life-iron-corridor-20261204/e71c00.json",
+      "download": "/assets/maps/r27/e71c00.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -561,7 +580,8 @@
       "overheadThumb": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-overhead-thumb.webp",
       "angledThumb": "/assets/maps/tree-of-life-iron-corridor-20261204/tree-of-life-angled-thumb.webp",
       "reviewStatus": "approved",
-      "installer": "/assets/maps/tree-of-life-iron-corridor-20261204/Tree-of-Life-and-Iron-Corridor-Workshop-Installer.zip"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 19,
@@ -582,7 +602,7 @@
       "sourceNote": "Approved R14 adopts Jake/Lobo’s TS_Save_33 layout: exact placed objects, transforms, scales and active states retained. Lunar terrain, sunken craters, ridgelines, varied glass domes and grouped solar panels. The on-board Map Controls button is removed; right-side controls and context-menu recovery remain. General Data Harvest pool only; not part of the Top 40 tournament. Offline geometry/control checks passed; native TTS playtesting remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/data-harvest-1-kestrel-orbital-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/data-harvest-1-kestrel-orbital-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/1008da.json",
+      "download": "/assets/maps/r27/1008da.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -600,7 +620,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/data-harvest-1-kestrel-orbital-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/data-harvest-1-kestrel-orbital-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/data-harvest-1-kestrel-orbital-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/data-harvest-1-kestrel-orbital-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 111,
@@ -621,7 +643,7 @@
       "sourceNote": "R8. A boarding action aboard Long Watch. The walls count as infinitely high. This setup has no HVTs.",
       "overhead": "/assets/maps/spinner-impound-20261203/long-watch-overhead.webp",
       "angled": "/assets/maps/spinner-impound-20261203/long-watch-angled.webp",
-      "download": "/assets/maps/current-20261202/b70cff.json",
+      "download": "/assets/maps/r27/b70cff.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -635,7 +657,9 @@
       "previewUpdatedAt": "2026-12-03",
       "previewManifest": "/assets/maps/spinner-impound-20261203/long-watch-preview.json",
       "overheadThumb": "/assets/maps/spinner-impound-20261203/long-watch-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/spinner-impound-20261203/long-watch-angled-thumb.webp"
+      "angledThumb": "/assets/maps/spinner-impound-20261203/long-watch-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 110,
@@ -658,7 +682,7 @@
       "angled": "/assets/maps/fort-frolic-r5-20261128/fort-frolic-angled.webp",
       "overheadThumb": "/assets/maps/fort-frolic-r5-20261128/fort-frolic-overhead-thumb.webp",
       "angledThumb": "/assets/maps/fort-frolic-r5-20261128/fort-frolic-angled-thumb.webp",
-      "download": "/assets/maps/fort-frolic-r5-20261128/f08001.json",
+      "download": "/assets/maps/r27/f08001.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -672,8 +696,9 @@
       "previewBagSha256": "6c2f5b1caccd998ee8e6722003ad3220d703772f1e7191351e9b0c2fc32beafd",
       "previewUpdatedAt": "2026-11-28",
       "previewManifest": "/assets/maps/fort-frolic-r5-20261128/fort-frolic-preview.json",
-      "installer": "/assets/maps/fort-frolic-r5-20261128/Fort-Frolic-R5-Workshop-Installer.zip",
-      "reviewStatus": "approved"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "reviewStatus": "approved",
+      "usesCollectionInstaller": true
     },
     {
       "index": 21,
@@ -694,7 +719,7 @@
       "sourceNote": "Official Double Bind grand-final map: five city districts, illuminated signs and kiosks, cycling billboards and sky traffic. Replaces the Tidal Turbines Double Bind slot; other Tidal Turbines missions remain. Matching Top 40 Final map. Stage drop deployment and Clear Table cleanup; no bag buttons. Offline checks passed; live TTS physics remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/double-bind-1-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/double-bind-1-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/100993.json",
+      "download": "/assets/maps/r27/100993.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -712,7 +737,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/double-bind-1-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/double-bind-1-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/double-bind-1-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/double-bind-1-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 105,
@@ -733,8 +760,8 @@
       "sourceNote": "Approved 18 November 2026. Crashed Rocinante sections, ash ridgelines and overhead cover, with the approved cabin closures and positions retained. Holden, Naomi, Amos and Alex occupy the four civilian starts. The pictured loose rock, extra spawner and scatter bag no longer load. Standard map controls and rainbow army-spawner hotkeys retained. Previews render the exported geometry; live TTS physics remain unverified.",
       "overhead": "/assets/maps/library-previews-20261118/leviathans-wake-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/leviathans-wake-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/af0667.json",
-      "installer": "/assets/maps/missiongeist-controls-20261125/Leviathans-Wake-MissionGeist-Installer.zip",
+      "download": "/assets/maps/r27/af0667.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -749,7 +776,8 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/leviathans-wake-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/leviathans-wake-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/leviathans-wake-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/leviathans-wake-angled-thumb.webp",
+      "usesCollectionInstaller": true
     },
     {
       "index": 25,
@@ -770,7 +798,7 @@
       "sourceNote": "User-approved TS_Save_36, approved current controls. Approved terrain transforms, scales, meshes and active states preserved. Matching Top 40 Losers Round 7. Offline loading checks passed; native TTS remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/hardlock-1-satellite-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/hardlock-1-satellite-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/8101d2.json",
+      "download": "/assets/maps/r27/8101d2.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -787,7 +815,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/hardlock-1-satellite-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/hardlock-1-satellite-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/hardlock-1-satellite-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/hardlock-1-satellite-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 113,
@@ -806,7 +836,7 @@
       "exactDuplicateOf": null,
       "objectCount": 89,
       "sourceNote": "Approved R8. A municipal spinner impound under twin expressways. The night shift works intake, examination and property release.",
-      "download": "/assets/maps/spinner-impound-20261203/b44000.json",
+      "download": "/assets/maps/r27/b44000.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -817,14 +847,15 @@
         "Night Shift at the Spinner Impound R8"
       ],
       "reviewStatus": "approved",
-      "installer": "/assets/maps/spinner-impound-20261203/Spinner-Impound-R8-Workshop-Installer.zip",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
       "overhead": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-overhead.webp",
       "angled": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-angled.webp",
       "overheadThumb": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-overhead-thumb.webp",
       "angledThumb": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-angled-thumb.webp",
       "previewUpdatedAt": "2026-12-03",
       "previewManifest": "/assets/maps/spinner-impound-20261203/night-shift-at-the-spinner-impound-preview.json",
-      "previewBagSha256": "692ba8e146a3f12e35596085c73048e03bbe91d85a44ba986d013f7c03580dc7"
+      "previewBagSha256": "692ba8e146a3f12e35596085c73048e03bbe91d85a44ba986d013f7c03580dc7",
+      "usesCollectionInstaller": true
     },
     {
       "index": 28,
@@ -845,7 +876,7 @@
       "sourceNote": "Civilian spaceport for Last Launch. The central Launching Tower and both ID Scanners are included.",
       "overhead": "/assets/maps/library-previews-20261118/port-meridian-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/port-meridian-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/100ca1.json",
+      "download": "/assets/maps/r27/100ca1.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -860,7 +891,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/port-meridian-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/port-meridian-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/port-meridian-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/port-meridian-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 29,
@@ -881,7 +914,7 @@
       "sourceNote": "User-approved TS_Save_38. Approved terrain transforms, scales, meshes and active states preserved. Matching Top 40 Losers Round 5. Offline loading checks passed; native TTS remains unverified. Unwanted self-propagating script suffix removed from release copy.",
       "overhead": "/assets/maps/library-previews-20261118/neutralization-1-satellite-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/neutralization-1-satellite-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/810241.json",
+      "download": "/assets/maps/r27/810241.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -898,7 +931,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/neutralization-1-satellite-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/neutralization-1-satellite-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/neutralization-1-satellite-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/neutralization-1-satellite-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 120,
@@ -917,7 +952,7 @@
       "exactDuplicateOf": null,
       "objectCount": 74,
       "sourceNote": "Poictesme R7 | Les Banlieues, Cité de l’Espérance",
-      "download": "/assets/maps/dec10-four/c17e07.json",
+      "download": "/assets/maps/r27/c17e07.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "missionUrl": "https://experience.corvusbelli.com/en/game-content/27ef9160-bb5e-40b0-92e8-a7271ad38558",
@@ -934,7 +969,8 @@
       "overheadThumb": "/assets/maps/dec10-four/poictesme-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/poictesme-angled.webp",
       "angledThumb": "/assets/maps/dec10-four/poictesme-angled-thumb.webp",
-      "previewManifest": "/assets/maps/dec12-redoubt-canopy/poictesme-preview.json"
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/poictesme-preview.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip"
     },
     {
       "index": 32,
@@ -955,7 +991,7 @@
       "sourceNote": "User-approved TS_Save_39. Approved terrain transforms, scales, meshes and active states preserved. Matching Top 40 Losers Round 6. Offline loading checks passed; native TTS remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/outbreak-2-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/outbreak-2-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/100e3e.json",
+      "download": "/assets/maps/r27/100e3e.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -976,7 +1012,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/outbreak-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/outbreak-2-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/outbreak-2-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/outbreak-2-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 117,
@@ -995,7 +1033,7 @@
       "exactDuplicateOf": null,
       "objectCount": 99,
       "sourceNote": "Lazarus Institute R9 | Includes the corrected stabilization zones",
-      "download": "/assets/maps/dec10-four/ab8020.json",
+      "download": "/assets/maps/r27/ab8020.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "missionUrl": "https://experience.corvusbelli.com/en/game-content/5f071262-e950-41d8-acef-09ee3536fcae",
@@ -1012,7 +1050,8 @@
       "overheadThumb": "/assets/maps/dec10-four/lazarus-institute-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/lazarus-institute-angled.webp",
       "angledThumb": "/assets/maps/dec10-four/lazarus-institute-angled-thumb.webp",
-      "previewManifest": "/assets/maps/dec12-redoubt-canopy/lazarus-institute-preview.json"
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/lazarus-institute-preview.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip"
     },
     {
       "index": 34,
@@ -1033,7 +1072,7 @@
       "sourceNote": "Sirocco Wells Waterworks. The updated rooftop settlement includes the revised daylight building finishes, murals and roof details.",
       "overhead": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-overhead.webp",
       "angled": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-angled.webp",
-      "download": "/assets/maps/terrain-previews-20261202/8102b2.json",
+      "download": "/assets/maps/r27/8102b2.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -1057,7 +1096,9 @@
       "previewUpdatedAt": "2026-12-02",
       "previewManifest": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-preview.json",
       "overheadThumb": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-angled-thumb.webp"
+      "angledThumb": "/assets/maps/terrain-previews-20261202/provisioning-2-satellite-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 35,
@@ -1078,7 +1119,7 @@
       "sourceNote": "Approved Frostline Relay furnished R3 with the lettering fix: weathered alpine buildings, furnished interiors, snow and rock cover. Matching Top 40 Winners Round 2 terrain and controls. Rendered terrain previews omit asset-bundle mission markers. Offline geometry/control checks passed; native TTS playtesting remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/superiority-1-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/superiority-1-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/100f50.json",
+      "download": "/assets/maps/r27/100f50.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -1093,7 +1134,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/superiority-1-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/superiority-1-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/superiority-1-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/superiority-1-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 119,
@@ -1112,7 +1155,7 @@
       "exactDuplicateOf": null,
       "objectCount": 100,
       "sourceNote": "Kitefall Ward R7.5 | R7 overhead layout and R7.5 dawn render",
-      "download": "/assets/maps/dec10-four/dc9200.json",
+      "download": "/assets/maps/r27/dc9200.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "missionUrl": "https://experience.corvusbelli.com/en/game-content/3f901678-e8b9-4e4e-afa0-39555c3bdb2e",
@@ -1129,7 +1172,8 @@
       "overheadThumb": "/assets/maps/dec10-four/kitefall-ward-overhead-thumb.webp",
       "angled": "/assets/maps/dec10-four/kitefall-ward-angled.webp",
       "angledThumb": "/assets/maps/dec10-four/kitefall-ward-angled-thumb.webp",
-      "previewManifest": "/assets/maps/dec12-redoubt-canopy/kitefall-ward-preview.json"
+      "previewManifest": "/assets/maps/dec12-redoubt-canopy/kitefall-ward-preview.json",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip"
     },
     {
       "index": 38,
@@ -1150,7 +1194,7 @@
       "sourceNote": "Approved Old Quarter Excavation: the user-approved urban layout, furnished building interiors, open floor states and diagonal deployment. Latest floor order and collision repairs retained. Matching Top 40 Winners Round 4 map. Rendered terrain previews omit asset-bundle mission markers. Offline geometry/control checks passed; native TTS playtesting remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/the-dig-2-satellite-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/the-dig-2-satellite-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/810340.json",
+      "download": "/assets/maps/r27/810340.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -1167,7 +1211,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/the-dig-2-satellite-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/the-dig-2-satellite-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/the-dig-2-satellite-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/the-dig-2-satellite-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 114,
@@ -1188,7 +1234,7 @@
       "sourceNote": "Snowcat tracks lead from the Norwegian motor pool to a saucer exposed in blue ice. Across the dig, the receiving shelter stands open for a recovered specimen. The camps occupy opposite corners of the table.",
       "overhead": "/assets/maps/bore-03-20261203/the-find-at-bore-03-overhead.webp",
       "angled": "/assets/maps/bore-03-20261203/the-find-at-bore-03-angled.webp",
-      "download": "/assets/maps/bore-03-20261203/d73100.json",
+      "download": "/assets/maps/r27/d73100.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -1204,7 +1250,8 @@
       "overheadThumb": "/assets/maps/bore-03-20261203/the-find-at-bore-03-overhead-thumb.webp",
       "angledThumb": "/assets/maps/bore-03-20261203/the-find-at-bore-03-angled-thumb.webp",
       "reviewStatus": "approved",
-      "installer": "/assets/maps/bore-03-20261203/The-Find-at-Bore-03-Workshop-Installer.zip"
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 40,
@@ -1225,7 +1272,7 @@
       "sourceNote": "Exact user-edited TS_Save_42 final layout; two removed screen clusters stay removed. Matching Top 40 Winners Round 3. Stage drop deployment and Clear Table cleanup; no bag buttons. Offline checks passed; live TTS physics remains unverified.",
       "overhead": "/assets/maps/library-previews-20261118/uplink-center-2-overhead.webp",
       "angled": "/assets/maps/library-previews-20261118/uplink-center-2-angled.webp",
-      "download": "/assets/maps/army-sideboards-20261126/1010b1.json",
+      "download": "/assets/maps/r27/1010b1.json",
       "isCurrent": true,
       "previewKind": "geometry",
       "sourceOverhead": null,
@@ -1243,7 +1290,9 @@
       "previewUpdatedAt": "2026-11-18",
       "previewManifest": "/assets/maps/army-sideboards-20261126/previews/uplink-center-2-preview.json",
       "overheadThumb": "/assets/maps/library-previews-20261118/uplink-center-2-overhead-thumb.webp",
-      "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp"
+      "angledThumb": "/assets/maps/library-previews-20261118/uplink-center-2-angled-thumb.webp",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+      "usesCollectionInstaller": true
     },
     {
       "index": 121,
@@ -1262,13 +1311,13 @@
       "exactDuplicateOf": null,
       "objectCount": 98,
       "sourceNote": "B-Pong R13. Two-tier firing steps, observation cupola and a Load Army Spawner button on each sideboard.",
-      "download": "/assets/maps/dec12-redoubt-canopy/9ed000.json",
+      "download": "/assets/maps/r27/9ed000.json",
       "isCurrent": true,
       "missionUrl": "https://experience.corvusbelli.com/en/game-content/6ddda242-17c9-41ad-b432-5ef1c665fd7e",
       "labelAliases": [
         "Ninth Redoubt"
       ],
-      "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
+      "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
       "angled": "/assets/maps/dec12-redoubt-canopy/redoubt.webp",
       "previewKind": "geometry",
       "usesCollectionInstaller": true,
@@ -1277,9 +1326,9 @@
       "previewManifest": "/assets/maps/dec12-redoubt-canopy/the-ninth-redoubt-preview.json"
     }
   ],
-  "downloadRevision": "dec12-redoubt-canopy",
-  "installer": "/assets/maps/dec12-redoubt-canopy/Redoubt-Canopy-Workshop-Installer.zip",
-  "releaseInventory": "/assets/maps/dec12-redoubt-canopy/release-inventory.json",
+  "downloadRevision": "r27",
+  "installer": "/assets/maps/r27/Lobo-Workshop-R27-Searchable-IDs.zip",
+  "releaseInventory": "/assets/maps/r27/release-inventory.json",
   "previewUpdatedAt": "2026-12-10",
-  "workshopSaveName": "Lobo Maps - Ninth Redoubt and Canopy Blacksite - Workshop Collection"
+  "workshopSaveName": "Lobo Maps - 146 Physical Bags - R27 Searchable IDs"
 }

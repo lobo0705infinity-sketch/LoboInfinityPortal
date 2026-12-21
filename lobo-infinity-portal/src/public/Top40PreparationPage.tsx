@@ -1,3 +1,4 @@
+import { eventLifecycle } from '../config/eventLifecycle'
 import Top40News from './Top40News'
 import { TOP40_ROUND_MAPS, TOP40_APPROVED_MAPS_INSTALLER } from '../../shared/top40-round-maps.mjs'
 import { useState, type ReactNode } from 'react'
@@ -26,7 +27,10 @@ export default function Top40PreparationPage() {
   const catalog = useSnapshotData<MissionGeistCatalog>('mission-catalog')
   const event = events.data?.find(item => item.id === TOP40_EVENT_ID)
   const registration = isTop40Registration(registrations.data) ? registrations.data : null
-  const state = top40RegistrationState(event)
+  const lifecycle = event && eventLifecycle(event)
+  const finished = lifecycle === 'Completed' || lifecycle === 'Archived'
+  const started = finished || lifecycle === 'In Progress'
+  const state = started ? 'closed' : top40RegistrationState(event)
   const assignments = event ? buildPreparationAssignments(event, schedules.data ?? []) : []
   const matches = event ? activePreparationMatches(event) : []
   const listGroups = groupPublicEventLists(armyLists.data ?? [], TOP40_EVENT_ID, games.data ?? [])
@@ -42,9 +46,11 @@ export default function Top40PreparationPage() {
   }
 
   return <main className="portal-shell snapshot-public-page top40-preparation-page" data-event="top40-preparation">
-    <CompactArtwork title="Lobo’s Top 40" eyebrow="Event preparation" src="/assets/events/top-40-overview-v2.png"/>
+    <CompactArtwork title="Lobo’s Top 40" eyebrow={started ? lifecycle : event ? 'Event preparation' : 'Tournament overview'} src="/assets/events/top-40-overview-v2.png"/>
     <EventSectionTabs eventId={TOP40_EVENT_ID} items={['overview', 'registration', 'bracket', 'results', 'rules']}/>
-    <header className="top40-preparation-heading"><div><p className="eyebrow">300 points · Double elimination</p><h1>Get ready for the tournament</h1><p>Registration, deadlines, missions, maps, and public army lists in one place.</p></div><span>Planned opening: {TOP40_PLANNED_OPENING_LABEL}</span></header>
+    <header className="top40-preparation-heading"><div><p className="eyebrow">300 points · Double elimination</p><h2>{finished ? 'Final results' : started ? 'Tournament in progress' : event ? 'Get ready for the tournament' : 'Tournament overview'}</h2>
+      {started ? <div className="top40-preparation-actions"><Link to="/event/lobos-top-40/bracket">View bracket</Link><Link to="/event/lobos-top-40/results">View results</Link></div> : <p>Registration, deadlines, missions, maps, and public army lists in one place.</p>}</div>
+      {started ? <span>{event?.completedGames ?? 0} completed games</span> : event ? <span>Planned opening: {TOP40_PLANNED_OPENING_LABEL}</span> : null}</header>
     {event && games.data ? <Top40News event={event} games={games.data} /> : null}
     <section className="panel top40-preparation-panel top40-player-briefing" aria-labelledby="top40-briefing-title">
       <div>
@@ -63,22 +69,22 @@ export default function Top40PreparationPage() {
     {events.error ? <DataNotice message="Event details are temporarily unavailable." retry={events.retry}/> : null}
     <div className="top40-preparation-grid">
       <div className="top40-preparation-stack">
-        <PreparationPanel title="Registration">
+        <PreparationPanel title={started ? "Tournament roster" : "Registration"}>
           <div className="top40-preparation-status">{state === 'open' ? 'Registration open' : state === 'closed' ? 'Registration closed' : events.error ? 'Status unavailable' : !events.data ? 'Loading registration status…' : 'Check registration status'}</div>
           {registration ? <p><strong>{registration.players.length} players registered</strong></p> : registrations.error || registrations.data !== undefined ? <DataNotice message="The registration roster is temporarily unavailable." retry={registrations.retry}/> : <p>Loading the registration roster…</p>}
-          <p>Signup can exceed 40 players. After registration closes, the Commissioner selects the final field of up to 40. Registration does not guarantee selection.</p>
+          {!started && <p>Signup can exceed 40 players. After registration closes, the Commissioner selects the final field of up to 40. Registration does not guarantee selection.</p>}
           <div className="top40-preparation-actions">{state === 'open' && config?.registrationUrl ? <a className="button top40-preparation-primary" href={config.registrationUrl} target="_blank" rel="noopener noreferrer">Register now ↗</a> : null}<Link to={`/event/${TOP40_EVENT_ID}/registration`}>See registered players →</Link></div>
           {registration ? <small>Roster updated {preparationDate(registration.generatedAt)}</small> : null}
         </PreparationPanel>
-        <PreparationPanel title="Dates & deadlines">
-          <dl className="top40-preparation-facts"><Fact label="Planned opening" value={TOP40_PLANNED_OPENING_LABEL}/><Fact label="Release" value="Manual release by the Organizer; clocks remain paused until release"/><Fact label="Registration closes" value={state === 'closed' ? 'Closed' : 'To be announced'}/><Fact label="Complete your match" value="At least 7 full days once it becomes active"/></dl>
+        {!finished && <PreparationPanel title="Dates & deadlines">
+          <dl className="top40-preparation-facts">{!started && <><Fact label="Planned opening" value={TOP40_PLANNED_OPENING_LABEL}/><Fact label="Release" value="Manual release by the Organizer; clocks remain paused until release"/><Fact label="Registration closes" value={state === 'closed' ? 'Closed' : 'To be announced'}/></>}<Fact label="Complete your match" value="At least 7 full days once it becomes active"/></dl>
           {matches.length ? <ul className="top40-preparation-matches">{matches.map((match, index) => <li key={match.id || index}><strong>{match.playerA || 'Player pending'} vs {match.playerB || 'Player pending'}</strong><span>{match.id} · Deadline: {match.deadline ? preparationDate(match.deadline) : 'Awaiting assignment'}</span></li>)}</ul> : <p className="top40-preparation-divider">Specific match deadlines will appear here when matches become active.</p>}
           <Link to={`/event/${TOP40_EVENT_ID}/bracket`}>View tournament bracket →</Link>
-        </PreparationPanel>
-        <PreparationPanel title="Before your first game">
+        </PreparationPanel>}
+        {!started && event && <PreparationPanel title="Before your first game">
           {checklistItems.map((label, index) => <label className="top40-preparation-check" key={label}><input type="checkbox" checked={checked[index]} onChange={() => toggle(index)}/><span>{label}</span></label>)}
           <p role="status">{checked.filter(Boolean).length} of 3 checked</p><small>Saved on this device. These are personal reminders.</small>
-        </PreparationPanel>
+        </PreparationPanel>}
       </div>
       <div className="top40-preparation-stack">
         <PreparationPanel title="Missions & maps">
