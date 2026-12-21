@@ -199,8 +199,11 @@ function refreshArmyIntelligence(e) {
     updated: rows.length
     });
 
-  rebuildArmyIntelligenceReadModelPayloadAndPersist();
-  rebuildArmyListsReadModelPayloadAndPersist();
+  armyReadBatch_ = {sources:authoritativeSources};
+  try {
+    rebuildArmyIntelligenceReadModelPayloadAndPersist();
+    rebuildArmyListsReadModelPayloadAndPersist();
+  } finally { armyReadBatch_ = null; }
   invalidatePortalCacheGroup("armyIntelligence");
 
   const publication = publishPublicSnapshot ? runFullPublicSnapshotRefresh() : null;
@@ -529,6 +532,27 @@ function buildArmyIntelligencePublicSummaryProjection(readModel) {
 
 }
 
+
+const armyIndexes_ = new WeakMap();
+function armyIndex_(model) {
+  if (armyIndexes_.has(model)) return armyIndexes_.get(model);
+  const index = {groups:new Map(), ids:new Map(), codes:new Map()};
+  (model.lists || []).forEach(function(list) {
+    if (!isArmyIntelligencePublicDecodedSource(list)) return;
+    const group = normalizeArmyIntelligencePublicArmyName(list.decoded.sectorial || list.sectorial);
+    if (!index.groups.has(group)) index.groups.set(group, []);
+    index.groups.get(group).push(list);
+  });
+  (model.armyLists || []).forEach(function(list) {
+    const id = getArmyIntelligenceString(list.id);
+    const code = getArmyIntelligenceString(list.armyCode);
+    if (id && !index.ids.has(id)) index.ids.set(id, list);
+    if (code && !index.codes.has(code)) index.codes.set(code, list);
+  });
+  armyIndexes_.set(model, index);
+  return index;
+}
+
 function buildArmyIntelligencePublicFactionProjection(readModel, requestedFaction) {
 
   const faction =
@@ -543,14 +567,7 @@ function buildArmyIntelligencePublicFactionProjection(readModel, requestedFactio
   const uniqueByIdentity = {};
   const uniqueLists = [];
 
-  (Array.isArray(readModel.lists) ? readModel.lists : [])
-    .filter(function(list) {
-      return isArmyIntelligencePublicDecodedSource(list) &&
-        normalizeArmyIntelligencePublicArmyName(
-          list.decoded && list.decoded.sectorial || list.sectorial
-        ) === faction;
-    })
-    .forEach(function(list) {
+  (armyIndex_(readModel).groups.get(faction) || []).forEach(function(list) {
       const identity =
         buildArmyIntelligencePublicListIdentity(list);
 
@@ -587,7 +604,7 @@ function buildArmyIntelligencePublicFactionProjection(readModel, requestedFactio
     lists: uniqueLists,
     armyLists: buildArmyIntelligencePublicFactionArmyLists(
       uniqueLists,
-      Array.isArray(readModel.armyLists) ? readModel.armyLists : []
+      armyIndex_(readModel)
     )
   };
 
@@ -626,6 +643,7 @@ function buildArmyIntelligencePublicListIdentity(list) {
 function buildArmyIntelligencePublicFactionArmyLists(lists, armyLists) {
 
   const projected = [];
+  const index = Array.isArray(armyLists) ? armyIndex_({armyLists:armyLists}) : armyLists;
 
   lists.forEach(function(list) {
     const sourceId =
@@ -634,16 +652,7 @@ function buildArmyIntelligencePublicFactionArmyLists(lists, armyLists) {
     const armyCode =
       getArmyIntelligenceString(list.armyCode);
 
-    const match =
-      armyLists.find(function(candidate) {
-        return sourceId &&
-          getArmyIntelligenceString(candidate.id) === sourceId;
-      }) ||
-      armyLists.find(function(candidate) {
-        return armyCode &&
-          getArmyIntelligenceString(candidate.armyCode) === armyCode;
-      });
-
+    const match = index.ids.get(sourceId) || index.codes.get(armyCode);
     if (match)
       projected.push(match);
   });
@@ -652,7 +661,9 @@ function buildArmyIntelligencePublicFactionArmyLists(lists, armyLists) {
 
 }
 
+const armyNames_ = new Map();
 function normalizeArmyIntelligencePublicArmyName(value) {
+  if (armyNames_.has(value)) return armyNames_.get(value);
 
   const canonical =
     canonicalizeArmyName(value);
@@ -674,6 +685,7 @@ function normalizeArmyIntelligencePublicArmyName(value) {
         return normalizeArmyIntelligencePublicIdentity(name) === key;
       });
 
+  armyNames_.set(value, registryName || canonical);
   return registryName || canonical;
 
 }
@@ -923,7 +935,7 @@ function buildArmyIntelligenceListsFromCanonicalSources(knownArmyListCounts) {
   const snapshots =
     getPersistedArmyIntelligenceSnapshotLookup();
 
-  return buildArmyIntelligenceSources()
+  return (armyReadBatch_ ? armyReadBatch_.sources : buildArmyIntelligenceSources())
     .map(function(source) {
       const snapshot =
         findPersistedArmyIntelligenceSnapshot(source, snapshots);
@@ -933,9 +945,7 @@ function buildArmyIntelligenceListsFromCanonicalSources(knownArmyListCounts) {
         snapshot
           ? {
               decodedAt: snapshot.decodedAt,
-              decodedJson: snapshot.decoded
-                ? JSON.stringify(snapshot.decoded)
-                : "",
+              decoded: snapshot.decoded || null,
               error: snapshot.error || "",
               pipelineVersion: snapshot.pipelineVersion || "",
               tacticalSchemaVersion: snapshot.tacticalSchemaVersion || "",
@@ -1322,7 +1332,9 @@ function buildArmyIntelligenceSources() {
 
 }
 
+let armyReadBatch_ = null;
 function getPersistedArmyIntelligenceSnapshotLookup() {
+  if (armyReadBatch_ && armyReadBatch_.lookup) return armyReadBatch_.lookup;
 
   const lookup = {
     byArmyCodeHash: {},
@@ -1331,7 +1343,7 @@ function getPersistedArmyIntelligenceSnapshotLookup() {
 
   const rows =
     readPersistedDeterministicArmyIntelligenceRows();
-
+  if (armyReadBatch_) armyReadBatch_.lookup = lookup;
   if (rows.length < 2)
     return lookup;
 
@@ -1420,7 +1432,7 @@ function syncLegacyArmyIntelligenceSnapshotsForCurrentSources() {
 function mergeArmyIntelligenceSourceAndSnapshot(source, snapshot, knownArmyListCounts) {
 
   const decoded =
-    parseArmyIntelligenceSnapshotJson(snapshot.decodedJson);
+    snapshot.decoded || parseArmyIntelligenceSnapshotJson(snapshot.decodedJson);
 
   const faction =
     decoded && decoded.faction ? decoded.faction : source.faction;

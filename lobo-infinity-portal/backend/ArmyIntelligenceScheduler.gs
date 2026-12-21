@@ -76,6 +76,7 @@ function runScheduledArmyIntelligenceRefresh() {
 
   let token = "";
   try {
+    if (typeof getCanonicalRebuildObligation_ === "function") planArmyMaintenance_();
     token = getArmyIntelligenceSchedulerToken_();
 
     if (!token)
@@ -225,4 +226,24 @@ function parseArmyIntelligenceSchedulerResponse_(value) {
     };
   }
 
+}
+
+function planArmyMaintenance_() {
+  const p = PropertiesService.getScriptProperties();
+  if (Number(p.getProperty("LOBO_RAIL_UNTIL")) > Date.now()) return;
+  const phase = "LOBO_QUEUE_MAINTENANCE_PHASE_V1";
+  if (Number(p.getProperty(phase)) !== 2) return;
+  if (getCanonicalRebuildObligation_().required) {
+    p.setProperty(phase, "1");
+    return;
+  }
+  const cursor = "LOBO_QUEUE_PUBLISH_CURSOR_V1";
+  const resume = "LOBO_ARMY_RESUME_CURSOR";
+  const saved = p.getProperty(resume);
+  if (saved != null) {
+    p.setProperty(cursor, saved);
+    p.deleteProperty(resume);
+  } else if (getNextPublicProjectionObligation_(PUBLIC_ARMY_WORKSPACE_DIRTY_PROPERTY)) {
+    p.setProperties({LOBO_ARMY_RESUME_CURSOR:p.getProperty(cursor) || "0", LOBO_QUEUE_PUBLISH_CURSOR_V1:"5"});
+  }
 }

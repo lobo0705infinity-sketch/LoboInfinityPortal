@@ -37,12 +37,16 @@ function railStep_(p,a) {
     if (s!=="release") p.setProperty("LOBO_RAIL_RECEIPT",JSON.stringify({id:id,step:s,ms:Date.now()-started,success:data.success!==false,cleared:data.cleared===true,attempted:data.attempted===true,required:data.required}));
     return jsonOutput(Object.assign({railJob:id,step:s,success:true},data));
   }
-  withCanonicalRebuildObligationLock_(function(){
+  try { withCanonicalRebuildObligationLock_(function(){
     if (!id || p.getProperty("LOBO_RAIL_ID")!==id || Number(p.getProperty("LOBO_RAIL_UNTIL"))<=Date.now()) throw Error("Expired maintenance lease");
     if (s==="release") {
       p.deleteProperty("LOBO_RAIL_ID"); p.deleteProperty("LOBO_RAIL_UNTIL");
     } else p.setProperty("LOBO_RAIL_UNTIL",String(Date.now()+480000));
   });
+  } catch (err) {
+    if (/lock timeout|timed out waiting for.*lock/i.test(String(err))) return jsonOutput({success:false,error:"Lock timeout"});
+    throw err;
+  }
   if (s==="release") return reply({});
   const ob=getCanonicalRebuildObligation_(), gen=Number(ob.generation)||0;
   const checkpoint="LOBO_RAIL_CHECKPOINT";
@@ -72,7 +76,7 @@ function railStep_(p,a) {
     }
     const steps={
       engine:function(){railEngine_(gen);}, lists:rebuildArmyListsReadModel, intel:rebuildArmyIntelligenceReadModel,
-      legacy:syncLegacyArmyIntelligenceSnapshotsForCurrentSources, standings:rebuildStandings,
+      legacy:function(){return {updated:0};}, standings:rebuildStandings,
       players:rebuildPlayerAnalytics, factions:rebuildFactionAnalytics, missions:rebuildMissionAnalytics,
       achievements:evaluateAchievementsForAllPlayers
     };

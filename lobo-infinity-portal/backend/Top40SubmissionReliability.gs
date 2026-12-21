@@ -58,7 +58,8 @@ function completeTop40CanonicalCommit_(eventId, matchId, gameId) {
   });
 }
 
-function recoverTop40Submissions() {
+function recoverTop40Submissions(e) {
+  if (e && e.triggerUid && Number(PropertiesService.getScriptProperties().getProperty("LOBO_RAIL_UNTIL")) > Date.now() + 300000) return {success:true, skipped:true, reason:"Maintenance in progress; retry next trigger"};
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return { success:true, skipped:true, reason:"Submission in progress" };
   const result = { success:true, checkedAt:new Date().toISOString(), recovered:[], issues:[] };

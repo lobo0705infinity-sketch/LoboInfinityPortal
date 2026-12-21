@@ -10,7 +10,8 @@ function installTop40FormInboxRecovery() {
   return recoverTop40FormInbox();
 }
 
-function recoverTop40FormInbox() {
+function recoverTop40FormInbox(e) {
+  if (e && e.triggerUid && Number(PropertiesService.getScriptProperties().getProperty("LOBO_RAIL_UNTIL")) > Date.now() + 300000) return {success:true, skipped:true, reason:"Maintenance in progress; retry next trigger"};
   const lock = LockService.getScriptLock();
   // Do not compete with a live submission. The original row remains pending.
   if (!lock.tryLock(1000)) return { success:true, skipped:true, reason:"Submission in progress; inbox retained" };
