@@ -1,3 +1,4 @@
+import { rulesFileRevision } from './rules-answer-cache.mjs'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -435,7 +436,9 @@ export function sha256(buffer) { return createHash('sha256').update(buffer).dige
 
 let cachedCorpus
 export async function loadProductionRulesCorpus({manifestPath=RULES_MANIFEST_PATH,indexPath=RULES_INDEX_PATH,force=false}={}) {
-  if(cachedCorpus&&!force&&manifestPath===RULES_MANIFEST_PATH&&indexPath===RULES_INDEX_PATH)return cachedCorpus
+  const production = manifestPath === RULES_MANIFEST_PATH && indexPath === RULES_INDEX_PATH
+  const revision = production ? await rulesFileRevision([manifestPath, indexPath]) : null
+  if (production && !force && cachedCorpus?.revision === revision) return cachedCorpus
   const [manifestRaw,indexRaw]=await Promise.all([readFile(manifestPath),readFile(indexPath)])
   const manifest=JSON.parse(manifestRaw);const index=JSON.parse(indexRaw)
   if(!manifest.derivedIndex?.sha256||sha256(indexRaw)!==manifest.derivedIndex.sha256)throw new Error('Infinity rules search index checksum mismatch')
@@ -444,7 +447,7 @@ export async function loadProductionRulesCorpus({manifestPath=RULES_MANIFEST_PAT
   const indexedChunks=index.chunks.map((chunk)=>chunk.canonicalTerm==='impetuous'&&chunk.pdfPage===88?{...chunk,canonicalTerm:'climbing plus'}:chunk)
   const chunks=[...indexedChunks,...rulesSupplements.map((chunk)=>({...chunk,sourceUrl:trustedUrls.get(chunk.sourceId)}))].map((chunk)=>{const source=manifest.sources.find((item)=>item.id===chunk.sourceId);if(!source)throw new Error(`Unknown indexed source: ${chunk.sourceId}`);if(chunk.sourceUrl!==trustedUrls.get(chunk.sourceId))throw new Error(`Untrusted indexed URL: ${chunk.sourceId}`);if(!Number.isInteger(chunk.pdfPage)||chunk.pdfPage<1||chunk.pdfPage>source.pageCount)throw new Error(`Invalid indexed page: ${chunk.sourceId}`);if(chunk.printedPage!==printedPageForSource(source,chunk.pdfPage))throw new Error(`Invalid printed page mapping: ${chunk.sourceId}:${chunk.pdfPage}`);return{...chunk,normalized:normalizeRuleText(`${chunk.section} ${chunk.headings.join(' ')} ${chunk.text}`)}})
   const ruleCatalog=(index.ruleCatalog??[]).map((item)=>({...item,normalizedName:normalizeRuleText(item.normalizedName??item.canonicalName),family:normalizeRuleText(item.family??item.canonicalName)}))
-  const corpus={manifest,chunks,ruleCatalog,indexMetadata:{generatedAt:index.generatedAt,sourceCount:index.sources.length,chunkCount:chunks.length,catalogCount:ruleCatalog.length}}
+  const corpus={revision,manifest,chunks,ruleCatalog,indexMetadata:{generatedAt:index.generatedAt,sourceCount:index.sources.length,chunkCount:chunks.length,catalogCount:ruleCatalog.length}}
   if(manifestPath===RULES_MANIFEST_PATH&&indexPath===RULES_INDEX_PATH)cachedCorpus=corpus
   return corpus
 }

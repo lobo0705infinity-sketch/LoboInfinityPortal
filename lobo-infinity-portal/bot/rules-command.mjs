@@ -1,7 +1,8 @@
 import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
 import { createDeepSeekRulesAnswer } from './deepseek-rules.mjs'
-import { findApprovedRulesAnswer } from './rules-benchmark.mjs'
+import { createRulesAnswerCache } from './rules-answer-cache.mjs'
+import { findApprovedRulesAnswer, loadRulesBenchmark } from './rules-benchmark.mjs'
 import { resolveRulesModelMentions } from './rules-model-context.mjs'
 
 export const RULES_COMMAND = 'rules'
@@ -20,24 +21,31 @@ export async function ensureRulesCommand(client) {
   return registered
 }
 
-export async function retrieveRulesReference({ question, deepSeek = createDeepSeekRulesAnswer() }) {
+const defaultProvider = request => createDeepSeekRulesAnswer()(request)
+const providerCaches = new WeakMap()
+
+export async function retrieveRulesReference({ question, deepSeek = defaultProvider }) {
   const corpus = await loadProductionRulesCorpus()
   const localRuling = loboBerserkFireteamRuling(question, corpus)
   if (localRuling) return localRuling
-  const verified = verifiedRulesInteraction(question, corpus)
-  if (verified) return verified
   const modelResolution = await resolveRulesModelMentions(question)
   // Named models may use exact, explicitly model-specific rulings.
   // Unhandled Berserk/Fireteam exceptions must not fuzzy-match an older
   // leader-only benchmark answer. They need the full evidence path.
   const berserkFireteam = /\bberserk\b/i.test(question) && /\b(?:fireteams?|link(?:ed)? teams?)\b/i.test(question)
-  const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { modelSpecificOnly: modelResolution.models.length > 0 })
+  const benchmarkIndex = await loadRulesBenchmark()
+  const verified = verifiedRulesInteraction(question, corpus)
+  const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark) return benchmarkResult(question, benchmark, corpus)
+  if (verified) return verified
   if (!modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
     return electromagneticDeployableResult(question, corpus)
   if (!modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
     return publicFireteamIdentityResult(question, corpus)
-  return deepSeek({ question, corpus, modelResolution })
+  const request = { question, corpus, modelResolution }
+  // Keep injected test providers isolated from live results.
+  if (!providerCaches.has(deepSeek)) providerCaches.set(deepSeek, createRulesAnswerCache())
+  return providerCaches.get(deepSeek)(request, benchmarkIndex, deepSeek)
 }
 
 /** Lobo's approved TO ruling, deliberately separate from official answers. */

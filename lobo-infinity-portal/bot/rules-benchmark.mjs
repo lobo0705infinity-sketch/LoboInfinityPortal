@@ -1,3 +1,4 @@
+import { rulesFileRevision } from './rules-answer-cache.mjs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -15,7 +16,8 @@ const STOP_WORDS = new Set(['a', 'an', 'and', 'at', 'can', 'could', 'do', 'does'
 let cachedIndex
 
 export async function loadRulesBenchmark({ force = false } = {}) {
-  if (cachedIndex && !force) return cachedIndex
+  const revision = await rulesFileRevision([...BENCHMARK_FILES, APPROVALS_FILE].map(path => resolve(ROOT, path)))
+  if (cachedIndex && !force && cachedIndex.revision === revision) return cachedIndex
   const [documents, approvalDocument] = await Promise.all([
     Promise.all(BENCHMARK_FILES.map(async (relativePath) => JSON.parse(await readFile(resolve(ROOT, relativePath), 'utf8')))),
     readFile(resolve(ROOT, APPROVALS_FILE), 'utf8').then(JSON.parse),
@@ -67,18 +69,19 @@ export async function loadRulesBenchmark({ force = false } = {}) {
   const vocabulary = Object.freeze([...new Set(entries.flatMap((entry) => [...entry.tokens, ...rawTokenSet(entry.matchedQuestion)]))]
     .filter((token) => token.length >= 3)
     .sort())
-  cachedIndex = Object.freeze({ entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
+  cachedIndex = Object.freeze({ revision, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
   return cachedIndex
 }
 
-export async function findApprovedRulesAnswer(question, { minimumScore = 0.86, minimumGap = 0.08, modelSpecificOnly = false } = {}) {
+export async function findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly = false, minimumScore = 0.86, minimumGap = 0.08, modelSpecificOnly = false } = {}) {
   const normalized = normalizeQuestion(question)
   if (!normalized) return null
-  const index = await loadRulesBenchmark()
+  const index = benchmarkIndex ?? await loadRulesBenchmark()
   const corrected = normalizeQuestion(correctUnambiguousTypos(normalized, index.vocabulary))
   const exact = index.exact.get(normalized) || index.exact.get(corrected)
   if (modelSpecificOnly && !exact?.modelSpecific) return null
   if (exact) return result(exact, 1, corrected === normalized ? 'EXACT' : 'TYPO_CORRECTED_EXACT')
+  if (exactOnly) return null
 
   // A yes/no requirement question and a one-sided permission question share
   // nearly all their words, but need opposite conclusions. Route their intent
