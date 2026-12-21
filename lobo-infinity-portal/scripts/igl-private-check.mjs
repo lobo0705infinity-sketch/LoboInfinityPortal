@@ -9,12 +9,21 @@ const sides=ids.map((discord,i)=>({discord,player:'Example'+i}))
 const base={id:'match1',round:1}
 const data={event:'61fd4ac6-654d-45d5-b66d-2a1d6655df21',updated:'2027-01-11',matches:[{...base,sides,open:true,deadline:'2027-01-20'}],standings:sides.map(s=>({...s,rank:null,games:0,tp:0,op:0,vp:0,list:'secret'}))}
 const dm=[]
-const run=(n,actionName,body={})=>action(dir, data,ids[n],{...base,action:actionName,...body},async(...msg)=>dm.push(msg),Date.parse('2027-01-12'))
+const run=(n,actionName,body={})=>action(dir, data,ids[n],{...base,opponent:sides[1-n]?.player,action:actionName,...body},async(...msg)=>dm.push(msg),Date.parse('2027-01-12'))
 try{
   assert.throws(()=>project({...data,matches:data.matches.concat(data.matches)}))
   assert.doesNotMatch(JSON.stringify(await run(2,'standings')),/secret|discord|123456789/)
   assert((await run(2,'match')).error)
   assert((await run(0,'schedule',{id:'other',when:'2027-01-14'})).error)
+  assert((await run(0,'schedule',{opponent:'Old pairing',when:'2027-01-14'})).error)
+  const proposal={...base,opponent:sides[1].player,action:'schedule',when:'2027-01-14'}
+  const fail=async()=>{throw Error('offline')}
+  assert((await action(dir,data,ids[0],proposal,fail,Date.parse('2027-01-20'))).error)
+  data.matches[0].open=false
+  assert((await action(dir,data,ids[0],proposal,fail,Date.parse('2027-01-12'))).error)
+  data.matches[0].open=true
+  assert((await action(dir,data,ids[0],proposal,fail,Date.parse('2027-01-12'))).warning)
+  assert((await run(1,'match')).canAccept)
   const {when}=await run(0,'schedule',{when:'2027-01-14'})
   assert((await run(0,'accept',{when})).error)
   assert((await run(1,'accept',{when})).confirmed)

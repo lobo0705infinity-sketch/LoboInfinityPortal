@@ -44,7 +44,7 @@ export async function action(dir,data,user,input,notify,now=Date.now()){
   if(record.identity&&record.identity!==identity)return {error:'Pairing changed. Contact the organizer.'}
   const view=()=>({id,round,opponent:other.player,when:record.when,canAccept:!!record.when&&record.by!==user&&!record.confirmed,confirmed:!!record.confirmed,reported:!!record.report})
   if(input.action==='match')return view()
-  if(match.open!==true||!(Date.parse(match.deadline)>now)||input.id!==id||input.round!==round||record.report)return {error:'Reporting closed or pairing changed. Refresh your match.'}
+  if(input.opponent!==other.player||match.open!==true||!(Date.parse(match.deadline)>now)||input.id!==id||input.round!==round||record.report)return {error:'Reporting closed or pairing changed. Refresh your match.'}
   if(input.action==='schedule'){
     const time=Date.parse(input.when)
     if(!(time>now&&time<=Date.parse(match.deadline))||record.confirmed)return {error:'Choose a future time within the round.'}

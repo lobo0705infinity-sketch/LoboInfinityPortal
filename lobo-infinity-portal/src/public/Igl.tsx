@@ -79,6 +79,7 @@ function Standings(){
   return <section className="igl-board">
     <small>CorvuSphere snapshot · {snapshot?new Date(snapshot.updated).toLocaleString():"Dec 21, 2026"}</small>
     <h2>Standings</h2>
+    {!snapshot&&<p role="status">Showing the saved registration list. Check CorvuSphere for current standings.</p>}
     <p>{board.length} players{board.every(r=>!r.games)?' · No matches recorded.':''}</p>
     <input type="search" aria-label="Find a player" placeholder="Find a player" value={query} onChange={e=>setQuery(e.target.value)}/>
     <table aria-label="IGL Satellite 2027 standings">
@@ -115,7 +116,7 @@ function MyMatch(){
     if(!match||busy)return
     setBusy(true)
     try{
-      const result=await requestIgl({action,id:match.id,round:match.round,...fields})
+      const result=await requestIgl({action,opponent:match.opponent,id:match.id,round:match.round,...fields})
       if(result.closed){setMatch(undefined);setMessage('Portal reporting is closed.');return}
       setMatch(result)
       setMessage(result.warning||'')
