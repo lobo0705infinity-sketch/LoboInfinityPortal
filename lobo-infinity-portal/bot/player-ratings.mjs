@@ -218,6 +218,13 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     return running
   }
   return { tick, summary: () => report,
+    async isVerifiedPlayer(id) {
+      if (!guild || !validId(id)) return false
+      if (id === owner()) return true
+      if (linking || !directory.length) return false
+      const links = { ...Object.fromEntries((await linkedPlayers()).map(p => [ratingKey(p.playerName || p.name), { userId:p.userId }])), ...(await store.read()).links }
+      return directory.filter(p => links[ratingKey(p.player)]?.userId === id).length === 1
+    },
     async privateCode(body) {
       if (!guild || dataIssue || linking || typeof body?.token!=='string' || body.token.length!==24) return null
       return profiles.run(body,directory,(await store.read()).links,owner())

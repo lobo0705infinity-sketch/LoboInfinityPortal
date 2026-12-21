@@ -58,7 +58,7 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
         const result = await fetchObject('https://discord.com/api/v10/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: secret, grant_type: 'authorization_code', code: url.searchParams.get('code'), redirect_uri: PORTAL_CALLBACK }), signal: AbortSignal.timeout(10000) })
         if (!result.ok) throw Error('Discord verification failed.')
         const token = await result.json()
-        if (!['identify', 'guilds.join'].every(scope => String(token.scope || '').split(' ').includes(scope))) throw Error('Discord verification failed.')
+        if (!(intent.returnPath === '/little-helper' ? ['identify'] : ['identify', 'guilds.join']).every(scope => String(token.scope || '').split(' ').includes(scope))) throw Error('Discord verification failed.')
         const identity = await fetchObject('https://discord.com/api/v10/users/@me', { headers: { authorization: `Bearer ${token.access_token}` }, signal: AbortSignal.timeout(10000) })
         if (!identity.ok) throw Error('Discord verification failed.')
         const user = await identity.json()
@@ -78,17 +78,17 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
       const raw = await body(request)
       const login = action === 'login'
       const input = login ? null : validate(raw)
-      const returnPath = login && /^\/campaign\/aurora-vii\/(submit|games|decisions)(\?game=[a-f0-9-]{36})?$/.test(raw.returnPath || '') ? raw.returnPath : '/campaign/aurora-vii/submit'
+      const returnPath = login && raw.returnPath === '/little-helper' ? '/little-helper' : login && /^\/campaign\/aurora-vii\/(submit|games|decisions)(\?game=[a-f0-9-]{36})?$/.test(raw.returnPath || '') ? raw.returnPath : '/campaign/aurora-vii/submit'
       if (identity && !login) return json(200, { registration: project(await register({ ...input, userId: identity.id })) })
       if (action === 'register') return json(401, { error: 'Confirm your Discord account before registering.' })
-      const counts = await summary()
+      const counts = login ? null : await summary()
       if (!login && counts.factions.find(faction => faction.id === input.faction)?.locked) throw Error('That faction is full. Choose another available faction.')
       if (pending.size >= 1000) return json(429, { error: 'Registration is busy. Please try again shortly.' })
       const state = randomBytes(32).toString('base64url')
       pending.set(state, { input, login, returnPath, expires: now() + 600000 })
       response.setHeader('set-cookie', cookie('aurora_state', state, 600))
       const authorize = new URL('https://discord.com/oauth2/authorize')
-      authorize.search = new URLSearchParams({ client_id: clientId, response_type: 'code', scope: 'identify guilds.join', redirect_uri: PORTAL_CALLBACK, state }).toString()
+      authorize.search = new URLSearchParams({ client_id: clientId, response_type: 'code', scope: returnPath === '/little-helper' ? 'identify' : 'identify guilds.join', redirect_uri: PORTAL_CALLBACK, state }).toString()
       return json(200, { authorizeUrl: authorize.href })
     } catch (error) { return json(400, { error: safeError(error) }) }
   }

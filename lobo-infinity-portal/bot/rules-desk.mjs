@@ -249,3 +249,18 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
     return true
   }
 }
+
+export async function webRuling(retrieve,{question,its,guild,ai,notify}) {
+  const key=scope(guild,its,question)
+  const prior=await get('approved',key)
+  const pending=async(version,models,ask)=>{
+    notify()
+    if(!ai)return {needsAI:true}
+    return pendingAnswer({key,version,models,lang:'en',its,guild},ask)
+  }
+  const r=await retrieve({question,its,lang:'en',prior,pending})
+  if(r.needsAI)return {needsAI:true}
+  const issue=!r.deepSeek?.answer && rulingIssue(r)
+  return {title:issue?.[0]||badge(r),answer:(issue?.[1]||r.deepSeek?.answer||'No verified ruling was found. Ask your tournament organizer.').replace(/Use Report Error/g,'Use Report Error in Discord'),
+    sources:[r.reference,r.discrepancy,...(r.deepSeek?.sources||[]).map(s=>[s.title,s.version,s.section,s.page,s.url].filter(Boolean).join(' · '))].filter(Boolean)}
+}

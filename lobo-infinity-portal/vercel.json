@@ -4,6 +4,7 @@
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
   "functions": {
+    "api/llh.mjs": { "maxDuration": 240 },
     "api/automation-queue-worker.mjs": {
       "maxDuration": 300
     },

@@ -18,7 +18,7 @@ export default async function handler(request, response) {
     const location = upstream.headers.get('location')
     if (location) {
       const destination = new URL(location)
-      if (destination.origin !== ORIGIN || !['/campaign/aurora-vii/register', '/campaign/aurora-vii/submit', '/campaign/aurora-vii/games'].includes(destination.pathname)) throw Error('Invalid destination.')
+      if (destination.origin !== ORIGIN || !['/little-helper', '/campaign/aurora-vii/register', '/campaign/aurora-vii/submit', '/campaign/aurora-vii/games'].includes(destination.pathname)) throw Error('Invalid destination.')
       response.setHeader('location', destination.href)
     }
     response.setHeader('content-type', 'application/json; charset=utf-8')

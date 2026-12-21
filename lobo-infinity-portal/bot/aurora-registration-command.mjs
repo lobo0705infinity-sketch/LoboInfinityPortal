@@ -199,6 +199,16 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
         server = createServer(async (request, response) => {
           response.setHeader('content-type', 'application/json; charset=utf-8'); response.setHeader('x-content-type-options', 'nosniff')
           response.setHeader('cache-control', 'no-store')
+          if (request.url === '/internal/llh') {
+            try {
+              const { serveLLH } = await import('./portal-llh.mjs')
+              return await serveLLH(request,response,portal.session,client,guild)
+            } catch {
+              if (!response.headersSent) response.writeHead(503)
+              response.end(JSON.stringify({error:'Little Helper is temporarily unavailable. Please retry shortly.'}))
+              return
+            }
+          }
           if (request.url === '/internal/maintenance-v1') {
             try { return await (await import('./portal-maintenance.mjs')).serveMaintenance(request,response) }
             catch { if(!response.headersSent)response.writeHead(503);response.end('{}');return }

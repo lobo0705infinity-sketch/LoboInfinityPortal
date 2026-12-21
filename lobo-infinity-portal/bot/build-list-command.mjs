@@ -172,7 +172,12 @@ export function selectMissionBuilds(candidates, ratings) {
   return [first]
 }
 
-export async function buildListResponses({ faction, mission, partialList = '', mustInclude = '', points = 300,
+export async function webChoices() {
+  const factions = (await loadBundledFactions()).filter(f => LIVE_ROSTER_UNIT_SLUGS.has(Number(f.id)))
+    .map(f => ({id:String(f.id),name:f.name})).sort((a,b)=>a.name.localeCompare(b.name))
+  return { factions, missions:['All Comers', ...CANONICAL_MISSIONS] }
+}
+export async function generateListChoices({ faction, mission, partialList = '', mustInclude = '', points = 300,
   render, getSource = getCurrentArmySource, getCatalog = loadGunfighterBenchmarkCatalog,
   getAroCatalog = loadAroBenchmarkCatalog, getCloseCombatCatalog = loadCloseCombatCatalog,
   getMobilityCatalog = loadMobilityCatalog,
@@ -196,6 +201,12 @@ export async function buildListResponses({ faction, mission, partialList = '', m
     lists=selectMissionBuilds(candidates,ratings)
   }
   if (!lists.length) lists=[{...candidates[0],varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
+  return {lists,source,all}
+}
+
+export async function buildListResponses(input={}) {
+  const {render}=input
+  const {lists,source,all}=await generateListChoices(input)
   return Promise.all(lists.map(async (list, index) => {
     // Use the same output, controls and per-list detail state as /list analyse.
     // Keep the generated roster available if the external image service fails.
