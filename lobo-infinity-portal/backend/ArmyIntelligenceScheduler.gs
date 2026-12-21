@@ -86,11 +86,7 @@ function runScheduledArmyIntelligenceRefresh() {
     lock.releaseLock();
   }
 
-  const intelligence = runScheduledMaintenanceWorker_(
-    ARMY_INTELLIGENCE_SCHEDULER_URL,
-    token,
-    { batchLimit: 5 }
-  );
+  const intelligence = dispatchArmyIfDue_(token);
   const automation = runScheduledMaintenanceWorker_(
     AUTOMATION_QUEUE_WORKER_URL,
     token
@@ -246,4 +242,46 @@ function planArmyMaintenance_() {
   } else if (getNextPublicProjectionObligation_(PUBLIC_ARMY_WORKSPACE_DIRTY_PROPERTY)) {
     p.setProperties({LOBO_ARMY_RESUME_CURSOR:p.getProperty(cursor) || "0", LOBO_QUEUE_PUBLISH_CURSOR_V1:"5"});
   }
+}
+
+// A canonical submission increments generation even if its rebuild has
+// already finished. Keep automation on its own existing maintenance tick.
+function dispatchArmyIfDue_(token) {
+  const props = PropertiesService.getScriptProperties();
+  const key = "LOBO_AI_DISPATCH_V1";
+  const lock = LockService.getScriptLock();
+  const idle = {success:true, payload:{}, workerHttpStatus:0};
+  if (!lock.tryLock(1000)) return idle;
+  const now = Date.now();
+  const hour = Math.floor(now / 3600000);
+  let state, generation;
+  try {
+    generation = Number(getCanonicalRebuildObligation_().generation || 0);
+    try { state = JSON.parse(props.getProperty(key) || "{}") || {}; }
+    catch (e) { state = {}; }
+    if (state.until > now || (state.generation === generation &&
+        state.hour === hour && !state.more)) return idle;
+    state.until = now + 330000;
+    props.setProperty(key, JSON.stringify(state));
+  } finally { lock.releaseLock(); }
+
+  const result = runScheduledMaintenanceWorker_(
+    ARMY_INTELLIGENCE_SCHEDULER_URL,
+    token,
+    { batchLimit: 1 }
+  );
+  const body = result.payload || {};
+  if (lock.tryLock(1000)) {
+    try {
+      const lease = JSON.parse(props.getProperty(key) || "{}");
+      if (lease.until === state.until) {
+        const ok = result.success && body.success === true &&
+          typeof body.remaining === "number" && !body.failed;
+        props.setProperty(key, JSON.stringify(ok
+          ? {generation:generation, hour:hour, more:body.hasMore === true || body.remaining > 0}
+          : {generation:generation, hour:hour, more:true, until:Date.now()+600000}));
+      }
+    } finally { lock.releaseLock(); }
+  }
+  return result;
 }
