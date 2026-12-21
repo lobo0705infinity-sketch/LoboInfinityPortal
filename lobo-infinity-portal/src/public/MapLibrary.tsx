@@ -74,7 +74,7 @@ function MapIndex({ ratings, ratingsStatus }: { ratings: Map<number, MapRating>;
           <a href={LOBO_WORKSHOP_URL} rel="noopener noreferrer" target="_blank">Steam Workshop <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <Link aria-label={`Explore ${featured.name}`} className="lobo-maps-hero-image" to={`/maps/${featured.slug}`}>
+      <Link aria-label={`Featured map ${featured.name}`} className="lobo-maps-hero-image" to={`/maps/${featured.slug}`}>
         <img alt={`Current terrain render of ${featured.name}`} decoding="async" height="1200" src={featured.angledThumb ?? featured.angled} width="1600" />
         <span>Featured map <strong>{featured.name}</strong></span>
       </Link>

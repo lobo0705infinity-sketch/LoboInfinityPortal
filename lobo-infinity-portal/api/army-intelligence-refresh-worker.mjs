@@ -26,6 +26,7 @@ const DEFAULT_REFRESH_BATCH_LIMIT = 5
 const APPS_SCRIPT_FETCH_ATTEMPTS = 3
 
 export default async function handler(request, response) {
+  const startedAt = Date.now()
   const automatic = isScheduledRequest(request)
   const scopedBackfill = Boolean(request.headers?.['x-army-backfill-token'])
 
@@ -88,7 +89,9 @@ export default async function handler(request, response) {
       ? { workerToken }
       : { sessionToken }
 
-    const authoritativeSources = await loadAuthoritativeSources(apiUrl, upstreamCredential)
+    const scheduled = automatic && !scopedBackfill
+    const signal = scheduled ? AbortSignal.timeout(Math.max(1, startedAt + 285000 - Date.now())) : undefined
+    const authoritativeSources = await loadAuthoritativeSources(apiUrl, upstreamCredential, signal)
 
     if (exportSources) {
       response.status(200).json({
@@ -107,7 +110,7 @@ export default async function handler(request, response) {
         snapshotKeys: requestedSnapshotKeys,
       },
     )
-    const state = await loadSnapshotState(apiUrl, upstreamCredential)
+    const state = await loadSnapshotState(apiUrl, upstreamCredential, signal)
     const allCandidates = selectRefreshCandidates(sources, state)
     const currentCount = sources.length - allCandidates.length
     const candidates = allCandidates.slice(0, batchLimit)
@@ -138,31 +141,36 @@ export default async function handler(request, response) {
       return
     }
 
-    const outputDir = await mkdtemp(join(tmpdir(), 'lobo-army-intelligence-'))
+    const outputDir = candidates.length && await mkdtemp(join(tmpdir(), 'lobo-army-intelligence-'))
     const snapshots = []
     const failures = []
     const processed = []
 
     let browser
     let enrich
-    try {
+    const deadline = scheduled ? startedAt + 235000 : Infinity
+    let deferred = false
+    if (candidates.length && Date.now() < deadline) try {
       browser = await playwrightChromium.launch({
         args: serverlessChromium.args,
+        timeout: scheduled ? Math.max(1, Math.min(30000, deadline - Date.now())) : 30000,
         executablePath: await serverlessChromium.executablePath(),
         headless: true,
       })
-      enrich = await createCanonicalEnricher({ browser, cacheDir: join(outputDir, 'fireteams') })
+      enrich = await beforeDeadline(() => createCanonicalEnricher({ browser, cacheDir: join(outputDir, 'fireteams') }), deadline)
     } catch (error) {
-      failures.push({ reason: `Canonical enrichment unavailable: ${error instanceof Error ? error.message : String(error)}`, snapshotKey: '' })
+      if (error instanceof RefreshDeferred || Date.now() >= deadline) deferred = true
+      else failures.push({ reason: `Canonical enrichment unavailable: ${error instanceof Error ? error.message : String(error)}`, snapshotKey: '' })
     }
     for (const source of candidates) {
       try {
-    const result = await decodeArmyListToFiles({
+        if (deferred) break
+        const result = await beforeDeadline(() => decodeArmyListToFiles({
           input: source.armyCode,
           outputDir,
-    })
+        }), deadline)
         if (!enrich) throw new Error('Canonical enrichment unavailable; decoded snapshot was not persisted.')
-        const enriched = await enrich(result.list)
+        const enriched = await beforeDeadline(() => enrich(result.list), deadline)
         if (enriched.enrichment?.status !== 'complete') {
           const detail = [`fireteamStatus=${enriched.enrichment?.fireteamStatus || 'unknown'}`, `unitCount=${enriched.enrichment?.unitCount ?? 0}`, enriched.enrichment?.warning ? `warning=${enriched.enrichment.warning}` : ''].filter(Boolean).join('; ')
           throw new Error(`Canonical enrichment incomplete (${detail}); decoded snapshot was not persisted.`)
@@ -183,6 +191,7 @@ export default async function handler(request, response) {
           status: 'decoded',
         })
       } catch (error) {
+        if (error instanceof RefreshDeferred) { deferred = true; break }
         const message = error instanceof Error ? error.message : String(error)
         const failure = {
           listName: source.mission || source.event || '',
@@ -206,17 +215,23 @@ export default async function handler(request, response) {
         })
       }
     }
-    await browser?.close()
+    if (browser) await beforeDeadline(() => browser.close(), scheduled ? startedAt + 270000 : Infinity)
+    if (deferred) {
+      logWorkerEvent('army_intelligence_deferred', { remaining: allCandidates.length })
+      response.status(503).json({ success: false, hasMore: true, remaining: allCandidates.length, error: 'Refresh deferred to the next scheduled run.' })
+      return
+    }
 
     if (snapshots.length > 0 || publishPublicSnapshot || finalizeMigration) {
       await postSnapshots(apiUrl, snapshots, upstreamCredential, {
+        signal,
         deferReadModelRebuild,
         finalizeMigration,
         publishPublicSnapshot,
       })
     }
 
-    const durableState = await loadSnapshotState(apiUrl, upstreamCredential)
+    const durableState = !snapshots.length && !publishPublicSnapshot && !finalizeMigration ? state : await loadSnapshotState(apiUrl, upstreamCredential, signal)
     const durableCandidates = selectRefreshCandidates(sources, durableState)
     const durableKeyCounts = new Map()
     for (const source of sources) durableKeyCounts.set(source.snapshotKey, (durableKeyCounts.get(source.snapshotKey) || 0) + 1)
@@ -368,13 +383,13 @@ function filterRequestedSources(sources, filters) {
   })
 }
 
-async function loadAuthoritativeSources(apiUrl, credential) {
-  const payload = await getAction(apiUrl, 'armyIntelligenceSources', credential)
+async function loadAuthoritativeSources(apiUrl, credential, signal) {
+  const payload = await getAction(apiUrl, 'armyIntelligenceSources', credential, signal)
   return Array.isArray(payload.sources) ? payload.sources : []
 }
 
-async function loadSnapshotState(apiUrl, credential) {
-  const payload = await getAction(apiUrl, 'armyIntelligenceSnapshotState', credential)
+async function loadSnapshotState(apiUrl, credential, signal) {
+  const payload = await getAction(apiUrl, 'armyIntelligenceSnapshotState', credential, signal)
   const state = new Map()
   for (const list of payload.lists || []) {
     state.set(list.snapshotKey, {
@@ -414,7 +429,7 @@ function snapshotHasDecodedProfileMetadata(list) {
   })
 }
 
-async function getAction(apiUrl, action, params = {}) {
+async function getAction(apiUrl, action, params = {}, signal) {
   const url = new URL(apiUrl)
   url.searchParams.set('action', action)
   for (const [key, value] of Object.entries(params)) {
@@ -422,7 +437,7 @@ async function getAction(apiUrl, action, params = {}) {
       url.searchParams.set(key, String(value))
     }
   }
-  const response = await fetchAppsScriptWithRetry(url, { redirect: 'follow' })
+  const response = await fetchAppsScriptWithRetry(url, { redirect: 'follow', signal })
   const text = await response.text()
   if (!response.ok) {
     throw new Error(`${action} failed with HTTP ${response.status}: ${text}`)
@@ -446,6 +461,7 @@ async function postSnapshots(apiUrl, snapshots, credential, options = {}) {
   const response = await fetchAppsScriptWithRetry(url, {
     body,
     method: 'POST',
+    signal: options.signal,
     redirect: 'follow',
   })
   const text = await response.text()
@@ -475,4 +491,19 @@ async function fetchAppsScriptWithRetry(url, options) {
     await new Promise((resolve) => setTimeout(resolve, attempt * 500))
   }
   return lastResponse
+}
+
+class RefreshDeferred extends Error {}
+async function beforeDeadline(run, deadline) {
+  if (!Number.isFinite(deadline)) return run()
+  const remaining = deadline - Date.now()
+  if (remaining <= 0) throw new RefreshDeferred()
+  let timer
+  try {
+    return await Promise.race([run(), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new RefreshDeferred()), remaining)
+    })])
+  } finally {
+    clearTimeout(timer)
+  }
 }

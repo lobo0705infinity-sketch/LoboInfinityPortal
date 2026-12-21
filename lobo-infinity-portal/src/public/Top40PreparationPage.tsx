@@ -60,7 +60,7 @@ export default function Top40PreparationPage() {
         <p>4 minutes 14 seconds · Captions included</p>
         <div className="top40-preparation-actions"><a className="button top40-preparation-primary" href="/guides/Lobos-Top-40-Player-Handout-20261101.pdf" target="_blank" rel="noopener noreferrer">Open player handout (PDF) ↗</a><a href="/guides/Lobos-Top-40-Player-Briefing-20261101.mp4" download>Download video (MP4)</a></div>
       </div>
-      <video controls playsInline preload="none" poster="/assets/events/top-40-bracket.png" aria-label="Lobo’s Top 40 player briefing">
+      <video controls playsInline preload="none" poster="/assets/events/top-40-bracket.webp" aria-label="Lobo’s Top 40 player briefing">
         <source src="/guides/Lobos-Top-40-Player-Briefing-20261101.mp4" type="video/mp4"/>
         <track kind="captions" src="/guides/Lobos-Top-40-Player-Briefing-20261101.vtt" srcLang="en" label="English"/>
         <p><a href="/guides/Lobos-Top-40-Player-Briefing-20261101.mp4">Download the player briefing video</a>.</p>
