@@ -1,8 +1,8 @@
+import { IGL_DISCORD_INVITE_URL as discord } from '../config/communityLinks'
 import { useEffect, useState } from 'react'
 import './Igl.css'
 
 const sphere='https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21'
-const discord='https://discord.gg/UwjDanmsDW'
 const handbook='https://drive.google.com/file/d/1QLe6zw3VmXrxkG6tHZJMU-xiCF-LQFOE/view'
 const rounds=[
   ['Battleground','Jan 11','20270111'],['Double Bind','Jan 21','20270121'],
