@@ -34,3 +34,11 @@
 .cb-profile form{max-width:26rem;padding:1rem;background:#122331;color:#edf6ff;border-radius:8px}
 .cb-profile input,.cb-profile form button{font:inherit;padding:.6rem;border:1px solid #598393;border-radius:6px;background:#071825;color:white;width:100%;margin-top:.5rem}
 .cb-profile form button{background:#70d5ec;color:#061723;font-weight:700}
+
+.rating-tabs{display:flex;gap:4px;padding:5px;background:#101b2b;border-radius:12px;margin:16px 0}
+.rating-tabs a{flex:1;text-align:center;color:#d5e0ed;font-weight:700;text-decoration:none;padding:12px 2px;border-radius:8px;font-size:clamp(13px,3vw,17px)}
+.rating-tabs a[aria-current]{background:#ffc164;color:#141c28}
+.meta-standings{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.meta-standings :is(th,td){padding:12px clamp(6px,2vw,20px);border-bottom:1px solid #8295ac40;overflow-wrap:anywhere}
+.meta-standings :is(th,td):last-child{text-align:right}
+.meta-standings :is(th,td):first-child{width:15%}
