@@ -37,7 +37,7 @@ export function matchProfiles(players, meta, links={}) {
 // one-use and issued only to a verified Discord account in an ephemeral reply.
 export function privateProfiles(file,clock=Date.now,initial=process.env.PRIVATE_PROFILE_SEED) {
   // An owner-supplied seed initializes a new volume once. Never overwrite edits.
-  async function initialize() {
+  async function seed() {
     if(!initial)return
     const entries=JSON.parse(initial)
     if(!Array.isArray(entries)||entries.some(r=>!r.key||ratingKey(r.key)!==r.key||!/^[A-Z0-9-]{3,24}$/.test(r.code)) ||
@@ -45,6 +45,35 @@ export function privateProfiles(file,clock=Date.now,initial=process.env.PRIVATE_
     await mkdir(dirname(file),{recursive:true})
     try {await writeFile(file,JSON.stringify(entries),{mode:0o600,flag:'wx'})}
     catch(err){if(err.code!=='EEXIST')throw err}
+  }
+  async function initialize(){
+    await seed()
+    const raw=process.env.PRIVATE_IGL_IMPORT_20261221
+    if(!raw)return
+    const marker=file+'.igl-20261221.done'
+    try {await readFile(marker);return} catch(e){if(e.code!=='ENOENT')throw e}
+    const {add,hold}=JSON.parse(raw)
+    const original=await readFile(file,'utf8')
+    const current=JSON.parse(original)
+    if(!Array.isArray(current)||!current.length||!Array.isArray(add)||add.length!==14||
+      add.some(r=>!r.key||ratingKey(r.key)!==r.key||r.key==='tau24'||!/^[A-Z][0-9]{4}$/.test(r.code))||
+      new Set(add.map(r=>r.key)).size!==14||new Set(add.map(r=>r.code)).size!==14)throw Error('Invalid import')
+    const rows=current.filter(r=>!(r.key==='tau24'&&r.code===hold))
+    let added=0
+    for(const {key,code} of add){
+      if(rows.some(r=>r.key===key||r.code===code))continue
+      rows.push({key,code})
+      added++
+    }
+    try{await writeFile(file+'.pre-igl-20261221',original,{mode:0o600,flag:'wx'})}
+    catch(e){if(e.code!=='EEXIST')throw e}
+    await writeFile(file+'.igl.tmp',JSON.stringify(rows),{mode:0o600})
+    await rename(file+'.igl.tmp',file)
+    const saved=JSON.parse(await readFile(file,'utf8'))
+    const verified=add.filter(a=>saved.some(r=>r.key===a.key&&r.code===a.code)).length
+    const summary={added,verified,conflicts:add.length-verified,heldBlank:!saved.some(r=>r.key==='tau24'),total:saved.length}
+    console.log('igl_profile_import_20261221 '+JSON.stringify(summary))
+    await writeFile(marker,JSON.stringify(summary),{mode:0o600,flag:'wx'})
   }
   const tickets=new Map(), sessions=new Map()
   let queue=Promise.resolve()
