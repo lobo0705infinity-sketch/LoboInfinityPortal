@@ -1,7 +1,9 @@
 import {timingSafeEqual} from 'node:crypto'
 import {calculate,project} from './portal-compute.mjs'
 
-const url='https://script.google.com/macros/s/AKfycbxBzo57XHrxiBy1EJq4f_VS026uTXnCYHSXrWT6c2uU__zSB2Dzeixx3rFHQahXQycCng/exec'
+import release from '../release/production.json' with { type: 'json' }
+const url='https://script.google.com/macros/s/'+release.appsScriptDeploymentId+'/exec'
+if(url!==release.appsScriptUrl)throw Error('Production deployment mismatch')
 let active=false
 const stages=['engine','lists','intel','legacy','standings','players','factions','missions','achievements','finish']
 const log=record=>console.info(JSON.stringify({event:'portal_maintenance_v1',...record}))
@@ -41,6 +43,7 @@ async function run(job,token){
       const result=await response.json()
       if(result.railJob!==job.id||result.step!==step)throw Error('receipt')
       ok=result.success===true
+      if(step==='publish'||step==='start')log({id:job.id,step,required:result.required===true,attempted:result.attempted===true,ok})
       return result
     }finally{log({id:job.id,step,ok,ms:Date.now()-start})}
   }
@@ -68,7 +71,7 @@ export async function serveMaintenance(req,res){
   const job=JSON.parse(raw)
   if(job.phase==='engine')return reply(200,{success:true,...calculate(job.rows,job.event)})
   if(job.phase==='analytics')return reply(200,{success:true,views:project(job.views)})
-  if(job.phase==='check')return reply(200,{success:true,version:1})
+  if(job.phase==='check')return reply(200,{success:true,version:2,deployment:release.appsScriptDeploymentId})
   if(!['rebuild','publication'].includes(job.phase)||!/^[a-f0-9-]{36}$/.test(job.id))return reply(400,{success:false})
   if(active)return reply(409,{success:false})
   active=true

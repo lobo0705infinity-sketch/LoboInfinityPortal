@@ -126,3 +126,16 @@ function railAnalytics_(publish){
     return publish();
   }finally{buildPublicAnalyticsEventProjection_=original;}
 }
+
+// Read-only editor smoke test. Never submits a rebuild or publishes results.
+function verifyRailwayAdapter() {
+  const health=railPost_({phase:"check"});
+  if (health.version!==2 || health.deployment!=="AKfycbx38UitMXyXYG6av0dq9YlTiIY2wcoaHyr_Xh5bYKPdZH2fojk8g8pZZpHmzoyRj7SMzw") throw Error("Worker version mismatch");
+  const rows=[["","A","2026-12-01","M","Example A","Example B",3,0,8,1,220,11,"Example A","pano","Yu Jing","","","league","","","","","","","",1]];
+  const computed=railPost_({phase:"engine",event:EVENT_ENGINE_DEFAULT_EVENT_ID,rows:rows});
+  if (JSON.stringify(computed.engine)!==JSON.stringify(buildGameEngineRows(rows)) || JSON.stringify(computed.analytics)!==JSON.stringify(buildGameAnalyticsRows(rows))) throw Error("Different results");
+  const sample={eventId:"test",eventType:"league",gameType:"all",players:[],missions:[],factions:[],records:{}};
+  const v=railPost_({phase:"analytics",views:[sample]}).views[0];
+  if (v.eventId!=="test" || JSON.stringify(v.records)!==JSON.stringify(buildPublicAnalyticsRecordBook_({}))) throw Error("Different projection");
+  console.log("RAILWAY_ADAPTER_OK");
+}
