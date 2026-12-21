@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useSettings } from '../contexts/SettingsContext'
 import './PortalStart.css'
 
 const destinations = [
@@ -32,8 +33,15 @@ export function PortalBar({path}:{path:string}) {
  </div>
 }
 export function PortalStart(){
+ const { settings } = useSettings()
+ const signup = settings?.joinCommunityFormUrl?.trim()
+ const joinUrl = signup && /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/i.test(signup) ? signup : 'https://docs.google.com/forms/d/e/1FAIpQLSdDWHT-dgfWtoQ1cyGrckbV_Q3dtBpgp_ocXvf7mdt8ULFXVQ/viewform'
  return <main className="lp-start">
- <p>Lobo Infinity Portal</p><h1>Choose your destination</h1>
+ <p>Lobo Infinity Portal</p><div className="lp-heading"><h1>Choose your destination</h1>
+ <div className="lp-actions">
+ <a href={joinUrl} target="_blank" rel="noopener noreferrer">Join the Portal ↗</a>
+ <a href="https://ko-fi.com/lobo0705" target="_blank" rel="noopener noreferrer">Support on Ko-fi ↗</a>
+ </div></div>
  <div className="lp-grid">{destinations.map(([key,title,description,tag,to,image])=>
  <Link key={key} to={to} className={'lp-card lp-'+key} aria-label={title}>
  <img src={'/assets/portal-artwork/'+image} alt="" />

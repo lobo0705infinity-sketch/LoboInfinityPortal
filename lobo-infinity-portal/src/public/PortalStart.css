@@ -38,3 +38,10 @@
 .lp-go{width:22px;height:22px;top:34%;right:9px;font-size:15px}.lp-tag{font-size:8px;letter-spacing:.5px;padding:5px}
 .lp-league img{object-position:60% center}.lp-top img{object-position:64% center}.lp-stats img{object-position:78% center}.lp-army img{object-position:85% center}
 }
+.lp-heading,.lp-actions{display:flex;align-items:center;gap:10px}
+.lp-heading{flex-wrap:wrap;justify-content:space-between;margin:8px 0 20px}
+.lp-start .lp-heading h1{margin:0}
+.lp-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#97e6ff;color:#061421;padding:8px 15px;border-radius:9px;font:700 14px/1.25 system-ui;text-decoration:none}
+.lp-actions a+a{background:#2b201a;color:#ffcb86;border:1px solid #956137}
+.lp-actions a:hover{text-decoration:underline;filter:brightness(1.1)}
+@media(max-width:760px){.lp-actions{width:100%;gap:8px}.lp-actions a{flex:1;font-size:13px;padding:6px 4px}.lp-heading{margin-bottom:12px}.lp-grid .lp-card{height:clamp(154px,21svh,220px)}}
