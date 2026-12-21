@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { refreshPublicSnapshotIfDue } from './_lib/public-snapshot-maintenance.mjs'
 
-const DEFAULT_BATCH_LIMIT = 2
+const DEFAULT_BATCH_LIMIT = 1
 
 export default async function handler(request, response) {
   if (request.method !== 'POST') {
@@ -35,8 +35,15 @@ export default async function handler(request, response) {
     async function run(stage, operation) {
       try {
         const result = await operation()
+        const recovery = result.canonicalRebuildRecovery
+        const outcomes = Array.isArray(result.results) ? result.results : []
+        const unsupported = outcomes.filter(item => item?.status === 'Unsupported').length
+        const deferred = outcomes.filter(item => item?.deferred === true).length
         console.info(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
-          attempted: result.attempted, failed: result.failed, success: result.success && !result.failed }))
+          attempted: result.attempted, failed: result.failed, unsupported, deferred,
+          recoveryAttempted: recovery?.attempted, recoveryPending: recovery?.required,
+          lockTimeout: /lock timeout/i.test(recovery?.error || ''),
+          success: result.success && !result.failed && recovery?.success !== false }))
         return result
       } catch (error) {
         console.warn(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
