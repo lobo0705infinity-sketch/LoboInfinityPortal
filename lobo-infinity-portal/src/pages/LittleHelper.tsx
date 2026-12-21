@@ -1,3 +1,4 @@
+import HelperTools from './HelperTools'
 import CompactArtwork from '../components/CompactArtwork'
 import { Link } from 'react-router-dom'
 import DiscordCommunityLink from '../components/DiscordCommunityLink'
@@ -24,7 +25,9 @@ const playCommands = [
 function LittleHelper() {
   return (
     <main className="portal-shell helper-page">
-      <CompactArtwork title="Lobo’s Little Helper" eyebrow="Infinity tools on Discord" src="/assets/portal-artwork/little-helper-lobo-robot-v1.webp" alt="Little Lobo robot helping Lobo review a holographic army roster at the tactical desk"/>
+      <CompactArtwork title="Lobo’s Little Helper" eyebrow="Infinity tools" src="/assets/portal-artwork/little-helper-lobo-robot-v1.webp" alt="Little Lobo robot helping Lobo review a holographic army roster at the tactical desk"/>
+      <HelperTools/>
+      <details><summary style={{cursor:'pointer',padding:'16px'}}>Discord commands and help</summary>
       <section className="helper-hero" aria-labelledby="helper-title">
         <div className="helper-hero-copy">
           <p className="helper-kicker"><span className="helper-signal" /> Lobo Infinity Portal / Discord tools</p>
@@ -142,6 +145,7 @@ function LittleHelper() {
         <div><p className="helper-section-label">Ready when you are</p><h2 id="helper-final-title">Take the bot into your next game.</h2><p>Join the Discord and type /help, or choose a tool under /list, /combat, or /play. Use /rules and /mission for game reference.</p></div>
         <div className="helper-final-actions"><DiscordCommunityLink className="helper-button helper-button-primary" icon>Join Discord <span aria-hidden="true">↗</span></DiscordCommunityLink><Link to="/army-intelligence">Explore Army Intelligence <span aria-hidden="true">→</span></Link></div>
       </section>
+      </details>
     </main>
   )
 }

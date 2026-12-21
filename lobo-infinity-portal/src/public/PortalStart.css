@@ -45,3 +45,11 @@
 .lp-actions a+a{background:#2b201a;color:#ffcb86;border:1px solid #956137}
 .lp-actions a:hover{text-decoration:underline;filter:brightness(1.1)}
 @media(max-width:760px){.lp-actions{width:100%;gap:8px}.lp-actions a{flex:1;font-size:13px;padding:6px 4px}.lp-heading{margin-bottom:12px}.lp-grid .lp-card{height:clamp(154px,21svh,220px)}}
+
+@media(min-width:1150px){.lp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lp-card.lp-igl{background:radial-gradient(ellipse at 50% 35%,#295268,#0d1b2a 74%);cursor:default}
+.lp-card.lp-igl .lp-tag{color:#ffdd95;z-index:2}
+.lp-igl .igl-mark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:48%;aspect-ratio:1;display:grid;place-items:center;font:900 clamp(24px,3vw,40px) system-ui;color:#def4ff}
+.lp-igl .igl-mark img{z-index:0;object-fit:contain;border-radius:50%;background:#102336}
+.lp-igl .igl-mark img[hidden]{display:none}
+.lp-igl>div{z-index:1}

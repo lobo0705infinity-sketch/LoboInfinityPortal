@@ -9,7 +9,8 @@ const destinations = [
  ['league','Lobo League','Season 2 · Jan–Mar 2027','League','/event/event-league-season-2','events-joan-v2.webp'],
  ['stats','Statistics','Rankings and results','Player data','/elo','elo-main-man-v1.webp'],
  ['army','Army Intelligence','Factions, lists and tools','Army tools','/army-intelligence','army-lists-approved-v1.webp'],
- ['maps','Missions & Maps','Mission guides and TTS maps','ITS18','/maps','home-maps.webp']
+ ['maps','Missions & Maps','Mission guides and TTS maps','ITS18','/maps','home-maps.webp'],
+ ['llh','Lobo’s Little Helper','Rules, analysis and list building','LLH','/little-helper','little-helper-lobo-robot-v1.webp']
 ] as const
 
 const groups = [
@@ -50,6 +51,11 @@ export function PortalStart(){
  <img src={'/assets/portal-artwork/'+image} alt="" />
  <span className="lp-tag">{tag}</span>
  <div><h2>{title}</h2><p>{description}</p></div><span aria-hidden="true" className="lp-go">→</span>
- </Link>)}</div>
+ </Link>)}
+ <div className="lp-card lp-igl">
+ <span className="lp-tag">Coming soon</span>
+ <span className="igl-mark" aria-hidden="true">IGL<img alt="" src="/api/igl-logo" onError={e=>{e.currentTarget.hidden=true}}/></span>
+ <div><h2>IGL</h2><p>Infinity Global League</p></div>
+ </div></div>
  </main>
 }
