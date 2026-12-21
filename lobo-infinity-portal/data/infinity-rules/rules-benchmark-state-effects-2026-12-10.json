@@ -496,7 +496,7 @@
       "question": "Can a model in engaged state declare Alert?",
       "conclusion": "NO",
       "certainty": "EVIDENCE-BOUNDED INTERPRETATION",
-      "answer": "No. Alert! cannot be declared as an ARO. Engaged limits declarations. We read Alert! as an optional automatic turn. It applies only if the trooper did not activate by Order or ARO that Order and it or an ally in its Zone of Control was targeted by an Attack. Turn in place during Conclusion after saves. Engaged LoF restrictions still apply.",
+      "answer": "No ARO is declared. Yes, an Engaged trooper can still use Alert! if eligible. Engaged restricts declarations. Alert! is an Automatic Skill. It applies only if the trooper did not activate by Order or ARO that Order and it or an ally in its Zone of Control was targeted by an Attack. Turn in place during Conclusion after saves. Engaged LoF restrictions still apply.",
       "citations": [
         {
           "sourceId": "infinity-rules-n5.3",
@@ -530,6 +530,47 @@
           "page": 77,
           "section": "Alert!",
           "url": "https://infinitythewiki.com/Alert"
+        }
+      ]
+    },
+    {
+      "id": "engaged-alert-automatic",
+      "question": "Can you use automatic skills while engaged?",
+      "conclusion": "YES",
+      "certainty": "EVIDENCE-BOUNDED INTERPRETATION",
+      "answer": "Yes, if their requirements are met. Engaged restricts which Skills you may declare. It does not by itself switch off Automatic Skills that work without spending an Order or ARO. Check the specific Skill for restrictions.",
+      "citations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 160,
+          "section": "Engaged State",
+          "url": "https://infinitythewiki.com/Engaged_State"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Automatic Skills",
+          "url": "https://infinitythewiki.com/Skills_and_Equipment_Module"
+        }
+      ]
+    },
+    {
+      "id": "engaged-alert-nwi",
+      "question": "Can you use No Wound Incapacitation while engaged?",
+      "conclusion": "YES",
+      "certainty": "EVIDENCE-BOUNDED INTERPRETATION",
+      "answer": "Yes. Engaged alone does not prevent No Wound Incapacitation. Announce its use when the trooper enters Unconscious State, if eligible. This announces an Automatic Skill at its trigger and spends no Order or ARO. It cannot save a trooper who goes directly to Dead.",
+      "citations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 160,
+          "section": "Engaged State",
+          "url": "https://infinitythewiki.com/Engaged_State"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "No Wound Incapacitation",
+          "url": "https://infinitythewiki.com/No_Wound_Incapacitation",
+          "page": 104
         }
       ]
     }

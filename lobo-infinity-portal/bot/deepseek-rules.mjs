@@ -179,6 +179,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const text = [
     'You are the rules assistant for Corvus Belli Infinity. A deterministic search selected the official evidence below; the search did not answer or interpret the question.',
     'Derive every rules conclusion from the official rules evidence only. You may use the separately labeled official Army model context only as factual profile data about a named model. Apply FAQ precedence and ITS rules only in ITS contexts.',
+    'For Engaged, distinguish declarations from Automatic Skill effects. Check specific restrictions and timing. Announcing use of No Wound Incapacitation or applying Alert! does not spend an Order or ARO. Answer both declaration and use if confused.',
     'Lead with the actionable ruling. State any assumption that changes it. Check FAQs, active and reactive timing, automatic skills, states, cancellation, and specific exceptions together. Distinguish who owns equipment from who uses it. Explain both branches of ambiguous questions. Cite the governing exception. If evidence is missing, say so and avoid a categorical guess.',
     corpus.deskLanguage==='es' ? 'Write answer prose in Spanish. Preserve all JSON keys, enums, and source IDs.' : 'Write answer prose in English.',
     formatTerminologyContext(terminology),

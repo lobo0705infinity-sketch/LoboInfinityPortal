@@ -261,14 +261,17 @@ export function clearRulesBenchmarkCacheForTests() { cachedIndex = undefined }
 // as engaged, which is unsafe for this interaction. No fuzzy or named exceptions.
 export function engagedAlertBenchmark(question,index) {
   const q=String(question).toLowerCase().replace(/[!?.]+/g,'').replace(/\s+/g,' ').trim()
+    .replace(/ (?:because|since) (?:engaged limits skill use to )?["“]?troopers in this state can only declare berserk, cc attack, dodge, idle, reset, and skills that specify that they can be used in close combat or in engaged state["”]?$/,'')
     .replace(/^(can|may) /,'').replace(/ targetted /,' targeted ')
-    .replace(/^(?:an? |the )?(?:model|trooper|i) (?:who is |that is )?(?:in |while )?(?:the )?engaged(?: state)? /,'')
+    .replace(/^(?:an? |the )?(?:model|trooper|i|you) (?:who is |that is )?(?:in |while )?(?:the )?engaged(?: state)? /,'')
     .replace(/^(?:an? |the )?engaged (?:model|trooper) /,'')
-    .replace(/^i (.+) (?:while engaged|in (?:the )?engaged state)$/,'$1')
+    .replace(/^(?:i|you|(?:an? |the )?(?:model|trooper)) (.+?) (?:while in|while|in) (?:the )?engaged(?: state)?$/,'$1')
   if (!/\bengaged\b/i.test(question)) return null
+  const category=/^(?:use|activate|benefit from) (?:the )?(?:no wound incapacitation|nwi)(?: skill)?$/.test(q)?'nwi'
+    :/^(?:use|activate|benefit from) (?:an? )?automatic skills?$/.test(q)?'automatic':null
   const declare=/^(?:declare (?:the )?alert|(?:declare|use|perform) (?:the |an? )?alert (?:(?:as )?(?:an? |the )?)aro)$/.test(q)
-  if (!declare && !/^(?:use (?:the )?alert(?: skill)?|change (?:its |their |my )?facing (?:with alert|after being targeted by an attack)|turn around after being attacked)$/.test(q)) return null
-  const id='engaged-alert-'+(declare?'declaration':'facing')
+  if (!category && !declare && !/^(?:use (?:the )?alert(?: skill)?|change (?:its |their |my )?facing (?:with alert|after being targeted by an attack)|turn around after being attacked)$/.test(q)) return null
+  const id='engaged-alert-'+(category||(declare?'declaration':'facing'))
   const entry=index.interpretations.get(id)
   return entry ? {...entry,matchType:'LOCAL_INTERPRETATION',score:1} : null
 }
