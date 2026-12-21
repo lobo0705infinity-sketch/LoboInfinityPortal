@@ -1,5 +1,6 @@
 {
-  "installCommand": "npm install",
+  "installCommand": "npm install --prefer-offline --no-fund",
+  "ignoreCommand": "node scripts/vercel-ignore.mjs",
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
   "functions": {
