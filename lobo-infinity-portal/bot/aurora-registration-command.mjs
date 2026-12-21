@@ -199,6 +199,15 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
         server = createServer(async (request, response) => {
           response.setHeader('content-type', 'application/json; charset=utf-8'); response.setHeader('x-content-type-options', 'nosniff')
           response.setHeader('cache-control', 'no-store')
+          if (request.url === '/internal/igl') {
+            try {
+              const {serveIgl}=await import('./igl.mjs')
+              return await serveIgl(request,response,portal.session,client)
+            } catch {
+              if(!response.headersSent) response.writeHead(503)
+              return response.end(JSON.stringify({error:'IGL is temporarily unavailable.'}))
+            }
+          }
           if (request.url === '/internal/llh') {
             try {
               const { serveLLH } = await import('./portal-llh.mjs')

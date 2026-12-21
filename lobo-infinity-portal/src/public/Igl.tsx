@@ -37,20 +37,9 @@ export default function Igl(){
     </header>
     <nav aria-label="Tournament">{sections.map((s,i)=><button key={s} aria-pressed={i===tab} onClick={()=>setTab(i)}>{s}</button>)}</nav>
     {tab===0&&<section>
-      <small>Round 1 of 6 · Jan 11, 2027</small>
-      <h2>Battleground</h2>
-      <p>No pairings have been imported into the Portal. Check CorvuSphere for your opponent and arrange a time in the IGL Discord.</p>
+      <MyMatch/>
       <div className="igl-actions"><a className="igl-primary" href={discord} target="_blank" rel="noreferrer">Open IGL Discord ↗</a>
       <button onClick={()=>setTab(1)}>View rounds</button></div>
-      <details><summary>How to report a match</summary>
-        <p>Portal reporting is closed. Follow the organizer’s instructions in Discord for official results.</p>
-        <p>Once reporting opens here, one player will submit both army codes alongside the scores in a single form. Byes require no match report.</p>
-        <fieldset disabled><legend>Submit results · Preview</legend>
-        <div className="igl-pair">{['Your side','Opponent'].map(side=><div key={side}><h3>{side}</h3>
-          {['Faction','Army list code','Objective points','Victory points','Tournament points'].map(field=><label key={field}>{field}<input aria-label={side+' '+field} placeholder="—" /></label>)}
-        </div>)}</div></fieldset>
-        <p>Army lists stay private throughout the tournament. They will be excluded from Army Intelligence, public profiles, statistics and exports until the event ends.</p>
-      </details>
     </section>}
     {tab===1&&<section><small>2027 · Planned opening dates</small><h2>Rounds</h2>
       <ol>{[...rounds,['Final','TBA']].map(([name,date],i)=><li key={name}><b>{i===6?'F':i+1}</b><strong>{name}</strong><span>{date}</span></li>)}</ol>
@@ -79,11 +68,18 @@ const standings:Standing[]=[
 
 function Standings(){
   const [query,setQuery]=useState('')
-  const rows=standings.filter(r=>r.player.toLowerCase().includes(query.trim().toLowerCase()))
+  const [snapshot,setSnapshot]=useState<{updated:string,standings:Standing[]}>()
+  useEffect(()=>{
+    let active=true
+    requestIgl({action:'standings'}).then(r=>{if(active&&r.standings)setSnapshot(r)}).catch(()=>{})
+    return ()=>{active=false}
+  },[])
+  const board=snapshot?.standings??standings
+  const rows=board.filter(r=>r.player.toLowerCase().includes(query.trim().toLowerCase()))
   return <section className="igl-board">
-    <small>CorvuSphere snapshot · Dec 21, 2026</small>
+    <small>CorvuSphere snapshot · {snapshot?new Date(snapshot.updated).toLocaleString():"Dec 21, 2026"}</small>
     <h2>Standings</h2>
-    <p>{standings.length} players · No matches recorded. Players appear alphabetically until the first results.</p>
+    <p>{board.length} players{board.every(r=>!r.games)?' · No matches recorded.':''}</p>
     <input type="search" aria-label="Find a player" placeholder="Find a player" value={query} onChange={e=>setQuery(e.target.value)}/>
     <table aria-label="IGL Satellite 2027 standings">
       <thead><tr><th aria-label="Rank">#</th><th>Player</th><th aria-label="Games played">GP</th><th>TP</th><th>OP</th><th>VP</th></tr></thead>
@@ -93,4 +89,66 @@ function Standings(){
     <p>GP = games played · TP = tournament points · OP = objective points · VP = victory points</p>
     <a href={sphere} target="_blank" rel="noreferrer">Check latest results on CorvuSphere ↗</a>
   </section>
+}
+
+type Match={id:string,round:number,opponent:string,when?:string,confirmed:boolean,canAccept:boolean,reported:boolean}
+async function requestIgl(body:Record<string,unknown>){
+  const response=await fetch('/api/igl',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const result=await response.json()
+  if(!response.ok||result.error)throw new Error(result.error||'Please try again.')
+  return result
+}
+function MyMatch(){
+  const [match,setMatch]=useState<Match>()
+  const [message,setMessage]=useState('Checking your pairing…')
+  const [busy,setBusy]=useState(false)
+  useEffect(()=>{
+    let active=true
+    requestIgl({action:'match'}).then(r=>{
+      if(!active)return
+      if(r.closed)setMessage('Portal reporting is closed. Check CorvuSphere for pairings and follow the organizer’s instructions on Discord.')
+      else {setMatch(r);setMessage('')}
+    }).catch(e=>{if(active)setMessage(e.message)})
+    return ()=>{active=false}
+  },[])
+  async function submit(action:string,fields:Record<string,unknown>){
+    if(!match||busy)return
+    setBusy(true)
+    try{
+      const result=await requestIgl({action,id:match.id,round:match.round,...fields})
+      if(result.closed){setMatch(undefined);setMessage('Portal reporting is closed.');return}
+      setMatch(result)
+      setMessage(result.warning||'')
+    }catch(e){setMessage(e instanceof Error?e.message:'Check your connection.')}
+    finally{setBusy(false)}
+  }
+  return <>
+    <small>{match?'Round '+match.round:'IGL Satellite 2027'}</small>
+    <h2>{match?'You vs '+match.opponent:'My match'}</h2>
+    <p role="status">{message}</p>
+    {match&&(match.reported?<p>Report saved privately on the Portal. Check CorvuSphere for the official result.</p>:<>
+      <h3>{rounds[match.round-1]?.[0]||'Final'}</h3>
+      {match.when&&<p>{match.confirmed?'Confirmed':'Proposed'} · {new Date(match.when).toLocaleString(undefined,{timeZoneName:'short'})}</p>}
+      {match.canAccept&&<button disabled={busy} onClick={()=>submit('accept',{when:match.when})}>Confirm time</button>}
+      {!match.confirmed&&<form onSubmit={e=>{
+        e.preventDefault()
+        const when=new Date(String(new FormData(e.currentTarget).get('when')))
+        if(Number.isFinite(+when))void submit('schedule',{when:when.toISOString()})
+      }}><label>Game time in your time zone<input required type="datetime-local" name="when"/></label>
+      <button disabled={busy}>Propose time</button></form>}
+      <details><summary>Submit results</summary>
+        <p>One player submits both lists. Lists stay private through the entire tournament. This report does not update CorvuSphere.</p>
+        <form autoComplete="off" onSubmit={e=>{
+          e.preventDefault()
+          const form=new FormData(e.currentTarget)
+          const scores=[0,1].map(i=>({faction:form.get(i+'faction'),list:String(form.get(i+'list')).trim(),tp:Number(form.get(i+'tp')),op:Number(form.get(i+'op')),vp:Number(form.get(i+'vp'))}))
+          void submit('report',{scores})
+        }}><div className="igl-pair">{['You',match.opponent].map((name,i)=><fieldset key={i}><legend>{name}</legend>
+          <label>Faction<input required name={i+'faction'} maxLength={80}/></label>
+          <label>Army list code<input required name={i+'list'} minLength={12} maxLength={4000} spellCheck={false}/></label>
+          {['tp','op','vp'].map(k=><label key={k}>{k.toUpperCase()}<input required type="number" min={0} max={k==='vp'?9999:99} name={i+k}/></label>)}
+        </fieldset>)}</div><button disabled={busy}>Submit both results</button></form>
+      </details>
+    </>)}
+  </>
 }

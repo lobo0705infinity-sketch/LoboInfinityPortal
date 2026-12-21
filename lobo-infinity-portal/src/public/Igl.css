@@ -32,3 +32,6 @@
 .igl-board th:nth-child(2){text-align:left;width:50%;overflow-wrap:anywhere}
 .igl-board thead{color:var(--gold);background:#192d47}
 .igl-board tbody tr:nth-child(even){background:#142339}
+.igl-event form input{display:block;box-sizing:border-box;padding:10px;font-size:16px;max-width:100%;margin:6px 0 12px;background:#09121e;color:white;border:1px solid #506782;border-radius:8px;color-scheme:dark}
+.igl-event form{margin:16px 0}
+@media(max-width:550px){.igl-event .igl-pair{grid-template-columns:1fr}}
