@@ -199,6 +199,10 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
         server = createServer(async (request, response) => {
           response.setHeader('content-type', 'application/json; charset=utf-8'); response.setHeader('x-content-type-options', 'nosniff')
           response.setHeader('cache-control', 'no-store')
+          if (request.url === '/internal/maintenance-v1') {
+            try { return await (await import('./portal-maintenance.mjs')).serveMaintenance(request,response) }
+            catch { if(!response.headersSent)response.writeHead(503);response.end('{}');return }
+          }
           if (request.url === '/ratings/private-code') {
             if(request.method!=='POST'){response.writeHead(405);response.end('{}');return}
             try {

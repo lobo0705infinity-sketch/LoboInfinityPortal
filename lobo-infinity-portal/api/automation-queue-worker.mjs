@@ -40,10 +40,11 @@ export default async function handler(request, response) {
         const unsupported = outcomes.filter(item => item?.status === 'Unsupported').length
         const deferred = outcomes.filter(item => item?.deferred === true).length
         console.info(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
-          phase: result.stage, attempted: result.attempted, failed: result.failed, unsupported, deferred,
+          phase: result.stage, queued: result.queued === true, railJob: result.railJob, priorRail: result.priorRail,
+          attempted: result.attempted, failed: result.failed, unsupported, deferred,
           recoveryAttempted: recovery?.attempted, recoveryPending: recovery?.required,
           lockTimeout: /lock timeout/i.test(recovery?.error || ''),
-          success: result.success && !result.failed && recovery?.success !== false }))
+          success: result.success && !result.failed && !deferred && recovery?.success !== false }))
         return result
       } catch (error) {
         console.warn(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
@@ -66,7 +67,7 @@ export default async function handler(request, response) {
         const text = await upstream.text()
         const payload = text ? JSON.parse(text) : {}
 
-        if (!upstream.ok || (payload.success !== true && !payload.canonicalRebuildRecovery)) throw new Error('Queue failed HTTP ' + upstream.status)
+        if (!upstream.ok || (payload.success !== true && !payload.canonicalRebuildRecovery && !payload.stage)) throw new Error('Queue failed HTTP ' + upstream.status)
         return payload
       }),
       run('publication', () => refreshPublicSnapshotIfDue(apiUrl, workerToken, { signal })),

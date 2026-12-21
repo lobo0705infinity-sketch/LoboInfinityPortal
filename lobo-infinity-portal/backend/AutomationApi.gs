@@ -590,6 +590,10 @@ function hasRecentAutomationEventId_(eventId) {
 }
 
 function processAutomationQueueBatch(e) {
+  if (typeof railDispatch_ === "function" && e && e.parameter) {
+    const delegated = railDispatch_(e);
+    if (delegated) return delegated;
+  }
   ensureCanonicalGameIdentities_(lifGetTargetSpreadsheet_().getSheetByName(CONFIG.SHEETS.FORM));
 
   const parameters = getApiParameters(e);
