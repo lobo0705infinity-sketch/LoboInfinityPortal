@@ -8,7 +8,7 @@ const corpus = { manifest: { sources: [{ id: 'infinity-rules-n5.3', title: 'Infi
 const source = await readFile(new URL('bot/rules-command.mjs', root), 'utf8')
 let providerCalls = 0, benchmarkCalls = 0
 const context = vm.createContext({
-  createRulesAnswerCache, loadRulesBenchmark: async () => ({}),
+  createRulesAnswerCache, engagedAlertBenchmark: () => null, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 },
   normalizeRuleText: (value) => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,

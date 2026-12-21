@@ -13,7 +13,7 @@ const corpus = { manifest: { sources: [
 ] } }
 let providerCalls = 0, benchmarkCalls = 0, modelCalls = 0
 const context = vm.createContext({ rulesDesk,
-  createRulesAnswerCache, loadRulesBenchmark: async () => ({}),
+  createRulesAnswerCache, engagedAlertBenchmark: () => null, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 }, setTimeout, clearTimeout,
   normalizeRuleText: value => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,
