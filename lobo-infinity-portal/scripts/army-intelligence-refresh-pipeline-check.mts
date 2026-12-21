@@ -54,7 +54,7 @@ assert.ok(hiddenAnalysis.categories.find((category) => category.id === 'alternat
 console.log('Army Intelligence refresh pipeline passed (schema invalidation, stale selection, metadata completeness, exact USAriadna tactical recovery).')
 
 import { verifyWrite } from '../api/army-intelligence-refresh-worker.mjs'
-const written = { ...current, snapshotKey: source.snapshotKey, decodedAt: '2026-12-21T15:00:00.000Z' }
+const written = { ...current, tacticalSchemaVersion: ARMY_INTELLIGENCE_TACTICAL_SCHEMA_VERSION, snapshotKey: source.snapshotKey, decodedAt: '2026-12-21T15:00:00.000Z' }
 assert.equal(verifyWrite(written, written, {updated:1}).persisted, true)
 for (const change of [{decodedAt:'2026-12-21T14:00:00Z'}, {status:'failed'}, {hasTacticalMetadata:false}, {armyCodeHash:'other'}]) {
   assert.equal(verifyWrite(written, {...written,...change}, {updated:1}).persisted, false)
