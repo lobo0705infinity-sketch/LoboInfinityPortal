@@ -72,7 +72,7 @@ export default function Report({ faction, view }: { faction: string; view: strin
   if (error) return <button onClick={() => retry(attempt + 1)}>Unable to load report · Retry</button>
   if (!rows) return <p role="status">Loading {faction || 'all armies'}…</p>
   if (!rows.length) return <p>No matching lists.</p>
-  if (view === 'meta') return <Meta groups={rows} />
+  if (view === 'meta') return <Meta groups={rows} factionFilter={faction} />
   if (view === 'rank')
     return (
       <Suspense fallback={<p>Loading benchmarks…</p>}>
@@ -527,7 +527,7 @@ function Study({ group, scout }: { group: Group; scout: boolean }) {
     </>
   )
 }
-function Meta({ groups }: { groups: Group[] }) {
+function Meta({ groups, factionFilter }: { groups: Group[]; factionFilter: string }) {
   const games = useSnapshotData<Game[]>('games')
   const [mission, setMission] = useState(''),
     [kind, setKind] = useState(''),
@@ -543,16 +543,15 @@ function Meta({ groups }: { groups: Group[] }) {
           (!month || g.date.startsWith(month)),
       )
       .flatMap(sides)
-    return groups
-      .map((group) => {
-        const faction = group.faction
+    return (factionFilter ? [factionFilter] : distinct(sample.map(s => s.f)))
+      .map((faction) => {
         const matches = sample.filter((s) => s.f === faction)
         const wins = matches.filter((m) => m.result === 1).length
         const losses = matches.filter((m) => m.result === -1).length
         return { faction, matches, wins, losses }
       })
       .sort((a, b) => b.matches.length - a.matches.length)
-  }, [groups, games.data, mission, kind, month])
+  }, [factionFilter, games.data, mission, kind, month])
   if (games.error) return <button onClick={games.retry}>Unable to load games · Retry</button>
   if (!games.data) return <p>Loading game results…</p>
   const menus: [string, string, string[], (s: string) => void][] = [
@@ -582,7 +581,7 @@ function Meta({ groups }: { groups: Group[] }) {
         .filter((r) => r.matches.length)
         .map(({ faction, matches, wins, losses }) => (
           <div className="line" key={faction}>
-            <Link to={'?view=scout&faction=' + encodeURIComponent(faction)}>{faction}</Link>
+            {groups.some(g => g.faction === faction) ? <Link to={'?view=scout&faction=' + encodeURIComponent(faction)}>{faction}</Link> : <span>{faction} · No list sample</span>}
             <b>
               {matches.length} played · {wins}W {matches.length - wins - losses}D {losses}L ·{' '}
               {Math.round((100 * wins) / matches.length)}%
