@@ -75,6 +75,8 @@ const pairedHashes={
   "direct-template-own-starting-position": "bcb1709295a6d977a70f48c0f93375981fb8733f9e17d627d9299740835f7c5f"
 }
 function badge(r){
+  if(/DeepSeek was unavailable.*402/i.test(r.limitation||''))return '🟠 AI unavailable · API balance issue'
+  if(/UNAVAILABLE/.test(r.status||''))return '🟠 Rules service unavailable'
   if(r.discrepancy)return '🟠 Language discrepancy · Commissioner review'
   if(!r.deepSeek?.answer || /INSUFFICIENT|UNAVAILABLE/i.test([r.status,r.deepSeek.certainty,r.deepSeek.conclusion].join(' ')))return '🔴 Insufficient evidence'
   if(r.answerSource==='LOBO_TO_RULING')return '🟡 Lobo TO ruling · pending clarification'

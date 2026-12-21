@@ -437,6 +437,57 @@
           "style": "PLAYER_SHORTHAND"
         }
       ]
+    },
+    {
+      "id": "armed-turret-engaged",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "Can I be engaged with a turret?",
+      "reviewStatus": "AUTO_VERIFIED_EXPLICIT",
+      "exactOnly": true,
+      "approvedAnswer": "No. Silhouette contact with an Armed Turret alone does not put you in the Engaged State. Engaged requires an enemy Trooper. An Armed Turret is a Deployable Weapon, even though it can make a CC Attack in contact.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "NO",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 160,
+          "section": "ENGAGED STATE — ACTIVATION",
+          "url": "https://infinitythewiki.com/Engaged"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 70,
+          "section": "ARMED TURRET",
+          "url": "https://infinitythewiki.com/Armed_Turret"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "armed-turret-engaged-0",
+          "question": "Can I be engaged with an armed turret?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "armed-turret-engaged-1",
+          "question": "Can you be engaged with a turret?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "armed-turret-engaged-2",
+          "question": "Can you be engaged with an armed turret?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "armed-turret-engaged-3",
+          "question": "Does an Armed Turret put me in the Engaged State?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "armed-turret-engaged-4",
+          "question": "Can a turret engage me?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
     }
   ]
 }

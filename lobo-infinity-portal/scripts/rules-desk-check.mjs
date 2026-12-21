@@ -19,6 +19,15 @@ const result=async({customId,user='player',guild='test',review=false,its=true,la
 }
 const action=(p,index)=>p.components[0].components[index].custom_id
 try{
+  for(const its of [true,false]){
+    for(const question of ['Can I be engaged with a turret','Can you be engaged with an Armed Turret?']){
+      let calls=0
+      const r=await retrieveRulesReference({question,its,deepSeek:async()=>{calls++;throw Error('unexpected provider call')}})
+      assert.equal(calls,0)
+      assert.equal(r.benchmark.id,'armed-turret-engaged')
+      assert.equal(r.deepSeek.conclusion,'NO')
+    }
+  }
   const prompt=await result({q:null})
   const a=await result({customId:prompt.custom_id,fields:{question}})
   assert.match(a.embeds[0].title,/Verified/)
