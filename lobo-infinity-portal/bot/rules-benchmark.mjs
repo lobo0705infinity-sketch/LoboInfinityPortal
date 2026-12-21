@@ -23,6 +23,10 @@ export async function loadRulesBenchmark({ force = false } = {}) {
     readFile(resolve(ROOT, APPROVALS_FILE), 'utf8').then(JSON.parse),
   ])
   const explicitlyApproved = new Set(approvalDocument.approvedCaseIds || [])
+  const interpretations = new Map()
+  for(const doc of documents) for(const item of doc.localInterpretations || []){
+    interpretations.set(item.id,item)
+  }
   const canonical = new Map()
   for (const item of documents[0].cases || []) {
     if (item.reviewStatus !== 'APPROVED') continue
@@ -69,7 +73,7 @@ export async function loadRulesBenchmark({ force = false } = {}) {
   const vocabulary = Object.freeze([...new Set(entries.flatMap((entry) => [...entry.tokens, ...rawTokenSet(entry.matchedQuestion)]))]
     .filter((token) => token.length >= 3)
     .sort())
-  cachedIndex = Object.freeze({ revision, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
+  cachedIndex = Object.freeze({ revision, interpretations, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
   return cachedIndex
 }
 
@@ -252,3 +256,19 @@ export function normalizeQuestion(value) {
 }
 
 export function clearRulesBenchmarkCacheForTests() { cachedIndex = undefined }
+
+// Preserve "engaged" here. Generic normalization also treats mere base contact
+// as engaged, which is unsafe for this interaction. No fuzzy or named exceptions.
+export function engagedAlertBenchmark(question,index) {
+  const q=String(question).toLowerCase().replace(/[!?.]+/g,'').replace(/\s+/g,' ').trim()
+    .replace(/^(can|may) /,'').replace(/ targetted /,' targeted ')
+    .replace(/^(?:an? |the )?(?:model|trooper|i) (?:who is |that is )?(?:in |while )?(?:the )?engaged(?: state)? /,'')
+    .replace(/^(?:an? |the )?engaged (?:model|trooper) /,'')
+    .replace(/^i (.+) (?:while engaged|in (?:the )?engaged state)$/,'$1')
+  if (!/\bengaged\b/i.test(question)) return null
+  const declare=/^declare alert(?: as an aro)?$/.test(q)
+  if (!declare && !/^(?:use alert|change (?:its |their |my )?facing (?:with alert|after being targeted by an attack)|turn around after being attacked)$/.test(q)) return null
+  const id='engaged-alert-'+(declare?'declaration':'facing')
+  const entry=index.interpretations.get(id)
+  return entry ? {...entry,matchType:'LOCAL_INTERPRETATION',score:1} : null
+}

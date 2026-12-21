@@ -76,6 +76,7 @@ const pairedHashes={
 }
 function badge(r){
   if(r.answerSource==='PENDING_OPENAI')return '🟡 AI answer · Pending Commissioner review'
+  if(r.validationReason)return '🟠 Ruling could not be verified'
   if(/No relevant official|No verifiable/.test(r.limitation||''))return '🔴 Insufficient evidence'
   if(/DeepSeek was unavailable.*402/i.test(r.limitation||''))return '🟠 AI unavailable · API balance issue'
   if(/UNAVAILABLE/.test(r.status||''))return '🟠 Rules service unavailable'
@@ -83,6 +84,7 @@ function badge(r){
   if(!r.deepSeek?.answer || /INSUFFICIENT|UNAVAILABLE/i.test([r.status,r.deepSeek.certainty,r.deepSeek.conclusion].join(' ')))return '🔴 Insufficient evidence'
   if(r.answerSource==='LOBO_TO_RULING')return '🟡 Lobo TO ruling · pending clarification'
   if(r.answerSource==='COMMISSIONER')return '🟢 Commissioner ruling'
+  if(r.benchmark?.matchType==='LOCAL_INTERPRETATION')return '🟡 Benchmark interpretation'
   if(r.answerSource==='APPROVED_BENCHMARK')return '🟢 Verified ruling'
   if(r.deepSeek.interpretationRequired || /INTERPRET/.test(r.deepSeek.certainty)||!r.deepSeek.sources?.length)return '🟡 Interpretation'
   return r.answerSource==='VERIFIED_RULES'||r.deepSeek.certainty==='EXPLICIT RULES ANSWER'?'🔵 Explicit rule':'🟡 Interpretation'
@@ -90,8 +92,37 @@ function badge(r){
 function details(r){
   return [r.reference,r.discrepancy,...(r.deepSeek?.sources||[]).map(s=>[s.title,s.version,s.section,s.page,s.url].filter(Boolean).join(' · ')), comparison(r)?.links].filter(Boolean).join('\n')||'No supporting reference was returned.'
 }
+function rulingIssue(r){
+  const why=r.validationReason||''
+  const limit=r.limitation||''
+  if(why==='unresolved'||/No relevant official|No verifiable/.test(limit))
+    return ['Rules question unresolved','The selected rules did not resolve this interaction. Include the skill, the game state and whether the trooper declared an ARO, or ask the tournament organizer.']
+  if(why.includes('citation'))
+    return ['Missing or invalid sources','LLH could not verify the citations for the proposed answer. Use Report Error to request a source check.']
+  if(/contradict|unsupported assumption|ambigu/.test(why))
+    return ['Conflicting answer','The proposed ruling contained a contradiction or an unsupported assumption. Use Report Error to request review.']
+  if(why||/did not complete/.test(limit))
+    return ['Incomplete AI response','The answer was incomplete or had a formatting error. Try once more. If it happens again, report it.']
+  if(/credit balance|quota|spend(ing)? limit|402/i.test(limit))
+    return ['AI billing limit reached',/credit balance|402/i.test(limit)
+      ? 'The bot has no API credits left. Only the bot owner can restore them. You do not need to add credits or resubmit.'
+      : 'The bot reached a quota or spending limit. The bot owner needs to check billing and limits. Retrying now will not help.']
+  if(/rate limit/i.test(limit))return ['AI rate limit reached','The temporary rate limit was reached. Wait a minute, then try again.']
+  if(/not configured|HTTP 40[13]/.test(limit))return ['AI access unavailable','The bot’s AI access is missing or not configured correctly. Ask the bot owner to check the connection.']
+  if(/HTTP 429/.test(limit))return ['AI request limited','OpenAI declined the request. Limit type unavailable. Try again later or report the error if it continues.']
+  if(/UNAVAILABLE/.test(r.status||''))return ['AI service unavailable','LLH could not complete the request. Try again later. If it continues, report the error.']
+}
 function panel(record,stored){
   const {id,result:r,its,lang}=record
+  const issue=!r.deepSeek?.answer && rulingIssue(r)
+  if(issue){
+    const [title,explanation]=issue
+    const message=stored?explanation:explanation.replace(/Use Report Error.*|report (it|the error).*$/i,'Ask the organizer for help.')
+    return {...quiet,embeds:[{title:'🟠 '+title,color:0xe68a22,
+      description:'**'+clip(r.question,1000)+'**\n\n'+message,
+      footer:{text:'No ruling issued · '+(its?'ITS included':'Core + FAQ')}}],
+      components:stored?[row(button('report',id,'Report Error',4))]:[]}
+  }
   const pair=comparison(r)
   const display=lang==='es'&&pair ? pair.text : record.answer
   const summary=display.length>420 ? (display.slice(0,410).replace(/[^.!?]*$/,'').trim() || clip(display,415)) : display

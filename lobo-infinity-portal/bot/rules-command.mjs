@@ -3,7 +3,7 @@ import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
 import { openAIRules } from './deepseek-rules.mjs'
 import { createRulesAnswerCache } from './rules-answer-cache.mjs'
-import { findApprovedRulesAnswer, loadRulesBenchmark } from './rules-benchmark.mjs'
+import { engagedAlertBenchmark, findApprovedRulesAnswer, loadRulesBenchmark } from './rules-benchmark.mjs'
 import { resolveRulesModelMentions } from './rules-model-context.mjs'
 
 export const RULES_COMMAND = 'rules'
@@ -48,9 +48,12 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   // leader-only benchmark answer. They need the full evidence path.
   const berserkFireteam = /\bberserk\b/i.test(question) && /\b(?:fireteams?|link(?:ed)? teams?)\b/i.test(question)
   const benchmarkIndex = await loadRulesBenchmark()
+  const alert = !modelResolution.models.length && engagedAlertBenchmark(question,benchmarkIndex)
   const verified = verifiedRulesInteraction(question, corpus)
-  const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified), modelSpecificOnly: modelResolution.models.length > 0 })
+  const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
+  if (alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
+    return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}
   if (verified) return verified
   if (!modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
     return electromagneticDeployableResult(question, corpus)

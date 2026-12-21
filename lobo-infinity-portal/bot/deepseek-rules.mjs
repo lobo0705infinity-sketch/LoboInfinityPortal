@@ -214,6 +214,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'Return JSON only with exactly these fields: questionMeaning (string), questionType (BINARY or EXPLANATORY), materialAmbiguities (array of objects containing missingFact and alternatives, where alternatives is an array of at least two objects containing state and outcome), assumptions (always an empty array), requirementChecks (array of objects containing requirement, satisfied (true, false, or null), explanation, and citationIds), practicalResult (string), requestedOutcomeApplies (boolean or null), answer (string), conclusion (YES, NO, DEPENDS, UNRESOLVED, or INTERPRETATION), certainty (EXPLICIT RULES ANSWER or EVIDENCE-BOUNDED INTERPRETATION), and citationIds (array of corpus entry IDs).',
     'For a BINARY question, requestedOutcomeApplies must be true or false, conclusion must be YES when true and NO when false, and answer must begin with the same Yes or No. For an EXPLANATORY question, requestedOutcomeApplies must be null.',
     'Use EXPLICIT RULES ANSWER when the corpus directly states the answer, even if supporting context spans several entries. Use EVIDENCE-BOUNDED INTERPRETATION when the exact result must be inferred. Use UNRESOLVED when the corpus cannot answer.',
+    'Always provide at least one requirement check. Cite the exact supplied IDs in citationIds. For ambiguity use EXPLANATORY, DEPENDS, null, and start with It depends. Never invent citations.',
     'Cite only entry IDs that directly support the answer. Never mention entry IDs in the prose answer.',
     JSON.stringify({ sources, entries }),
   ].filter(Boolean).join('\n')
@@ -522,9 +523,19 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl) 
     }
     const choice=payload.choices?.[0]
     if(choice?.finish_reason!=='stop'||choice.message?.refusal)return fail('OpenAI did not complete the ruling.')
-    const answer=JSON.parse(choice.message.content)
-    if(!validateDirectAnswer(answer,corpus,evidence.evidenceIds).ok||answer.conclusion==='UNRESOLVED'||!answer.citationIds.length)
-      return fail('No verifiable answer was returned.')
+    // Only fixed validator labels enter logs. Never log user text or provider content.
+    const reject = reason => {
+      console.warn(JSON.stringify({event:'llh_rules_validation',reason}))
+      const note = reason==='unresolved' ? 'The selected rules did not resolve this question.'
+        : reason.includes('citation') ? 'The answer lacked valid citations to the selected rules.'
+        : 'The returned answer failed a consistency or formatting check.'
+      return {...fail(note+' No ruling was saved.'),validationReason:reason}
+    }
+    let answer
+    try { answer=JSON.parse(choice.message.content) } catch { return reject('invalid JSON') }
+    if(answer?.conclusion==='UNRESOLVED')return reject('unresolved')
+    const validation=validateDirectAnswer(answer,corpus,evidence.evidenceIds)
+    if(!validation.ok)return reject(validation.reason)
     return {question,versions,status:'OPENAI RULES ANSWER',answerSource:'PENDING_OPENAI',
       spanish:corpus.deskLanguage==='es',modelContext:publicRulesModelResolution(modelResolution),
       deepSeek:{answer:answer.answer.trim(),conclusion:answer.conclusion,certainty:answer.certainty,

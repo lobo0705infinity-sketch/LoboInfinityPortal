@@ -489,5 +489,49 @@
         }
       ]
     }
+  ],
+  "localInterpretations": [
+    {
+      "id": "engaged-alert-declaration",
+      "question": "Can a model in engaged state declare Alert?",
+      "conclusion": "NO",
+      "certainty": "EVIDENCE-BOUNDED INTERPRETATION",
+      "answer": "No. Alert! cannot be declared as an ARO. Engaged limits declarations. We read Alert! as an optional automatic turn. It applies only if the trooper did not activate by Order or ARO that Order and it or an ally in its Zone of Control was targeted by an Attack. Turn in place during Conclusion after saves. Engaged LoF restrictions still apply.",
+      "citations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 160,
+          "section": "Engaged State",
+          "url": "https://infinitythewiki.com/Engaged_State"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 77,
+          "section": "Alert!",
+          "url": "https://infinitythewiki.com/Alert"
+        }
+      ]
+    },
+    {
+      "id": "engaged-alert-facing",
+      "question": "Can a model who is in the engaged state change facing after being targeted by an attack?",
+      "conclusion": "DEPENDS",
+      "certainty": "EVIDENCE-BOUNDED INTERPRETATION",
+      "answer": "It depends. Engaged limits declarations. We read Alert! as an optional automatic turn. It applies only if the trooper did not activate by Order or ARO that Order and it or an ally in its Zone of Control was targeted by an Attack. Turn in place during Conclusion after saves. Engaged LoF restrictions still apply.",
+      "citations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 160,
+          "section": "Engaged State",
+          "url": "https://infinitythewiki.com/Engaged_State"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 77,
+          "section": "Alert!",
+          "url": "https://infinitythewiki.com/Alert"
+        }
+      ]
+    }
   ]
 }

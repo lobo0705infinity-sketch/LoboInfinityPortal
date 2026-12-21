@@ -28,6 +28,14 @@ try{
       assert.equal(r.deepSeek.conclusion,'NO')
     }
   }
+  for(const its of [true,false]){
+    for(const [q,id] of [['Can a model in engaged state declare alert','declaration'],['Can a model in the engaged state declare Alert!?','declaration'],['can a model who is in the engaged state change facing after being targetted by an attack','facing'],['Can an engaged trooper use Alert?','facing']]){
+      const r=await retrieveRulesReference({question:q,its,deepSeek:async()=>{throw Error('unexpected provider call')}})
+      assert.equal(r.benchmark?.id,'engaged-alert-'+id)
+      assert.equal(r.deepSeek.sources.length,2)
+      assert.match((await result({q,its})).embeds[0].title,/interpretation/i)
+    }
+  }
   const prompt=await result({q:null})
   const a=await result({customId:prompt.custom_id,fields:{question}})
   assert.match(a.embeds[0].title,/Verified/)
@@ -80,12 +88,24 @@ try{
     assert.match((await result({q,its:false})).embeds[0].description,/not configured/)
     assert.equal(calls,1)
     process.env.OPENAI_API_KEY='mock-only'
-    for(const [code,reason] of [['insufficient_quota',/quota/],['rate_limit_exceeded',/rate limit/],['private-error',/type unavailable/]]){
+    for(const [code,reason] of [['credit_balance_exhausted',/no API credits/],['insufficient_quota',/quota/],['rate_limit_exceeded',/rate limit/],['private-error',/type unavailable/]]){
       globalThis.fetch=async()=>Response.json({error:{code,message:'sensitive detail'}},{status:429})
       const msg=(await result({q,its:false})).embeds[0].description
       assert.match(msg,reason)
       assert.doesNotMatch(msg,/private-error|sensitive detail/)
     }
+    for(const [content,reason] of [['bad JSON',/formatting/],['{"conclusion":"UNRESOLVED"}',/did not resolve/]]){
+      globalThis.fetch=async()=>Response.json({choices:[{finish_reason:'stop',message:{content}}]})
+      const reply=await result({q,its:false})
+      assert.match(reply.embeds[0].title,/unresolved|Incomplete/)
+      assert.deepEqual(reply.components[0].components.map(b=>b.label),['Report Error'])
+      assert.match(reply.embeds[0].description,reason)
+    }
+    const rejected={questionMeaning:q,questionType:'BINARY',materialAmbiguities:[],assumptions:[],requirementChecks:[{}],practicalResult:'test',answer:'Yes. Secret text.',conclusion:'YES',certainty:'EXPLICIT RULES ANSWER',citationIds:['C0000']}
+    globalThis.fetch=async()=>Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(rejected)}}]})
+    const bad=await result({q,its:false})
+    assert.match(bad.embeds[0].title,/invalid sources/)
+    assert.doesNotMatch(bad.embeds[0].description,/Secret text/)
     console.log('PASS OpenAI fallback, pending reuse, approval, ITS isolation')
   }finally{globalThis.fetch=saved}
 }finally{await rm(temp,{recursive:true,force:true})}
