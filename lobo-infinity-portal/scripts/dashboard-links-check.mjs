@@ -42,7 +42,7 @@ const checks = [
     pass:
       publicDashboard.includes('selectFeaturedReport(games.data!)') &&
       publicDashboard.includes('to={`/games/${featuredReport.id}`}') &&
-      publicArmyIntelligence.includes('to="/games/109"') &&
+      publicArmyIntelligence.includes("Scout an Army") && !publicArmyIntelligence.includes("/games/109") &&
       publicDashboard.includes('buildArmyIntelligenceFactionPath(featuredReport.player1Faction)') &&
       publicArmyIntelligence.includes('const selected = readArmyIntelligenceFactionParam(params)') &&
       read('shared/public-search-content.mjs').includes('selectFeaturedReport(datasets.games)'),

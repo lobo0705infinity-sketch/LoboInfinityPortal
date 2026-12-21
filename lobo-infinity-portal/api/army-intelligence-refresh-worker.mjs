@@ -113,10 +113,12 @@ export default async function handler(request, response) {
     const state = await loadSnapshotState(apiUrl, upstreamCredential, signal)
     const allCandidates = selectRefreshCandidates(sources, state)
     const currentCount = sources.length - allCandidates.length
-    const candidates = allCandidates.slice(0, batchLimit)
+    const eligible = scheduled ? scheduledQueue(allCandidates, state, startedAt) : allCandidates
+    const candidates = eligible.slice(0, batchLimit)
 
     logWorkerEvent('army_intelligence_invocation', {
       candidateCount: allCandidates.length,
+      quarantined: allCandidates.length - eligible.length,
       dryRun,
       invocationSource: getInvocationSource(request),
       snapshotKeys: candidates.map((source) => source.snapshotKey),
@@ -164,6 +166,7 @@ export default async function handler(request, response) {
     }
     for (const source of candidates) {
       try {
+        if (scheduled && !enrich) deferred = true
         if (deferred) break
         const result = await beforeDeadline(() => decodeArmyListToFiles({
           input: source.armyCode,
@@ -205,7 +208,9 @@ export default async function handler(request, response) {
           CanonicalSnapshotFactory.createSourceRefreshSnapshot(
             source,
             null,
-            message,
+            scheduled && !/^Invalid (?:IDs in )?Army Code:/.test(message)
+              ? message + ' [attempt ' + (attempts(source, state) + 1) + ']'
+              : message,
             'failed',
           ),
         )
@@ -233,17 +238,23 @@ export default async function handler(request, response) {
 
     const durableState = !snapshots.length && !publishPublicSnapshot && !finalizeMigration ? state : await loadSnapshotState(apiUrl, upstreamCredential, signal)
     const durableCandidates = selectRefreshCandidates(sources, durableState)
+    const activeCount = scheduled ? scheduledQueue(durableCandidates, durableState, startedAt).length : durableCandidates.length
     const durableKeyCounts = new Map()
     for (const source of sources) durableKeyCounts.set(source.snapshotKey, (durableKeyCounts.get(source.snapshotKey) || 0) + 1)
     logWorkerEvent('army_intelligence_persisted_outcomes', {
       invocationSource: getInvocationSource(request),
       outcomes: processed.map((item) => ({
-        persisted: durableState.has(item.snapshotKey),
+        persisted: snapshots.some(snapshot => snapshot.snapshotKey === item.snapshotKey &&
+          durableState.get(item.snapshotKey)?.status === item.status &&
+          durableState.get(item.snapshotKey)?.armyCodeHash === snapshot.armyCodeHash &&
+          (item.status === 'failed' ? durableState.get(item.snapshotKey)?.error === snapshot.error :
+            !durableCandidates.some(source => source.snapshotKey === item.snapshotKey))),
         reason: item.status === 'failed' ? item.reason : '',
         snapshotKey: item.snapshotKey,
-        status: durableState.get(item.snapshotKey)?.status || item.status,
+        status: item.status,
       })),
-      remaining: durableCandidates.length,
+      remaining: activeCount,
+      quarantined: durableCandidates.length - activeCount,
     })
     response.status(200).json({
       candidateCount: allCandidates.length,
@@ -251,9 +262,10 @@ export default async function handler(request, response) {
       decoded: snapshots.filter((snapshot) => snapshot.status === 'decoded').length,
       failed: failures.length,
       failures,
-      hasMore: allCandidates.length > candidates.length,
+      hasMore: scheduled ? activeCount > 0 : allCandidates.length > candidates.length,
       processed,
-      remaining: durableCandidates.length,
+      remaining: activeCount,
+      quarantined: durableCandidates.length - activeCount,
       duplicateSnapshotKeys: Array.from(durableKeyCounts).filter(([, count]) => count > 1).map(([snapshotKey, count]) => ({ snapshotKey, count })),
       requestedSectorial,
       requestedSnapshotKeys: Array.from(requestedSnapshotKeys),
@@ -292,6 +304,26 @@ export function exportAuthoritativeSource(source) {
     sectorial: String(source.sectorial || ''),
     sourceType: String(source.sourceType || ''),
   }
+}
+
+function attempts(source, state) {
+  const row = state.get(source.snapshotKey)
+  if (row?.status !== 'failed' || row.armyCodeHash !== source.armyCodeHash ||
+      row.pipelineVersion !== ARMY_INTELLIGENCE_PIPELINE_VERSION ||
+      row.tacticalSchemaVersion !== ARMY_INTELLIGENCE_TACTICAL_SCHEMA_VERSION) return 0
+  return Number(/\[attempt (\d+)\]$/.exec(row.error)?.[1] || 0)
+}
+
+// Rotate equal-priority jobs so one deadline deferral cannot monopolize a one-list run.
+// Quarantined rows remain visible to audits and can be retried by scoped backfill.
+export function scheduledQueue(sources, state, now) {
+  const buckets = [[], [], []]
+  for (const source of sources) buckets[attempts(source, state)]?.push(source)
+  return buckets.flatMap(bucket => {
+    if (!bucket.length) return []
+    const offset = Math.floor(now / 60000 * 0.61803398875) % bucket.length
+    return bucket.slice(offset).concat(bucket.slice(0, offset))
+  })
 }
 
 export function selectRefreshCandidates(sources, state) {
@@ -385,7 +417,11 @@ function filterRequestedSources(sources, filters) {
 
 async function loadAuthoritativeSources(apiUrl, credential, signal) {
   const payload = await getAction(apiUrl, 'armyIntelligenceSources', credential, signal)
-  return Array.isArray(payload.sources) ? payload.sources : []
+  // Keep IGL submissions out until an authoritative post-event release exists.
+  return Array.isArray(payload.sources) ? payload.sources.filter(source =>
+    !source.private && !source.isPrivate && source.visibility !== 'private' &&
+    ![source.event, source.eventId, source.eventName, source.sourceType, source.sourceId].some(value =>
+      /(?:^|[^a-z])igl(?:[^a-z]|$)|infinity[ -]+global[ -]+league/i.test(String(value || '')))) : []
 }
 
 async function loadSnapshotState(apiUrl, credential, signal) {

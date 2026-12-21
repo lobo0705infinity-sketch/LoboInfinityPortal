@@ -71,7 +71,7 @@ const hackingDevice = /^(?:hacking device(?: plus)?|killer hacking device|evo ha
 const visionControl = /^(?:smoke grenades?|smoke grenade launchers?|discoballer|(?:pheroware(?:\s+tactics)?|pt)\s*:?\s*(?:mirroball|mirrorball)|eclipse(?:\s+.*)?)$/i
 const pheroware = /^(?:pheroware(?:\s+tactics)?|pt)(?:\s*:?\s+.*)?$/i
 
-export function buildTacticalAnalysis(lists: ArmyIntelligenceList[]): TacticalAnalysis {
+export function buildTacticalAnalysis(lists: ArmyIntelligenceList[], collect?: (profile:TacticalProfile)=>void): TacticalAnalysis {
   const decoded = lists.filter((list) => list.status === 'decoded' && list.decoded)
   const appearances = new Map<string, { entry: ArmyIntelligenceDecodedEntry; lists: Set<number> }>()
 
@@ -91,6 +91,7 @@ export function buildTacticalAnalysis(lists: ArmyIntelligenceList[]): TacticalAn
     listIndexes,
     profile: toProfile(entry, listIndexes.size, decoded.length, gunfighterRating(entry), closeCombatRating(entry), aroRating(entry)),
   }))
+  if (collect) for (const row of rows) collect(row.profile)
   const category = (id: TacticalCategoryId, title: string, description: string, predicate: (entry: ArmyIntelligenceDecodedEntry) => boolean, unavailableReason?: string): TacticalCategory => ({
     description,
     id,

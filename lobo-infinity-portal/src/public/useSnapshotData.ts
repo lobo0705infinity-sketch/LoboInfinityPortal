@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { getPinnedPublicSnapshot, getPublicSnapshotDataset, type PublicSnapshotDataset } from '../services/publicSnapshot'
 import { getTop40LivePublicData, mergeTop40LiveDataset } from '../services/top40LivePublicData'
 
-export function useSnapshotData<T>(dataset: PublicSnapshotDataset) {
+export function useSnapshotData<T>(dataset: PublicSnapshotDataset, enabled=true) {
   const [attempt,setAttempt]=useState(0)
   const [state,setState]=useState<{data?:T;error?:string}>({})
   useEffect(()=>{
+    if(!enabled)return
     let active=true
     let baseline:T | undefined
     const refreshEvent = async () => {
@@ -32,7 +33,7 @@ export function useSnapshotData<T>(dataset: PublicSnapshotDataset) {
     window.addEventListener('lobo:refresh-event',refreshEvent)
     window.addEventListener('focus',refreshEvent)
     return ()=>{active=false;window.clearInterval(timer);window.removeEventListener('lobo:refresh-event',refreshEvent);window.removeEventListener('focus',refreshEvent)}
-  },[dataset,attempt])
+  },[dataset,attempt,enabled])
   const retry=()=>{setState({});setAttempt(value=>value+1)}
   return {...state,retry}
 }

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
 const app = read('src/App.tsx')
 const publicApp = read('src/public/SnapshotPublicApp.tsx')
-const armyIntelligence = read('src/public/SnapshotArmyIntelligence.tsx')
+const armyIntelligence = read('src/public/ArmyReport.tsx')
 const client = read('src/services/publicSnapshot.ts')
 const lightApi = read('src/services/lightApi.ts')
 const quickAccessSource = publicApp.match(/const quickAccess = \[([\s\S]*?)\]\s+as const/)?.[1] ?? ''

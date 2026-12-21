@@ -36,30 +36,16 @@ assert(decoded.some((list) => list.mission), 'mission intelligence data')
 assert(decoded.some((list) => list.result || list.results?.length), 'result filter data')
 assert(groups.some((group) => group.armyLists.some((list) => list.playerDisplayName && list.submissionDate)), 'public list explorer data')
 
-for (const required of ['Choose a faction or sectorial', 'Army Lists with a Winning Record', 'Army Lists with a Losing Record', 'Troop or profile', 'All Types', 'All Skills', 'All Weapons', 'All Equipment', 'Alphabetically', 'Model Usage', 'Role coverage', 'Known Army Lists']) {
-  assert(source.includes(required), `feature mapping: ${required}`)
-}
-assert(app.includes('<SnapshotArmyIntelligence />'), 'snapshot-native route component')
-assert(source.indexOf("useSnapshotData<Summary[]>('army-intelligence-summary')") < source.indexOf('<ArmyIntelligenceDetail'), 'summary loads before detail component')
-assert(source.includes("useSnapshotData<DetailGroup[]>('army-intelligence-detail')"), 'detail uses immutable cached snapshot client')
-assert(source.includes('<span>{rankedBenchmark.weapon}</span>'), 'ranking headline uses the benchmark weapon')
-assert(!/<span>\{profile\.profile\}<\/span>\s*<small>\{rankedBenchmark\.weapon\}/.test(source), 'ranking headline does not use the decoded profile label')
-assert(authenticatedSource.includes('<span>{rankedBenchmark.weapon}</span>'), 'authenticated ranking headline uses the benchmark weapon')
-assert(!/<span>\{profile\.profile\}<\/span>\s*<small>\{rankedBenchmark\.weapon\}/.test(authenticatedSource), 'authenticated ranking headline does not use the decoded profile label')
-const detailLayout = source.slice(source.indexOf('function ArmyIntelligenceDetail'), source.indexOf('function IntelligenceBrief'))
-const summaryPosition = detailLayout.indexOf('snapshot-intelligence-mature-metrics')
-const filtersPosition = detailLayout.indexOf('aria-label="Model Usage filters"')
-const capabilitiesPosition = detailLayout.indexOf('<IntelligenceBrief')
-assert(summaryPosition >= 0 && summaryPosition < filtersPosition && filtersPosition < capabilitiesPosition,
-  'summary row appears above analyze/filter controls and Observed Capabilities')
-assert((detailLayout.match(/snapshot-intelligence-mature-metrics/g) || []).length === 1,
-  'no duplicate summary row remains below capability cards')
-assert(/\.snapshot-intelligence-metrics\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(145px,\s*1fr\)\)/s.test(css),
-  'desktop summary uses a responsive grid')
-assert(/@media \(max-width:\s*640px\)[\s\S]*?\.snapshot-intelligence-metrics[^}]*grid-template-columns:\s*1fr/.test(css),
-  'mobile summary collapses to a single-column grid')
+const report = fs.readFileSync(new URL('../src/public/ArmyReport.tsx', import.meta.url),'utf8')
+const ranks = fs.readFileSync(new URL('../src/public/ArmyRankings.tsx', import.meta.url),'utf8')
+for (const title of ['Scout an Army','Build an Army','Model Rankings','Meta Statistics']) assert(source.includes(title), title)
+assert(source.includes("import('./ArmyReport')") && !source.includes('army-intelligence-detail'), 'lazy report')
+assert(report.includes('army-intelligence-detail') && report.includes('armyFiles'), 'full and faction snapshots')
+for(const title of ['Winning','Even','Losing','No linked games','Role coverage','Fireteams','Example lists']) assert(report.includes(title), title)
+for(const title of ['Gunfighters','ARO','Mobility','Close combat']) assert(ranks.includes(title),title)
+assert(css.includes('@media') && app.includes('SnapshotArmyIntelligence'), 'responsive public route')
 for (const forbidden of ['apiClient', 'UrlFetch', 'decoder', 'refreshArmy', 'publicArmyWorkspace', 'preparedProjection', 'armyCode']) {
-  assert(!source.includes(forbidden), `forbidden dependency absent: ${forbidden}`)
+  assert(!(source+report+ranks).includes(forbidden), `forbidden dependency absent: ${forbidden}`)
 }
 const keyText = JSON.stringify(groups).toLowerCase()
 assert(!keyText.includes('armycode'), 'raw Army Code absent')

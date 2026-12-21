@@ -154,7 +154,10 @@ export async function publishPublicSnapshot(rawBody, {
     if (files.length !== PUBLIC_SNAPSHOT_FILES.length) {
       throw new Error('The complete snapshot must be uploaded before activation.')
     }
+    const armyFiles = await publishArmyFiles(JSON.parse(body.files['army-intelligence-detail.json']).data,
+      currentSnapshot?.pointer?.armyFiles, putObject)
     const pointer = {
+      ...(Object.keys(armyFiles).length ? { armyFiles } : {}),
       schemaVersion: 1,
       snapshotId,
       sourceCutoff,
@@ -302,4 +305,29 @@ function safeEqual(left, right) {
   const leftBuffer = Buffer.from(String(left))
   const rightBuffer = Buffer.from(String(right))
   return leftBuffer.length === rightBuffer.length && timingSafeEqual(leftBuffer, rightBuffer)
+}
+
+// Optional, immutable accelerators. Older readers and partial uploads use the full snapshot.
+export async function publishArmyFiles(groups, previous, putObject) {
+  const index = Object.create(null)
+  if (!Array.isArray(groups)) return index
+  const pending = groups.filter(g => g?.faction && Array.isArray(g.lists) && Array.isArray(g.armyLists))
+  const signal = AbortSignal.timeout(12000)
+  await Promise.all(Array.from({ length: Math.min(5, pending.length) }, async () => {
+    while (pending.length && !signal.aborted) {
+      const group = pending.pop()
+      const text = JSON.stringify(group)
+      const hash = createHash('sha256').update(text).digest('hex')
+      if (previous?.[group.faction] !== hash) {
+        try {
+          await putObject('public-snapshots/army-v1/' + hash + '.json', text, {
+            access: 'public', addRandomSuffix: false, abortSignal: signal,
+            cacheControlMaxAge: 31_536_000, contentType: 'application/json; charset=utf-8',
+          })
+        } catch { continue }
+      }
+      index[group.faction] = hash
+    }
+  }))
+  return index
 }
