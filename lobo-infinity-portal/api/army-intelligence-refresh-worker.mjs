@@ -328,9 +328,54 @@ export function scheduledQueue(sources, state, now) {
   })
 }
 
+// Same audited fingerprints as isArmyLegacyProfile in ArmyIntelligenceApi.gs.
+const legacyProfileKeys = new Set([
+  "0272853e9a2d5b48cab0e890f5dc5087d4035ccff08f60cc88595e51247e67df",
+  "073c19f5957e642147bac768cbb4e9bc8c08c5aaeebd497c4e2dc7f6870a60b4",
+  "0aebd3b21a593af1595c32632dcc3bbf291867f333edb6971cc5200e18a137a1",
+  "0eafb85f64154c2c149c73e0da240e6fc2d5cc78da8093c74b5365aff67e4a3a",
+  "1142ff6bc7298b9c2241028bd0e98578a102091b2e74d3bf927544fdc6066cb4",
+  "1520919ba1d92c5ed8f9646f0e55036123d86297f3ad95a6c80da690194a62ed",
+  "170643e216813650f4b60103d6a3e88afe7f55cbd9d79d245597edeaa2062ea5",
+  "184d1f68ce9554bacccc12bd023222c3eb0d2ad25e72e56e58a9e33bffff62e4",
+  "2e40d623f571efe3b317373dcb54bfa6dc19f64a21d8517963d2ea540d4be609",
+  "2ef8b319ed61f199c30b84a63aa21733ce6eabcfac1eb61fc0f4c79b2622de1a",
+  "31a3a2ee4f954234c654e253e4a5a5c7095cd053b7f585889502396ab24ac07b",
+  "3344e4a19dd3b8f8d7ae32a7ab6850278941fad5414c3ef5dbf924b499bee32c",
+  "365d51c3fe15b3371642cc1f69a3fc3afc75fb71b22744b1dc4d9dba8ba64400",
+  "375cbf2ede7df71add16c1ba8d991eeae8994a5b4754c0010edc68da4c9edb5c",
+  "491b52728c7fcc637dde8460e291842c0a560fc4d8a2efbbe17800398faac413",
+  "4c456c18fdec46b67d3247570d39773e77756e130e9adb5982e69ee254976702",
+  "5a6b7320a498246492b6d81ba9d50c597b1922bc9087c8936cd3e5a47eca22ef",
+  "5d96aca3729053f8c68306f809ec75f4f554946290b0aa80d7e083d4cadb440a",
+  "68dfb98e43359f1c17ff97d5bab1a3cebf6f46bd7de67a71e2b0e195e59505ed",
+  "6fc7e1e82a48a07ecee4ecbab1526fd91fecb484fe9158b48946eab5e4cd6235",
+  "7579266283d702a9056ca761a2b6970e7db46c9d5ed16e127a490cd32bc2de80",
+  "86acb9836e88f77a247756a36e5181fa39521738e5e79f119356f67f74011793",
+  "873391720fe2181a7585a7cac7d3049b7f3b7c088fe2bdf38b382cb9e8034065",
+  "8a5dd1346dc6be586e8cc25eb71b3e7809c5d7cdbebeae74b98e0b7f154f02bb",
+  "9ba1e53e02cec42d4f67c88207fd2d7e1f9d18b78a522e174b2ecb963f674af8",
+  "aa3ce7b2168d0a3600e99e5603291057772f7acff2f180c676a622997a3417eb",
+  "aa5cd8805fc0b53daae5587c64c19bfb7ebca53f416ca271b637974f8aaa2f17",
+  "ac07bebde432a5d251e84b9248366defe3d5b785be77c3380c2631a982c190d5",
+  "ae914a810c81ad8558629a29f169802de7f8651b6b3c0ab48e8f6bda63c6e395",
+  "b4fa6c466de9deac4dae9763dc8e48a72404d275118b0f524aff206755715869",
+  "b725f691669233cd379e6a5b0c4230fa68e409eb9ba501a754af85b282c98fd8",
+  "cfca1a5125330b5b3370c0a21466c4a63456adf6af602a9a1c137a77499a412b",
+  "d7ccf85f84937619ef3ee72c07d10802e8ce9619a509a6473b9d9a349f0c8a62",
+  "eae2dd54769633ccbcd7b91d1c2b6eef7dc6173db7494fd822a9fc6bae5ac5b1",
+  "eceefeb1cb4b710a542965a1b24f93778886b6c531d9d71e9d2e4c95c765613d",
+  "f05b669f4add38ad698b4d66d98793d1c819e4790485f03ec907d64c51ca1484",
+  "f2155605453651e610dcc6aa70b1f89540936eab1f8d984f112411b4c610693a",
+  "ff690c263c028b53c6b74e3a209dcb2430871b52c8b25e5a8050b5b0b1dcbe21"
+])
+
 export function selectRefreshCandidates(sources, state) {
   return sources.filter((source) => {
     const current = state.get(source.snapshotKey)
+    if (current?.status === 'failed' && current.armyCodeHash === source.armyCodeHash &&
+        current.error === "Invalid IDs in Army Code: Infinity-Data deterministically rejected an out-of-date unit option." &&
+        legacyProfileKeys.has(createHash('sha256').update(source.snapshotKey + '|' + source.armyCodeHash).digest('hex'))) return false
     const unchangedCurrentSchemaFailure = Boolean(
       current &&
       current.armyCodeHash === source.armyCodeHash &&

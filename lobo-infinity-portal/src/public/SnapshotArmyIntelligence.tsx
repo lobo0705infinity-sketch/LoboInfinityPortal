@@ -24,7 +24,7 @@ export default function SnapshotArmyIntelligence() {
   const [params, set] = useSearchParams()
   const selected = readArmyIntelligenceFactionParam(params)
   const view = tools.find((t) => t[0] === params.get('view'))?.[0] || (selected ? 'scout' : '')
-  const summary = useSnapshotData<{ options: string[]; available: boolean; decodedLists?: number; failedLists?: number; pendingLists?: number }[]>('army-intelligence-summary')
+  const summary = useSnapshotData<{ options: string[]; available: boolean; decodedLists?: number; legacyLists?: number; failedLists?: number; pendingLists?: number }[]>('army-intelligence-summary')
   const counts = summary.data?.[0]
   const options = summary.data?.[0]?.options || []
   const faction = options.find((n) => n.toLowerCase() === selected.toLowerCase()) || ''
@@ -83,8 +83,8 @@ export default function SnapshotArmyIntelligence() {
         <>
           {counts && [counts.decodedLists,counts.pendingLists,counts.failedLists].every(Number.isInteger) &&
             <details>
-              <summary>List coverage · {counts.decodedLists} decoded · {counts.pendingLists} pending · {counts.failedLists} failed</summary>
-              <p>Statistics use decoded lists. Pending lists are waiting for processing. Failed lists could not be read and are excluded.</p>
+              <summary>List coverage · {counts.decodedLists} decoded · {counts.pendingLists} pending{counts.legacyLists ? ' · '+counts.legacyLists+' legacy profiles' : ''} · {counts.failedLists} failed</summary>
+              <p>Statistics use decoded lists. Pending lists are waiting for processing. Legacy profiles are preserved submissions that the current catalog cannot verify. They are excluded from statistics and automatic retries. Failed lists could not be read.</p>
             </details>}
           <div className="pick">
             <label>
