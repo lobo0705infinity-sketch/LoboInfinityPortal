@@ -266,8 +266,8 @@ export function engagedAlertBenchmark(question,index) {
     .replace(/^(?:an? |the )?engaged (?:model|trooper) /,'')
     .replace(/^i (.+) (?:while engaged|in (?:the )?engaged state)$/,'$1')
   if (!/\bengaged\b/i.test(question)) return null
-  const declare=/^declare alert(?: as an aro)?$/.test(q)
-  if (!declare && !/^(?:use alert|change (?:its |their |my )?facing (?:with alert|after being targeted by an attack)|turn around after being attacked)$/.test(q)) return null
+  const declare=/^(?:declare (?:the )?alert|(?:declare|use|perform) (?:the |an? )?alert (?:(?:as )?(?:an? |the )?)aro)$/.test(q)
+  if (!declare && !/^(?:use (?:the )?alert(?: skill)?|change (?:its |their |my )?facing (?:with alert|after being targeted by an attack)|turn around after being attacked)$/.test(q)) return null
   const id='engaged-alert-'+(declare?'declaration':'facing')
   const entry=index.interpretations.get(id)
   return entry ? {...entry,matchType:'LOCAL_INTERPRETATION',score:1} : null

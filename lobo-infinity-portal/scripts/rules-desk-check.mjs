@@ -29,7 +29,7 @@ try{
     }
   }
   for(const its of [true,false]){
-    for(const [q,id] of [['Can a model in engaged state declare alert','declaration'],['Can a model in the engaged state declare Alert!?','declaration'],['can a model who is in the engaged state change facing after being targetted by an attack','facing'],['Can an engaged trooper use Alert?','facing']]){
+    for(const [q,id] of [['Can a model in the engaged state use the Alert aro','declaration'],['Can an engaged trooper use Alert! as an ARO?', 'declaration'],['Can I declare the Alert ARO while engaged?', 'declaration'],['Can a model in engaged state declare alert','declaration'],['Can a model in the engaged state declare Alert!?','declaration'],['can a model who is in the engaged state change facing after being targetted by an attack','facing'],['Can an engaged trooper use Alert?','facing']]){
       const r=await retrieveRulesReference({question:q,its,deepSeek:async()=>{throw Error('unexpected provider call')}})
       assert.equal(r.benchmark?.id,'engaged-alert-'+id)
       assert.equal(r.deepSeek.sources.length,2)
