@@ -27,16 +27,6 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const originals = new Map(corpus.chunks.map((chunk, index) => [key(chunk), { chunk, index }]))
   const selected = new Map()
   const add = (candidate) => { const original = originals.get(key(candidate)); if (original) selected.set(original.index, original.chunk) }
-  // Reserve evidence for the governing state and exceptions before generic lexical hits.
-  const dependencies = [
-    [/\b(unconscious|dogged|nwi|no wound incapacitation)\b/i,['unconscious state','unconscious','dogged','no wound incapacitation','automatic skills']],
-    [/\b(stealth|sixth sense)\b/i,['stealth','sixth sense','aro']],
-    [/\b(firewall|repeater|zero pain)\b/i,['firewall','repeater','zero pain','hacking area']],
-    [/\b(delaying|delay|hidden deployment)\b/i,['hidden deployment state','camouflaged state','aro']],
-    [/\b(mines?|dodge|reset)\b/i,['order expenditure sequence','all at once','dodge','mines','reset']],
-  ]
-  for(const [pattern,terms] of dependencies) if(pattern.test(question))
-    for(const term of terms) corpus.chunks.filter(c=>c.canonicalTerm===term||normalizeRuleText(c.section||'')===term).slice(0,2).forEach(add)
   // Keep the main-target modifier and splash-critical exceptions together.
   // Model names and generic Dodge hits otherwise crowd out the impact rules.
   if (/\btemplate\b|\bsplash(?:es|ed)?\b|\bblast\b/i.test(question)) {
@@ -156,6 +146,16 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   }
   corpus.chunks.filter((chunk) => interactionTerms.has(chunk.canonicalTerm)
     || [...interactionTerms].some((term) => normalizeRuleText((chunk.headings || []).join(' ')).includes(term))).forEach(add)
+  // Reserve evidence for the governing state and exceptions before generic lexical hits.
+  const dependencies = [
+    [/\b(unconscious|dogged|nwi|no wound incapacitation)\b/i,['unconscious state','unconscious','dogged','no wound incapacitation','automatic skills']],
+    [/\b(stealth|sixth sense)\b/i,['stealth','sixth sense','aro']],
+    [/\b(firewall|repeater|zero pain)\b/i,['firewall','repeater','zero pain','hacking area']],
+    [/\b(delaying|delay|hidden deployment)\b/i,['hidden deployment state','camouflaged state','aro']],
+    [/\b(mines?|dodge|reset)\b/i,['order expenditure sequence','all at once','dodge','mines','reset']],
+  ]
+  for(const [pattern,terms] of dependencies) if(pattern.test(question))
+    for(const term of terms) corpus.chunks.filter(c=>c.canonicalTerm===term||normalizeRuleText(c.section||'')===term).slice(0,2).forEach(add)
   ranked.slice(0, 10).forEach((candidate) => {
     add(candidate)
     corpus.chunks.filter((chunk) => chunk.sourceId === candidate.sourceId && chunk.pdfPage === candidate.pdfPage).forEach(add)

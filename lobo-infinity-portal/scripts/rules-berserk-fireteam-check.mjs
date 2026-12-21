@@ -1,3 +1,4 @@
+import { rulesDesk } from '../bot/rules-desk.mjs'
 import { createRulesAnswerCache } from '../bot/rules-answer-cache.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -11,7 +12,7 @@ const corpus = { manifest: { sources: [
   { id: 'its-season-18', title: 'ITS', version: '18' },
 ] } }
 let providerCalls = 0, benchmarkCalls = 0, modelCalls = 0
-const context = vm.createContext({
+const context = vm.createContext({ rulesDesk,
   createRulesAnswerCache, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 }, setTimeout, clearTimeout,
   normalizeRuleText: value => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
@@ -101,7 +102,7 @@ const interaction = {
 }
 await context.createRulesInteractionHandler({ logger: { info() {}, error() {} } })(interaction)
 assert.deepEqual(interaction.calls.map(call => call[0]), ['reply'])
-assert.match(interaction.calls[0][1].embeds[0].fields.find(field => field.name === 'ANSWER').value, /LOBO TO RULING/)
+assert.match(interaction.calls[0][1].embeds[0].title, /LOBO TO RULING/i)
 const prompt = await readFile(new URL('bot/deepseek-rules.mjs', root), 'utf8')
 assert.match(prompt, /specific Fireteams and Berserk Sibylla clarification/)
 assert.match(prompt, /acknowledge the conflicting wording/)

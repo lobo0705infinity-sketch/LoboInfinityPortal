@@ -34,7 +34,7 @@ export async function retrieveRulesReference({ question, deepSeek = defaultProvi
     manifest:{...full.manifest,sources:full.manifest.sources.filter(s=>s.id!=='its-season-18')},
     chunks:full.chunks.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18'),
     ruleCatalog:full.ruleCatalog.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18')}
-  const version = JSON.stringify([full.indexMetadata.generatedAt,corpus.manifest.sources.map(s=>[s.id,s.version,s.sha256])])
+  const version = JSON.stringify([full.indexMetadata?.generatedAt,corpus.manifest.sources.map(s=>[s.id,s.version,s.sha256])])
   if(prior?.version===version)return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
   const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang})
   return {...result,deskVersion:version}

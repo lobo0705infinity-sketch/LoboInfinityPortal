@@ -325,7 +325,12 @@ for (const question of targetedCases) {
   interaction.options = { getString: () => question }
   await createRulesInteractionHandler({ logger: quietLogger })(interaction)
   assert.deepEqual(interaction.calls.map(call => call[0]), ['reply'], question)
-  const rendered = interaction.calls[0][1].embeds[0].fields.find(field => field.name === 'ANSWER').value
+  const details = fakeInteraction()
+  details.isChatInputCommand = () => false
+  details.customId = interaction.calls[0][1].components[0].components.find(b=>b.label==='Full Explanation').custom_id
+  await createRulesInteractionHandler({ logger: quietLogger })(details)
+  assert.equal(details.calls[0][1].flags,64)
+  const rendered = details.calls[0][1].content.split('\n\n')[1]
   assert.ok(rendered.length <= 1024)
   assert.match(rendered, /Targeted still prohibits Stealth and Cautious Movement\.$/)
   const evidence = buildRulesEvidencePrompt(productionCorpus, question)
@@ -369,7 +374,12 @@ for (const question of continuousCoverQuestions) {
   interaction.options = { getString: () => question }
   await createRulesInteractionHandler({ logger: quietLogger })(interaction)
   assert.deepEqual(interaction.calls.map(call => call[0]), ['reply'], question)
-  const rendered = interaction.calls[0][1].embeds[0].fields.find(field => field.name === 'ANSWER').value
+  const details = fakeInteraction()
+  details.isChatInputCommand = () => false
+  details.customId = interaction.calls[0][1].components[0].components.find(b=>b.label==='Full Explanation').custom_id
+  await createRulesInteractionHandler({ logger: quietLogger })(details)
+  assert.equal(details.calls[0][1].flags,64)
+  const rendered = details.calls[0][1].content.split('\n\n')[1]
   assert.ok(rendered.length <= 1024)
   assert.match(rendered, /Other rules that deny the cover bonus still apply\.$/)
 }
