@@ -52,10 +52,10 @@ export function PortalStart(){
  <span className="lp-tag">{tag}</span>
  <div><h2>{title}</h2><p>{description}</p></div><span aria-hidden="true" className="lp-go">→</span>
  </Link>)}
- <div className="lp-card lp-igl">
- <span className="lp-tag">Coming soon</span>
+ <Link className="lp-card lp-igl" to="/igl" aria-label="IGL Satellite 2027">
+ <span className="lp-tag">Satellite 2027</span>
  <span className="igl-mark" aria-hidden="true">IGL<img alt="" src="/api/igl-logo" onError={e=>{e.currentTarget.hidden=true}}/></span>
  <div><h2>IGL</h2><p>Infinity Global League</p></div>
- </div></div>
+ <span aria-hidden="true" className="lp-go">→</span></Link></div>
  </main>
 }
