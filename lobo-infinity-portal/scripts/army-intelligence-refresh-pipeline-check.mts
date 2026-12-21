@@ -52,3 +52,12 @@ const hiddenAnalysis = buildTacticalAnalysis([{ ...list, decoded: { ...decoded, 
 assert.ok(hiddenAnalysis.categories.find((category) => category.id === 'alternative')!.profiles.some((item) => item.unit === 'HIDDEN SCOUT'), 'Hidden Deployment categorization remains intact')
 
 console.log('Army Intelligence refresh pipeline passed (schema invalidation, stale selection, metadata completeness, exact USAriadna tactical recovery).')
+
+import { verifyWrite } from '../api/army-intelligence-refresh-worker.mjs'
+const written = { ...current, snapshotKey: source.snapshotKey, decodedAt: '2026-12-21T15:00:00.000Z' }
+assert.equal(verifyWrite(written, written, {updated:1}).persisted, true)
+for (const change of [{decodedAt:'2026-12-21T14:00:00Z'}, {status:'failed'}, {hasTacticalMetadata:false}, {armyCodeHash:'other'}]) {
+  assert.equal(verifyWrite(written, {...written,...change}, {updated:1}).persisted, false)
+}
+assert.equal(verifyWrite(written, written, {updated:1,rejectedSnapshots:[written]}).persisted, false)
+assert.equal(verifyWrite(written, written, {updated:0}).persisted, false)

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { refreshPublicSnapshotIfDue } from './_lib/public-snapshot-maintenance.mjs'
 
-const DEFAULT_BATCH_LIMIT = 4
+const DEFAULT_BATCH_LIMIT = 2
 
 export default async function handler(request, response) {
   if (request.method !== 'POST') {
@@ -28,29 +28,46 @@ export default async function handler(request, response) {
       return
     }
 
-    const snapshotPublication = await refreshPublicSnapshotIfDue(apiUrl, workerToken)
-    const body = new URLSearchParams()
-    body.set('action', 'processAutomationQueueBatch')
-    body.set('batchLimit', String(DEFAULT_BATCH_LIMIT))
-    body.set('workerToken', workerToken)
-
-    const upstream = await fetch(apiUrl, {
-      body,
-      method: 'POST',
-      redirect: 'follow',
-    })
-    const text = await upstream.text()
-    const payload = text ? JSON.parse(text) : {}
-
-    if (!upstream.ok || payload.success === false) {
-      response.status(502).json({
-        error: payload.error || `Automation queue API returned HTTP ${upstream.status}.`,
-        success: false,
-      })
-      return
+    // Neither upstream operation depends on the other. A slow export must
+    // never prevent queue dispatch. Do not retry mutating requests here.
+    const started = Date.now()
+    const signal = AbortSignal.timeout(270_000)
+    async function run(stage, operation) {
+      try {
+        const result = await operation()
+        console.info(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
+          attempted: result.attempted, failed: result.failed, success: result.success && !result.failed }))
+        return result
+      } catch (error) {
+        console.warn(JSON.stringify({ event: 'maintenance_stage', stage, ms: Date.now() - started,
+          success: false, timeout: signal.aborted || error?.name === 'TimeoutError' }))
+        throw error
+      }
     }
+    const [queue, publication] = await Promise.allSettled([
+      run('queue', async () => {
+        const body = new URLSearchParams()
+        body.set('action', 'processAutomationQueueBatch')
+        body.set('batchLimit', String(DEFAULT_BATCH_LIMIT))
+        body.set('workerToken', workerToken)
 
-    response.status(200).json({ ...payload, snapshotPublication })
+        const upstream = await fetch(apiUrl, {
+          body,
+          method: 'POST',
+          redirect: 'follow', signal,
+        })
+        const text = await upstream.text()
+        const payload = text ? JSON.parse(text) : {}
+
+        if (!upstream.ok || payload.success !== true) throw new Error('Queue failed HTTP ' + upstream.status)
+        return payload
+      }),
+      run('publication', () => refreshPublicSnapshotIfDue(apiUrl, workerToken, { signal })),
+    ])
+    if (queue.status === 'rejected') throw queue.reason
+    if (publication.status === 'rejected') throw publication.reason
+    const payload = queue.value
+    response.status(200).json({ ...payload, snapshotPublication: publication.value })
   } catch (error) {
     // Record only known failure classes. Upstream text can include private records.
     const reason = String(error?.message || '')

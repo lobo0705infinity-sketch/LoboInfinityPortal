@@ -7,8 +7,13 @@ const STATUS_PATH = 'public-snapshots/refresh-status.json'
 const REFRESH_INTERVAL_MS = 15 * 60_000
 
 export async function refreshPublicSnapshotIfDue(apiUrl, workerToken, {
-  fetchObject = fetch, putObject = put, now = Date.now,
+  fetchObject = fetch, putObject = put, now = Date.now, signal,
 } = {}) {
+  if (signal) {
+    const request = fetchObject
+    fetchObject = (url, options = {}) => request(url, { ...options,
+      signal: options.signal ? AbortSignal.any([signal, options.signal]) : signal })
+  }
   const timestamp = now()
   const [pointer, status] = await Promise.all([
     readPublicJson(POINTER_PATH, fetchObject),
@@ -72,7 +77,7 @@ export async function refreshPublicSnapshotIfDue(apiUrl, workerToken, {
   await putObject(STATUS_PATH, JSON.stringify({
     schemaVersion: 1, snapshotId: activated.snapshotId, gameDigest,
     lastSuccessfulRefreshAt: new Date(now()).toISOString(),
-  }), { access: 'public', addRandomSuffix: false, allowOverwrite: true,
+  }), { access: 'public', abortSignal: signal, addRandomSuffix: false, allowOverwrite: true,
     contentType: 'application/json', cacheControlMaxAge: 0 })
   return { attempted: true, snapshotId: activated.snapshotId,
     unchanged: publication.unchanged === true, success: true }

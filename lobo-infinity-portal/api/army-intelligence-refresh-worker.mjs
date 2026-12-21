@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import serverlessChromium from '@sparticuz/chromium'
 import { chromium as playwrightChromium } from 'playwright-core'
-import { timingSafeEqual } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import {
   ARMY_INTELLIGENCE_DECODER_VERSION,
   decodeArmyListToFiles,
   repairAppendedScoreSuffix,
+  normalizeArmyCodeInput,
+  decodeArmyCode,
 } from '../scripts/infinity-army-decode.mjs'
 import { createCanonicalEnricher } from '../scripts/army-intelligence-canonical-enrichment.mjs'
 import {
@@ -170,6 +172,7 @@ export default async function handler(request, response) {
         if (deferred) break
         const result = await beforeDeadline(() => decodeArmyListToFiles({
           input: source.armyCode,
+          signal,
           outputDir,
         }), deadline)
         if (!enrich) throw new Error('Canonical enrichment unavailable; decoded snapshot was not persisted.')
@@ -181,7 +184,7 @@ export default async function handler(request, response) {
         snapshots.push(
           CanonicalSnapshotFactory.createSourceRefreshSnapshot(
             source,
-            enriched,
+            bindSourceCode(source, enriched),
             '',
             'decoded',
           ),
@@ -227,8 +230,9 @@ export default async function handler(request, response) {
       return
     }
 
+    let receipt
     if (snapshots.length > 0 || publishPublicSnapshot || finalizeMigration) {
-      await postSnapshots(apiUrl, snapshots, upstreamCredential, {
+      receipt = await postSnapshots(apiUrl, snapshots, upstreamCredential, {
         signal,
         deferReadModelRebuild,
         finalizeMigration,
@@ -241,25 +245,19 @@ export default async function handler(request, response) {
     const activeCount = scheduled ? scheduledQueue(durableCandidates, durableState, startedAt).length : durableCandidates.length
     const durableKeyCounts = new Map()
     for (const source of sources) durableKeyCounts.set(source.snapshotKey, (durableKeyCounts.get(source.snapshotKey) || 0) + 1)
+    const outcomes = snapshots.map(snapshot => verifyWrite(snapshot, durableState.get(snapshot.snapshotKey), receipt))
+    const unverified = outcomes.filter(row => !row.persisted).length
     logWorkerEvent('army_intelligence_persisted_outcomes', {
       invocationSource: getInvocationSource(request),
-      outcomes: processed.map((item) => ({
-        persisted: snapshots.some(snapshot => snapshot.snapshotKey === item.snapshotKey &&
-          durableState.get(item.snapshotKey)?.status === item.status &&
-          durableState.get(item.snapshotKey)?.armyCodeHash === snapshot.armyCodeHash &&
-          (item.status === 'failed' ? durableState.get(item.snapshotKey)?.error === snapshot.error :
-            !durableCandidates.some(source => source.snapshotKey === item.snapshotKey))),
-        reason: item.status === 'failed' ? item.reason : '',
-        snapshotKey: item.snapshotKey,
-        status: item.status,
-      })),
+      outcomes,
       remaining: activeCount,
       quarantined: durableCandidates.length - activeCount,
     })
     response.status(200).json({
       candidateCount: allCandidates.length,
       currentCount: sources.length - durableCandidates.length,
-      decoded: snapshots.filter((snapshot) => snapshot.status === 'decoded').length,
+      decoded: outcomes.filter(row => row.persisted && row.status === 'decoded').length,
+      unverified,
       failed: failures.length,
       failures,
       hasMore: scheduled ? activeCount > 0 : allCandidates.length > candidates.length,
@@ -271,10 +269,14 @@ export default async function handler(request, response) {
       requestedSnapshotKeys: Array.from(requestedSnapshotKeys),
       skipped: sources.length - durableCandidates.length,
       sourceCount: sources.length,
-      success: true,
-      updated: snapshots.length,
+      success: !unverified && !failures.length,
+      updated: snapshots.length - unverified,
     })
   } catch (error) {
+    logWorkerEvent('army_intelligence_deferred', {
+      cause: /timeout|timed out|abort/i.test(String(error?.message)) ? 'deadline' : 'worker_or_upstream',
+      invocationSource: getInvocationSource(request),
+    })
     response.status(500).json({
       error: error instanceof Error ? error.message : String(error),
       success: false,
@@ -418,6 +420,7 @@ function filterRequestedSources(sources, filters) {
 async function loadAuthoritativeSources(apiUrl, credential, signal) {
   const payload = await getAction(apiUrl, 'armyIntelligenceSources', credential, signal)
   // Keep IGL submissions out until an authoritative post-event release exists.
+  if (payload?.success !== true || !Array.isArray(payload.sources)) throw new Error('Source inventory unavailable.')
   return Array.isArray(payload.sources) ? payload.sources.filter(source =>
     !source.private && !source.isPrivate && source.visibility !== 'private' &&
     ![source.event, source.eventId, source.eventName, source.sourceType, source.sourceId].some(value =>
@@ -426,9 +429,11 @@ async function loadAuthoritativeSources(apiUrl, credential, signal) {
 
 async function loadSnapshotState(apiUrl, credential, signal) {
   const payload = await getAction(apiUrl, 'armyIntelligenceSnapshotState', credential, signal)
+  if (payload?.success !== true || !Array.isArray(payload.lists)) throw new Error('Snapshot inventory unavailable.')
   const state = new Map()
   for (const list of payload.lists || []) {
     state.set(list.snapshotKey, {
+      decodedAt: list.decodedAt,
       armyCodeHash: list.armyCodeHash,
       decoderVersion: list.decoded?.decoderVersion || '',
       error: String(list.error || ''),
@@ -505,9 +510,10 @@ async function postSnapshots(apiUrl, snapshots, credential, options = {}) {
     throw new Error(`refreshArmyIntelligence failed with HTTP ${response.status}: ${text}`)
   }
   const payload = JSON.parse(text)
-  if (payload.success === false) {
+  if (payload.success !== true) {
     throw new Error(payload.error || payload.message || 'refreshArmyIntelligence failed.')
   }
+  return payload
 }
 
 async function fetchAppsScriptWithRetry(url, options) {
@@ -542,4 +548,33 @@ async function beforeDeadline(run, deadline) {
   } finally {
     clearTimeout(timer)
   }
+}
+
+// The storage contract hashes the submitted string. Only bind a different decoding
+// when the same decoder reproduces that exact transformation from the source.
+export function bindSourceCode(source, decoded) {
+  const original = String(source.armyCode).trim()
+  if (createHash('sha256').update(original).digest('hex') !== source.armyCodeHash)
+    throw new Error('Source fingerprint mismatch.')
+  if (original === decoded.armyCode) return decoded
+  let effective = normalizeArmyCodeInput(original)
+  try { decodeArmyCode(effective) } catch {
+    effective = repairAppendedScoreSuffix(effective)?.armyCode
+  }
+  if (!effective || effective !== decoded.armyCode) throw new Error('Unverified decoder transformation.')
+  return { ...decoded, armyCode: original, sourceCodeRepaired: true }
+}
+
+export function verifyWrite(snapshot, row, receipt) {
+  const { snapshotKey, status } = snapshot
+  const rejection = receipt?.rejectedSnapshots?.find(item => item.snapshotKey === snapshotKey)
+  let reason = ''
+  if (rejection) reason = /Army Code mismatch/i.test(rejection.error) ? 'code_mismatch' : 'rejected'
+  else if (!receipt?.updated) reason = 'no_write'
+  else if (!row || row.armyCodeHash !== snapshot.armyCodeHash || row.status !== status) reason = 'readback_mismatch'
+  else if (Date.parse(row.decodedAt) !== Date.parse(snapshot.decodedAt)) reason = 'different_revision'
+  else if (status === 'failed' && row.error !== snapshot.error) reason = 'different_failure'
+  else if (status === 'decoded' && selectRefreshCandidates([snapshot], new Map([[snapshotKey, row]])).length)
+    reason = 'incomplete_metadata'
+  return { snapshotKey, status, persisted: !reason, reason, repaired: !!snapshot.decoded?.sourceCodeRepaired }
 }
