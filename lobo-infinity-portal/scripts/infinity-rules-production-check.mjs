@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { buildRulesReference,clearRulesCorpusCacheForTests,loadProductionRulesCorpus,RULES_STATUS } from '../bot/infinity-rules-service.mjs'
 import { createRulesInteractionHandler,formatRulesDiscordResponse,RULES_COMMAND_DEFINITION } from '../bot/rules-command.mjs'
 
-assert.equal(RULES_COMMAND_DEFINITION.name,'rules');assert.equal(RULES_COMMAND_DEFINITION.options[0].name,'question');assert.equal(RULES_COMMAND_DEFINITION.options[0].required,true)
+assert.equal(RULES_COMMAND_DEFINITION.name,'rules');assert.equal(RULES_COMMAND_DEFINITION.options[0].name,'question');assert.equal(RULES_COMMAND_DEFINITION.options[0].required,false)
 const corpus=await loadProductionRulesCorpus({force:true})
 assert.deepEqual(corpus.manifest.sources.map((s)=>[s.id,s.version]),[['infinity-rules-n5.3','5.3'],['infinity-faq-n5-v0.1','0.1'],['its-season-18','2026.09.04']])
 const ask=(question)=>buildRulesReference(corpus,question)

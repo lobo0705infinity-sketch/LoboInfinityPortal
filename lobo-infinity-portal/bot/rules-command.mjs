@@ -1,3 +1,4 @@
+import { rulesDesk } from './rules-desk.mjs'
 import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
 import { createDeepSeekRulesAnswer } from './deepseek-rules.mjs'
@@ -7,7 +8,10 @@ import { resolveRulesModelMentions } from './rules-model-context.mjs'
 
 export const RULES_COMMAND = 'rules'
 export const RULES_OPTION = 'question'
-export const RULES_COMMAND_DEFINITION = Object.freeze({ name: RULES_COMMAND, description: 'Ask the current official Infinity rules', options: [{ name: RULES_OPTION, description: 'Infinity rules question', required: true, type: ApplicationCommandOptionType.String, max_length: 1000 }] })
+export const RULES_COMMAND_DEFINITION = Object.freeze({ name: RULES_COMMAND, description: 'Ask the current official Infinity rules', options: [{ name: RULES_OPTION, description: 'Infinity rules question', required: false, type: ApplicationCommandOptionType.String, max_length: 1000 },
+  {name:'its',description:'Include ITS rules (default on)',type:ApplicationCommandOptionType.Boolean},
+  {name:'language',description:'Answer language where available',type:ApplicationCommandOptionType.String,choices:[{name:'English',value:'en'},{name:'Español',value:'es'}]},
+  {name:'review',description:'Private Commissioner review queue',type:ApplicationCommandOptionType.Boolean}] })
 
 export async function ensureRulesCommand(client) {
   if (!client?.guilds?.cache) return []
@@ -24,8 +28,18 @@ export async function ensureRulesCommand(client) {
 const defaultProvider = request => createDeepSeekRulesAnswer()(request)
 const providerCaches = new WeakMap()
 
-export async function retrieveRulesReference({ question, deepSeek = defaultProvider }) {
-  const corpus = await loadProductionRulesCorpus()
+export async function retrieveRulesReference({ question, deepSeek = defaultProvider, its=true, lang='en', prior }) {
+  const full = await loadProductionRulesCorpus()
+  const corpus = its ? full : {...full,revision:full.revision+'-core',
+    manifest:{...full.manifest,sources:full.manifest.sources.filter(s=>s.id!=='its-season-18')},
+    chunks:full.chunks.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18'),
+    ruleCatalog:full.ruleCatalog.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18')}
+  const version = JSON.stringify([full.indexMetadata.generatedAt,corpus.manifest.sources.map(s=>[s.id,s.version,s.sha256])])
+  if(prior?.version===version)return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
+  const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang})
+  return {...result,deskVersion:version}
+}
+async function resolveDeskQuestion({question,deepSeek,corpus,its,lang}) {
   const localRuling = loboBerserkFireteamRuling(question, corpus)
   if (localRuling) return localRuling
   const modelResolution = await resolveRulesModelMentions(question)
@@ -36,13 +50,13 @@ export async function retrieveRulesReference({ question, deepSeek = defaultProvi
   const benchmarkIndex = await loadRulesBenchmark()
   const verified = verifiedRulesInteraction(question, corpus)
   const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified), modelSpecificOnly: modelResolution.models.length > 0 })
-  if (benchmark) return benchmarkResult(question, benchmark, corpus)
+  if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
   if (verified) return verified
   if (!modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
     return electromagneticDeployableResult(question, corpus)
   if (!modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
     return publicFireteamIdentityResult(question, corpus)
-  const request = { question, corpus, modelResolution }
+  const request = { question, corpus:lang==='es'?{...corpus,revision:corpus.revision+'-es',deskLanguage:'es'}:corpus, modelResolution }
   // Keep injected test providers isolated from live results.
   if (!providerCaches.has(deepSeek)) providerCaches.set(deepSeek, createRulesAnswerCache())
   return providerCaches.get(deepSeek)(request, benchmarkIndex, deepSeek)
@@ -404,31 +418,7 @@ function publicFireteamIdentityResult(question, corpus) {
 }
 
 export function createRulesInteractionHandler({ retrieve = retrieveRulesReference, logger = console, quickReplyMs = 1200 } = {}) {
-  return async function handleRules(interaction) {
-    if (!interaction?.isChatInputCommand?.() || interaction.commandName !== RULES_COMMAND) return false
-    try {
-      const question = interaction.options.getString(RULES_OPTION, true).trim()
-      if (!question) { await interaction.reply({ content: 'Please provide an Infinity rules question.' }); return true }
-      const pending = Symbol('pending')
-      const answerPromise = retrieve({ question })
-      let timer, result
-      try {
-        result = await Promise.race([answerPromise, new Promise(resolve => { timer = setTimeout(() => resolve(pending), quickReplyMs) })])
-      } finally { clearTimeout(timer) }
-      if (result === pending) {
-        await interaction.deferReply()
-        result = await answerPromise
-      }
-      logger.info?.(`Infinity rules response: source=${result.answerSource || result.status || 'UNKNOWN'} delivery=${interaction.deferred ? 'deferred' : 'direct'}`)
-      const payload = formatRulesDiscordResponse(result)
-      if (interaction.deferred) await interaction.editReply(payload)
-      else await interaction.reply(payload)
-    } catch (error) {
-      logger.error?.('Infinity rules request failed:', error); const message = { content: 'The Infinity rules assistant is temporarily unavailable.' }
-      try { if (interaction.deferred || interaction.replied) await interaction.editReply(message); else await interaction.reply({ ...message, ephemeral: true }) } catch (replyError) { logger.error?.('Infinity rules Discord error response failed:', replyError) }
-    }
-    return true
-  }
+  return rulesDesk(retrieve,formatRulesDiscordResponse,logger,quickReplyMs)
 }
 
 export function formatRulesDiscordResponse(result) {
@@ -494,8 +484,4 @@ function scrubInternalIds(value) { return String(value ?? '').replace(/\bC\d{4}\
 function scrubDiscordPayload(value, key = '') { if (Array.isArray(value)) return value.map((item) => scrubDiscordPayload(item)).filter((item) => item !== undefined); if (value && typeof value === 'object') { const out = {}; for (const [name, item] of Object.entries(value)) { const clean = scrubDiscordPayload(item, name); if (clean === undefined) continue; if (typeof clean === 'string' && !clean.trim() && ['name', 'value', 'url', 'text'].includes(name)) continue; out[name] = clean } return out } if (value === undefined || value === null) return undefined; return value }
 function truncate(value, max) { const text = String(value ?? ''); return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).replace(/\s+\S*$/, '').trim()}…` }
 function normalizeConclusion(value) { const normalized = String(value || '').trim().toUpperCase(); if (normalized === 'RULE') return 'INTERPRETATION'; return ['YES', 'NO', 'DEPENDS', 'UNRESOLVED', 'INTERPRETATION'].includes(normalized) ? normalized : 'UNRESOLVED' }
-function matches(command) { const option = command.options?.[0]; return command.description === RULES_COMMAND_DEFINITION.description && command.options?.length === 1 && option?.name === RULES_OPTION && option?.required === true && option?.type === ApplicationCommandOptionType.String && option?.maxLength === 1000 }
-
-
-
-
+function matches(command) { const option = command.options?.[0]; return command.description === RULES_COMMAND_DEFINITION.description && command.options?.length === 4 && RULES_COMMAND_DEFINITION.options.every((o,i)=>command.options[i]?.name===o.name&&command.options[i]?.type===o.type) && option?.name === RULES_OPTION && !option?.required && option?.type === ApplicationCommandOptionType.String && option?.maxLength === 1000 }

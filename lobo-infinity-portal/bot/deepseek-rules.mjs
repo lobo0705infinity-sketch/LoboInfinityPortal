@@ -27,6 +27,16 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const originals = new Map(corpus.chunks.map((chunk, index) => [key(chunk), { chunk, index }]))
   const selected = new Map()
   const add = (candidate) => { const original = originals.get(key(candidate)); if (original) selected.set(original.index, original.chunk) }
+  // Reserve evidence for the governing state and exceptions before generic lexical hits.
+  const dependencies = [
+    [/\b(unconscious|dogged|nwi|no wound incapacitation)\b/i,['unconscious state','unconscious','dogged','no wound incapacitation','automatic skills']],
+    [/\b(stealth|sixth sense)\b/i,['stealth','sixth sense','aro']],
+    [/\b(firewall|repeater|zero pain)\b/i,['firewall','repeater','zero pain','hacking area']],
+    [/\b(delaying|delay|hidden deployment)\b/i,['hidden deployment state','camouflaged state','aro']],
+    [/\b(mines?|dodge|reset)\b/i,['order expenditure sequence','all at once','dodge','mines','reset']],
+  ]
+  for(const [pattern,terms] of dependencies) if(pattern.test(question))
+    for(const term of terms) corpus.chunks.filter(c=>c.canonicalTerm===term||normalizeRuleText(c.section||'')===term).slice(0,2).forEach(add)
   // Keep the main-target modifier and splash-critical exceptions together.
   // Model names and generic Dodge hits otherwise crowd out the impact rules.
   if (/\btemplate\b|\bsplash(?:es|ed)?\b|\bblast\b/i.test(question)) {
@@ -169,6 +179,8 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const text = [
     'You are the rules assistant for Corvus Belli Infinity. A deterministic search selected the official evidence below; the search did not answer or interpret the question.',
     'Derive every rules conclusion from the official rules evidence only. You may use the separately labeled official Army model context only as factual profile data about a named model. Apply FAQ precedence and ITS rules only in ITS contexts.',
+    'Lead with the actionable ruling. State any assumption that changes it. Check FAQs, active and reactive timing, automatic skills, states, cancellation, and specific exceptions together. Distinguish who owns equipment from who uses it. Explain both branches of ambiguous questions. Cite the governing exception. If evidence is missing, say so and avoid a categorical guess.',
+    corpus.deskLanguage==='es' ? 'Write answer prose in Spanish. Preserve all JSON keys, enums, and source IDs.' : 'Write answer prose in English.',
     formatTerminologyContext(terminology),
     formatRulesModelContext(modelResolution),
     shockInteraction ? 'Check the firing mode, who has BS Attack (Shock), the target’s profile VITA or STR and Immunity, and whether it was already in NWI. Resolve added ammunition on the same saves. Distinguish the Wound prevented by Non-Lethal from the separate Shock effect triggered by a failed save against an existing Unconscious State. Label the combined E/M, Shock and NWI ruling as an interpretation of the cited rules.' : '',
@@ -287,7 +299,7 @@ export function createDeepSeekRulesAnswer({ fetchImpl = fetch, usagePath = proce
       return {
         question: cleanQuestion,
         versions,
-        status: 'DEEPSEEK RULES ANSWER',
+        status: 'DEEPSEEK RULES ANSWER', spanish: corpus.deskLanguage==='es',
         terminology: publicTerminology(activeEvidence.terminology),
         modelContext,
         deepSeek: {
@@ -440,7 +452,3 @@ export async function readUsage(path, logger = console) {
   }
 }
 export async function writeUsage(path, usage) { await mkdir(dirname(path), { recursive: true }); const temp = `${path}.${process.pid}.tmp`; await writeFile(temp, `${JSON.stringify({ records: usage.records })}\n`, 'utf8'); await rename(temp, path) }
-
-
-
-
