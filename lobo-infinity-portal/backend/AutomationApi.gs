@@ -592,17 +592,25 @@ function hasRecentAutomationEventId_(eventId) {
 function processAutomationQueueBatch(e) {
   ensureCanonicalGameIdentities_(lifGetTargetSpreadsheet_().getSheetByName(CONFIG.SHEETS.FORM));
 
-  const canonicalRebuildRecovery =
-    typeof recoverPendingCanonicalRebuildBestEffort_ === "function"
-      ? recoverPendingCanonicalRebuildBestEffort_()
-      : { attempted: false, required: false, success: true };
-
   const parameters = getApiParameters(e);
   const requestedLimit = Number(getApiParameter(parameters, "batchLimit"));
   const batchLimit = Math.max(
     1,
     Math.min(AUTOMATION_QUEUE_BATCH_LIMIT, requestedLimit || AUTOMATION_QUEUE_BATCH_LIMIT)
   );
+  // Advance before expensive work. A failed rebuild cannot monopolize subsequent
+  // scheduler calls. Dirty flags, queue rows and generation checks remain authoritative.
+  const properties = PropertiesService.getScriptProperties();
+  const key = "LOBO_QUEUE_MAINTENANCE_PHASE_V1";
+  const phase = Number(properties.getProperty(key) || 0) % 3;
+  properties.setProperty(key, String((phase + 1) % 3));
+  if (phase === 1) {
+    const recovery = recoverPendingCanonicalRebuildBestEffort_();
+    return jsonOutput({success: recovery.success === true, canonicalRebuildRecovery: recovery,
+      attempted: 0, failed: 0, results: [], stage: "rebuild"});
+  }
+  if (phase === 2) return processAutomationPublicationSlice_(properties);
+
   const outboxRecovery = recoverCanonicalGameOutbox_(20);
   const storyRuntimeRecovery = recoverLegacyStoryRuntimeFailures_();
   const items = selectPendingAutomationQueueItems_(batchLimit);
@@ -626,59 +634,39 @@ function processAutomationQueueBatch(e) {
     }
   });
 
-  const analyticsProjection =
-    typeof publishDirtyPublicAnalyticsProjectionsBestEffort_ === "function"
-      ? publishDirtyPublicAnalyticsProjectionsBestEffort_()
-      : { refreshed: false, success: true };
-
-  const teamTournamentProjection =
-    typeof publishDirtyPublicTeamTournamentProjectionBestEffort_ === "function"
-      ? publishDirtyPublicTeamTournamentProjectionBestEffort_()
-      : { refreshed: false, success: true };
-
-  const top40Projection =
-    typeof publishDirtyTop40PublicProjectionBestEffort_ === "function"
-      ? publishDirtyTop40PublicProjectionBestEffort_()
-      : { refreshed: false, success: true };
-
-  const playersProjection =
-    typeof publishDirtyPublicPlayersProjectionBestEffort_ === "function"
-      ? publishDirtyPublicPlayersProjectionBestEffort_()
-      : { refreshed: false, success: true };
-
-  const leagueWorkspaceProjection =
-    typeof publishDirtyPublicLeagueWorkspaceProjectionBestEffort_ === "function"
-      ? publishDirtyPublicLeagueWorkspaceProjectionBestEffort_()
-      : { refreshed: false, success: true };
-
-  const armyWorkspaceProjection =
-    typeof publishDirtyPublicArmyWorkspaceProjectionBestEffort_ === "function"
-      ? publishDirtyPublicArmyWorkspaceProjectionBestEffort_()
-      : { refreshed: false, success: true };
-
-  const detailProjection =
-    typeof publishDirtyPublicDetailProjectionBestEffort_ === "function"
-      ? publishDirtyPublicDetailProjectionBestEffort_()
-      : { refreshed: false, success: true };
-
   return jsonOutput({
-    canonicalRebuildRecovery: canonicalRebuildRecovery,
-    storyRuntimeRecovery: storyRuntimeRecovery,
-    outboxRecovery: outboxRecovery,
-    analyticsProjection: analyticsProjection,
-    armyWorkspaceProjection: armyWorkspaceProjection,
-    detailProjection: detailProjection,
-    attempted: items.length,
-    batchLimit: batchLimit,
+    stage: "delivery", storyRuntimeRecovery: storyRuntimeRecovery, outboxRecovery: outboxRecovery,
+    attempted: items.length, batchLimit: batchLimit,
     failed: results.filter(function(result) { return result.success === false; }).length,
-    results: results,
-    leagueWorkspaceProjection: leagueWorkspaceProjection,
-    playersProjection: playersProjection,
-    teamTournamentProjection: teamTournamentProjection,
-    top40Projection: top40Projection,
-    success: true
+    results: results, success: true
   });
+}
 
+function processAutomationPublicationSlice_(properties) {
+  const publishers = [
+    ["analyticsProjection", typeof publishDirtyPublicAnalyticsProjectionsBestEffort_ === "function" ? publishDirtyPublicAnalyticsProjectionsBestEffort_ : null],
+    ["teamTournamentProjection", typeof publishDirtyPublicTeamTournamentProjectionBestEffort_ === "function" ? publishDirtyPublicTeamTournamentProjectionBestEffort_ : null],
+    ["top40Projection", typeof publishDirtyTop40PublicProjectionBestEffort_ === "function" ? publishDirtyTop40PublicProjectionBestEffort_ : null],
+    ["playersProjection", typeof publishDirtyPublicPlayersProjectionBestEffort_ === "function" ? publishDirtyPublicPlayersProjectionBestEffort_ : null],
+    ["leagueWorkspaceProjection", typeof publishDirtyPublicLeagueWorkspaceProjectionBestEffort_ === "function" ? publishDirtyPublicLeagueWorkspaceProjectionBestEffort_ : null],
+    ["armyWorkspaceProjection", typeof publishDirtyPublicArmyWorkspaceProjectionBestEffort_ === "function" ? publishDirtyPublicArmyWorkspaceProjectionBestEffort_ : null],
+    ["detailProjection", typeof publishDirtyPublicDetailProjectionBestEffort_ === "function" ? publishDirtyPublicDetailProjectionBestEffort_ : null],
+  ];
+  const key = "LOBO_QUEUE_PUBLISH_CURSOR_V1";
+  const start = Number(properties.getProperty(key) || 0) % publishers.length;
+  const deadline = Date.now() + 120000;
+  const result = {stage: "publication", attempted: 0, failed: 0, results: [], success: true};
+  for (let i = 0; i < publishers.length && Date.now() < deadline; i++) {
+    const index = (start + i) % publishers.length;
+    const publisher = publishers[index];
+    properties.setProperty(key, String((index + 1) % publishers.length));
+    if (!publisher[1]) continue;
+    const receipt = publisher[1]();
+    result[publisher[0]] = receipt;
+    if (receipt && receipt.success === false) result.success = false;
+    if (receipt && (receipt.refreshed || receipt.attempted || receipt.success === false)) break;
+  }
+  return jsonOutput(result);
 }
 
 function markCanonicalRebuildRecoveryProjectionsDirty_() {

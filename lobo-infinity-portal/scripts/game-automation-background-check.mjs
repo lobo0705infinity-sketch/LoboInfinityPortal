@@ -82,7 +82,7 @@ assert.match(scheduler, /everyMinutes\(30\)/)
 assert.equal((scheduler.match(/newTrigger\(/g) || []).length, 1)
 assert.match(scheduler, /ARMY_INTELLIGENCE_SCHEDULER_URL/)
 assert.match(scheduler, /AUTOMATION_QUEUE_WORKER_URL/)
-assert.match(worker, /DEFAULT_BATCH_LIMIT = 4/)
+assert.match(worker, /DEFAULT_BATCH_LIMIT = 1/)
 assert.match(worker, /ARMY_INTELLIGENCE_WORKER_TOKEN/)
 assert.match(worker, /action', 'processAutomationQueueBatch'/)
 
@@ -119,7 +119,7 @@ await automationWorker({
 assert.equal(authorizedResponse.statusCode, 200)
 assert.equal(requests.length, 1)
 assert.match(requests[0].body, /action=processAutomationQueueBatch/)
-assert.match(requests[0].body, /batchLimit=4/)
+assert.match(requests[0].body, /batchLimit=1/)
 
 const rejectedResponse = workerResponse()
 await automationWorker({ headers: {}, method: 'POST' }, rejectedResponse)
