@@ -21,7 +21,7 @@ const day = (s:string)=>new Date(s+'T00:00:00Z')
 const format = (s:string)=>day(s).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const today = ()=>{const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(type=>parts.find(p=>p.type===type)?.value).join('-')}
 const art = (e:Event)=>'/assets/portal-artwork/calendar-2027/'+e.image
-const eventPath=(e:Event)=>e.to ?? ('#calendar-'+e.id)
+const eventPath=(e:Event)=>e.to ?? ('/calendar?event='+encodeURIComponent(e.id))
 const notes:Record<string,string>={
  league2:'Makeups Mar 12–31.',
  aurora:'February launch window · 12 weeks from the opening briefing. Start date TBA.',
@@ -44,7 +44,7 @@ function dateLabel(e:Event){
  if(e.id==='olympics')return 'April – June'
  return (e.id==='igl1'?'Round starts · ':'')+format(e.start)+' – '+format(e.end)
 }
-function EventCard({event,compact=false}:{event:Event;compact?:boolean}){
+function EventCard({event}:{event:Event}){
  const now=today()
  const inactive=event.status==='Cancelled'||event.status==='Postponed'
  const remaining=Math.ceil((day(event.start).getTime()-day(now).getTime())/86400000)
@@ -54,22 +54,22 @@ function EventCard({event,compact=false}:{event:Event;compact?:boolean}){
  {event.opens&&event.closes&&!inactive&&<p>{now<event.opens?'Registration opens '+format(event.opens):now>event.closes?'Registration closed':'Registration open through '+format(event.closes)}</p>}
  {inactive?<p>{event.status}</p>:<p>{event.confirmed?'Confirmed dates':'Provisional dates'}{['aurora','igl2','top40','olympics'].includes(event.id)?null:<> · {now>event.end?(event.id==='igl1'?'All rounds scheduled':'Window ended'):remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</>}</p>}
  {!changed(event)&&event.id==='igl1'&&<p>Six rounds · Final TBA</p>}
- {!changed(event)&&event.to&&notes[event.id]&&<p>{notes[event.id]}</p>}
- {event.to?<span>Visit event page →</span>:compact?<span>View on calendar →</span>:!changed(event)&&<p>{notes[event.id]}</p>}</div></>
- return event.to||compact?<Link className="annual-event annual-event-link" to={event.to??('/calendar'+eventPath(event))}>{body}</Link>:
- <article className="annual-event" tabIndex={-1} id={'calendar-'+event.id}>{body}</article>
+ {!changed(event)&&notes[event.id]&&<p>{notes[event.id]}</p>}
+ <span>Visit event page →</span></div></>
+ return <Link className="annual-event annual-event-link" to={eventPath(event)}>{body}</Link>
 }
 export function UpcomingEvents(){
  const events=useCalendar().filter(e=>e.status!=='Cancelled'&&e.status!=='Postponed')
  const upcoming=events.filter(e=>e.end>=today()).slice(0,3)
- return <section className="annual-calendar annual-upcoming"><header><h2>Upcoming events</h2><div><Link to="/events">Current & past events</Link> · <Link to="/calendar">Full 2027 calendar →</Link></div></header><div className="annual-grid">{upcoming.map(event=><EventCard compact key={event.id} event={event}/>)}</div></section>
+ return <section className="annual-calendar annual-upcoming"><header><h2>Upcoming events</h2><div><Link to="/events">Current & past events</Link> · <Link to="/calendar">Full 2027 calendar →</Link></div></header><div className="annual-grid">{upcoming.map(event=><EventCard key={event.id} event={event}/>)}</div></section>
 }
-function calendarText(events:Event[]){
+function calendarText(events:Event[],only?:string){
  const emitted=new Set<string>()
  const stamp=(date:string)=>date.replaceAll('-','')
  return planningCalendar.replace(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g,block=>{
   const summary=block.match(/SUMMARY:([^\r\n]+)/)?.[1]??''
   const id=summary.startsWith('League S')?'league'+summary[8]:summary.startsWith('IGL summer')?'igl2':summary.startsWith('IGL')?'igl1':summary.startsWith('Aurora')?'aurora':summary.startsWith('Olympics')?'olympics':summary.startsWith('Army Roulette')?'roulette':'top40'
+  if(only && id!==only)return ''
   const e=events.find(x=>x.id===id)
   if(!e)return block
   const status=e.status==='Cancelled'?'CANCELLED':e.confirmed?'CONFIRMED':'TENTATIVE'
@@ -80,22 +80,73 @@ function calendarText(events:Event[]){
   return ['BEGIN:VEVENT','UID:lobo-2027-'+id+'@lobo-infinity-portal.vercel.app','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+stamp(e.start),'DTEND;VALUE=DATE:'+stamp(end),'SUMMARY:'+e.name+' ('+e.status+')','STATUS:'+status,'END:VEVENT'].join('\n')
  }).replace(/(\r?\n){2,}/g,'\n')
 }
-function exportCalendar(events:Event[]){
- const url=URL.createObjectURL(new Blob([calendarText(events).replace(/\r?\n/g,'\r\n')],{type:'text/calendar;charset=utf-8'}))
- const a=document.createElement('a');a.href=url;a.download='Lobo-Infinity-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+function exportCalendar(events:Event[],only?:string){
+ const url=URL.createObjectURL(new Blob([calendarText(events,only).replace(/\r?\n/g,'\r\n')],{type:'text/calendar;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=only?'Lobo-2027-'+only+'.ics':'Lobo-Infinity-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
+const milestones:Record<string,[string,string][]>={
+ olympics:[
+  ['Mar 31','Check country participation'],['April','Qualifying'],['Apr 30','Team rosters due'],
+  ['May 1','Round 1'],['May 15','Round 2'],['May 29','Round 3'],
+  ['Jun 12–25','Medal games'],['Jun 26–30','Reserved for delays']
+ ],
+ league3:[['May 1','Season opens'],['Jul 10–31','Makeup games'],['Jul 31','Season closes']],
+ igl2:[['July','Launch window'],['August','Tournament play'],['September','Reserved for finals or delays']],
+ league4:[['Sep 1','Season opens'],['Nov 10–30','Makeup games'],['Nov 30','Season closes']],
+ roulette:[['Oct 1–10','Round 1'],['Oct 11–20','Round 2'],['Oct 21–30','Round 3']],
+ top40:[['October','Seeding'],['November','Tournament opens'],['December','Closing rounds and final']]
+}
+
+function EventDetails({event}:{event:Event}){
+ const inactive=event.status==='Cancelled'||event.status==='Postponed'
+ const now=today()
+ const registration=event.opens&&event.closes
+  ? now<event.opens?'Opens '+format(event.opens)+' · Closes '+format(event.closes)
+    :now>event.closes?'Closed':'Open through '+format(event.closes)
+  :'Dates to be announced'
+ const rows=changed(event)?[]:milestones[event.id]??[]
+ useEffect(()=>{
+  const previous=document.title
+  document.title=event.name+' 2027 | Lobo Infinity Portal'
+  document.getElementById('calendar-event-title')?.focus({preventScroll:true})
+  window.scrollTo(0,0)
+  return ()=>{document.title=previous}
+ },[event.name])
+ return <main className="lp-start annual-calendar">
+  <Link to="/calendar">← 2027 event calendar</Link>
+  <h1 tabIndex={-1} id="calendar-event-title">{event.name}</h1>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,340px),1fr))',gap:24}}>
+   <div>
+    <img className="annual-hero" src={art(event)} alt=""/>
+    <h2>{dateLabel(event)} 2027</h2>
+    <p>{inactive?event.status:event.confirmed?'Confirmed dates':'Provisional dates · Subject to change'}</p>
+    {!inactive&&<p>Registration · {registration}</p>}
+   </div>
+   <section className="annual-event"><div style={{padding:20}}>
+    <h2>Schedule</h2>
+    {inactive?<p>{event.status==='Cancelled'?'This event has been cancelled.':'New dates will be posted here.'}</p>:<>
+     {rows.length?<dl>{rows.map(([date,label])=>
+      <div key={date} style={{display:'flex',gap:12,padding:'12px 0',borderTop:'1px solid #41617a'}}>
+       <dt style={{minWidth:'6rem',color:'#8ed5ff'}}>{date}</dt>
+       <dd style={{margin:0}}>{label}</dd>
+      </div>)}</dl>:<p>Updated schedule details will be posted here.</p>}
+     <button type="button" onClick={()=>exportCalendar([event],event.id)}>Add to calendar (.ics)</button>
+    </>}
+   </div></section>
+  </div>
+ </main>
+}
+
 export default function EventCalendar(){
  const events=useCalendar()
  const location=useLocation()
- useEffect(()=>{
-  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
- },[location.hash])
- const id=new URLSearchParams(location.search).get('event')
+ const id=new URLSearchParams(location.search).get('event')??location.hash.match(/^#calendar-(.+)$/)?.[1]
  const selected=events.find(e=>e.id===id?.replace(/^roulette[123]$/, 'roulette'))
- if(selected)return <Navigate replace to={selected.to ?? ('/calendar#calendar-'+selected.id)}/>
+ if(selected?.to)return <Navigate replace to={selected.to}/>
+ if(selected)return <EventDetails event={selected}/>
 
  return <main className="lp-start annual-calendar"><p>Lobo Infinity Portal</p><header><h1>2027 Event Calendar</h1><button type="button" onClick={()=>exportCalendar(events)}>Export calendar (.ics)</button></header><p>Plan your year. Provisional dates are planning windows and may change.</p>
- <div className="annual-timeline" aria-label="Annual event timeline">{events.map(e=><div key={e.id} className="annual-track">{e.to?<Link to={e.to}>{e.name}</Link>:<a href={eventPath(e)}>{e.name}</a>}<small>{dateLabel(e)}</small><div className="annual-months">{Array.from({length:12},(_,i)=>{const month=String(i+1).padStart(2,'0');const active=e.start.slice(5,7)<=month&&e.end.slice(5,7)>=month;return <span key={month} className={active?'annual-active':''} title={new Date(2027,i,1).toLocaleDateString('en-US',{month:'long'})}>{new Date(2027,i,1).toLocaleDateString('en-US',{month:'short'})}</span>})}</div></div>)}</div>
+ <div className="annual-timeline" aria-label="Annual event timeline">{events.map(e=><div key={e.id} className="annual-track"><Link to={eventPath(e)}>{e.name}</Link><small>{dateLabel(e)}</small><div className="annual-months">{Array.from({length:12},(_,i)=>{const month=String(i+1).padStart(2,'0');const active=e.start.slice(5,7)<=month&&e.end.slice(5,7)>=month;return <span key={month} className={active?'annual-active':''} title={new Date(2027,i,1).toLocaleDateString('en-US',{month:'long'})}>{new Date(2027,i,1).toLocaleDateString('en-US',{month:'short'})}</span>})}</div></div>)}</div>
  <div className="annual-grid">{events.map(event=><EventCard key={event.id} event={event}/>)}</div></main>
 }
 type Edit = Pick<Event,'id'|'start'|'end'|'image'> & {status:string;opens:string;closes:string;announce:string;message:string;reminders:boolean}
