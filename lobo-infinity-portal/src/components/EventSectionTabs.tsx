@@ -1,3 +1,4 @@
+import { currentEventNavigation } from '../config/eventNavigation'
 import { eventUrlSlug } from '../config/eventBranding'
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
@@ -23,6 +24,8 @@ export default function EventSectionTabs({ eventId, items, teamTournament = fals
 
   return <nav ref={navRef} aria-label="Event sections" className={className}>
     {items.filter(item => !(teamTournament && (item === 'teams' || item === 'registration'))).map(item => {
+      if (eventId === currentEventNavigation.id && item === 'registration' && currentEventNavigation.registrationUrl)
+        return <a key={item} href={currentEventNavigation.registrationUrl} target="_blank" rel="noopener noreferrer">Register ↗</a>
       const to = teamTournament && (item === 'standings' || item === 'results')
         ? `/event/${slug}/tournament/${item}`
         : item === 'rules' && eventId === 'event-lobo-s-american-top-40'

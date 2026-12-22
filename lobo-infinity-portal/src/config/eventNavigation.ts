@@ -100,7 +100,7 @@ export const currentEventNavigation: EventNavigationConfig = {
   id: 'event-league-season-2',
   label: 'January 2027 League',
   type: 'League',
-  capabilities: ['overview', 'registration', 'players', 'standings', 'schedule', 'rules', 'bracket', 'results'],
+  capabilities: ['overview', 'registration', 'players', 'standings', 'schedule', 'rules', 'results'],
   registrationUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeXnlzg3auYe5K4eEeSteSjbGcemnpKREhMSSJjNE5wjqgt2w/viewform',
   routeOverrides: { schedule: '/event/:eventId/rounds', players: '/event/:eventId/players', results: '/event/:eventId/results' },
 }
@@ -126,7 +126,6 @@ export const eventNavigation: EventNavigationConfig[] = [
   {
     capabilities: [
       'overview',
-      'registration',
       'bracket',
       'results',
       'rules',
@@ -165,6 +164,8 @@ export function buildCapabilityNavigationItem(
   event: Pick<EventNavigationConfig, 'id' | 'routeOverrides'>,
   capability: NavigableEventCapability,
 ): EventCapabilityNavigationItem {
+  if(event.id===currentEventNavigation.id && capability==='registration' && currentEventNavigation.registrationUrl)
+    return {capability,icon:capabilityIcons[capability],label:'Register ↗',mobileNav:mobileNavTargets[capability],to:currentEventNavigation.registrationUrl}
   const routeTemplate =
     event.routeOverrides?.[capability] ?? defaultCapabilityRoutes[capability]
   const to = routeTemplate.replaceAll(':eventId', encodeURIComponent(routeTemplate.startsWith('/event/') ? eventUrlSlug(event.id) : event.id))

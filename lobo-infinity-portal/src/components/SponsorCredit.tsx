@@ -1,6 +1,9 @@
+import { useLocation } from 'react-router-dom'
 const BIG_CHECK_STORE_URL = 'https://www.bigcheckstore.com/'
 
 function SponsorCredit({ placement }: { placement: 'sidebar' | 'mobile-menu' }) {
+  const {pathname,search}=useLocation()
+  if(!/^\/event\/event-current-league(?:\/|$)/.test(pathname) && new URLSearchParams(search).get('eventId')!=='event-current-league')return null
   return (
     <aside
       aria-label="Summer 2026 season sponsor"

@@ -47,7 +47,7 @@ export default function Top40PreparationPage() {
 
   return <main className="portal-shell snapshot-public-page top40-preparation-page" data-event="top40-preparation">
     <CompactArtwork title="Lobo’s Top 40" eyebrow={started ? lifecycle : event ? 'Event preparation' : 'Tournament overview'} src="/assets/events/top-40-overview-v2.png"/>
-    <EventSectionTabs eventId={TOP40_EVENT_ID} items={['overview', 'registration', 'bracket', 'results', 'rules']}/>
+    <EventSectionTabs eventId={TOP40_EVENT_ID} items={['overview', ...(state==='open'?['registration']:[]), 'bracket', 'results', 'rules']}/>
     <header className="top40-preparation-heading"><div><p className="eyebrow">300 points · Double elimination</p><h2>{finished ? 'Final results' : started ? 'Tournament in progress' : event ? 'Get ready for the tournament' : 'Tournament overview'}</h2>
       {started ? <div className="top40-preparation-actions"><Link to="/event/lobos-top-40/bracket">View bracket</Link><Link to="/event/lobos-top-40/results">View results</Link></div> : <p>Registration, deadlines, missions, maps, and public army lists in one place.</p>}</div>
       {started ? <span>{event?.completedGames ?? 0} completed games</span> : event ? <span>Planned opening: {TOP40_PLANNED_OPENING_LABEL}</span> : null}</header>
