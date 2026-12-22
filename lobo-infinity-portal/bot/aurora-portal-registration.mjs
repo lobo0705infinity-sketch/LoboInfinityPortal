@@ -1,3 +1,4 @@
+import { profileSessions } from './portal-profile.mjs'
 import { randomBytes, createHmac, timingSafeEqual } from 'node:crypto'
 import { AURORA_REGISTRATION_FACTIONS } from '../shared/aurora-registration.mjs'
 
@@ -9,7 +10,8 @@ const cookies = request => Object.fromEntries(String(request.headers.cookie || '
 const safeError = error => /^(You are already|Choose one|Enter a player|That player|That faction|Registration is temporarily|Join Lobo)/.test(error.message) ? error.message : 'Registration could not be completed. Please try again or contact Lobo.'
 const project = player => player ? { name: player.name, faction: player.faction, roleStatus: player.roleStatus } : null
 
-export function createPortalRegistration({ clientId, secret = process.env.DISCORD_CLIENT_SECRET, register, joinServer, player, summary, fetchObject = fetch, now = Date.now }) {
+export function createPortalRegistration({ clientId, profile, enabled = process.env.PORTAL_DISCORD_LOGIN === 'true', secret = process.env.DISCORD_CLIENT_SECRET, register, joinServer, player, summary, fetchObject = fetch, now = Date.now }) {
+  const sessions = profileSessions(now)
   const pending = new Map()
   const sign = value => createHmac('sha256', secret).update(value).digest('base64url')
   function session(request) {
@@ -48,6 +50,25 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
     for (const [key, value] of pending) if (value.expires <= now()) pending.delete(key)
     if (action === 'config' && request.method === 'GET') return json(200, { ready: Boolean(secret && clientId) })
     if (!secret || !clientId) return json(503, { error: 'Portal registration is awaiting Discord account verification setup. Please contact Lobo.' })
+    const prior = cookies(request).portal_session
+    if (action === 'signout' && request.method === 'POST') {
+      if (request.headers.origin !== PORTAL_ORIGIN) return json(403, {})
+      sessions.remove(prior)
+      response.setHeader('set-cookie', cookie('portal_session', '', 0))
+      return json(200, {})
+    }
+    if (action === 'profile' || action === 'signin') {
+      if (!enabled || !profile) return json(404, {})
+      if (action === 'profile' && request.method === 'GET') {
+        const current = sessions.get(prior)
+        if (!current) return json(200, { ready: true })
+        try {
+          const name = await profile(current.id)
+          if (sessions.get(prior) !== current) return json(200, { ready: true })
+          return json(200, { ready: true, signedIn: true, player: name, expires: current.expires })
+        } catch { return json(503, {}) }
+      }
+    }
     if (action === 'callback' && request.method === 'GET') {
       const state = url.searchParams.get('state'), intent = pending.get(state)
       if (!state || cookies(request).aurora_state !== state || !intent) return redirect('expired')
@@ -58,11 +79,17 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
         const result = await fetchObject('https://discord.com/api/v10/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: secret, grant_type: 'authorization_code', code: url.searchParams.get('code'), redirect_uri: PORTAL_CALLBACK }), signal: AbortSignal.timeout(10000) })
         if (!result.ok) throw Error('Discord verification failed.')
         const token = await result.json()
-        if (!(intent.returnPath === '/little-helper' ? ['identify'] : ['identify', 'guilds.join']).every(scope => String(token.scope || '').split(' ').includes(scope))) throw Error('Discord verification failed.')
+        if (!(intent.portal || intent.returnPath === '/little-helper' ? ['identify'] : ['identify', 'guilds.join']).every(scope => String(token.scope || '').split(' ').includes(scope))) throw Error('Discord verification failed.')
         const identity = await fetchObject('https://discord.com/api/v10/users/@me', { headers: { authorization: `Bearer ${token.access_token}` }, signal: AbortSignal.timeout(10000) })
         if (!identity.ok) throw Error('Discord verification failed.')
         const user = await identity.json()
         if (!/^\d{17,20}$/.test(user.id) || user.bot) throw Error('Discord verification failed.')
+        if (intent.portal) {
+          if (!enabled || !profile) return redirect('cancelled', '/')
+          response.setHeader('set-cookie', [cookie('aurora_state', '', 0),
+            cookie('portal_session', sessions.signIn(user.id, prior), 3600)])
+          return redirect('verified', '/')
+        }
         // Tokens are never sent to the browser or retained. Only a signed, short-lived identity cookie remains.
         response.setHeader('set-cookie', [cookie('aurora_state', '', 0), cookie('aurora_session_v2', issueSession(user, intent.input), 3600)])
         if (intent.login) return redirect('verified', intent.returnPath)
@@ -72,23 +99,24 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
     }
     const identity = session(request)
     if (action === 'status' && request.method === 'GET') return json(200, { ready: true, account: identity ? { displayName: identity.displayName } : null, registration: identity ? project(await player(identity.id)) : null, draft: identity?.draft || null })
-    if (!['start', 'register', 'login'].includes(action) || request.method !== 'POST') return json(405, { error: 'Method not allowed.' })
+    if (!['start', 'register', 'login', 'signin'].includes(action) || request.method !== 'POST') return json(405, { error: 'Method not allowed.' })
     if (request.headers.origin !== PORTAL_ORIGIN) return json(403, { error: 'Open registration on the Lobo Portal.' })
     try {
       const raw = await body(request)
-      const login = action === 'login'
+      const portal = action === 'signin'
+      const login = portal || action === 'login'
       const input = login ? null : validate(raw)
-      const returnPath = login && raw.returnPath === '/little-helper' ? '/little-helper' : login && /^\/campaign\/aurora-vii\/(submit|games|decisions)(\?game=[a-f0-9-]{36})?$/.test(raw.returnPath || '') ? raw.returnPath : '/campaign/aurora-vii/submit'
+      const returnPath = portal ? '/' : login && raw.returnPath === '/little-helper' ? '/little-helper' : login && /^\/campaign\/aurora-vii\/(submit|games|decisions)(\?game=[a-f0-9-]{36})?$/.test(raw.returnPath || '') ? raw.returnPath : '/campaign/aurora-vii/submit'
       if (identity && !login) return json(200, { registration: project(await register({ ...input, userId: identity.id })) })
       if (action === 'register') return json(401, { error: 'Confirm your Discord account before registering.' })
       const counts = login ? null : await summary()
       if (!login && counts.factions.find(faction => faction.id === input.faction)?.locked) throw Error('That faction is full. Choose another available faction.')
       if (pending.size >= 1000) return json(429, { error: 'Registration is busy. Please try again shortly.' })
       const state = randomBytes(32).toString('base64url')
-      pending.set(state, { input, login, returnPath, expires: now() + 600000 })
+      pending.set(state, { input, portal, login, returnPath, expires: now() + 600000 })
       response.setHeader('set-cookie', cookie('aurora_state', state, 600))
       const authorize = new URL('https://discord.com/oauth2/authorize')
-      authorize.search = new URLSearchParams({ client_id: clientId, response_type: 'code', scope: returnPath === '/little-helper' ? 'identify' : 'identify guilds.join', redirect_uri: PORTAL_CALLBACK, state }).toString()
+      authorize.search = new URLSearchParams({ client_id: clientId, response_type: 'code', scope: portal || returnPath === '/little-helper' ? 'identify' : 'identify guilds.join', redirect_uri: PORTAL_CALLBACK, state }).toString()
       return json(200, { authorizeUrl: authorize.href })
     } catch (error) { return json(400, { error: safeError(error) }) }
   }

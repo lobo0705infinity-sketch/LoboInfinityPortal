@@ -56,3 +56,9 @@
 
 @media(max-width:760px){.lp-card .lp-tag{display:none}.lp-card>div{margin-top:auto}.lp-card .lp-go{top:10px}.lp-start .lp-actions a,.lp-bar nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
 .lp-start a:focus-visible,.lp-bar a:focus-visible{outline:3px solid #84e5ff;outline-offset:3px}
+.lp-account{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 16px;color:#dceaf5;overflow-wrap:anywhere}
+.lp-account button,.lp-account a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;padding:8px 15px;font:700 14px/1.3 system-ui}
+.lp-account button{background:#4752c4;border:1px solid #919bff;color:white;cursor:pointer}
+.lp-account a{color:#97e6ff;background:#102431}
+.lp-account :focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+@media(max-width:760px){.lp-account>*{flex:1 1 auto;text-align:center}}

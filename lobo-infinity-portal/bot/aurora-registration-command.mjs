@@ -1,3 +1,4 @@
+import {handle as calendarRequest,tick as calendarTick} from './calendar.mjs'
 import { createServer } from 'node:http'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
 import { createRegistrationStore } from './aurora-registration-store.mjs'
@@ -41,7 +42,7 @@ export async function provisionCampaignRoles(guild) {
 
 export function createAuroraRegistrationService({ store = createRegistrationStore(process.env.AURORA_REGISTRATION_PATH || '/data/aurora-vii-registrations.json'), logger = console } = {}) {
   let guild, roles = new Map(), available = false, issue = 'Campaign registration is starting. Please try again shortly.'
-  let queue = Promise.resolve(), timer, server
+  let queue = Promise.resolve(), timer, calendarTimer, server
   let channelCount = 0, channelsReady = false, channelIssue = ''
   const briefings = Object.fromEntries(AURORA_FACTION_BRIEFINGS.map(faction => [faction.id, { posted: false, pinned: false }]))
   const briefingIssues = new Map()
@@ -185,7 +186,7 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
       if (existing) await existing.edit(AURORA_COMMAND_DEFINITION)
       else await guild.commands.create(AURORA_COMMAND_DEFINITION)
       await recover()
-      portal = createPortalRegistration({ clientId: client.application?.id || client.user?.id, register: registerPortal, joinServer: async (userId, accessToken) => {
+      portal = createPortalRegistration({ profile: id => client.playerRatings.verifiedPlayer(id), clientId: client.application?.id || client.user?.id, register: registerPortal, joinServer: async (userId, accessToken) => {
         try { await guild.members.fetch(userId); return } catch { /* Discord OAuth consent permits joining. */ }
         await guild.members.add(userId, { accessToken })
       }, player: userId => store.player(userId), summary: () => store.summary() })
@@ -196,9 +197,11 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
       void games.deliver().catch(() => logger.error?.('Aurora VII game notifications are temporarily unavailable.'))
       timer = setInterval(() => recover().catch(() => logger.error?.('Aurora VII recovery is temporarily unavailable.')), 60000); timer.unref()
       if (serve) {
+        calendarTimer=setInterval(()=>calendarTick(guild).catch(()=>logger.error('Calendar delivery unavailable')),60000); calendarTimer.unref()
         server = createServer(async (request, response) => {
           response.setHeader('content-type', 'application/json; charset=utf-8'); response.setHeader('x-content-type-options', 'nosniff')
           response.setHeader('cache-control', 'no-store')
+          if(request.url==='/internal/calendar')return calendarRequest(request,response).catch(()=>{response.writeHead(503);response.end('{}')})
           if (request.url === '/internal/llh') {
             try {
               const { serveLLH } = await import('./portal-llh.mjs')
@@ -260,7 +263,7 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
     },
     listExchangeReports: codes => { if (!games) throw Error('Campaign game verification is starting.'); return games.listExchangeReports(codes) },
     ratingGames: () => { if (!games) throw Error('Campaign game verification is starting.'); return games.ratingGames() },
-    stop() { clearInterval(timer); server?.close() },
+    stop() { clearInterval(calendarTimer); clearInterval(timer); server?.close() },
     recover,
   }
 }
