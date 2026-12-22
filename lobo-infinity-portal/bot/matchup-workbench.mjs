@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { importCalculatorLink, exportCalculatorLink } from './calculator-interoperability.mjs'
 import { readArtifact } from '../scripts/benchmark-artifacts.mjs'
 import { buildOfficialCombatSource } from './official-combat-source.mjs'
 import { buildCanonicalCloseCombatProfiles } from './close-combat-canonicalizer.mjs'
@@ -42,15 +43,7 @@ function intrinsicFirewall(profile,state) {
   return Math.max(0,...[...(profile.skills||[]),...(profile.equipment||[])].filter(x=>state!=='isolated'||!/hacking device/i.test(x)).map(x=>Number(String(x).match(/firewall\s*[(-]*\s*-?(\d+)/i)?.[1]||0)))
 }
 export function importedMatchup(link,source) {
-  const url=new URL(link)
-  if(url.hostname!=='infinitythecalculator.com'||url.protocol!=='https:')throw Error('Use an HTTPS link from infinitythecalculator.com.')
-  const p=url.searchParams
-  const find=side=>source.profiles.find(x=>Number(p.get(`faction${side}`))===x.sectorialId&&Number(p.get(`unit${side}`))===x.unitId&&Number(p.get(`group${side}`))===x.groupId&&Number(p.get(`profile${side}`))===x.profileId&&Number(p.get(`option${side}`))===x.optionId)
-  const a=find('A'),b=find('B');if(!a||!b)throw Error('A linked profile is not present in the current Army capture. Select its current profile instead.')
-  // The site serializes centimeters (its 32–40 inch band writes range=100).
-  const cm=Number(p.get('range')), inches=cm/2.54
-  const range=STANDARD_RANGE_BANDS.find(r=>inches>r.min&&inches<=r.max)?.id || '16-24'
-  return {modelOne:a.id,modelTwo:b.id,settings:{...DEFAULT_MATCHUP_SETTINGS,range,cover1:p.get('coverA')==='1',cover2:p.get('coverB')==='1'},note:`Imported profiles and cover; range=${cm} is interpreted as centimeters (${inches.toFixed(1)} inches). Fireteams and weapon modes must be selected explicitly.`}
+  return importCalculatorLink(link,source,DEFAULT_MATCHUP_SETTINGS)
 }
 export function effectDetails(outcomes,mode,target,cover=true) {
   if(!mode||!outcomes)return {onePlus:0,twoPlus:0,threePlus:0,unconscious:0,dead:0,neutralize:0,stateProbability:0,expectedWounds:0,distribution:[1],states:[]}
@@ -175,7 +168,9 @@ export async function calculateWorkbench({modelOne,modelTwo,alternative,settings
     const candidates=settings.kind==='cc'?ccCandidates(alt,defender):settings.kind==='hacking'?hackingCandidates(alt,defender,source):shootingCandidates(alt,defender,{...settings,weapon:'auto'},range)
     comparison={attacker:alt,selected:selectCandidate(candidates,{...settings,weapon:'auto'})}
   }
-  return {first,second,attacker,defender,bands,selected,settings,comparison,rulesVersion:source.rulesVersion,datasetId:source.datasetId}
+  const result={first,second,attacker,defender,bands,selected,settings,comparison,rulesVersion:source.rulesVersion,datasetId:source.datasetId}
+  result.calculator=exportCalculatorLink(result,source)
+  return result
 }
 export function repeatedOrderOdds(selected,target,orders=3) {
   if(!selected||selected.disposable!=null)return null

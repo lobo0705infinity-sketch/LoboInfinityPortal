@@ -64,6 +64,7 @@ function applyMeta(meta: { title: string; description: string; canonicalPath?: s
 }
 
 function getRouteMeta(pathname: string) {
+  if (pathname === '/combat-lab') return { title: 'Combat Lab | Lobo Infinity Portal', description: 'Calculate exact Infinity N5 exchanges, stress-test your own roster, and prepare with public-data scouting.', canonicalPath: '/combat-lab' }
   if (pathname.startsWith('/campaign/aurora-vii')) return {
     title: 'Aurora VII — Race for the Gate | Lobo Infinity Portal',
     description: 'Explore the Aurora VII narrative campaign: twelve territories, current missions, public standings, terrain references, and released story chapters.',

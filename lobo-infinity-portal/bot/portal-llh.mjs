@@ -41,6 +41,20 @@ export async function serveLLH(req,res,session,client,guild){
   const id=session(req)?.id
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
   if(action==='status')return send(200,{verified,signedIn:!!id})
+  if(['combat-catalog','combat-import','combat-matchup','combat-stress','combat-scout'].includes(action)){
+    // Public calculations are deterministic; list imports retain the existing
+    // verified-player gate and are never persisted. Bound expensive jobs globally.
+    if(action==='combat-stress'&&!verified)return fail(403,'Sign in with a verified Portal account to stress-test a list.')
+    const expensive=['combat-matchup','combat-stress'].includes(action)
+    const job=expensive?'combat:'+String(req.headers['x-helper-client']||'unknown'):null
+    if(expensive&&(!take(action+job,action==='combat-stress'?3:12)||busy.has(job)||busy.size>=3))return slow()
+    if(job)busy.add(job)
+    try{
+      const {combatLabAction,CombatLabInputError}=await import('./portal-combat-lab.mjs')
+      try{return send(200,await combatLabAction(input))}
+      catch(e){return fail(e instanceof CombatLabInputError?400:503,e instanceof CombatLabInputError?e.message:'Combat Lab is temporarily unavailable. Try again shortly.')}
+    }finally{if(job)busy.delete(job)}
+  }
   if(!verified&&action!=='rules')return fail(403,'Sign in with a verified Portal account to continue.')
   if(action==='choices')return send(200,await (await import('./build-list-command.mjs')).webChoices())
   if(!['rules','ai','analyze','build'].includes(action))return fail(400,'Unknown tool.')
