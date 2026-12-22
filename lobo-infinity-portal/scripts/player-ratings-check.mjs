@@ -196,3 +196,17 @@ console.log('PASS private code access, expiration, duplicates, exact identity co
   assert.equal(matchProfiles(portal,meta,{vision:{metaId:'absent'}}).resolved.some(p=>p.player==='Vision'),false)
   console.log('PASS second form batch: exact public matches only; existing linked IDs and duplicate names remain protected.')
 }
+
+{
+  const portal=[{player:'EihaMagniese'},{player:'Sebastian (Ozymandias)'}]
+  const eiha={name:'Eiha',person_id:'pin:a4ff46d2-43fb-5562-954d-d908464627f5',rating:1726.666,provisional:false}
+  const ozy={name:'Ozymandias',person_id:'pin:751a3028-2f0e-57ea-97cc-3544b1873c22',rating:1384.119,provisional:false}
+  const meta={rows:[eiha,ozy]}
+  assert.deepEqual(matchProfiles(portal,meta).resolved,[{player:'EihaMagniese',rating:1727,provisional:false},{player:'Sebastian (Ozymandias)',rating:1384,provisional:false}])
+  for(const [player,row,key] of [['EihaMagniese',eiha,'eihamagniese'],['Sebastian (Ozymandias)',ozy,'sebastian (ozymandias)']]){
+    assert.ok(!matchProfiles([...portal,{player:row.name}],meta).resolved.some(p=>p.player===player))
+    assert.ok(!matchProfiles(portal,meta,{other:{metaId:row.person_id}}).resolved.some(p=>p.player===player))
+    assert.ok(!matchProfiles(portal,{rows:[...meta.rows,{...row,person_id:'duplicate'}]}).resolved.some(p=>p.player===player))
+  }
+  console.log('PASS third form batch: verified public aliases and collision guards.')
+}
