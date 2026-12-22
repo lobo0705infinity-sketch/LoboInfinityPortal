@@ -5,9 +5,6 @@ import { useSettings } from '../contexts/SettingsContext'
 import './PortalStart.css'
 
 const destinations = [
- ['aurora','Aurora VII','Narrative campaign','Race for the Gate','/campaign/aurora-vii','home-aurora.webp'],
- ['top','Lobo’s Top 40','Double elimination','Tournament','/event/lobos-top-40','battle-reports-approved-v1.webp'],
- ['league','Lobo League','Season 2 · Jan–Mar 2027','League','/event/event-league-season-2','events-joan-v2.webp'],
  ['stats','Statistics','Rankings and results','Player data','/elo','elo-main-man-v1.webp'],
  ['army','Army Intelligence','Factions, lists and tools','Army tools','/army-intelligence','army-lists-approved-v1.webp'],
  ['maps','Missions & Maps','Mission guides and TTS maps','ITS18','/maps','home-maps.webp'],
@@ -50,7 +47,7 @@ export function PortalStart(){
  <UpcomingEvents />
  <div className="lp-grid">{destinations.map(([key,title,description,tag,to,image])=>
  <Link key={key} to={to} className={'lp-card lp-'+key} aria-label={title}>
- <img loading={['aurora','top','league','stats'].includes(key)?'eager':'lazy'} src={'/assets/portal-artwork/'+image} alt="" />
+ <img loading={key==='stats'?'eager':'lazy'} src={'/assets/portal-artwork/'+image} alt="" />
  <span className="lp-tag">{tag}</span>
  <div><h2>{title}</h2><p>{description}</p></div><span aria-hidden="true" className="lp-go">→</span>
  </Link>)}
