@@ -183,3 +183,16 @@ console.log('PASS private code access, expiration, duplicates, exact identity co
   assert.equal(matchProfiles(portal,meta,{'dr hareng':{metaId:'other'}}).resolved.find(p=>p.player==='Dr Hareng').rating,1617)
   console.log('PASS form-confirmed ratings fallback: exact public rows, no collisions, explicit and ordinary matches win; unlisted/absent submissions remain unresolved.')
 }
+
+{
+  const portal=[{player:'BigCatDragon'},{player:'Vision'}]
+  const cat={name:'BigCatPiranha',person_id:'pin:5a2e1cef-03bf-514d-8516-d4f27f76239c',rating:1422.85,provisional:false}
+  const vision={name:'pronouncedDead',person_id:'pin:d309e58b-b101-51e6-b8ef-a4deeff54841',rating:1390.93,provisional:false}
+  const meta={rows:[cat,vision]}
+  assert.deepEqual(matchProfiles(portal,meta).resolved,[{player:'BigCatDragon',rating:1423,provisional:false},{player:'Vision',rating:1391,provisional:false}])
+  assert.equal(matchProfiles([...portal,{player:'BigCatPiranha'}],meta).resolved.some(p=>p.player==='BigCatDragon'),false)
+  assert.equal(matchProfiles(portal,meta,{other:{metaId:vision.person_id}}).resolved.some(p=>p.player==='Vision'),false)
+  assert.equal(matchProfiles(portal,{rows:[cat,vision,{...vision,person_id:'duplicate'}]}).resolved.some(p=>p.player==='Vision'),false)
+  assert.equal(matchProfiles(portal,meta,{vision:{metaId:'absent'}}).resolved.some(p=>p.player==='Vision'),false)
+  console.log('PASS second form batch: exact public matches only; existing linked IDs and duplicate names remain protected.')
+}
