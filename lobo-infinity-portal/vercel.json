@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "probe/asset-deploy-guard-20261222": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
