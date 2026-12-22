@@ -1,3 +1,4 @@
+import DiscordAccount from './public/DiscordAccount'
 import {
   lazy,
   Suspense,
@@ -67,6 +68,7 @@ const StreamedGames = lazyRoute('StreamedGames', () => import('./pages/StreamedG
 const SubmitArmyList = lazyRoute('SubmitArmyList', () => import('./pages/SubmitArmyList'))
 const SubmitResult = lazyRoute('SubmitResult', () => import('./pages/SubmitResult'))
 const TeamTournament = lazyRoute('TeamTournament', () => import('./pages/TeamTournament'))
+const CalendarEditor = lazy(async()=>({default:(await import('./public/EventCalendar')).CalendarEditor}))
 const EventCalendar = lazy(() => import('./public/EventCalendar'))
 const Igl = lazy(() => import('./public/Igl'))
 const SnapshotPublicApp = lazyRoute('SnapshotPublicApp', () => import('./public/SnapshotPublicApp'))
@@ -129,7 +131,7 @@ function AuthShell() {
           {focused ? <PortalBar path={location.pathname}/> : !campaignRoute ? <><Header /><Breadcrumbs /></> : null}
           <div id="main-content" tabIndex={-1}><ApplicationErrorBoundary componentName="RouteContent" resetKey={routeKey}>
             <Suspense fallback={<RouteLoading />}>
-              {home ? <PortalStart/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
+              {/^\/profile\/?$/.test(location.pathname) ? <main><h1>My Profile</h1><DiscordAccount redirect /></main> : home ? <PortalStart/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
                 <Route path="/" element={<MeasuredRoute name="Dashboard"><Dashboard /></MeasuredRoute>} />
                 <Route path="/standings" element={<MeasuredRoute name="Standings"><Standings /></MeasuredRoute>} />
                 <Route path="/league-operations" element={<Navigate replace to="/events" />} />
@@ -184,8 +186,10 @@ function AuthShell() {
                 />} />
                 <Route path="/commissioner/game-center/browse" element={<MeasuredRoute name="CommissionerGameCenter"><CommissionerGameCenter /></MeasuredRoute>} />
                 <Route path="/commissioner/game-center/:gameId/score-correction" element={<MeasuredRoute name="CommissionerGameScoreCorrection"><CommissionerGameScoreCorrection /></MeasuredRoute>} />
+                <Route path="/commissioner/calendar" element={<CalendarEditor/>}/>
                 <Route path="/commissioner/events" element={<CommissionerLauncher
                   cards={[
+                    { title: '2027 Calendar', description: 'Dates, registration, artwork and Discord reminders.', to: '/commissioner/calendar' },
                     { title: 'Event Manager', description: 'Event setup, registration, participants, lifecycle, and archive.', to: '/commissioner/events/manage' },
                     { title: 'Scheduling Monitor', description: 'Outstanding League scheduling and Commissioner oversight.', to: '/commissioner?section=scheduling' },
                     { title: 'Portal Settings', description: 'Retained operational portal settings.', to: '/commissioner?section=settings' },
@@ -240,7 +244,6 @@ function AuthShell() {
                 <Route path="/integrity" element={<MeasuredRoute name="LeagueIntegrity"><LeagueIntegrity /></MeasuredRoute>} />
                 <Route path="/alerts" element={<Navigate replace to="/dashboard" />} />
                 <Route path="/notifications" element={<Navigate replace to="/dashboard" />} />
-                <Route path="/profile" element={<Navigate replace to="/players" />} />
                 <Route path="/achievement/:achievementId" element={<DeepLinkRedirect target="achievement" />} />
                 <Route path="/schedule" element={<MeasuredRoute name="Schedule"><Schedule /></MeasuredRoute>} />
                 <Route path="/timeline" element={<Navigate replace to="/dashboard" />} />

@@ -1,3 +1,4 @@
+import DiscordAccount from './DiscordAccount'
 import { UpcomingEvents } from './EventCalendar'
 import { getDiscordCommunityLink } from '../config/communityLinks'
 import { Link, useLocation } from 'react-router-dom'
@@ -45,6 +46,7 @@ export function PortalStart(){
  <a href={joinUrl} target="_blank" rel="noopener noreferrer">Join the Portal ↗</a>
  <a href="https://ko-fi.com/lobo0705" target="_blank" rel="noopener noreferrer">Support on Ko-fi ↗</a>
  </div></div>
+ <DiscordAccount />
  <UpcomingEvents />
  <div className="lp-grid">{destinations.map(([key,title,description,tag,to,image])=>
  <Link key={key} to={to} className={'lp-card lp-'+key} aria-label={title}>

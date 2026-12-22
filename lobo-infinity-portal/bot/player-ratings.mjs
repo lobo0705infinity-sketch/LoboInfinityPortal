@@ -1,3 +1,4 @@
+import { confirmedPlayer } from './portal-profile.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
@@ -224,6 +225,11 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       if (linking || !directory.length) return false
       const links = { ...Object.fromEntries((await linkedPlayers()).map(p => [ratingKey(p.playerName || p.name), { userId:p.userId }])), ...(await store.read()).links }
       return directory.filter(p => links[ratingKey(p.player)]?.userId === id).length === 1
+    },
+    async verifiedPlayer(id) {
+      if (!guild || dataIssue || linking || !directory.length) throw Error('Directory unavailable')
+      const {links} = await store.read()
+      return confirmedPlayer(id, links, directory, ratingKey)
     },
     async privateCode(body) {
       if (!guild || dataIssue || linking || typeof body?.token!=='string' || body.token.length!==24) return null
