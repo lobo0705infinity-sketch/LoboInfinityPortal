@@ -79,7 +79,7 @@ export async function serveLLH(req,res,session,client,guild){
     try{
       const {lists}=await generateListChoices({faction,mission,points,partialList,mustInclude})
       return send(200,{lists:lists.map(l=>({
-        code:l.code,url:l.url,title:l.faction+' · '+l.points+' pts · '+l.swc+' SWC',
+        code:l.code,url:l.url,title:l.faction+' · '+l.points+' pts · '+l.swc+' SWC'+(l.economy?' · '+l.economy.troopers+' troopers · '+l.economy.orders+' orders incl. Lt':''),
         rating:l.rating,plan:l.missionSummary||l.missionPlan?.focus,
         rows:l.profiles.map(p=>[p.combatGroup,p.label,p.points]).sort((a,b)=>a[0]-b[0]),
         teams:l.fireteams.map(t=>t.type+' · Group '+t.combatGroup+' · '+t.members.join(' + '))
