@@ -56,7 +56,11 @@ export const communityItems: NavigationItem[] = [
     label: "Lobo's Little Helper",
     to: '/little-helper',
   },
+  { icon: 'army', label: 'Army Lab', to: '/army-lab' },
   { icon: 'army', label: 'Combat Lab', to: '/combat-lab' },
+  { icon: 'players', label: 'Scouting', to: '/scouting' },
+  { icon: 'rules', label: 'Rules & Missions', to: '/rules-missions' },
+  { icon: 'standings', label: 'Game Workspace', to: '/game-workspace' },
   {
     icon: 'army',
     label: 'Army Intelligence',

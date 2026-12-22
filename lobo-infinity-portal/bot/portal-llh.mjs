@@ -36,7 +36,9 @@ export async function serveLLH(req,res,session,client,guild){
   let raw=''
   req.setEncoding('utf8')
   for await(const chunk of req){raw+=chunk;if(raw.length>8192)return fail(413,'Request too long.')}
-  const input=JSON.parse(raw)
+  let input
+  try{input=JSON.parse(raw)}catch{return fail(400,'Invalid request.')}
+  if(!input||typeof input!=='object'||Array.isArray(input))return fail(400,'Invalid request.')
   const {action}=input
   const id=session(req)?.id
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
@@ -54,6 +56,19 @@ export async function serveLLH(req,res,session,client,guild){
       try{return send(200,await combatLabAction(input))}
       catch(e){return fail(e instanceof CombatLabInputError?400:503,e instanceof CombatLabInputError?e.message:'Combat Lab is temporarily unavailable. Try again shortly.')}
     }finally{if(job)busy.delete(job)}
+  }
+  if(typeof action==='string'&&action.startsWith('workspace-')){
+    const publicAction=['workspace-mission','workspace-counters'].includes(action)
+    if(action.startsWith('workspace-admin-')&&id!==(process.env.LLR_COMMISSIONER_ID||guild.ownerId))return fail(403,'Commissioner account required.')
+    if(!verified&&!publicAction)return fail(403,'Sign in with a verified Portal account to continue.')
+    const job='workspace:'+String(id||req.headers['x-helper-client']||'unknown')
+    if(!take(action+job,action==='workspace-counters'||action==='workspace-identify'||action==='workspace-random'?2:8)||busy.has(job)||busy.size>=3)return slow()
+    busy.add(job)
+    try {
+      const {workspaceAction,WorkspaceError}=await import('./portal-workspace-actions.mjs')
+      try{return send(200,await workspaceAction({input,id,verified,client,guild}))}
+      catch(e){return fail(e instanceof WorkspaceError?400:503,e instanceof WorkspaceError?e.message:'The Portal tool is temporarily unavailable. No private data has been returned.')}
+    }finally{busy.delete(job)}
   }
   if(!verified&&action!=='rules')return fail(403,'Sign in with a verified Portal account to continue.')
   if(action==='choices')return send(200,await (await import('./build-list-command.mjs')).webChoices())
