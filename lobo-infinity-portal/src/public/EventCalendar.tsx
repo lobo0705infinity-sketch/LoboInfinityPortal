@@ -22,7 +22,7 @@ function EventCard({event}:{event:Event}){
  const now=today()
  const remaining=Math.ceil((day(event.start).getTime()-day(now).getTime())/86400000)
  return <Link className="annual-event annual-event-link" to={eventPath(event)}>
- <img src={art(event)} alt="" loading="lazy"/>
+ {event.id.startsWith('igl')?<div className="annual-igl-art"><img src="/api/igl-logo" alt="" loading="lazy"/><div><strong>IGL</strong><small>INFINITY GLOBAL LEAGUE</small></div></div>:<img src={art(event)} alt="" loading="lazy"/>}
  <div><h3>{event.name}</h3><p>{format(event.start)} – {format(event.end)}</p>
  <p>{event.confirmed?'Confirmed dates':'Provisional dates'} · {now>event.end?'Completed window':remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</p>
  <span>Event details →</span></div></Link>
@@ -40,7 +40,7 @@ function exportCalendar(){
 }
 export default function EventCalendar(){
  const selected=events.find(e=>e.id===new URLSearchParams(useLocation().search).get('event'))
- if(selected)return <main className="lp-start annual-calendar"><Link to="/calendar">← All events</Link><h1>{selected.name}</h1><img className="annual-hero" src={art(selected)} alt=""/><p>{format(selected.start)} – {format(selected.end)}, 2027</p><p>{selected.confirmed?'Confirmed dates':'Provisional planning window'}</p><p>{selected.id==='olympics'?'National teams competing in Infinity.':selected.id.startsWith('roulette')?'One of three ten-day rounds.':'Event information and registration updates.'}</p>{selected.to?<Link to={selected.to}>Visit event page →</Link>:<p>Registration and rules to be announced.</p>}</main>
+ if(selected)return <main className="lp-start annual-calendar"><Link to="/calendar">← All events</Link><h1>{selected.name}</h1>{selected.id.startsWith('igl')?<div className="annual-igl-art annual-igl-hero"><img src="/api/igl-logo" alt=""/><div><strong>IGL</strong><small>INFINITY GLOBAL LEAGUE</small></div></div>:<img className="annual-hero" src={art(selected)} alt=""/>}<p>{format(selected.start)} – {format(selected.end)}, 2027</p><p>{selected.confirmed?'Confirmed dates':'Provisional planning window'}</p><p>{selected.id==='olympics'?'National teams competing in Infinity.':selected.id.startsWith('roulette')?'One of three ten-day rounds.':'Event information and registration updates.'}</p>{selected.to?<Link to={selected.to}>Visit event page →</Link>:<p>Registration and rules to be announced.</p>}</main>
 
  return <main className="lp-start annual-calendar"><p>Lobo Infinity Portal</p><header><h1>2027 Event Calendar</h1><button type="button" onClick={exportCalendar}>Export calendar (.ics)</button></header><p>Plan your year. Provisional dates are planning windows and may change.</p>
  <div className="annual-timeline" aria-label="Annual event timeline">{events.map(e=><div key={e.id} className="annual-track"><Link to={eventPath(e)}>{e.name}</Link><div className="annual-months">{Array.from({length:12},(_,i)=>{const month=String(i+1).padStart(2,'0');const active=e.start.slice(5,7)<=month&&e.end.slice(5,7)>=month;return <span key={month} className={active?'annual-active':''} title={new Date(2027,i,1).toLocaleDateString('en-US',{month:'long'})}>{new Date(2027,i,1).toLocaleDateString('en-US',{month:'short'})}</span>})}</div></div>)}</div>
