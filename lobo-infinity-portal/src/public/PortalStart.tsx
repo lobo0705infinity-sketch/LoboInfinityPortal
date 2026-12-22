@@ -8,10 +8,10 @@ const destinations = [
  ['stats','Statistics','Rankings and results','Player data','/elo','elo-main-man-v1.webp'],
  ['army','Army Intelligence','Factions, lists and tools','Army tools','/army-intelligence','army-lists-approved-v1.webp'],
  ['maps','Missions & Maps','Mission guides and TTS maps','ITS18','/maps','home-maps.webp'],
- ['llh','Army Lab','Analyze, build, randomize and export lists','LLH','/army-lab','little-helper-lobo-robot-v1.webp'],
- ['llh','Combat Lab','Compare profiles and find counters','LLH','/combat-lab','little-helper-lobo-robot-v1.webp'],
- ['stats','Scouting','Public player data and matchup practice','LLH','/scouting','elo-main-man-v1.webp'],
- ['maps','Rules & Missions','Rules desk and mission reference','LLH','/rules-missions','home-maps.webp']
+ ['llh','Army Lab','Analyze, build, randomize and export lists','LLH','/army-lab','llh-army-lab-v1.webp'],
+ ['llh','Combat Lab','Compare profiles and find counters','LLH','/combat-lab','llh-combat-lab-v1.webp'],
+ ['stats','Scouting','Public player data and matchup practice','LLH','/scouting','llh-scouting-v1.webp'],
+ ['maps','Rules & Missions','Rules desk and mission reference','LLH','/rules-missions','llh-rules-missions-v1.webp']
 ] as const
 
 const groups = [
