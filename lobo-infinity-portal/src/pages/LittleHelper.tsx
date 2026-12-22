@@ -6,12 +6,12 @@ import PortalIcon from '../components/PortalIcon'
 import './LittleHelper.css'
 
 const moreCommands = [
-  { command: '/list build', description: 'Choose a faction and mission for three guided list options. Add must-include models, then use Analyse This List or Create ID Sheet.' },
+  { command: '/list build', description: 'Choose a faction and mission for the best mission-fit list and a distinct alternative within five rating points when available. Add must-include models, then use Analyse This List or Create ID Sheet.' },
   { command: '/list random', description: 'Choose a faction, points, and SWC target. Get a random legal list and 2D TTS export; open roster, classifieds, and TTS notes privately.' },
   { command: '/list identify', description: 'Paste an Army code to make a printable model identification sheet.' },
   { command: '/rules', description: 'Ask an Infinity rules question and get cited sources.' },
   { command: '/mission', description: 'Choose a scenario to look up its mission details.' },
-  { command: '/help', description: 'Open the private command guide. Pick Army Lists, Combat, Game Reference, or Find a Game.' },
+  { command: '/help', description: 'Open the private command guide. Pick Army Lists, Combat, Game Reference, Find a Game, or League & Ratings.' },
 ] as const
 
 const playCommands = [
@@ -66,7 +66,7 @@ function LittleHelper() {
           <div className="helper-showcase-copy">
             <span className="helper-number">01 / LIST INTELLIGENCE</span>
             <h3><code>/list analyse</code></h3>
-            <p>Paste an Infinity Army code. The channel reply shows legality, a short summary, a readable roster, and a 2D Tabletop Simulator JSON export. Open the detail buttons for more.</p>
+            <p>Paste an Infinity Army code. The private reply shows legality, a short summary, a readable roster, and a 2D Tabletop Simulator JSON export. Select share-public:True only to deliberately share your own analysis in the channel. Open the detail buttons for more.</p>
             <div className="helper-input"><span>YOU PROVIDE</span><strong>An Infinity Army code</strong></div>
             <ul><li>Tactical Brief, Ratings, Classifieds, and TTS Notes open privately</li><li>Create ID Sheet makes a printable model reference</li><li>Open in Infinity Army returns to the original list</li></ul>
             <p className="helper-example"><code>/list analyse army-code:&lt;your Army code&gt;</code></p>
@@ -75,7 +75,7 @@ function LittleHelper() {
             <div className="helper-output-header"><span>BOT RESPONSE / LIST READOUT</span><span className="helper-output-dots" aria-hidden="true">● ● ●</span></div>
             <div className="helper-output-body">
               <div className="helper-output-status"><span className="helper-status-icon">✓</span><div><small>ARMY LIST VALIDATION</small><strong>Points · SWC · Troopers</strong></div></div>
-              <div className="helper-output-split"><div><small>CHANNEL ATTACHMENT</small><strong>Readable Army List</strong><span>Profiles, weapons, and combat groups</span></div><div><small>CHANNEL ATTACHMENT</small><strong>2D TTS Export</strong><span>Download the JSON for Tabletop Simulator</span></div></div>
+              <div className="helper-output-split"><div><small>PRIVATE ATTACHMENT</small><strong>Readable Army List</strong><span>Profiles, weapons, and combat groups</span></div><div><small>PRIVATE ATTACHMENT</small><strong>2D TTS Export</strong><span>Download the JSON for Tabletop Simulator</span></div></div>
               <div className="helper-classified"><span>PRIVATE DETAIL BUTTONS</span><strong>Tactical Brief · Ratings · Classifieds · TTS Notes</strong><small>Classifieds shows ITS 18 cards and qualifying models. Create ID Sheet opens the connected identification tool.</small></div>
               <div className="helper-output-foot">OPEN IN INFINITY ARMY <span aria-hidden="true">↗</span></div>
             </div>

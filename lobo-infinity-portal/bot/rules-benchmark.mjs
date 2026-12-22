@@ -1,5 +1,6 @@
 import { rulesFileRevision } from './rules-answer-cache.mjs'
 import { readFile } from 'node:fs/promises'
+import {createHash} from 'node:crypto'
 import { resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -73,7 +74,7 @@ export async function loadRulesBenchmark({ force = false } = {}) {
   const vocabulary = Object.freeze([...new Set(entries.flatMap((entry) => [...entry.tokens, ...rawTokenSet(entry.matchedQuestion)]))]
     .filter((token) => token.length >= 3)
     .sort())
-  cachedIndex = Object.freeze({ revision, interpretations, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
+  cachedIndex = Object.freeze({ revision, contentRevision:createHash('sha256').update(JSON.stringify([documents,approvalDocument])).digest('hex'), interpretations, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
   return cachedIndex
 }
 

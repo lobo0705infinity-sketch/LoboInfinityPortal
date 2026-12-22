@@ -227,7 +227,7 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
       const task=(async()=>{
         const prior=await get('approved',key).catch(e=>{if(e.code==='EACCES'||e.code==='EROFS')return undefined;throw e})
         const pending=(version,models,ask)=>pendingAnswer({key,version,models,lang,its,guild:i.guildId},ask)
-        const result=await retrieve({question,its,lang,prior,pending})
+        const result=await retrieve({question,its,lang,prior,pending,cacheScope:i.guildId})
         const answer=String(result.deepSeek?.answer||result.limitation||'No reliable answer available.').replace(/\bC\d{4}\b/g,'').trim()
         const profile=format(result).embeds[0].fields.find(f=>f.name==='OFFICIAL ARMY PROFILE')?.value
         const record={id:randomUUID(),guild:i.guildId,at:Date.now(),its,lang,key,version:result.deskVersion,result,answer,profile}
@@ -258,7 +258,7 @@ export async function webRuling(retrieve,{question,its,guild,ai,notify}) {
     if(!ai)return {needsAI:true}
     return pendingAnswer({key,version,models,lang:'en',its,guild},ask)
   }
-  const r=await retrieve({question,its,lang:'en',prior,pending})
+  const r=await retrieve({question,its,lang:'en',prior,pending,cacheScope:guild})
   if(r.needsAI)return {needsAI:true}
   const issue=!r.deepSeek?.answer && rulingIssue(r)
   return {title:issue?.[0]||badge(r),answer:(issue?.[1]||r.deepSeek?.answer||'No verified ruling was found. Ask your tournament organizer.').replace(/Use Report Error/g,'Use Report Error in Discord'),

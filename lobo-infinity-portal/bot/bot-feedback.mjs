@@ -3,6 +3,7 @@ import { randomUUID, createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile, appendFile, readdir, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PermissionFlagsBits } from 'discord.js'
+import {isPrivateAnalysis,stripPrivateFeedback,stripPrivateReportText} from './private-analysis-context.mjs'
 
 let cleanupAt = 0
 async function pruneContexts(dir) {
@@ -24,9 +25,9 @@ export async function reportableResponse(payload, context, { dir = directory() }
   if (typeof payload === 'string') payload = { content: payload }
   payload = await prepareInteractiveResponse(payload, context)
   const id = randomUUID()
-  await mkdir(join(dir, 'contexts'), { recursive: true })
+  await mkdir(join(dir, 'contexts'), { recursive: true, mode:0o700 })
   await pruneContexts(dir)
-  await writeFile(join(dir, 'contexts', `${id}.json`), JSON.stringify({ id, at: new Date().toISOString(), ...context, output: outputOf(payload) }), { mode: 0o600 })
+  await writeFile(join(dir, 'contexts', `${id}.json`), JSON.stringify(stripPrivateFeedback({ id, at: new Date().toISOString(), ...context, output:isPrivateAnalysis(context)?{redacted:true}:outputOf(payload) })), { mode: 0o600 })
   const menu=payload.components?.flatMap(row=>row.components).find(c=>c.type===3&&c.custom_id?.startsWith('lobo-detail:')&&c.custom_id.endsWith(':explore'))
   if(menu){
     menu.options.push({label:'Report incorrect answer',value:'bot-report:'+id})
@@ -39,7 +40,10 @@ export async function reportableResponse(payload, context, { dir = directory() }
 // receives its own context so reports refer to the exact list/answer selected.
 export function installFeedbackCapture(interaction, { logger = console } = {}) {
   if (!interaction?.isChatInputCommand?.() || !commands.has(interaction.commandName)) return
-  const context = { command: interaction.commandName, inputs: optionsOf(interaction.options?.data), guildId: interaction.guildId, requesterId: interaction.user?.id }
+  const analysis=interaction.commandName==='inf-list'||(interaction.commandName==='list'&&interaction.options.getSubcommand?.(false)==='analyse')
+  const publicApproved=Boolean(analysis&&interaction.guildId&&interaction.options.getBoolean?.('share-public')===true)
+  const context = { command: interaction.commandName, inputs: optionsOf(interaction.options?.data), guildId: interaction.guildId, requesterId: interaction.user?.id,
+    ...(analysis?{publicApproved,privateResult:!publicApproved}:{}) }
   for (const method of ['editReply', 'followUp']) {
     const original = interaction[method].bind(interaction)
     interaction[method] = async payload => {
@@ -62,26 +66,28 @@ export function createBotFeedbackHandler({ dir = directory(), logger = console }
         let records = []
         try { records = (await readFile(join(dir, 'reports.jsonl'), 'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse) }
         catch (error) { if (error.code !== 'ENOENT') throw error }
-        records = records.filter(x => x.guildId === interaction.guildId).slice(-25)
-        await interaction.editReply({ content: `${records.length} recent reports for this server. Inputs, returned text, attachment fingerprints and source message links are included.`, files: records.length ? [{ attachment: Buffer.from(JSON.stringify(records, null, 2)), name: 'bot-reports.json' }] : [], allowedMentions: { parse: [] } }); return true
+        records = records.filter(x => x.guildId === interaction.guildId).slice(-25).map(stripPrivateFeedback)
+        await interaction.editReply({ content: `${records.length} recent reports for this server. Public inputs and answer context are included. Private list inputs, outputs and links are redacted.`, files: records.length ? [{ attachment: Buffer.from(JSON.stringify(records, null, 2)), name: 'bot-reports.json' }] : [], allowedMentions: { parse: [] } }); return true
       }
       const reportId = interaction.isStringSelectMenu?.() && interaction.customId?.startsWith('lobo-detail:') && interaction.customId.endsWith(':explore')
         ? interaction.values?.[0] : interaction.isButton?.() ? interaction.customId : ''
       if (reportId?.startsWith('bot-report:')) {
         const id = reportId.slice('bot-report:'.length)
         if (!safeId(id) || interaction.message?.author?.id !== interaction.client.user.id) return false
-        await interaction.showModal({ custom_id: `bot-report-submit:${id}`, title: 'Report incorrect answer', components: [{ type: 1, components: [{ type: 4, custom_id: 'reason', label: 'What is wrong? Include a source if available.', style: 2, required: true, max_length: 1500 }] }] }); return true
+        const context=JSON.parse(await readFile(join(dir,'contexts',`${id}.json`),'utf8'))
+        if(context.guildId!==interaction.guildId||isPrivateAnalysis(context)&&context.requesterId!==interaction.user.id)throw Error('Report belongs to another requester.')
+        await interaction.showModal({ custom_id: `bot-report-submit:${id}`, title: 'Report incorrect answer', components: [{ type: 1, components: [{ type: 4, custom_id: 'reason', label: isPrivateAnalysis(context)?'Describe issue only; shared with managers':'What is wrong? Include a source if available.', placeholder:isPrivateAnalysis(context)?'Do not include Army codes, game codes, or private lists. Your result is not included.':undefined, style: 2, required: true, max_length: 1500 }] }] }); return true
       }
       if (interaction.isModalSubmit?.() && interaction.customId.startsWith('bot-report-submit:')) {
         const id = interaction.customId.slice('bot-report-submit:'.length)
         if (!safeId(id)) return false
         await interaction.deferReply({ flags: 64 })
         const context = JSON.parse(await readFile(join(dir, 'contexts', `${id}.json`), 'utf8'))
-        if (context.guildId !== interaction.guildId) throw Error('Report belongs to another server')
+        if (context.guildId !== interaction.guildId || isPrivateAnalysis(context)&&context.requesterId!==interaction.user.id) throw Error('Report belongs to another requester or server')
         await mkdir(join(dir, 'submitted'), { recursive: true })
         try { await writeFile(join(dir, 'submitted', `${id}-${interaction.user.id}`), '', { flag: 'wx', mode: 0o600 }) }
         catch (error) { if (error.code !== 'EEXIST') throw error; await interaction.editReply('You already reported this answer.'); return true }
-        const record = { ...context, reportedAt: new Date().toISOString(), reporterId: interaction.user.id, reason: interaction.fields.getTextInputValue('reason'), messageUrl: interaction.message?.url || null }
+        const record = stripPrivateFeedback({ ...context, reportedAt: new Date().toISOString(), reporterId: interaction.user.id, reason: isPrivateAnalysis(context)?stripPrivateReportText(interaction.fields.getTextInputValue('reason')):interaction.fields.getTextInputValue('reason'), messageUrl: interaction.message?.url || null })
         try { await appendFile(join(dir, 'reports.jsonl'), `${JSON.stringify(record)}\n`, { mode: 0o600 }) }
         catch (error) { await unlink(join(dir, 'submitted', `${id}-${interaction.user.id}`)); throw error }
         await interaction.editReply('Report saved. Server managers can review it with /bot-reports.'); return true

@@ -1,4 +1,5 @@
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
+import { verifiedPortalIdentities } from './verified-identities.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
@@ -58,14 +59,15 @@ export async function listRatingMembers(guild) {
 }
 
 // Exact unique aliases only; no substrings, similarity scores, or timezone stripping.
-export function matchRatingMembers(members, players, links = {}) {
+export function matchRatingMembers(members, players, links = {}, {conflictKeys=new Set(),conflictIds=new Set()}={}) {
   const result = new Map(), unresolved = []
   for (const player of players) {
     const key = ratingKey(player.player), explicit = links[key]?.userId
+    if(conflictKeys.has(key)){unresolved.push({player:player.player,reason:'Conflicting confirmed Discord links'});continue}
     const aliases = new Set([player.player, player.displayName].filter(Boolean).map(ratingKey))
     const found = explicit ? members.filter(m => m.id === explicit) : members.filter(m =>
       [m.user.username, m.user.globalName, m.displayName].some(value => value && aliases.has(ratingKey(value))))
-    if (found.length === 1) result.set(key, found[0])
+    if (found.length === 1&&!conflictIds.has(found[0].id)) result.set(key, found[0])
     else unresolved.push({ player: player.player, reason: found.length ? 'Ambiguous Discord name' : 'No Discord match' })
   }
   // Two portal identities cannot silently share one Discord account.
@@ -163,7 +165,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       const state = await store.read(), snapshot = await loadSnapshot()
       directory=snapshot.players
       const confirmed = await linkedPlayers()
-      const links = { ...Object.fromEntries(confirmed.map(p => [ratingKey(p.playerName || p.name), { userId: p.userId }])), ...state.links }
+      const identities=verifiedPortalIdentities(snapshot.players,state.links,confirmed),links=identities.links
       const canonical = new Map(Object.entries(links).map(([name, p]) => [p.userId, snapshot.players.find(v => ratingKey(v.player) === name)?.player]))
       const campaign = (await campaignGames()).map(g => ({ ...g, playerA: { ...g.playerA, name: canonical.get(g.playerA.id) || g.playerA.name }, playerB: { ...g.playerB, name: canonical.get(g.playerB.id) || g.playerB.name } }))
       const calculatedAt = now()
@@ -181,7 +183,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       published = true
       const members = await listRatingMembers(guild)
       const roster = [...snapshot.players, ...elo.leaderboard.filter(p => !snapshot.players.some(v => ratingKey(v.player) === ratingKey(p.player)))]
-      const matched = matchRatingMembers(members, roster, links)
+      const matched = matchRatingMembers(members, roster, links, identities)
       portalAccounts = new Map([...matched.matches].map(([player, member]) => [member.id, player]))
       const assignments = elo.leaderboard.flatMap(p => { const member = matched.matches.get(ratingKey(p.player)); return member ? [{ member, source: 'portal', rating: p.rating }] : [] })
       const rated = new Set(elo.leaderboard.map(p => ratingKey(p.player)))
@@ -217,17 +219,25 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     })().catch(error => { if (!published) dataIssue = true; report = { ...report, status: dataIssue ? 'unavailable' : 'attention', issue: error.message }; logger.error?.(`Player rating sync: ${error.message}`) }).finally(() => { running = null })
     return running
   }
+  async function confirmedIdentities(){
+    if(linking||dataIssue||!directory.length)return null
+    return verifiedPortalIdentities(directory,(await store.read()).links,await linkedPlayers())
+  }
   return { tick, summary: () => report,
+    async confirmedExchangePlayers(guildId){
+      if(guildId!==AURORA_DISCORD_GUILD_ID)return []
+      return (await confirmedIdentities())?.confirmed||[]
+    },
     async isVerifiedPlayer(id) {
       if (!guild || !validId(id)) return false
       if (id === owner()) return true
-      if (linking || !directory.length) return false
-      const links = { ...Object.fromEntries((await linkedPlayers()).map(p => [ratingKey(p.playerName || p.name), { userId:p.userId }])), ...(await store.read()).links }
-      return directory.filter(p => links[ratingKey(p.player)]?.userId === id).length === 1
+      try{return (await confirmedIdentities())?.confirmed.filter(p=>p.userId===id).length===1}catch{return false}
     },
     async privateCode(body) {
       if (!guild || dataIssue || linking || typeof body?.token!=='string' || body.token.length!==24) return null
-      return profiles.run(body,directory,(await store.read()).links,owner())
+      const identities=await confirmedIdentities()
+      if(!identities)return null
+      return profiles.run(body,directory,identities.explicit,owner())
     },
     publicSummary: () => Object.fromEntries(['status','updatedAt','snapshotId','portalPlayers','portalGames','portalMatched','metaMatched','metaCutoff'].map(key => [key, report[key]])),
     validationContext: () => dataIssue ? null : validationData,
@@ -252,7 +262,8 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
         const member = interaction.options.getMember?.('player') || (account.id === interaction.user.id ? interaction.member : null)
         const reply = eloCommandReply({projection,portalPlayer:portalAccounts.get(account.id),metaPlayer:metaAccounts.get(account.id),name:member?.displayName || account.globalName || account.username})
         if (account.id===interaction.user.id) {
-          const ticket=profiles.issue(account.id,account.id===owner(),(await store.read()).links)
+          const identities=await confirmedIdentities().catch(()=>null)
+          const ticket=identities&&profiles.issue(account.id,account.id===owner(),identities.explicit)
           reply.content+=ticket ? '\nPrivate Portal profile key (5 min, one use)  `'+ticket+'`\nKeep this key private.' : '\nTo manage your Corvus Belli code, ask Lobo to confirm your Discord link.'
         }
         await interaction.editReply(reply)
@@ -286,7 +297,10 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
           if (metaId && !meta?.rows.some(p => p.person_id === metaId)) throw Error('Choose a profile ID from the imported Infinity the Meta directory.')
           const state = await store.read()
           if (Object.entries(state.links).some(([key, link]) => key !== ratingKey(p.player) && link.userId === account.id)) throw Error('That Discord account is linked to another Portal player.')
-          state.links[ratingKey(p.player)] = { userId: account.id, playerName: p.player, ...(metaId ? { metaId } : {}), confirmedAt: new Date().toISOString() }
+          const proposed={...state.links,[ratingKey(p.player)]:{userId:account.id,playerName:p.player,...(metaId?{metaId}:{}),confirmedAt:new Date().toISOString()}}
+          const identities=verifiedPortalIdentities(snapshot.players,proposed,await linkedPlayers())
+          if(identities.explicit[ratingKey(p.player)]?.userId!==account.id)throw Error('This conflicts with an existing confirmed registration or Portal link. Resolve the conflicting links first.')
+          state.links=proposed
           await store.write(state)
           linking = false
         }

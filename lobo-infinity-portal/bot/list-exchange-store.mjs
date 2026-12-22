@@ -2,6 +2,7 @@ import { dashboard, settle } from './llr/private.mjs'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { mkdir, readFile, open, rename } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import {deliveryDue, deliveryBackoff, DELIVERY_ATTEMPT_LIMIT, DELIVERY_BATCH_LIMIT} from './list-exchange-retry.mjs'
 
 export const exchangeCode = value => String(value || '').trim().toUpperCase()
 export const validExchangeCode = value => /^LLH-[A-F0-9]{16}$/.test(value)
@@ -65,7 +66,7 @@ export function createListExchangeStore(path, { now = Date.now, predict } = {}) 
       own: { ...own },
       opponent: { id: opponent.id, name: opponent.name, submitted: Boolean(opponent.armyCode), ready: opponent.ready,
         ...(game.status === 'released' ? { armyCode: opponent.armyCode } : {}) },
-      delivery: game.deliveries[userId]?.messageId ? 'sent' : 'pending',
+      delivery: game.deliveries[userId]?.messageId ? 'sent' : game.deliveries[userId]?.stopped || Number(game.deliveries[userId]?.attempts||0)>=DELIVERY_ATTEMPT_LIMIT ? 'automatic attempts stopped; retrieve the list here' : game.deliveries[userId]?.category==='dm-access-blocked' ? 'DM access blocked; retry deferred' : 'pending',
     }
   }
   return {
@@ -185,18 +186,39 @@ export function createListExchangeStore(path, { now = Date.now, predict } = {}) 
       }
       await write(state)
     }),
-    deliveries: () => run(async () => (await read()).games.filter(game => game.status === 'released')
-      .flatMap(game => game.players.filter(player => !game.deliveries[player.id]?.messageId).map(player => ({
-        code: game.code, title: game.title, userId: player.id, reportId: game.report.id,
-        opponentName: game.players.find(other => other.id !== player.id).name,
-        armyCode: game.players.find(other => other.id !== player.id).armyCode,
-        firstAttemptAt: game.deliveries[player.id]?.firstAttemptAt,
-      })))),
-    attempt: (code, userId) => run(async () => {
-      const state = await read(), game = state.games.find(game => game.code === code)
-      if (!game || game.status !== 'released' || !game.players.some(player => player.id === userId)) throw Error('Delivery is not authorized.')
-      game.deliveries[userId] ||= { firstAttemptAt: now() }
-      await write(state); return game.deliveries[userId]
+    deliveries: ({limit=DELIVERY_BATCH_LIMIT}={}) => run(async () => {
+      const current=now()
+      return (await read()).games.filter(game=>game.status==='released')
+        .flatMap(game=>game.players.filter(player=>deliveryDue(game.deliveries[player.id],current)).map(player=>({
+          code:game.code,title:game.title,userId:player.id,reportId:game.report.id,
+          opponentName:game.players.find(other=>other.id!==player.id).name,
+          armyCode:game.players.find(other=>other.id!==player.id).armyCode,
+          firstAttemptAt:game.deliveries[player.id]?.firstAttemptAt,
+          dueAt:game.deliveries[player.id]?.nextAttemptAt||game.releasedAt||0,
+        }))).sort((a,b)=>a.dueAt-b.dueAt).slice(0,Math.min(DELIVERY_BATCH_LIMIT,Math.max(0,limit)))
+    }),
+    attempt: (code,userId) => run(async () => {
+      const state=await read(),game=state.games.find(game=>game.code===code)
+      if(!game||game.status!=='released'||!game.players.some(player=>player.id===userId))throw Error('Delivery is not authorized.')
+      const current=now(),previous=game.deliveries[userId]
+      if(!deliveryDue(previous,current))return null
+      const attempts=Number(previous?.attempts||0)+1
+      const receipt={...previous,firstAttemptAt:previous?.firstAttemptAt??current,attemptedAt:current,attempts,
+        attemptId:randomUUID(),nextAttemptAt:current+deliveryBackoff(attempts),category:'delivery-unconfirmed'}
+      game.deliveries[userId]=receipt
+      // Reserve the attempt and its retry deadline before any Discord call.
+      // A process loss after Discord accepts a DM cannot cause a rapid resend.
+      await write(state);return {...receipt}
+    }),
+    deliveryFailed: (code,userId,attemptId,{category,permanent=false,cooldown=0}) => run(async () => {
+      const state=await read(),game=state.games.find(game=>game.code===code)
+      const receipt=game?.deliveries[userId]
+      if(!game||game.status!=='released'||!receipt||receipt.messageId||receipt.attemptId!==attemptId)return
+      const allowed=['account-unavailable','dm-access-blocked','rate-limit','delivery-unconfirmed']
+      receipt.category=allowed.includes(category)?category:'delivery-unconfirmed'
+      receipt.nextAttemptAt=Math.max(receipt.nextAttemptAt,now()+Math.max(0,Math.min(86400000,Number(cooldown)||0)))
+      if(permanent||receipt.attempts>=DELIVERY_ATTEMPT_LIMIT)receipt.stopped=true
+      await write(state)
     }),
     delivered: (code, userId, messageId) => run(async () => {
       const state = await read(), game = state.games.find(game => game.code === code)

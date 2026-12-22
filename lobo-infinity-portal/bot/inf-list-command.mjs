@@ -10,6 +10,7 @@ import { formatInfListClassifiedEmbeds } from './inf-list-classifieds.mjs'
 export const INF_LIST_SLASH_COMMAND = 'inf-list'
 export const INF_LIST_OPTION = 'army-code'
 export const INF_LIST_MOBILE_OPTION = 'mobile-gunfighter'
+export const INF_LIST_SHARE_OPTION = 'share-public'
 export const SUCCESS_TEXT = 'Here is a link to your army list'
 export const INF_LIST_COMMAND_DEFINITION = Object.freeze({
   name: INF_LIST_SLASH_COMMAND,
@@ -23,6 +24,11 @@ export const INF_LIST_COMMAND_DEFINITION = Object.freeze({
   }, {
     name: INF_LIST_MOBILE_OPTION,
     description: 'Include the optional 85/15 Mobile Gunfighter ranking',
+    required: false,
+    type: ApplicationCommandOptionType.Boolean,
+  }, {
+    name: INF_LIST_SHARE_OPTION,
+    description: 'Explicitly share this list and its analysis in the current channel (default private)',
     required: false,
     type: ApplicationCommandOptionType.Boolean,
   }],
@@ -209,18 +215,21 @@ export function createInfListInteractionHandler({
   return async function handleInfListInteraction(interaction) {
     if (!interaction?.isChatInputCommand?.() || interaction.commandName !== INF_LIST_SLASH_COMMAND) return false
     try {
-      await interaction.deferReply()
+      // Direct analyses are private unless the requester explicitly enables
+      // public sharing. No report or connected action can opt in implicitly.
+      const sharePublic=interaction.guildId&&interaction.options.getBoolean?.(INF_LIST_SHARE_OPTION)===true
+      await interaction.deferReply(sharePublic?{}:{flags:64})
       const armyCode = interaction.options.getString(INF_LIST_OPTION, true)
       const mobileGunfighter = interaction.options.getBoolean?.(INF_LIST_MOBILE_OPTION) === true
       await interaction.editReply(await createInfListResponse({ armyCode, mobileGunfighter, render, withRenderSlot }))
     } catch (error) {
-      logger.error?.('Infinity Army list slash-command request failed:', error)
+      logger.error?.('Infinity Army list slash-command request failed.')
       try {
         const response = messageForError(error)
         if (interaction.deferred || interaction.replied) await interaction.editReply(response)
         else await interaction.reply({ content: response, ephemeral: true })
       } catch (replyError) {
-        logger.error?.('Infinity Army list slash-command error response failed:', replyError)
+        logger.error?.('Infinity Army list slash-command error response failed.')
       }
     }
     return true
@@ -246,7 +255,7 @@ export async function ensureInfListCommand(client) {
 function slashCommandMatches(command) {
   const option = command.options?.[0]
   return command.description === INF_LIST_COMMAND_DEFINITION.description
-    && command.options?.length === 2
+    && command.options?.length === 3
     && option?.name === INF_LIST_OPTION
     && option?.required === true
     && option?.type === ApplicationCommandOptionType.String
@@ -254,6 +263,9 @@ function slashCommandMatches(command) {
     && command.options[1]?.name === INF_LIST_MOBILE_OPTION
     && command.options[1]?.type === ApplicationCommandOptionType.Boolean
     && !command.options[1]?.required
+    && command.options[2]?.name===INF_LIST_SHARE_OPTION
+    && command.options[2]?.type===ApplicationCommandOptionType.Boolean
+    && !command.options[2]?.required
 }
 
 export function messageForError(error) {

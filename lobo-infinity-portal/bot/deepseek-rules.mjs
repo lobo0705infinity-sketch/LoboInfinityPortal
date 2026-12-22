@@ -10,6 +10,8 @@ const V4_PRO_PRICING = Object.freeze({
   peak: { cacheHitInput: 0.044, cacheMissInput: 1.32, output: 3.96 },
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
+export const OPENAI_RULES_MODEL='gpt-5.4-mini'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v2'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -469,7 +471,7 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl) 
   const fail = reason => unavailable(question, versions, reason)
   const key = process.env.OPENAI_API_KEY?.trim()
   if (!key) return fail('OpenAI is not configured. Local rulings are still available.')
-  const model = 'gpt-5.4-mini'
+  const model = OPENAI_RULES_MODEL
   const path = resolve(process.env.BOT_FEEDBACK_PATH || '/data/bot-feedback','rules-v1','openai-usage.json')
   let evidence
   try { evidence = buildRulesEvidencePrompt(corpus,question,{modelResolution}) }
