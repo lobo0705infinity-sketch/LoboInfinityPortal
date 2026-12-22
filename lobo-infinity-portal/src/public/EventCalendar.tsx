@@ -21,7 +21,7 @@ const exportEvents=events.flatMap(e=>e.id==='roulette'?[1,2,3].map(round=>({
  ...e,id:e.id+round,name:e.name+' — Round '+round,
  start:'2027-10-'+String(1+(round-1)*10).padStart(2,'0'),end:'2027-10-'+String(round*10)
 })):[e])
-const eventPath=(e:Event)=>'/calendar?event='+e.id
+const eventPath=(e:Event)=>e.to ?? ('/calendar?event='+e.id)
 function EventCard({event}:{event:Event}){
  const now=today()
  const remaining=Math.ceil((day(event.start).getTime()-day(now).getTime())/86400000)
@@ -29,7 +29,7 @@ function EventCard({event}:{event:Event}){
  <img src={art(event)} alt="" loading="lazy"/>
  <div><h3>{event.name}</h3><p>{format(event.start)} – {format(event.end)}</p>
  <p>{event.confirmed?'Confirmed dates':'Provisional dates'} · {now>event.end?'Completed window':remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</p>
- <span>Event details →</span></div></Link>
+ <span>{event.to?'Visit event page':'Event details'} →</span></div></Link>
 }
 export function UpcomingEvents(){
  const upcoming=events.filter(e=>e.end>=today()).slice(0,3)
