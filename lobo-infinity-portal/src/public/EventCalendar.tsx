@@ -29,7 +29,7 @@ function EventCard({event}:{event:Event}){
 }
 export function UpcomingEvents(){
  const upcoming=events.filter(e=>e.end>=today()).slice(0,3)
- return <section className="annual-calendar annual-upcoming"><header><h2>Upcoming events</h2><Link to="/calendar">Full 2027 calendar →</Link></header><div className="annual-grid">{upcoming.map(event=><EventCard key={event.id} event={event}/>)}</div></section>
+ return <section className="annual-calendar annual-upcoming"><header><h2>Upcoming events</h2><div><Link to="/events">Current & past events</Link> · <Link to="/calendar">Full 2027 calendar →</Link></div></header><div className="annual-grid">{upcoming.map(event=><EventCard key={event.id} event={event}/>)}</div></section>
 }
 function exportCalendar(){
  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
