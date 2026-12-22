@@ -236,6 +236,7 @@
     "test:aurora-reporting-practice:browser": "node scripts/aurora-reporting-practice-browser-check.mjs",
     "test:top-40-launch-completion": "node --experimental-strip-types scripts/top-40-launch-completion-check.mjs",
     "test:list-exchange": "node scripts/list-exchange-check.mjs",
+    "test:llh-hardening": "node scripts/llh-hardening-check.mjs",
     "test:player-ratings": "node scripts/player-ratings-check.mjs",
     "test:aurora-balance": "node scripts/aurora-balance-check.mjs",
     "test:aurora-balance:browser": "CAMPAIGN_TEST_BALANCE=1 node scripts/aurora-operations-browser-check.mjs",

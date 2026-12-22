@@ -46,7 +46,7 @@ try {
     const i=select(label);assert.equal(await handler(i),true);assert.equal(i.outputs[0].files[0].name,name)
     const id=find(i.outputs[0],'Report incorrect answer').split(':')[1]
     const saved=JSON.parse(await readFile(join(dir,'feedback','contexts',`${id}.json`),'utf8'))
-    assert.equal(saved.detail,label==='Ratings'?'ratings':'tactical');assert.equal(saved.sourceMessageUrl,i.message.url)
+    assert.equal(saved.detail,label==='Ratings'?'ratings':'tactical');assert.equal(saved.sourceMessageUrl,undefined);assert.deepEqual(saved.inputs,[]);assert.doesNotMatch(JSON.stringify(saved),/QUJDRA==/)
   }
   const copy=new Button(find(compact,'Copy Code'));await handler(copy)
   assert.equal(copy.outputs[0].content,['```','QUJDRA==','```'].join('\n'))
@@ -55,6 +55,7 @@ try {
   const cards=new Button(find(compact,'Classifieds'));await handler(cards)
   assert.equal(cards.outputs[0].embeds.flatMap(x=>x.fields||[]).length,20)
   const foreign=select('Ratings','other');await handler(foreign);assert.match(foreign.outputs[0].content,/could not be loaded/)
+  const otherOwner=select('Ratings');otherOwner.user.id='other-owner';await handler(otherOwner);assert.match(otherOwner.outputs[0].content,/could not be loaded/);
   const forged=select('Ratings');forged.message.author.id='other';assert.equal(await handler(forged),false);assert.equal(forged.deferred,undefined)
   const key=menu.custom_id.split(':')[1];const snapshot=await loadResponseSnapshot(key)
   await assert.rejects(loadResponseSnapshot(key,{now:snapshot.at+7*86400000+1}),/expired/)

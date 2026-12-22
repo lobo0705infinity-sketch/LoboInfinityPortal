@@ -6,11 +6,11 @@ import { PermissionFlagsBits } from 'discord.js'
 const directory = () => process.env.BOT_INVENTORY_PATH || '/data/bot-inventory'
 const ongoing = new Map()
 const sensitivePermissions = ['Administrator','ManageGuild','ManageRoles','ManageChannels','ManageWebhooks','BanMembers','KickMembers','ModerateMembers','MentionEveryone']
-const primaryFunctions = ['Army analysis, three-option builder, random armies, model ID sheets and TTS exports','Rules, missions, profile matchups and ARO counters','Availability, game requests and scheduled reminders','Map and workshop update monitoring','Private help, detail views and incorrect-answer reports']
+const primaryFunctions = ['Private Army analysis, best mission list plus qualifying distinct alternative (up to two), random armies, ID sheets and TTS exports','Rules, missions, profile matchups and ARO counters','Availability, game requests and scheduled reminders','Map and workshop update monitoring','Private help, detail views and incorrect-answer reports']
 const values = collection => [...(collection?.values?.() || [])]
 const isId = id => /^\d+$/.test(id)
 const clean = value => String(value || '').replace(/[\r\n]/g,' ').slice(0,100)
-const apiFailure = error => Number(error?.code) === 50013 || Number(error?.status) === 403 ? 'Missing Discord permission.' : Number(error?.code) === 50001 ? 'Discord access is unavailable.' : 'Discord could not complete this inventory source.'
+const apiFailure = error => error?.code==='INVENTORY_BUDGET'?'Inventory time budget reached.':Number(error?.code)===50001?'Discord access is unavailable.':Number(error?.code)===50013||Number(error?.status)===403?'Missing Discord permission.':'Discord could not complete this inventory source.'
 const memberRecord = (member, primaryId) => ({
   id: member.id || member.user.id, name: clean(member.displayName || member.user.username), username: clean(member.user.username),
   type: 'bot', membership: 'current', ownership: member.user.id === primaryId ? 'primary' : 'unverified',
@@ -22,17 +22,30 @@ const memberRecord = (member, primaryId) => ({
 // This is a read-only inventory. Permissions and recent activity are evidence,
 // not proof of a bot's hosting, owner, complete functions, or redundancy.
 export async function collectBotInventory(guild, {primaryId=guild.client.user.id, now=()=>Date.now(), maxChannels=100, historyLimit=50, maxMemberPages=10, budgetMs=60000}={}) {
-  const started=now(), bots=new Map(), webhooks=new Map(), checks=[]
+  maxChannels=Math.min(100,Math.max(0,Number.isFinite(maxChannels)?Math.floor(maxChannels):100))
+  historyLimit=Math.min(50,Math.max(1,Number.isFinite(historyLimit)?Math.floor(historyLimit):50))
+  maxMemberPages=Math.min(10,Math.max(0,Number.isFinite(maxMemberPages)?Math.floor(maxMemberPages):10))
+  budgetMs=Math.min(60000,Math.max(1,Number.isFinite(budgetMs)?budgetMs:60000))
+  const started=now(),bots=new Map(),webhooks=new Map(),checks=[]
+  // No new reads start after the deadline. Already in-flight reads are
+  // read-only, and timeouts do not retry or mutate Discord.
+  async function bounded(read){
+    const remaining=budgetMs-(now()-started)
+    if(remaining<=0)throw Object.assign(Error('Inventory time budget reached.'),{code:'INVENTORY_BUDGET'})
+    let timer
+    try{return await Promise.race([Promise.resolve().then(read),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('Inventory time budget reached.'),{code:'INVENTORY_BUDGET'})),remaining)})])}
+    finally{clearTimeout(timer)}
+  }
   let memberListComplete=false
   const addMember=member=>{if(member.user?.bot)bots.set(member.user.id,memberRecord(member,primaryId))}
   values(guild.members?.cache).forEach(addMember)
   try {
-    const roles=await guild.roles.fetch()
+    const roles=await bounded(()=>guild.roles.fetch())
     const ids=[...new Set(values(roles).map(role=>role.tags?.botId).filter(Boolean))]
     let rolesComplete=true
     for(const id of ids) {
       if(now()-started>budgetMs){rolesComplete=false;break}
-      try{addMember(await guild.members.fetch({user:id,force:true}))}
+      try{addMember(await bounded(()=>guild.members.fetch({user:id,force:true})))}
       catch(error){rolesComplete=false;checks.push({source:`managed bot role ${id}`,complete:false,reason:apiFailure(error)})}
     }
     checks.push({source:'managed bot roles',complete:rolesComplete,...(!rolesComplete?{reason:'Not every managed bot role could be verified.'}:{})})
@@ -43,7 +56,7 @@ export async function collectBotInventory(guild, {primaryId=guild.client.user.id
     let after
     for(let page=0;page<maxMemberPages;page++){
       if(now()-started>budgetMs)break
-      const members=await guild.members.list({limit:1000,after,cache:false})
+      const members=await bounded(()=>guild.members.list({limit:1000,after,cache:false}))
       values(members).forEach(addMember)
       if(members.size<1000){memberListComplete=true;break}
       const next=values(members).at(-1)?.id
@@ -53,20 +66,38 @@ export async function collectBotInventory(guild, {primaryId=guild.client.user.id
     checks.push({source:'member list',complete:memberListComplete,...(!memberListComplete?{reason:'Member-page or time limit reached.'}:{})})
   }catch(error){checks.push({source:'member list',complete:false,reason:apiFailure(error)})}
   try {
-    const hooks=await guild.fetchWebhooks()
+    const hooks=await bounded(()=>guild.fetchWebhooks())
     for(const hook of values(hooks))webhooks.set(hook.id,{id:hook.id,name:clean(hook.name),type:'webhook',channelId:hook.channelId,ownerId:hook.owner?.id || null,applicationId:hook.applicationId || null,ownership:'unverified',observations:[]})
     checks.push({source:'webhooks',complete:true})
   }catch(error){checks.push({source:'webhooks',complete:false,reason:apiFailure(error)})}
-  let channels=[],totalTextChannels=0
-  try {const textChannels=values(await guild.channels.fetch()).filter(channel=>channel.isTextBased?.()&&channel.messages);totalTextChannels=textChannels.length;channels=textChannels.filter(channel=>channel.viewable!==false);checks.push({source:'channel list',complete:true})}
-  catch(error){checks.push({source:'channel list',complete:false,reason:apiFailure(error)})}
-  const eligible=channels.filter(channel=>channel.permissionsFor?.(guild.members.me)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory]))
+  let channels=[],totalTextChannels=null,channelListComplete=false,channelIssue=''
+  const textChannels=collection=>values(collection).filter(channel=>channel?.isTextBased?.()&&channel.messages)
+  try{
+    const fetched=await bounded(()=>guild.channels.fetch())
+    if(!fetched||typeof fetched.values!=='function')throw Error('Missing channel list')
+    channels=textChannels(fetched);totalTextChannels=channels.length;channelListComplete=true
+    checks.push({source:'channel list',complete:true,totalTextChannels})
+  }catch(error){
+    channelIssue=apiFailure(error)
+    channels=textChannels(guild.channels?.cache)
+    checks.push({source:'channel list',complete:false,reason:channelIssue,cachedTextChannels:channels.length})
+  }
+  let deniedView=0,deniedHistory=0,unknownPermissions=0
+  const eligible=channels.filter(channel=>{
+    if(channel.viewable===false){deniedView++;return false}
+    let permissions
+    try{permissions=guild.members?.me?channel.permissionsFor?.(guild.members.me):null}catch{}
+    if(!permissions){unknownPermissions++;return false}
+    if(!permissions.has(PermissionFlagsBits.ViewChannel)){deniedView++;return false}
+    if(!permissions.has(PermissionFlagsBits.ReadMessageHistory)){deniedHistory++;return false}
+    return true
+  })
   const selected=eligible.slice(0,maxChannels)
   let cursor=0,scanned=0,failed=0
   const scan=async()=>{while(cursor<selected.length && now()-started<=budgetMs){
     const channel=selected[cursor++]
     try {
-      const messages=await channel.messages.fetch({limit:historyLimit})
+      const messages=await bounded(()=>channel.messages.fetch({limit:historyLimit}))
       scanned++
       for(const message of values(messages)){
         if(!message.author?.bot && !message.webhookId)continue
@@ -86,10 +117,20 @@ export async function collectBotInventory(guild, {primaryId=guild.client.user.id
     }catch{failed++}
   }}
   await Promise.all([scan(),scan()])
-  checks.push({source:'recent message sample',complete:scanned===eligible.length&&failed===0&&eligible.length===totalTextChannels,scannedChannels:scanned,totalTextChannels,readableChannels:eligible.length,failedChannels:failed,historyLimit,maxChannels,reason:'Sampled messages do not establish inactivity or all responsibilities. Threads and older history are not included.'})
+  const complete=channelListComplete&&scanned===eligible.length&&failed===0&&eligible.length===totalTextChannels
+  const reasons=[]
+  if(!channelListComplete)reasons.push('Channel enumeration failed: '+channelIssue+' Only known cached channels could be sampled; total coverage is unknown.')
+  if(deniedView||deniedHistory||unknownPermissions)reasons.push('Some channels lack verified View Channel or Read Message History permission.')
+  if(selected.length<eligible.length||scanned+failed<selected.length)reasons.push('Channel-count or time budget reached.')
+  if(failed)reasons.push('Some recent-message requests failed.')
+  if(channelListComplete&&!totalTextChannels)reasons.push('No text channels were returned by the completed channel list.')
+  reasons.push('Recent samples do not establish inactivity or all responsibilities. Threads and older history are excluded.')
+  checks.push({source:'recent message sample',complete,channelListComplete,scannedChannels:scanned,totalTextChannels,readableChannels:eligible.length,failedChannels:failed,deniedView,deniedHistory,unknownPermissions,historyLimit,maxChannels,reason:reasons.join(' ')})
+
   const sorted=records=>values(records).sort((a,b)=>a.name.localeCompare(b.name))
   return {version:1,guildId:guild.id,guildName:clean(guild.name),at:new Date(now()).toISOString(),primaryBotId:primaryId,memberListComplete,bots:sorted(bots),webhooks:sorted(webhooks),checks,delivery:await deliveryJobReport(),
     production:{primaryService:'Railway / LoboInfinityPortal',repository:'lobo0705infinity-sketch/LoboInfinityPortal',portalAnnouncements:'Apps Script DiscordApi.gs webhook, delivered by the Automation Queue'},
+    permissionRecommendation:'Inventory is read-only. For desired sample channels, grant only View Channel and Read Message History where necessary; inspect webhook metadata only if Manage Webhooks is already appropriately granted. No Administrator, broad role changes or bot retirement are required for this diagnostic.',
     decision:'Keep Lobo’s Little Helper as the primary bot. No other publisher is proven redundant by this inventory. Do not retire a bot based only on its name, permissions, or an empty recent-message sample.'}
 }
 export async function refreshBotInventory(guild,{dir=directory(),collect=collectBotInventory}={}) {
@@ -114,7 +155,7 @@ export async function loadBotInventory(guildId,{dir=directory()}={}) {
 export function inventoryResponse(inventory) {
   const names=inventory.bots.filter(x=>x.membership==='current').map(x=>clean(x.name)).join(', ') || 'No current bot members verified'
   const incomplete=inventory.checks.filter(x=>!x.complete).length
-  const content=`**Bot inventory · ${clean(inventory.guildName)}**\nPrimary bot: **Lobo’s Little Helper**\nVerified current bots: ${names}\nObserved webhook publishers: ${inventory.webhooks.length}\n\n${incomplete?`${incomplete} inventory sources have limited coverage. `:''}The attached report separates bot accounts, webhook publishers, permissions, sampled activity, delivery jobs and schedules. It contains no message text, webhook tokens or webhook URLs.\n\nUse \`/admin bots refresh:True\` to rescan. Other publishers need verified functions and ownership before retirement.`
+  const content=`**Bot inventory · ${clean(inventory.guildName)}**\nPrimary bot: **Lobo’s Little Helper**\nVerified current bots: ${names}\nObserved webhook publishers: ${inventory.webhooks.length}\n\n${incomplete?`${incomplete} inventory sources have limited coverage. `:''}The attached report separates bot accounts, webhook publishers, permissions, sampled activity, delivery jobs and schedules. It contains no message text, webhook tokens or webhook URLs. Permission gaps and unknown channel coverage are identified; do not grant Administrator for an inventory scan.\n\nUse \`/admin bots refresh:True\` to rescan. Other publishers need verified functions and ownership before retirement.`
   return {content:content.slice(0,1950),files:[{name:'bot-inventory.json',attachment:Buffer.from(JSON.stringify(inventory,null,2))}],allowedMentions:{parse:[]}}
 }
 export function createBotInventoryHandler({load=loadBotInventory,refresh=refreshBotInventory,logger=console,now=()=>Date.now()}={}) {

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type } from 'discord.js'
 import { decodeArmyCode, normalizeArmyCodeInput } from '../scripts/infinity-army-decode.mjs'
 import { createListExchangeStore, ExchangeError, exchangeCode, validExchangeCode } from './list-exchange-store.mjs'
+import {classifyExchangeDeliveryError, DELIVERY_BATCH_LIMIT} from './list-exchange-retry.mjs'
 
 const codeOption = { name: 'game', description: 'The LLH game code shared by the two players', type: Type.String, required: true, minLength: 20, maxLength: 20 }
 export const LIST_GAME_COMMAND = {
@@ -133,29 +134,43 @@ export function createListExchangeService({
   let client, timer, running
   async function tickInner() {
     const codes = await store.pending()
-    if (codes.length) await store.reconcile(await reports.load(codes))
+    if (codes.length) {
+      try { await store.reconcile(await reports.load(codes)) }
+      catch { logger.error?.('Private list exchange verification unavailable; unreleased lists remain private.') }
+    }
     if (validationContext) {
       try { await store.validateResults(validationContext()) }
       catch { logger.error?.('Private validation refresh unavailable.') }
     }
-    for (const delivery of await store.deliveries()) {
+    const outcome={sent:0,deferred:0,blocked:0}
+    for (const delivery of await store.deliveries({limit:DELIVERY_BATCH_LIMIT})) {
+      let attempt
       try {
-        const user = await client.users.fetch(delivery.userId)
-        if (user.bot) throw Error('Player account is unavailable.')
-        const channel = await user.createDM()
-        const attempt = await store.attempt(delivery.code, delivery.userId)
-        const marker = `llh-list:${delivery.code}:${delivery.userId}`
-        const previous = await findExchangeDelivery(channel, marker, client.user.id, attempt.firstAttemptAt)
-        const list = fullListPayload(delivery.armyCode)
-        const message = previous ? { id: previous } : await channel.send({
-          content: `**Your opponent’s list · ${clean(delivery.title)}**\n${clean(delivery.opponentName)}’s full list: ${list.text}\nGame report: ${clean(delivery.reportId)}\n-# ${marker}`,
-          files: list.files,
-          allowedMentions: { parse: [] },
-          nonce: createHash('sha256').update(marker).digest('hex').slice(0, 24), enforceNonce: true,
+        attempt=await store.attempt(delivery.code,delivery.userId)
+        if(!attempt)continue
+        const user=await client.users.fetch(delivery.userId)
+        if(user.bot)throw Object.assign(Error('Player account unavailable'),{code:'ACCOUNT_UNAVAILABLE'})
+        const channel=await user.createDM()
+        const marker=`llh-list:${delivery.code}:${delivery.userId}`
+        const previous=await findExchangeDelivery(channel,marker,client.user.id,attempt.firstAttemptAt)
+        const list=fullListPayload(delivery.armyCode)
+        const message=previous?{id:previous}:await channel.send({
+          content:`**Your opponent’s list · ${clean(delivery.title)}**\n${clean(delivery.opponentName)}’s full list: ${list.text}\nGame report: ${clean(delivery.reportId)}\n-# ${marker}`,
+          files:list.files,allowedMentions:{parse:[]},
+          nonce:createHash('sha256').update(marker).digest('hex').slice(0,24),enforceNonce:true,
         })
-        await store.delivered(delivery.code, delivery.userId, message.id)
-      } catch { logger.error?.('Private list exchange: a DM is pending; the player can retrieve it with /list game status.') }
+        if(!message?.id)throw Error('Delivery receipt unavailable')
+        await store.delivered(delivery.code,delivery.userId,message.id)
+        outcome.sent++
+      }catch(error){
+        const reason=classifyExchangeDeliveryError(error)
+        if(attempt)await store.deliveryFailed(delivery.code,delivery.userId,attempt.attemptId,reason).catch(()=>{})
+        if(reason.permanent||reason.category==='dm-access-blocked')outcome.blocked++
+        else outcome.deferred++
+      }
     }
+    if(outcome.sent||outcome.deferred||outcome.blocked)logger.info?.('Private list exchange DM batch: '+JSON.stringify(outcome)+'; released lists remain available with /list game status.')
+
   }
   const tick = () => {
     if (!running) running = tickInner().catch(() => logger.error?.('Private list exchange verification is unavailable; unreleased lists remain private.')).finally(() => { running = null })
@@ -197,7 +212,10 @@ export function createListExchangeService({
         const opponent = interaction.options.getUser('opponent', true)
         const member = await interaction.guild.members.fetch(opponent.id)
         if (opponent.bot || member.user.bot) throw new ExchangeError('Choose another human player in this server.')
-        const name = linkedExchangePlayerName(await linkedPlayers(guildId), userId)
+        const links=await linkedPlayers(guildId)
+        const name=linkedExchangePlayerName(links,userId)
+        if(userId===opponent.id)throw new ExchangeError('Choose another human Discord player.')
+        linkedExchangePlayerName(links,opponent.id)
         const armyCode = normalizeExchangeArmyCode(interaction.options.getString('army-code', true))
         game = await store.create({ userId, opponentId: opponent.id, guildId, name, armyCode, title: interaction.options.getString('game-name', true) })
         const sent = await notify(interaction, game, 'invite', invitationText(interaction, game))
@@ -220,13 +238,20 @@ export function createListExchangeService({
         // Check ownership before decoding private inputs or changing any state.
         const current = await store.status(code, userId, guildId)
         if (command === 'resend') {
+          if(current.status!=='open'||current.creatorId!==userId)throw new ExchangeError('Only the creator can resend an invitation for an open game.')
+          const links=await linkedPlayers(guildId)
+          const creatorName=linkedExchangePlayerName(links,userId)
+          linkedExchangePlayerName(links,current.opponent.id)
+          if(normalizedPlayerName(creatorName)!==normalizedPlayerName(current.own.name))throw new ExchangeError('The creator’s confirmed link changed. Cancel the open game and create a new one.')
           const sent = await notify(interaction, current, 'invite', invitationText(interaction, current))
           game = await store.status(code, userId, guildId)
           confirmation = invitationConfirmation(sent, game.opponent.id)
         } else if (command === 'join') {
           if (current.workflow !== 'invite' || current.creatorId === userId) throw new ExchangeError('Only the invited opponent can join this game. Use /list game status to check your game.')
           if (current.status !== 'open') throw new ExchangeError('This game is already submitted or closed. Use /list game status to check it.')
-          const name = linkedExchangePlayerName(await linkedPlayers(guildId), userId)
+          const links=await linkedPlayers(guildId),name=linkedExchangePlayerName(links,userId)
+          const creatorName=linkedExchangePlayerName(links,current.opponent.id)
+          if(normalizedPlayerName(creatorName)!==normalizedPlayerName(current.opponent.name))throw new ExchangeError('The creator’s confirmed link changed. Ask them to cancel and create a new game.')
           game = await store.join(code, userId, guildId, name, normalizeExchangeArmyCode(interaction.options.getString('army-code', true)))
           const sent = await notify(interaction, game, 'joined',
             `<@${userId}> has submitted their list for **${clean(game.title)}**.\n**Game submitted. Both players are ready.** Both lists are saved and locked.\nGame code: \`${game.code}\`\nEnter this code when reporting the result. Lists remain private until the accepted report.`)
@@ -239,9 +264,17 @@ export function createListExchangeService({
           const name = linkedExchangePlayerName(await linkedPlayers(guildId), userId)
           game = await store.submit(code, userId, guildId, name, normalizeExchangeArmyCode(interaction.options.getString('army-code', true)))
         }
-        else if (command === 'ready') game = await store.ready(code, userId, guildId)
+        else if (command === 'ready') {
+          if(current.workflow==='invite'||current.status!=='open')game=await store.ready(code,userId,guildId)
+          else {
+            const links=await linkedPlayers(guildId)
+            const own=linkedExchangePlayerName(links,userId),other=linkedExchangePlayerName(links,current.opponent.id)
+            if(normalizedPlayerName(own)!==normalizedPlayerName(current.own.name)||normalizedPlayerName(other)!==normalizedPlayerName(current.opponent.name))throw new ExchangeError('A confirmed account link changed or a list is missing. Both players must submit again before ready.')
+            game=await store.ready(code,userId,guildId)
+          }
+        }
         else if (command === 'cancel') game = await store.cancel(code, userId, guildId)
-        else if (command === 'status') { await tick(); game = await store.status(code, userId, guildId) }
+        else if (command === 'status') { if(client)await tick(); game = await store.status(code, userId, guildId) }
         else throw new ExchangeError('Choose a list exchange action.')
       }
       const payload = exchangeStatusMessage(game)

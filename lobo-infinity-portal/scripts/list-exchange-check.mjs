@@ -286,9 +286,14 @@ try {
   assert.equal(sends, 1)
   failB = false
   await sender.tick()
+  assert.equal(sends, 1, 'no premature retry')
+  now += 5 * 60000
+  const recoveryStore = createListExchangeStore(path, { now: () => now })
+  const recovery = createListExchangeService({store:recoveryStore,reports:{load:async codes=>codes.map(value=>report(value))},logger:quiet})
+  await recovery.start(client); recovery.stop()
   assert.equal(sends, 2, 'history recovery prevents a repeated DM to A')
   assert.equal((await store.deliveries()).length, 0)
-  await sender.tick(); assert.equal(sends, 2)
+  await recovery.tick(); assert.equal(sends, 2)
   const long = exchangeStatusMessage({ ...(await store.status(locked, A, guildId)), opponent: { name: 'Bob', armyCode: 'A'.repeat(4000), submitted: true, ready: true } })
   assert(long.content.length < 2000); assert.equal(long.files[0].attachment.length, 4000)
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile, readdir, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import {isPrivateAnalysis} from './private-analysis-context.mjs'
 
 export const RESPONSE_DETAILS = Symbol('response-details')
 const directory = () => process.env.BOT_RESPONSE_PATH || '/data/bot-response-details'
@@ -40,7 +41,7 @@ export async function prepareInteractiveResponse(payload, context, {dir=director
   const details=payload[RESPONSE_DETAILS]
   if(!details)return payload
   const id=randomUUID()
-  const snapshot={id,at:now,context,views:Object.fromEntries(Object.entries(details.views || {}).map(([key,view])=>[key,{label:view.label,payload:pack(view.payload)}])),actions:details.actions || {}}
+  const snapshot={id,at:now,context:{...context,...(isPrivateAnalysis(context)?{privateResult:true}:{})},views:Object.fromEntries(Object.entries(details.views || {}).map(([key,view])=>[key,{label:view.label,payload:pack(view.payload)}])),actions:details.actions || {}}
   const encoded=JSON.stringify(snapshot)
   if(Buffer.byteLength(encoded)>20*1024*1024)throw Error('Detail snapshot exceeds storage limit')
   const entries=[...Object.entries(snapshot.views).map(([key,view])=>button(id,key,view.label)),...Object.entries(snapshot.actions).map(([key,action])=>button(id,key,action.label))]
@@ -55,7 +56,7 @@ export async function prepareInteractiveResponse(payload, context, {dir=director
   // Leave room for the report button appended by the feedback layer.
   if(components.length>4)throw Error('Too many detail buttons')
   const pending=cacheWrites.catch(()=>{}).then(async()=>{
-    await mkdir(dir,{recursive:true})
+    await mkdir(dir,{recursive:true,mode:0o700})
     await prune(dir,now,Buffer.byteLength(encoded))
     await writeFile(join(dir,`${id}.json`),encoded,{mode:0o600})
   })
@@ -105,8 +106,8 @@ export function createDetailInteractionHandler({handlers,report,dir=directory(),
     try{
       await interaction.deferReply({flags:64})
       const snapshot=await loadResponseSnapshot(id,{dir,now:now()})
-      if(snapshot.context.guildId!==interaction.guildId || (!interaction.guildId&&snapshot.context.requesterId!==interaction.user.id))throw Error('This result belongs to another conversation.')
-      const context={...snapshot.context,requesterId:interaction.user.id,detail:key,sourceMessageUrl:interaction.message.url || null}
+      if(snapshot.context.guildId!==interaction.guildId || ((!interaction.guildId||isPrivateAnalysis(snapshot.context))&&snapshot.context.requesterId!==interaction.user.id))throw Error('This result belongs to another conversation.')
+      const context={...snapshot.context,requesterId:interaction.user.id,detail:key,sourceMessageUrl:interaction.message.url || null,privateResult:isPrivateAnalysis(snapshot.context)}
       if(menu&&!Object.hasOwn(snapshot.views,key))throw Error('Unknown analysis view')
       const view=snapshot.views[key]
       if(view){
@@ -119,7 +120,7 @@ export function createDetailInteractionHandler({handlers,report,dir=directory(),
       if(active>=2){await interaction.editReply('Two connected actions are already running. Please try again shortly.');return true}
       const originalEdit=interaction.editReply.bind(interaction)
       const originalFollowUp=interaction.followUp.bind(interaction)
-      const actionContext={...context,command:action.command,inputs:Object.entries(action.values).map(([name,value])=>({name,value}))}
+      const actionContext={...context,command:action.command,privateResult:context.privateResult||action.command==='inf-list',publicApproved:false,inputs:Object.entries(action.values).map(([name,value])=>({name,value}))}
       interaction.editReply=async payload=>originalEdit(await safeReport(payload,actionContext))
       interaction.followUp=async payload=>originalFollowUp(await safeReport(payload,actionContext))
       active++

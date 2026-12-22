@@ -1,4 +1,6 @@
 import { resolve } from 'node:path'
+import {createHash} from 'node:crypto'
+import {rulesFileRevision} from './rules-answer-cache.mjs'
 import { readArtifact } from '../scripts/benchmark-artifacts.mjs'
 import { isInLiveArmyRoster } from './official-army-rosters.mjs'
 import { includedMobilityOptions, officialMovementInches } from './mobility-rating.mjs'
@@ -9,10 +11,15 @@ const MAX_PROMPT_CONTEXT_CHARACTERS = 24000
 const CONTEXTUAL_SINGLE_ALIASES = new Set(['alpha', 'bit', 'blade', 'blink', 'bolt', 'bronze', 'delta', 'handler', 'mentor', 'operator', 'prime', 'regular', 'switcher', 'territorial', 'vector', 'zero'])
 const STRICT_CONTEXT_ALIASES = new Set(['regular', 'zero'])
 const MODEL_ACTION_WORDS = new Set(['attack', 'benefit', 'climb', 'declare', 'deploy', 'discover', 'dodge', 'enter', 'gain', 'get', 'hack', 'has', 'have', 'heal', 'jump', 'move', 'perform', 'place', 'receive', 'repair', 'shoot', 'trigger', 'use'])
-let catalogPromise
-
+let catalogPromise,catalogFileRevision
 export async function loadRulesModelCatalog({ force = false } = {}) {
-  if (force || !catalogPromise) catalogPromise = readArtifact(OFFICIAL_ARMY_SOURCE).then(buildRulesModelCatalog)
+  const revision=await rulesFileRevision([OFFICIAL_ARMY_SOURCE])
+  if(force||!catalogPromise||catalogFileRevision!==revision){
+    catalogFileRevision=revision
+    const promise=readArtifact(OFFICIAL_ARMY_SOURCE).then(buildRulesModelCatalog)
+    catalogPromise=promise
+    promise.catch(()=>{if(catalogPromise===promise){catalogPromise=undefined;catalogFileRevision=undefined}})
+  }
   return catalogPromise
 }
 
@@ -29,6 +36,7 @@ export function buildRulesModelCatalog(capture) {
   if (missing.length) throw new Error(`Rules model catalog has ${missing.length} unreachable official profiles.`)
   return {
     schemaVersion: MODEL_CONTEXT_SCHEMA,
+    contentRevision:createHash('sha256').update(JSON.stringify(capture)).digest('hex'),
     datasetId: `official-army-${[...new Set(capture.payloads.map((payload) => payload.version).filter(Boolean))].sort().join('+') || 'unversioned'}`,
     exactProfileCount: exactProfiles.length,
     canonicalProfileCount: new Set(exactProfiles.map((profile) => profile.canonicalId)).size,
@@ -75,6 +83,7 @@ export function resolveRulesModelMentionsFromCatalog(catalog, question) {
     schemaVersion: MODEL_CONTEXT_SCHEMA,
     source: 'Official Infinity Army',
     datasetId: catalog.datasetId,
+    catalogRevision:catalog.contentRevision,
     exactProfileCount: catalog.exactProfileCount,
     question: String(question || '').trim(),
     normalizedQuestion,
@@ -416,7 +425,7 @@ function sameModelFamily(specific, primary) {
 }
 function titleFromAlias(alias) { return alias.replace(/\b\w/g, (character) => character.toUpperCase()) }
 function escapeRegex(value) { return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }
-function emptyResolution(catalog, question) { return { schemaVersion: MODEL_CONTEXT_SCHEMA, source: 'Official Infinity Army', datasetId: catalog?.datasetId, exactProfileCount: catalog?.exactProfileCount || 0, question: String(question || '').trim(), normalizedQuestion: '', models: [] } }
+function emptyResolution(catalog, question) { return { schemaVersion: MODEL_CONTEXT_SCHEMA, source: 'Official Infinity Army', datasetId: catalog?.datasetId, catalogRevision:catalog?.contentRevision, exactProfileCount: catalog?.exactProfileCount || 0, question: String(question || '').trim(), normalizedQuestion: '', models: [] } }
 
 export function normalizeModelText(value) {
   return String(value || '')

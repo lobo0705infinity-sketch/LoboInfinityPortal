@@ -14,7 +14,7 @@ try {
   const id = response.components[0].components[0].custom_id.split(':')[1]
   const handle = createBotFeedbackHandler({ dir })
   let modal, answer
-  await handle({ isButton: () => true, customId: `bot-report:${id}`, message: { author: { id: 'bot' } }, client: { user: { id: 'bot' } }, showModal: async x => { modal = x } })
+  await handle({ isButton: () => true, customId: `bot-report:${id}`, guildId:'guild',user:{id:'user'}, message: { author: { id: 'bot' } }, client: { user: { id: 'bot' } }, showModal: async x => { modal = x } })
   assert.equal(modal.custom_id, `bot-report-submit:${id}`)
   const submit = { isModalSubmit: () => true, customId: modal.custom_id, guildId: 'guild', user: { id: 'user' }, message: { url: 'https://discord.com/channels/guild/channel/message' }, fields: { getTextInputValue: () => 'Wrong rule' }, deferReply: async () => {}, editReply: async x => { answer = x } }
   await handle(submit); assert.match(answer, /Report saved/)

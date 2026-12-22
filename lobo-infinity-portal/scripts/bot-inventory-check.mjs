@@ -20,7 +20,7 @@ try{
   const report=await collectBotInventory(guild)
   assert.equal(report.memberListComplete,true);assert.equal(report.bots.length,3);assert.equal(report.webhooks.length,1);assert.equal(report.webhooks.some(x=>x.id==='1'),false);assert.equal(report.bots.find(x=>x.id==='1').observations.length,2)
   assert.equal(report.bots.find(x=>x.id==='2').elevatedPermissions[0],'Administrator')
-  assert.ok(report.bots.find(x=>x.id==='1').functions.some(x=>/three-option/.test(x)))
+  assert.ok(report.bots.find(x=>x.id==='1').functions.some(x=>/up to two/.test(x)))
   assert.equal(report.bots.find(x=>x.id==='2').ownership,'unverified');assert.equal(report.webhooks[0].observations.length,2)
   assert.equal(maxActive,2);assert.equal(report.checks.find(x=>x.source==='recent message sample').complete,false)
   assert.doesNotMatch(JSON.stringify(report),/SECRET|PRIVATE MESSAGE|PRIVATE HUMAN|private title|private human|api\/webhooks/)

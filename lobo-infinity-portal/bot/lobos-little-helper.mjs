@@ -132,10 +132,7 @@ export function createLobosLittleHelper() {
     predict: (players, at) => predict(players, client.playerRatings.validationContext(), at),
     validationContext: () => client.playerRatings.validationContext(),
     reports: createListExchangeReportSource({ campaignReports: codes => auroraRegistration.listExchangeReports(codes) }),
-    linkedPlayers: async guildId => guildId === AURORA_DISCORD_GUILD_ID ? [
-      ...await client.top40Notifications.linkedPlayers(guildId),
-      ...await auroraRegistration.registeredPlayers(),
-    ] : [],
+    linkedPlayers: guildId => client.playerRatings.confirmedExchangePlayers(guildId),
   })
   client.on(Events.InteractionCreate, client.top40Notifications.handler)
   client.on(Events.InteractionCreate, auroraRegistration.handler)

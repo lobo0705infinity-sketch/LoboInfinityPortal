@@ -49,9 +49,9 @@ for(const [command,sub,group,alias] of [
 }
 assert.equal(await route(new Interaction('rules','')),false,'legacy commands are handled only by their existing listeners')
 // Use real handlers with a real SDK option resolver. Generation gets exactly
-// the user's selected models and returns all three responses, files intact.
+// the user's selected models and returns both responses, files intact.
 let received
-const output=[1,2,3].map(n=>({content:`Option ${n}`,files:[{name:`army-${n}.json`,attachment:Buffer.from('{}')}]}))
+const output=[1,2].map(n=>({content:`Option ${n}`,files:[{name:`army-${n}.json`,attachment:Buffer.from('{}')}]}))
 const build=createBuildListInteractionHandler({build:async opts=>{received=opts;return output},logger:quiet})
 const autocomplete=createBuildListAutocompleteHandler({searchFaction:async q=>[{name:q,value:'502'}],logger:quiet})
 const realRoute=createGroupedCommandHandler({handlers:{'build-list':build},autocompleteHandlers:{'build-list':autocomplete},logger:quiet})
@@ -75,20 +75,20 @@ const show=new Interaction('play','show',[],'availability');await schedulingRout
 await schedulingRoute(new Interaction('play','clear',[leaf('weekday','monday')],'availability'));assert.deepEqual(removed,{user:'user',day:'monday'})
 const zone=new Interaction('play','set',[leaf('timezone','New',true)],'availability',true);await schedulingRoute(zone);assert.ok(zone.choices.length>0)
 // Feedback must keep the grouped name and nested inputs, not mutate them to
-// the compatibility alias. The same user still receives three report buttons.
+// the compatibility alias. The same user still receives two report buttons.
 const dir=await mkdtemp(join(tmpdir(),'grouped-feedback-'))
 try{
   process.env.BOT_FEEDBACK_PATH=dir
   const input=new Interaction('list','build',[leaf('faction','Corregidor'),leaf('mission','Hardlock')])
   installFeedbackCapture(input,{logger:quiet});await realRoute(input)
-  assert.equal(input.commandName,'list');assert.equal(input.responses.length,3)
+  assert.equal(input.commandName,'list');assert.equal(input.responses.length,2)
   for(const file of await readdir(join(dir,'contexts'))){const context=JSON.parse(await readFile(join(dir,'contexts',file),'utf8'));assert.equal(context.command,'list');assert.equal(context.inputs[0].name,'build');assert.equal(context.inputs[0].options[0].value,'Corregidor')}
   const adminRoute=createGroupedCommandHandler({handlers:{'bot-reports':createBotFeedbackHandler({dir,logger:quiet})},logger:quiet})
   const denied=new Interaction('admin','reports');await adminRoute(denied);assert.equal(denied.responses[0].flags,64);assert.match(denied.responses[0].content,/Server managers/)
   const allowed=new Interaction('admin','reports');allowed.memberPermissions={has:p=>p===PermissionFlagsBits.ManageGuild};await adminRoute(allowed);assert.equal(allowed.deferred,true);assert.match(allowed.responses[0].content,/0 recent reports/)
 }finally{delete process.env.BOT_FEEDBACK_PATH;await rm(dir,{recursive:true,force:true})}
-const help=createHelpInteractionHandler();const helpInput=new Interaction('help','');await help(helpInput);assert.equal(helpInput.responses[0].flags,64);assert.equal(helpInput.responses[0].components[0].components.length,4)
-assert.equal(helpResponse('home',true).components[0].components.length,5)
+const help=createHelpInteractionHandler();const helpInput=new Interaction('help','');await help(helpInput);assert.equal(helpInput.responses[0].flags,64);assert.equal(helpInput.responses[0].components[0].components.length,5)
+assert.equal(helpResponse('home',true).components.flatMap(r=>r.components).length,6)
 let updated,denied
 const button={isButton:()=>true,customId:'lobo-help:lists',message:{author:{id:'bot'}},client:{user:{id:'bot'}},guildId:'guild',memberPermissions:{has:()=>false},update:async x=>{updated=x},reply:async x=>{denied=x}}
 await help(button);assert.match(updated.embeds[0].description,/\/list analyse/)
@@ -105,4 +105,4 @@ const client={guilds:{cache:new Collection([['guild',guild]])}}
 await ensureGroupedCommands(client);await ensureGroupedCommands(client);assert.equal(creates,GROUPED_COMMAND_DEFINITIONS.length);assert.equal(edits,0);assert.ok(registry.has('legacy'));assert.ok(registry.has('kill'))
 registry.get('list').options[0].options[0].maxLength=1
 await ensureGroupedCommands(client);assert.equal(edits,1,'input schema changes update the existing grouped command')
-console.log('PASS - grouped SDK routing, autocomplete, three-list output, scheduling, help permissions, feedback and additive registration.')
+console.log('PASS - grouped SDK routing, autocomplete, two-list output, scheduling, help permissions, feedback and additive registration.')

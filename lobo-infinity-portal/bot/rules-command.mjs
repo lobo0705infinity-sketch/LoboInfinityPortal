@@ -1,7 +1,8 @@
 import { rulesDesk } from './rules-desk.mjs'
 import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
-import { openAIRules } from './deepseek-rules.mjs'
+import { openAIRules, OPENAI_RULES_MODEL, RULES_AI_POLICY_VERSION } from './deepseek-rules.mjs'
+import {join} from 'node:path'
 import { createRulesAnswerCache } from './rules-answer-cache.mjs'
 import { engagedAlertBenchmark, findApprovedRulesAnswer, loadRulesBenchmark } from './rules-benchmark.mjs'
 import { resolveRulesModelMentions } from './rules-model-context.mjs'
@@ -27,27 +28,29 @@ export async function ensureRulesCommand(client) {
 
 const defaultProvider = openAIRules
 const providerCaches = new WeakMap()
+const liveCache=createRulesAnswerCache({file:join(process.env.RAILWAY_VOLUME_MOUNT_PATH||'/data','rules-answer-cache-v1.json'),providerRevision:OPENAI_RULES_MODEL+':'+RULES_AI_POLICY_VERSION})
 
-export async function retrieveRulesReference({ question, deepSeek = defaultProvider, its=true, lang="en", prior, pending }) {
+export const rulesCacheStats=()=>liveCache.stats()
+
+export async function retrieveRulesReference({ question, deepSeek = defaultProvider, its=true, lang="en", prior, pending, cacheScope }) {
   const full = await loadProductionRulesCorpus()
-  const corpus = its ? full : {...full,revision:full.revision+'-core',
+  const corpus = its ? full : {...full,revision:full.revision+'-core',contentRevision:full.contentRevision+'-core',
     manifest:{...full.manifest,sources:full.manifest.sources.filter(s=>s.id!=='its-season-18')},
     chunks:full.chunks.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18'),
     ruleCatalog:full.ruleCatalog.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18')}
-  const version = JSON.stringify([full.indexMetadata?.generatedAt,corpus.manifest.sources.map(s=>[s.id,s.version,s.sha256])])
+  const modelResolution=await resolveRulesModelMentions(question),benchmarkIndex=await loadRulesBenchmark()
+  const version=JSON.stringify(['rules-desk-v2',corpus.contentRevision,benchmarkIndex.contentRevision,modelResolution.catalogRevision,OPENAI_RULES_MODEL,RULES_AI_POLICY_VERSION])
   if(prior?.version===version)return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
-  const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version})
+  const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version,modelResolution,benchmarkIndex,cacheScope})
   return {...result,deskVersion:version}
 }
-async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version}) {
+async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version,modelResolution,benchmarkIndex,cacheScope}) {
   const localRuling = loboBerserkFireteamRuling(question, corpus)
   if (localRuling) return localRuling
-  const modelResolution = await resolveRulesModelMentions(question)
   // Named models may use exact, explicitly model-specific rulings.
   // Unhandled Berserk/Fireteam exceptions must not fuzzy-match an older
   // leader-only benchmark answer. They need the full evidence path.
   const berserkFireteam = /\bberserk\b/i.test(question) && /\b(?:fireteams?|link(?:ed)? teams?)\b/i.test(question)
-  const benchmarkIndex = await loadRulesBenchmark()
   const alert = !modelResolution.models.length && engagedAlertBenchmark(question,benchmarkIndex)
   const verified = verifiedRulesInteraction(question, corpus)
   const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
@@ -59,9 +62,12 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
     return electromagneticDeployableResult(question, corpus)
   if (!modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
     return publicFireteamIdentityResult(question, corpus)
-  const request = { question, corpus:lang==='es'?{...corpus,revision:corpus.revision+'-es',deskLanguage:'es'}:corpus, modelResolution }
+  const request = {question,corpus:lang==='es'?{...corpus,revision:corpus.revision+'-es',contentRevision:corpus.contentRevision+'-es',deskLanguage:'es'}:corpus,modelResolution,cacheScope}
   // Keep injected test providers isolated from live results.
-  if(deepSeek===defaultProvider && pending)return pending(version,modelResolution,()=>defaultProvider(request))
+  if(deepSeek===defaultProvider){
+    const ask=()=>liveCache(request,benchmarkIndex,defaultProvider)
+    return pending?pending(version,modelResolution,ask):ask()
+  }
   if (!providerCaches.has(deepSeek)) providerCaches.set(deepSeek, createRulesAnswerCache())
   return providerCaches.get(deepSeek)(request, benchmarkIndex, deepSeek)
 }
