@@ -1,3 +1,4 @@
+import { UpcomingEvents } from './EventCalendar'
 import { getDiscordCommunityLink } from '../config/communityLinks'
 import { Link } from 'react-router-dom'
 import { useSettings } from '../contexts/SettingsContext'
@@ -30,7 +31,7 @@ export function PortalBar({path}:{path:string}) {
  return <div className="lp-bar">
  <nav aria-label="Portal">
  <Link className="lp-brand" to="/"><svg aria-hidden="true" width="37" height="40" viewBox="0 0 40 44"><path d="M20 1 39 12V32L20 43 1 32V12Z" stroke="#6cc3e9" fill="#11263a"/><path d="M6 9 16 15 20 13 24 15 34 9 30 25 20 36 10 25Z" fill="#d8e6f0"/><path d="M10 17 18 22 20 30 22 22 30 17 25 27 20 33 15 27" fill="#14253b"/><path d="M11 18 18 22 14 23M29 18 22 22 26 23" fill="#ef544d"/></svg>LOBO <small>INFINITY PORTAL</small></Link>
- <Link to="/">Home</Link><Link to="/events">Find a Game</Link>{discord && <a href={discord.url} target="_blank" rel="noopener noreferrer">Discord</a>}<Link to="/dashboard">More</Link>
+ <Link to="/">Home</Link><Link to="/calendar">Calendar</Link><Link to="/events">Find a Game</Link>{discord && <a href={discord.url} target="_blank" rel="noopener noreferrer">Discord</a>}<Link to="/dashboard">More</Link>
  </nav>
  {links && <nav className="lp-tabs" aria-label="Section">{links.map(([label,url])=><Link key={url} aria-current={path===url?'page':undefined} to={url}>{label}</Link>)}
  {links===groups[2] && <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3719263238" target="_blank" rel="noopener noreferrer">Steam Workshop ↗</a>}</nav>}
@@ -46,6 +47,7 @@ export function PortalStart(){
  <a href={joinUrl} target="_blank" rel="noopener noreferrer">Join the Portal ↗</a>
  <a href="https://ko-fi.com/lobo0705" target="_blank" rel="noopener noreferrer">Support on Ko-fi ↗</a>
  </div></div>
+ <UpcomingEvents />
  <div className="lp-grid">{destinations.map(([key,title,description,tag,to,image])=>
  <Link key={key} to={to} className={'lp-card lp-'+key} aria-label={title}>
  <img loading={['aurora','top','league','stats'].includes(key)?'eager':'lazy'} src={'/assets/portal-artwork/'+image} alt="" />
