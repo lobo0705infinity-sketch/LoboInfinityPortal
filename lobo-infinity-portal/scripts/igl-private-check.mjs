@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mkdtemp,rm,readFile} from 'node:fs/promises'
+import {stat,mkdtemp,rm,readFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {action,project} from '../bot/igl.mjs'
@@ -31,8 +31,18 @@ try{
   assert((await run(0,'report',{scores:[scores[0]]})).error)
   assert((await run(1,'report',{scores})).reported)
   assert((await run(0,'report',{scores})).error)
-  assert.deepEqual(JSON.parse(await readFile(join(dir,'round-1-match1.json'),'utf8')).report.scores,scores.reverse())
+  assert.deepEqual(JSON.parse(await readFile(join(dir,'sealed','round-1-match1.json'),'utf8')).scores,scores.reverse())
   assert.equal(dm.length,3)
+  assert.equal((await stat(join(dir,'sealed','round-1-match1.json'))).mode&0o777,0o600)
+  assert.doesNotMatch(await readFile(join(dir,'round-1-match1.json'),'utf8'),/secret|faction|scores/)
+  data.matches[0].open=false
+  for(const status of ['round complete','match complete','finished']){
+    data.status=status
+    for(const name of ['match','standings','export','profile','report','army-intelligence','statistics','release']){
+      const reply=await action(dir,data,ids[0],{action:name},assert.fail,Date.parse('2028-01-01'))
+      assert.doesNotMatch(JSON.stringify(reply),/secret|faction|scores|list/i)
+    }
+  }
   assert.doesNotMatch(JSON.stringify([dm,await run(0,'match'),await run(1,'match'),await run(2,'standings')]),/secret|faction|scores/)
   console.log('PASS IGL pairing, scheduling, confirmation, single report, private lists and notifications')
 }finally{await rm(dir,{recursive:true,force:true})}

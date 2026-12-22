@@ -1,5 +1,5 @@
 import {timingSafeEqual} from 'node:crypto'
-import {mkdir,readFile,rename,writeFile} from 'node:fs/promises'
+import {access,mkdir,readFile,rename,writeFile,chmod} from 'node:fs/promises'
 import {join} from 'node:path'
 
 const event='61fd4ac6-654d-45d5-b66d-2a1d6655df21'
@@ -40,11 +40,17 @@ export async function action(dir,data,user,input,notify,now=Date.now()){
   const other=sides.find(s=>s.discord!==user)
   const file=join(dir,'round-'+round+'-'+id+'.json')
   const record=await load(file)
+  // The scheduling process never reads list payloads from the vault.
+  const vault=join(dir,'sealed')
+  const sealed=join(vault,'round-'+round+'-'+id+'.json')
   const identity=JSON.stringify(sides.map(s=>[s.discord,s.player]))
   if(record.identity&&record.identity!==identity)return {error:'Pairing changed. Contact the organizer.'}
-  const view=()=>({id,round,opponent:other.player,when:record.when,canAccept:!!record.when&&record.by!==user&&!record.confirmed,confirmed:!!record.confirmed,reported:!!record.report})
+  // Legacy inline reports stay embargoed as well.
+  let reported=!!record.report
+  try{await access(sealed);reported=true}catch(e){if(e.code!=='ENOENT')throw e}
+  const view=()=>({id,round,opponent:other.player,when:record.when,canAccept:!!record.when&&record.by!==user&&!record.confirmed,confirmed:!!record.confirmed,reported})
   if(input.action==='match')return view()
-  if(input.opponent!==other.player||match.open!==true||!(Date.parse(match.deadline)>now)||input.id!==id||input.round!==round||record.report)return {error:'Reporting closed or pairing changed. Refresh your match.'}
+  if(input.opponent!==other.player||match.open!==true||!(Date.parse(match.deadline)>now)||input.id!==id||input.round!==round||reported)return {error:'Reporting closed or pairing changed. Refresh your match.'}
   if(input.action==='schedule'){
     const time=Date.parse(input.when)
     if(!(time>now&&time<=Date.parse(match.deadline))||record.confirmed)return {error:'Choose a future time within the round.'}
@@ -61,17 +67,28 @@ export async function action(dir,data,user,input,notify,now=Date.now()){
       if(typeof list!=='string'||!/^[A-Za-z0-9+/_=%-]{12,4000}$/.test(list)||typeof faction!=='string'||!faction.trim()||faction.length>80||!valid(tp,99)||!valid(op,99)||!valid(vp,9999))return {error:'Check both lists, factions and whole-number scores.'}
       scores.push({list,faction,tp,op,vp})
     }
-    record.report={by:user,at:now,scores:sides[0].discord===user?scores:scores.reverse()}
+    await mkdir(vault,{recursive:true,mode:0o700})
+    await chmod(vault,0o700)
+    // Commit pairing identity before the exclusive report write.
+    record.identity=identity
+    await writeFile(file+'.tmp',JSON.stringify(record),{mode:0o600})
+    await rename(file+'.tmp',file)
+    const report={event,identity,by:user,at:now,scores:sides[0].discord===user?scores:scores.reverse()}
+    await writeFile(sealed,JSON.stringify(report),{mode:0o600,flag:'wx'})
+    reported=true
   }else return {error:'Unknown action.'}
+  if(!reported){
   record.identity=identity
   await mkdir(dir,{recursive:true,mode:0o700})
   await writeFile(file+'.tmp',JSON.stringify(record),{mode:0o600})
   await rename(file+'.tmp',file)
-  try{await notify(other.discord,record.report?'Result submitted':record.confirmed?'Time confirmed':'Time proposed',record.report?null:record.when)}
+  }
+  try{await notify(other.discord,reported?'Result submitted':record.confirmed?'Time confirmed':'Time proposed',reported?null:record.when)}
   catch{return {...view(),warning:'Saved. Discord delivery failed. Please contact your opponent.'}}
   return view()
 }
 export async function serveIgl(req,res,session,client){
+  res.setHeader('Cache-Control','private, no-store')
   const send=(code,data)=>{res.writeHead(code);res.end(JSON.stringify(data))}
   const token=process.env.ARMY_INTELLIGENCE_WORKER_TOKEN?.trim()
   const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token)
