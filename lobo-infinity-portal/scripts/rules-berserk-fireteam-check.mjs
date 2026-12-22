@@ -1,5 +1,7 @@
 import { rulesDesk } from '../bot/rules-desk.mjs'
 import { createRulesAnswerCache } from '../bot/rules-answer-cache.mjs'
+import { OPENAI_RULES_MODEL, RULES_AI_POLICY_VERSION } from '../bot/deepseek-rules.mjs'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
@@ -13,7 +15,10 @@ const corpus = { manifest: { sources: [
 ] } }
 let providerCalls = 0, benchmarkCalls = 0, modelCalls = 0
 const context = vm.createContext({ rulesDesk,
-  createRulesAnswerCache, engagedAlertBenchmark: () => null, loadRulesBenchmark: async () => ({}),
+  // Source-evaluation harness mirrors imports without accessing production
+  // environment or persistent cache. Keep the test cache entirely in memory.
+  join, process: { env: {} }, OPENAI_RULES_MODEL, RULES_AI_POLICY_VERSION,
+  createRulesAnswerCache: () => createRulesAnswerCache(), engagedAlertBenchmark: () => null, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 }, setTimeout, clearTimeout,
   normalizeRuleText: value => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,
