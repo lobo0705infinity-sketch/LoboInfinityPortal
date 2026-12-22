@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "test/haqqislam-d3-online": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
