@@ -98,7 +98,7 @@ function AuthShell() {
   const home = location.pathname === '/'
   const igl = /^\/igl\/?$/.test(location.pathname)
   const calendar = /^\/calendar\/?$/.test(location.pathname)
-  const focused = home || calendar || igl || Boolean(portalSection(location.pathname))
+  const focused = home || calendar || igl || /^\/(events|standings)\/?$/.test(location.pathname) || Boolean(portalSection(location.pathname))
   const commissionerRoute =
     location.pathname.startsWith('/commissioner') ||
     location.pathname === '/diagnostics' ||
