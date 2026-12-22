@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "pano-28-level-e-test-20261222": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
