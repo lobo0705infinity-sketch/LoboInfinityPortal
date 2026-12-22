@@ -5,3 +5,28 @@ All Infinity map setups must use the approved shared Map Controls panel. Before 
 Every map release must pass the canonical-panel validation and actual-button Lua tests described there. This applies to general maps, Top 40 copies, Aurora variants and community archive setups. No Building Floors / Roofs, My View - Floors or Shared Interiors menu controls. All displayed control labels must use plain supported ASCII text.
 
 A terrain or texture update must retain the standard panel, Turn 180 and separate bright DZ / Exclusion color controls. Preserve approved geometry, assets, states and per-map extras. Do not claim Steam publication or live TTS verification from offline tests.
+
+
+# Asset-only branch publishing (TTS models, textures, map payloads)
+
+All GitHub branches that exist solely to serve raw TTS model, texture, installer, or map payloads must opt out of Vercel deployments **before the first push**. The Portal project root is `lobo-infinity-portal`; a commit message containing `[skip ci]` does not prevent Vercel from cloning a branch, and the ordinary Portal ignore script cannot run when that directory is absent.
+
+For each new **asset-only** branch, include the following minimal file in its initial commit at `lobo-infinity-portal/vercel.json` (replace `EXACT-ASSET-BRANCH-NAME` with the actual branch name):
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "EXACT-ASSET-BRANCH-NAME": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
+```
+
+The exact name matters. Preserve this file on every subsequent asset-only commit; include it when reconstructing a tree from scratch. Do not first push an unguarded branch and add the file later. Before creating or updating a ref, verify the guard matches the ref, the commit has no Portal application code, and that existing public asset locations and contents remain intact.
+
+For a previously published asset-only branch without a guard, add only the above configuration file to that branch, retaining its asset tree and links. Verify no automatic Vercel deployment is created and a representative GitHub-hosted asset still downloads. Do not delete, rename, repoint, or force-push published branches. Do not apply this minimal config or an exit-zero ignore command to main, production, release branches that contain Portal code, or legitimate Portal preview branches. The normal production and preview configuration must remain unchanged. Do not rely on broad branch-name wildcards; inspect the actual branch contents and intended use.
+
+The guard was tested with two commits on an isolated asset-only branch: no Vercel deployment was created and the public GitHub asset downloaded correctly. It is intended to reduce unnecessary builds, not to change asset hosting.
