@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import './EventCalendar.css'
 
 type Event = { id: string; name: string; start: string; end: string; confirmed?: boolean; to?: string; image?: string }
@@ -15,15 +15,17 @@ const events: Event[] = [
 ]
 const day = (s:string)=>new Date(s+'T00:00:00Z')
 const format = (s:string)=>day(s).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
-const today = ()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+const today = ()=>{const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(type=>parts.find(p=>p.type===type)?.value).join('-')}
+const art = (e:Event)=>e.image?'/assets/portal-artwork/'+e.image:e.id.startsWith('igl')?'/api/igl-logo':e.id==='olympics'?'/assets/portal-artwork/events-joan-v2.webp':'/assets/portal-artwork/army-lists-approved-v1.webp'
+const eventPath=(e:Event)=>'/calendar?event='+e.id
 function EventCard({event}:{event:Event}){
  const now=today()
  const remaining=Math.ceil((day(event.start).getTime()-day(now).getTime())/86400000)
- return <article className="annual-event">
- {event.image && <img src={'/assets/portal-artwork/'+event.image} alt="" loading="lazy"/>}
+ return <Link className="annual-event annual-event-link" to={eventPath(event)}>
+ <img src={art(event)} alt="" loading="lazy"/>
  <div><h3>{event.name}</h3><p>{format(event.start)} – {format(event.end)}</p>
  <p>{event.confirmed?'Confirmed dates':'Provisional dates'} · {now>event.end?'Completed window':remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</p>
- {event.to?<Link to={event.to}>Event details →</Link>:<span>Registration details to be announced</span>}</div></article>
+ <span>Event details →</span></div></Link>
 }
 export function UpcomingEvents(){
  const upcoming=events.filter(e=>e.end>=today()).slice(0,3)
@@ -37,7 +39,10 @@ function exportCalendar(){
  const a=document.createElement('a');a.href=url;a.download='Lobo-Infinity-2027.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 export default function EventCalendar(){
+ const selected=events.find(e=>e.id===new URLSearchParams(useLocation().search).get('event'))
+ if(selected)return <main className="lp-start annual-calendar"><Link to="/calendar">← All events</Link><h1>{selected.name}</h1><img className="annual-hero" src={art(selected)} alt=""/><p>{format(selected.start)} – {format(selected.end)}, 2027</p><p>{selected.confirmed?'Confirmed dates':'Provisional planning window'}</p><p>{selected.id==='olympics'?'National teams competing in Infinity.':selected.id.startsWith('roulette')?'One of three ten-day rounds.':'Event information and registration updates.'}</p>{selected.to?<Link to={selected.to}>Visit event page →</Link>:<p>Registration and rules to be announced.</p>}</main>
+
  return <main className="lp-start annual-calendar"><p>Lobo Infinity Portal</p><header><h1>2027 Event Calendar</h1><button type="button" onClick={exportCalendar}>Export calendar (.ics)</button></header><p>Plan your year. Provisional dates are planning windows and may change.</p>
- <div className="annual-timeline" aria-label="Annual event timeline">{events.map(e=><div key={e.id} className="annual-track"><span>{e.name}</span><div className="annual-months">{Array.from({length:12},(_,i)=>{const month=String(i+1).padStart(2,'0');const active=e.start.slice(5,7)<=month&&e.end.slice(5,7)>=month;return <span key={month} className={active?'annual-active':''} title={new Date(2027,i,1).toLocaleDateString('en-US',{month:'long'})}>{new Date(2027,i,1).toLocaleDateString('en-US',{month:'short'})}</span>})}</div></div>)}</div>
+ <div className="annual-timeline" aria-label="Annual event timeline">{events.map(e=><div key={e.id} className="annual-track"><Link to={eventPath(e)}>{e.name}</Link><div className="annual-months">{Array.from({length:12},(_,i)=>{const month=String(i+1).padStart(2,'0');const active=e.start.slice(5,7)<=month&&e.end.slice(5,7)>=month;return <span key={month} className={active?'annual-active':''} title={new Date(2027,i,1).toLocaleDateString('en-US',{month:'long'})}>{new Date(2027,i,1).toLocaleDateString('en-US',{month:'short'})}</span>})}</div></div>)}</div>
  <div className="annual-grid">{events.map(event=><EventCard key={event.id} event={event}/>)}</div></main>
 }
