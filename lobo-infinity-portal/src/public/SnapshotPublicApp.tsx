@@ -68,6 +68,10 @@ const MobileMenu = lazy(() => import('../pages/MobileMenu'))
 const Explore = lazy(() => import('../pages/Explore'))
 const PortalGuide = lazy(() => import('../pages/PortalGuide'))
 const LittleHelper = lazy(() => import('../pages/LittleHelper'))
+const CombatLab = lazy(() => import('../pages/CombatLab'))
+const ArmyLab = lazy(() => import('../pages/PortalWorkspace').then(m=>({default:m.ArmyLab})))
+const RulesMissions = lazy(() => import('../pages/PortalWorkspace').then(m=>({default:m.RulesMissions})))
+const GameWorkspace = lazy(() => import('../pages/PortalWorkspace').then(m=>({default:m.GameWorkspace})))
 const MapLibrary = lazy(() => import('./MapLibrary'))
 
 export default function SnapshotPublicApp() {
@@ -95,6 +99,11 @@ export default function SnapshotPublicApp() {
     <Route path="/explore" element={<Suspense fallback={<Loading />}><Explore /></Suspense>} />
     <Route path="/portal-guide" element={<Suspense fallback={<Loading />}><PortalGuide /></Suspense>} />
     <Route path="/little-helper" element={<Suspense fallback={<Loading />}><LittleHelper /></Suspense>} />
+    <Route path="/army-lab" element={<Suspense fallback={<Loading />}><ArmyLab /></Suspense>} />
+    <Route path="/rules-missions" element={<Suspense fallback={<Loading />}><RulesMissions /></Suspense>} />
+    <Route path="/game-workspace" element={<Suspense fallback={<Loading />}><GameWorkspace /></Suspense>} />
+    <Route path="/scouting" element={<Suspense fallback={<Loading />}><CombatLab key="scouting" initialTab="scout" /></Suspense>} />
+    <Route path="/combat-lab" element={<Suspense fallback={<Loading />}><CombatLab key="combat" /></Suspense>} />
     <Route path="/missions/:missionName" element={<MissionProfile />} />
     <Route path="/mission/:missionName" element={<MissionProfile />} />
     <Route path="/compare" element={<Compare />} />
