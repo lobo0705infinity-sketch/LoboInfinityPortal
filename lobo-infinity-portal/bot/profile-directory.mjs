@@ -4,6 +4,13 @@ import {dirname} from 'node:path'
 import {ratingKey} from '../shared/portal-elo.mjs'
 
 const approved = new Map([['lobo','pin:28bb3356-6315-57f8-ad60-28459244f2a6']])
+// Player-confirmed public rating aliases, verified against the complete published
+// Meta run of 2026-12-21. These are fallback matches, NOT Discord identity links.
+// Never override an explicit or ordinary unique name match.
+const reportedRatings = new Map([
+  [ratingKey('Snakes / Lucas'),{name:'Snakes',id:'pin:fed6be1a-432f-58d5-8210-3aab5ce73e5e'}],
+  [ratingKey('Dr Hareng'),{name:'DrHareng',id:'pin:f3c9b9c3-899b-50e5-9ad8-052fdab2701b'}],
+])
 
 export function matchProfiles(players, meta, links={}) {
   const byName=new Map(), byId=new Map()
@@ -18,8 +25,23 @@ export function matchProfiles(players, meta, links={}) {
     const key=ratingKey(player)
     const id=approved.get(key) || links[key]?.metaId
     const matches=id ? [byId.get(id)].filter(Boolean) : [...new Set([player,displayName].flatMap(n=>byName.get(ratingKey(n))||[]))]
-    return {player,id,matches}
+    return {player,key,id,matches}
   })
+  // Reserve every explicit ID (even if its Portal account is not in the current
+  // snapshot) and every ordinary candidate, including ambiguous candidates.
+  // A reported alias cannot steal another person's existing or potential match.
+  const reserved=new Set([...approved.values(),...Object.values(links).map(link=>link?.metaId).filter(Boolean),
+    ...pending.flatMap(item=>[item.id,...item.matches.map(row=>row.person_id)].filter(Boolean))])
+  for(const item of pending){
+    const fallback=reportedRatings.get(item.key)
+    if(!fallback||item.id||item.matches.length||reserved.has(fallback.id))continue
+    if(pending.filter(other=>other.key===item.key).length!==1)continue
+    const candidates=byName.get(ratingKey(fallback.name))||[]
+    if(candidates.length!==1||candidates[0].person_id!==fallback.id||byId.get(fallback.id)!==candidates[0])continue
+    item.matches=[candidates[0]]
+    item.id=fallback.id
+    reserved.add(fallback.id)
+  }
   const resolved=[], review=[]
   for (const item of pending) {
     const row=item.matches[0]

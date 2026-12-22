@@ -164,3 +164,22 @@ import {privateProfiles,matchProfiles} from '../bot/profile-directory.mjs'
  }finally{await rm(folder,{recursive:true,force:true})}
 }
 console.log('PASS private code access, expiration, duplicates, exact identity collision checks')
+
+// Form-confirmed aliases affect public ratings only, not verified Discord links.
+{
+  const portal=[{player:'Snakes / Lucas'},{player:'Dr Hareng'},{player:'Denandscott'},{player:'Dumbo'},{player:'Powerbottom'}]
+  const snakes={name:'Snakes',person_id:'pin:fed6be1a-432f-58d5-8210-3aab5ce73e5e',rating:1478.35,provisional:true}
+  const dr={name:'DrHareng',person_id:'pin:f3c9b9c3-899b-50e5-9ad8-052fdab2701b',rating:1734.01,provisional:false}
+  const power={name:'Power Bottom',person_id:'other',rating:1617,provisional:true}
+  const meta={rows:[snakes,dr,power]}
+  const result=matchProfiles(portal,meta)
+  assert.deepEqual(result.resolved,[{player:'Snakes / Lucas',rating:1478,provisional:true},{player:'Dr Hareng',rating:1734,provisional:false}])
+  assert.equal(result.review.length,3)
+  assert.equal(matchProfiles([...portal,{player:'Snakes'}],meta).resolved.some(p=>p.player==='Snakes / Lucas'),false)
+  assert.equal(matchProfiles(portal,meta,{other:{metaId:dr.person_id}}).resolved.some(p=>p.player==='Dr Hareng'),false)
+  assert.equal(matchProfiles(portal,{rows:[snakes,dr,{...dr,person_id:'duplicate'}]}).resolved.some(p=>p.player==='Dr Hareng'),false)
+  assert.equal(matchProfiles(portal,{rows:[snakes,{...dr,name:'Different person'}]}).resolved.some(p=>p.player==='Dr Hareng'),false)
+  assert.equal(matchProfiles(portal,{rows:[snakes,dr,{name:'Dr Hareng',person_id:'existing',rating:1599}]}).resolved.find(p=>p.player==='Dr Hareng').rating,1599)
+  assert.equal(matchProfiles(portal,meta,{'dr hareng':{metaId:'other'}}).resolved.find(p=>p.player==='Dr Hareng').rating,1617)
+  console.log('PASS form-confirmed ratings fallback: exact public rows, no collisions, explicit and ordinary matches win; unlisted/absent submissions remain unresolved.')
+}
