@@ -8,13 +8,13 @@ import './EventCalendar.css'
 type Event = { status?:string;opens?:string;closes?:string; id: string; name: string; start: string; end: string; confirmed?: boolean; to?: string; image: string }
 const seed: Event[] = [
  {id:'league2',image:'card-League-S2.webp',name:'Lobo League Season 2',start:'2027-01-01',end:'2027-03-31',confirmed:true,to:'/event/event-league-season-2'},
- {id:'igl1',image:'card-IGL-January.webp',name:'IGL — January',start:iglStarts[0].date,end:iglStarts[iglStarts.length-1].date,to:'/igl'},
- {id:'aurora',image:'card-Aurora-VII.webp',name:'Aurora VII',to:'/campaign/aurora-vii',start:'2027-02-01',end:'2027-02-28'},
- {id:'olympics',image:'card-Olympics.webp',name:'Infinity Olympics',start:'2027-04-01',end:'2027-06-30'},
- {id:'league3',image:'card-League-S3.webp',name:'Lobo League Season 3',start:'2027-05-01',end:'2027-07-31'},
+ {id:'igl1',image:'card-IGL-January.webp',name:'IGL — January',start:iglStarts[0].date,end:iglStarts[iglStarts.length-1].date,to:'/igl',confirmed:true},
+ {id:'aurora',image:'card-Aurora-VII.webp',name:'Aurora VII',to:'/campaign/aurora-vii',start:'2027-02-22',end:'2027-05-16',confirmed:true},
+ {id:'olympics',image:'card-Olympics.webp',name:'Infinity Olympics',start:'2027-04-01',end:'2027-06-30',confirmed:true},
+ {id:'league3',image:'card-League-S3.webp',name:'Lobo League Season 3',start:'2027-05-01',end:'2027-07-31',confirmed:true},
  {id:'igl2',image:'card-IGL-July.webp',name:'IGL — July',start:'2027-07-01',end:'2027-07-31'},
- {id:'league4',image:'card-League-S4.webp',name:'Lobo League Season 4',start:'2027-09-01',end:'2027-11-30'},
- {id:'roulette',image:'card-Army-Roulette.webp',name:'Army Roulette',start:'2027-10-01',end:'2027-10-30'},
+ {id:'league4',image:'card-League-S4.webp',name:'Lobo League Season 4',start:'2027-09-01',end:'2027-11-30',confirmed:true},
+ {id:'roulette',image:'card-Army-Roulette.webp',name:'Army Roulette',start:'2027-10-01',end:'2027-10-30',confirmed:true},
  {id:'top40',image:'card-Top-40.webp',name:'Lobo Top 40',start:'2027-11-01',end:'2027-12-31'}
 ]
 const day = (s:string)=>new Date(s+'T00:00:00Z')
@@ -24,7 +24,7 @@ const art = (e:Event)=>'/assets/portal-artwork/calendar-2027/'+e.image
 const eventPath=(e:Event)=>e.to ?? ('/calendar?event='+encodeURIComponent(e.id))
 const notes:Record<string,string>={
  league2:'Makeups Mar 12–31.',
- aurora:'February launch window · 12 weeks from the opening briefing. Start date TBA.',
+ aurora:'12-week campaign begins February 22 and runs through May 16.',
  olympics:'Interest check Mar 31 · Qualifying in April · Rosters by Apr 30 · Rounds May 1, 15 & 29 · Medal games Jun 12–25 · Buffer Jun 26–30.',
  league3:'Makeups Jul 10–31.',
  igl2:'July launch window · August play · September reserved for finals or delays. Dates TBA.',
@@ -38,10 +38,10 @@ function changed(e:Event){
 }
 function dateLabel(e:Event){
  if(changed(e))return format(e.start)+' – '+format(e.end)
- if(e.id==='aurora')return 'February launch'
+ if(e.id==='aurora')return format(e.start)+' – '+format(e.end)
  if(e.id==='igl2')return 'July launch'
  if(e.id==='top40')return 'November – December'
- if(e.id==='olympics')return 'April – June'
+ if(e.id==='olympics')return format(e.start)+' – '+format(e.end)
  return (e.id==='igl1'?'Round starts · ':'')+format(e.start)+' – '+format(e.end)
 }
 function EventCard({event}:{event:Event}){
@@ -52,7 +52,7 @@ function EventCard({event}:{event:Event}){
  <div><h3>{event.name}</h3>
  <p>{dateLabel(event)}</p>
  {event.opens&&event.closes&&!inactive&&<p>{now<event.opens?'Registration opens '+format(event.opens):now>event.closes?'Registration closed':'Registration open through '+format(event.closes)}</p>}
- {inactive?<p>{event.status}</p>:<p>{event.confirmed?'Confirmed dates':'Provisional dates'}{['aurora','igl2','top40','olympics'].includes(event.id)?null:<> · {now>event.end?(event.id==='igl1'?'All rounds scheduled':'Window ended'):remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</>}</p>}
+ {inactive?<p>{event.status}</p>:<p>{event.confirmed?(event.id==='igl1'?'Round starts confirmed':'Confirmed dates'):'Provisional dates'}{['aurora','igl2','top40','olympics'].includes(event.id)?null:<> · {now>event.end?(event.id==='igl1'?'All rounds scheduled':'Window ended'):remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</>}</p>}
  {!changed(event)&&event.id==='igl1'&&<p>Six rounds · Final TBA</p>}
  {!changed(event)&&notes[event.id]&&<p>{notes[event.id]}</p>}
  <span>Visit event page →</span></div></>
