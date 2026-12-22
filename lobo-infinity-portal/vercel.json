@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "test/haqqislam-d5-paint": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
