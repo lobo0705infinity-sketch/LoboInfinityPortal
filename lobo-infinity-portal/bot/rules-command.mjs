@@ -38,15 +38,19 @@ export async function retrieveRulesReference({ question, deepSeek = defaultProvi
     manifest:{...full.manifest,sources:full.manifest.sources.filter(s=>s.id!=='its-season-18')},
     chunks:full.chunks.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18'),
     ruleCatalog:full.ruleCatalog.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18')}
-  const modelResolution=await resolveRulesModelMentions(question),benchmarkIndex=await loadRulesBenchmark()
-  const version=JSON.stringify(['rules-desk-v2',corpus.contentRevision,benchmarkIndex.contentRevision,modelResolution.catalogRevision,OPENAI_RULES_MODEL,RULES_AI_POLICY_VERSION])
+  // The general, source-controlled TO ruling is independent of any Army
+  // profile. Preserve its no-model/no-provider fast path while versioning
+  // any Commissioner correction against its actual evidence.
+  const localRuling=loboBerserkFireteamRuling(question,corpus)
+  const benchmarkIndex=await loadRulesBenchmark()
+  const modelResolution=localRuling?null:await resolveRulesModelMentions(question)
+  const version=JSON.stringify(['rules-desk-v2',corpus.contentRevision,benchmarkIndex.contentRevision,modelResolution?.catalogRevision||'local-to-ruling',OPENAI_RULES_MODEL,RULES_AI_POLICY_VERSION])
   if(prior?.version===version)return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
+  if(localRuling)return {...localRuling,deskVersion:version}
   const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version,modelResolution,benchmarkIndex,cacheScope})
   return {...result,deskVersion:version}
 }
 async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version,modelResolution,benchmarkIndex,cacheScope}) {
-  const localRuling = loboBerserkFireteamRuling(question, corpus)
-  if (localRuling) return localRuling
   // Named models may use exact, explicitly model-specific rulings.
   // Unhandled Berserk/Fireteam exceptions must not fuzzy-match an older
   // leader-only benchmark answer. They need the full evidence path.

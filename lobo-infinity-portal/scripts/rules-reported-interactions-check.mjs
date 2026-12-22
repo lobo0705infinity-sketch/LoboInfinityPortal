@@ -1,4 +1,6 @@
 import { createRulesAnswerCache } from '../bot/rules-answer-cache.mjs'
+import { OPENAI_RULES_MODEL, RULES_AI_POLICY_VERSION } from '../bot/deepseek-rules.mjs'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import './rules-berserk-fireteam-check.mjs'
 import { readFile } from 'node:fs/promises'
@@ -8,7 +10,10 @@ const corpus = { manifest: { sources: [{ id: 'infinity-rules-n5.3', title: 'Infi
 const source = await readFile(new URL('bot/rules-command.mjs', root), 'utf8')
 let providerCalls = 0, benchmarkCalls = 0
 const context = vm.createContext({
-  createRulesAnswerCache, engagedAlertBenchmark: () => null, loadRulesBenchmark: async () => ({}),
+  // Source-evaluation harness mirrors imports without accessing production
+  // environment or persistent cache. Keep the test cache entirely in memory.
+  join, process: { env: {} }, OPENAI_RULES_MODEL, RULES_AI_POLICY_VERSION,
+  createRulesAnswerCache: () => createRulesAnswerCache(), engagedAlertBenchmark: () => null, loadRulesBenchmark: async () => ({}),
   ApplicationCommandOptionType: { String: 3 },
   normalizeRuleText: (value) => String(value ?? '').normalize('NFKD').replace(/[^a-zA-Z0-9+.-]+/g, ' ').trim().toLowerCase(),
   loadProductionRulesCorpus: async () => corpus,
