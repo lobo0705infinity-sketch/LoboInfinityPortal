@@ -64,6 +64,15 @@ function applyMeta(meta: { title: string; description: string; canonicalPath?: s
 }
 
 function getRouteMeta(pathname: string) {
+  const workspaceMeta:Record<string,[string,string]>={
+    '/army-lab':['Army Lab','Analyze, build, randomize, stress-test, and export your own Infinity army lists.'],
+    '/scouting':['Scouting','Prepare for opponents using published game history, public ratings and aggregate matchup practice.'],
+    '/rules-missions':['Rules & Missions','Ask the Infinity rules desk and browse current scenario references.'],
+    '/game-workspace':['Game Workspace','Schedule games and securely lock your own league list with a verified Portal account.'],
+  }
+  if(workspaceMeta[pathname])return {title:workspaceMeta[pathname][0]+' | Lobo Infinity Portal',description:workspaceMeta[pathname][1],canonicalPath:pathname}
+
+  if (pathname === '/combat-lab') return { title: 'Combat Lab | Lobo Infinity Portal', description: 'Calculate exact Infinity N5 exchanges, stress-test your own roster, and prepare with public-data scouting.', canonicalPath: '/combat-lab' }
   if (pathname.startsWith('/campaign/aurora-vii')) return {
     title: 'Aurora VII — Race for the Gate | Lobo Infinity Portal',
     description: 'Explore the Aurora VII narrative campaign: twelve territories, current missions, public standings, terrain references, and released story chapters.',

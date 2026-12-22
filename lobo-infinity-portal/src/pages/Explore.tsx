@@ -5,6 +5,11 @@ import { communityItems } from '../components/sidebarNavigation'
 import './Explore.css'
 
 const featured = [
+  { title: 'Army Lab', description: 'Analyze, build, randomize and export your own lists.', icon: 'army' as const, to: '/army-lab' },
+  { title: 'Combat Lab', description: 'Compare exact profiles and rank the best ARO counters.', icon: 'army' as const, to: '/combat-lab' },
+  { title: 'Scouting', description: 'Public game history, ratings, and matchup practice.', icon: 'players' as const, to: '/scouting' },
+  { title: 'Rules & Missions', description: 'Rules questions and scenario reference.', icon: 'rules' as const, to: '/rules-missions' },
+  { title: 'Game Workspace', description: 'Availability, game requests, and private pregame lists.', icon: 'standings' as const, to: '/game-workspace' },
   {
     title: 'Aurora VII · Race for the Gate',
     description: 'Explore the campaign map, current briefing, terrain references, and public story.',
