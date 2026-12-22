@@ -67,6 +67,7 @@ const StreamedGames = lazyRoute('StreamedGames', () => import('./pages/StreamedG
 const SubmitArmyList = lazyRoute('SubmitArmyList', () => import('./pages/SubmitArmyList'))
 const SubmitResult = lazyRoute('SubmitResult', () => import('./pages/SubmitResult'))
 const TeamTournament = lazyRoute('TeamTournament', () => import('./pages/TeamTournament'))
+const EventCalendar = lazy(() => import('./public/EventCalendar'))
 const Igl = lazy(() => import('./public/Igl'))
 const SnapshotPublicApp = lazyRoute('SnapshotPublicApp', () => import('./public/SnapshotPublicApp'))
 
@@ -96,7 +97,8 @@ function AuthShell() {
   const campaignRoute = location.pathname === '/campaign/aurora-vii' || location.pathname.startsWith('/campaign/aurora-vii/')
   const home = location.pathname === '/'
   const igl = /^\/igl\/?$/.test(location.pathname)
-  const focused = home || igl || Boolean(portalSection(location.pathname))
+  const calendar = /^\/calendar\/?$/.test(location.pathname)
+  const focused = home || calendar || igl || Boolean(portalSection(location.pathname))
   const commissionerRoute =
     location.pathname.startsWith('/commissioner') ||
     location.pathname === '/diagnostics' ||
@@ -127,7 +129,7 @@ function AuthShell() {
           {focused ? <PortalBar path={location.pathname}/> : !campaignRoute ? <><Header /><Breadcrumbs /></> : null}
           <div id="main-content" tabIndex={-1}><ApplicationErrorBoundary componentName="RouteContent" resetKey={routeKey}>
             <Suspense fallback={<RouteLoading />}>
-              {home ? <PortalStart/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
+              {home ? <PortalStart/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
                 <Route path="/" element={<MeasuredRoute name="Dashboard"><Dashboard /></MeasuredRoute>} />
                 <Route path="/standings" element={<MeasuredRoute name="Standings"><Standings /></MeasuredRoute>} />
                 <Route path="/league-operations" element={<Navigate replace to="/events" />} />
