@@ -16,3 +16,6 @@
 .lh-tools summary,.lh-tools a{color:#97e6ff;cursor:pointer}
 .lh-tools .lh-lines{white-space:pre-wrap}
 .lh-tools [role=alert]{color:#ffd298}
+
+.lh-tools nav{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.lh-tools input[type=number],.lh-tools input[type=date],.lh-tools input[type=time]{background:#07131f;color:#edfaff;border:1px solid #35556b;padding:10px;border-radius:9px;font:inherit;display:block;width:100%;box-sizing:border-box}

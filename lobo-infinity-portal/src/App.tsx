@@ -45,6 +45,7 @@ const CommissionerEventOperations = lazyRoute('CommissionerEventOperations', () 
 const CommissionerGameCenter = lazyRoute('CommissionerGameCenter', () => import('./pages/CommissionerGameCenter'))
 const CommissionerGameScoreCorrection = lazyRoute('CommissionerGameScoreCorrection', () => import('./pages/CommissionerGameScoreCorrection'))
 const CommissionerPlayers = lazyRoute('CommissionerPlayers', () => import('./pages/CommissionerPlayers'))
+const CommissionerWorkspace = lazy(() => import('./pages/PortalWorkspace').then(m=>({default:m.CommissionerWorkspace})))
 const CommissionerSystem = lazyRoute('CommissionerSystem', () => import('./pages/CommissionerSystem'))
 const Dashboard = lazyRoute('Dashboard', () => import('./pages/Dashboard'))
 const Diagnostics = lazyRoute('Diagnostics', () => import('./pages/Diagnostics'))
@@ -222,6 +223,7 @@ function AuthShell() {
                 <Route path="/commissioner/community-manager/streams" element={<MeasuredRoute name="CommunityManager"><CommunityManager /></MeasuredRoute>} />
                 <Route path="/commissioner/system" element={<CommissionerLauncher
                   cards={[
+                    { title: 'LLH administration', description: 'Bot health, rating reconciliation, identity linking, incorrect-answer reports and cache metrics.', to: '/commissioner/system/llh' },
                     { title: 'Integrity', description: 'League health, audit findings, report export, and approved emergency repairs.', to: '/commissioner/system/audit' },
                     { title: 'Operations Engine', description: 'Scheduled work, failures, queue state, and recent operational history.', to: '/commissioner?section=operations' },
                     { title: 'Automation Queue', description: 'Failed and retry automation recovery.', to: '/commissioner/automation' },
@@ -230,6 +232,7 @@ function AuthShell() {
                   description="System status and exceptional recovery tools."
                   title="System & Recovery"
                 />} />
+                <Route path="/commissioner/system/llh" element={<MeasuredRoute name="CommissionerWorkspace"><CommissionerWorkspace /></MeasuredRoute>} />
                 <Route path="/commissioner/system/recovery" element={<MeasuredRoute name="CommissionerSystem"><CommissionerSystem /></MeasuredRoute>} />
                 <Route path="/commissioner/army-code-validation" element={<MeasuredRoute name="ArmyCodeValidation"><ArmyCodeValidation /></MeasuredRoute>} />
                 <Route path="/commissioner/system/diagnostics" element={<MeasuredRoute name="Diagnostics"><Diagnostics /></MeasuredRoute>} />

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link,useSearchParams } from 'react-router-dom'
+import WorkspaceNav from '../components/WorkspaceNav'
 import { useRatings } from '../public/PlayerRatings'
 import { useSnapshotData } from '../public/useSnapshotData'
 import type { PublicPlayer } from '../public/snapshotTypes'
@@ -18,6 +19,7 @@ type Stress={army:string;tested:number;best:{slot:number;profile:Profile;active:
 type Usage={available:boolean;reason?:string;season?:number;tier?:number;asOf?:string;data?:{faction:string;games:number}[]}
 type Recommendation={profile:Profile;archetype:string;benchmarkId?:string;linked:boolean;basis:string}
 type Scout={usage:Usage;recommendations:Recommendation[]}
+type Counter={target:string;army:string;range:string;results:{name:string;state:string;weapon:string;bands:{range:string;targetWeapon:string;aroWeapon:string;reactiveWin:number;meaningfulEffect:number;survival:number}[]}[]}
 const defaults:Settings={range:'16-24',kind:'shooting',goal:'neutralize',direction:0,cover1:true,cover2:true,linked1:false,linked2:false,wounds1:null,wounds2:null,state1:'normal',state2:'normal',firewall1:0,firewall2:0,weapon:'auto',aro:'auto'}
 const pct=(n:number)=>Math.max(0,Math.min(100,100*n)).toFixed(1)+'%'
 const score=(n:number)=>n.toFixed(1)
@@ -138,12 +140,14 @@ function ScoutPanel({data,onOpponent}:{data:Scout|null;onOpponent:(r:Recommendat
   </section></>
 }
 
-export default function CombatLab(){
-  const [tab,setTab]=useState<'matchup'|'stress'|'scout'>('matchup'),[catalog,setCatalog]=useState<Catalog|null>(null),[loading,L]=useState(true),[busy,B]=useState(''),[error,E]=useState(''),[one,O]=useState(''),[two,T]=useState(''),[settings,S]=useState<Settings>(defaults)
+export default function CombatLab({initialTab='matchup',armyMode=false}:{initialTab?:'matchup'|'scout'|'stress';armyMode?:boolean}={}){
+  const [params]=useSearchParams()
+  const [tab,setTab]=useState<'matchup'|'stress'|'scout'|'counters'>(params.get('tab')==='stress'?'stress':initialTab),[catalog,setCatalog]=useState<Catalog|null>(null),[loading,L]=useState(true),[busy,B]=useState(''),[error,E]=useState(''),[one,O]=useState(''),[two,T]=useState(''),[settings,S]=useState<Settings>(defaults)
   const [link,LinkValue]=useState(''),[importWarnings,I]=useState<string[]>([]),[result,R]=useState<Result|null>(null),[code,C]=useState(''),[stress,ST]=useState<Stress|null>(null),[opponents,OP]=useState<string[]>([]),[scout,SC]=useState<Scout|null>(null)
+  const [counterTarget,CT]=useState(''),[counterArmy,CA]=useState(''),[counterRange,CR]=useState('all'),[counterResult,CRes]=useState<Counter|null>(null)
   const [verified,V]=useState<boolean|null>(null)
   async function load(){L(true);E('');try{setCatalog(await post<Catalog>('combat-catalog'))}catch(e){E(e instanceof Error?e.message:'Could not load Army profiles.')}finally{L(false)}}
-  useEffect(()=>{void load();post<{verified:boolean}>('status').then(d=>V(d.verified)).catch(()=>V(false))},[])
+  useEffect(()=>{void load();post<{verified:boolean}>('status').then(d=>V(d.verified)).catch(()=>V(false));if(initialTab==='scout')post<Scout>('combat-scout').then(SC).catch(e=>E(e.message))},[initialTab])
   function changeModel(n:1|2,id:string){n===1?O(id):T(id);S(s=>({...s,weapon:'auto',aro:'auto',[n===1?'linked1':'linked2']:false,[n===1?'wounds1':'wounds2']:null,[n===1?'state1':'state2']:'normal'}));R(null);I([])}
   function update(s:Partial<Settings>){S(prev=>({...prev,...s}));R(null)}
   async function run(action:'matchup'|'import'|'stress'|'scout',changes:Partial<Settings>={}){
@@ -156,13 +160,14 @@ export default function CombatLab(){
       if(action==='scout')SC(await post<Scout>('combat-scout'))
     }catch(e){E(e instanceof Error?e.message:'Please retry.')}finally{B('')}
   }
+  async function counters(){B('counters');E('');CRes(null);try{CRes(await post<Counter>('workspace-counters',{target:counterTarget,army:counterArmy,range:counterRange}))}catch(e){E(e instanceof Error?e.message:'Counter ranking unavailable.')}finally{B('')}}
   function chooseTab(next:typeof tab){setTab(next);E('');if(next==='scout'&&!scout)void run('scout')}
   function chooseScout(r:Recommendation){T(r.profile.id);S(s=>({...s,direction:0,kind:'shooting',weapon:'auto',aro:'auto',linked2:r.linked&&r.profile.fireteamCapable,state2:'normal',wounds2:null,firewall2:0}));R(null);I([]);setTab('matchup')}
   const profiles=catalog?.profiles||[]
   const current1=profiles.find(p=>p.id===one),current2=profiles.find(p=>p.id===two)
   return <main className="portal-shell combat-lab">
-    <header><p className="combat-muted">LOBO’S LITTLE HELPER / DETERMINISTIC ANALYSIS</p><h1>Combat Lab</h1><p>Two exact profiles, all range bands, list coverage and public-data scouting. No AI credits required for these calculations.</p><Link to="/little-helper">← Little Helper</Link></header>
-    <nav aria-label="Combat Lab tools" className="combat-tabs">{([['matchup','Matchup'],['stress','List stress test'],['scout','Scouting']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} disabled={!!busy} onClick={()=>chooseTab(id)}>{label}</button>)}</nav>
+    <header><p className="combat-muted">LOBO’S LITTLE HELPER / DETERMINISTIC ANALYSIS</p><h1>{armyMode?'Army Lab · Stress test':initialTab==='scout'?'Scouting':'Combat Lab'}</h1><p>Two exact profiles, all range bands, list coverage and public-data scouting. No AI credits required for these calculations.</p><Link to="/little-helper">← Little Helper</Link></header><WorkspaceNav/>
+    {armyMode?<p><Link to="/army-lab">← Army Lab controls</Link></p>:<nav aria-label="Combat Lab tools" className="combat-tabs">{([['matchup','Matchup'],['counters','ARO counters'],['stress','List stress test'],['scout','Scouting']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} disabled={!!busy} onClick={()=>chooseTab(id)}>{label}</button>)}</nav>}
     {loading&&<p role="status">Loading exact Army profiles…</p>}
     {error&&<p role="alert" className="combat-warnings">{error} {!catalog&&<button type="button" onClick={()=>void load()}>Retry</button>}</p>}
     {busy&&<p role="status">Working on {busy}…</p>}
@@ -179,8 +184,14 @@ export default function CombatLab(){
       <button className="combat-primary" type="button" disabled={!one||!two} onClick={()=>void run('matchup')}>Calculate exact odds</button></fieldset></section>
       {result&&<MatchResult result={result} onChoose={range=>void run('matchup',{range,weapon:'auto',aro:'auto'})}/>}
     </>}
+    {tab==='counters'&&catalog&&<><section className="combat-panel"><h2>Find ARO counters</h2><p>Ranks legal reactive responses using LLH’s benchmark engine. Direct templates are excluded; +1SD requires a legal Fireteam.</p><fieldset disabled={!!busy}>
+    <ProfilePicker label="Enemy target" profiles={profiles} value={counterTarget} onChange={id=>{CT(id);CRes(null)}}/>
+    <label>Counter army<select value={counterArmy} onChange={e=>CA(e.target.value)}><option value="">All armies</option>{Array.from(new Map(profiles.map(p=>[p.armyId,p.army])).entries()).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=><option value={id} key={id}>{name}</option>)}</select></label>
+    <label>Range<select value={counterRange} onChange={e=>CR(e.target.value)}>{['all','16-32','16-24','24-32','32-40'].map(r=><option key={r}>{r}</option>)}</select></label>
+    <button className="combat-primary" type="button" disabled={!counterTarget} onClick={()=>void counters()}>Find counters</button></fieldset></section>
+    {counterResult&&<section className="combat-result"><h2>{counterResult.target} · {counterResult.army}</h2>{counterResult.results.map((r,i)=><details key={i} open={i===0}><summary>{i+1}. {r.name} · {r.state} · {r.weapon}</summary><div className="combat-scroll"><table><thead><tr><th>Range</th><th>ARO weapon</th><th>F2F win</th><th>Effect</th><th>Survival</th></tr></thead><tbody>{r.bands.map(b=><tr key={b.range}><td>{b.range}″</td><td>{b.aroWeapon}</td><td>{b.reactiveWin.toFixed(1)}%</td><td>{b.meaningfulEffect.toFixed(1)}%</td><td>{b.survival.toFixed(1)}%</td></tr>)}</tbody></table></div></details>)}</section>}</>}
     {tab==='stress'&&catalog&&<><section className="combat-panel"><h2>Stress-test your own list</h2><p>Compare best ranged attacks, ARO coverage and the result of losing the best gunfighter. Your code is not saved, logged, shared or sent to an external decoder.</p>
-      {verified===false?<p>Sign in through <Link to="/little-helper">Little Helper</Link> using a verified Portal account to analyze your list.</p>:<fieldset disabled={!!busy||!verified}><label>Infinity Army code<textarea value={code} onChange={e=>C(e.target.value)} maxLength={4096} rows={4} autoComplete="off" placeholder="Paste only your own exported Army code"/></label>
+      {verified===false?<p>Sign in through <Link to="/army-lab">Army Lab</Link> using a verified Portal account to analyze your list.</p>:<fieldset disabled={!!busy||!verified}><label>Infinity Army code<textarea value={code} onChange={e=>C(e.target.value)} maxLength={4096} rows={4} autoComplete="off" placeholder="Paste only your own exported Army code"/></label>
       <label>Benchmark opponents (optional, up to six)<select multiple size={6} value={opponents} onChange={e=>{const selected=Array.from(e.target.selectedOptions).map(o=>o.value);if(selected.length<=6)OP(selected)}}>{catalog.opponents.map(o=><option key={o.id} value={o.id}>{o.profile.name} · {o.archetype}{o.linked?' · linked':''}</option>)}</select></label>
       <small>Leave empty for the six representative benchmark opponents. On mobile, use the native multi-select.</small><button className="combat-primary" disabled={!code.trim()} type="button" onClick={()=>void run('stress')}>Stress-test list</button></fieldset>}</section>
       {stress&&<StressResult data={stress}/>}

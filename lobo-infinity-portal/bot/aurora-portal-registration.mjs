@@ -4,6 +4,7 @@ import { AURORA_REGISTRATION_FACTIONS } from '../shared/aurora-registration.mjs'
 export const PORTAL_ORIGIN = 'https://lobo-infinity-portal.vercel.app'
 export const PORTAL_CALLBACK = `${PORTAL_ORIGIN}/api/aurora-signup?action=callback`
 const RETURN_PATH = '/campaign/aurora-vii/register'
+const toolPaths=new Set(['/little-helper','/army-lab','/combat-lab','/scouting','/rules-missions','/game-workspace','/commissioner/system/llh'])
 const cookie = (name, value, seconds) => `${name}=${value}; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=${seconds}`
 const cookies = request => Object.fromEntries(String(request.headers.cookie || '').split(';').map(value => value.trim().split('=')))
 const safeError = error => /^(You are already|Choose one|Enter a player|That player|That faction|Registration is temporarily|Join Lobo)/.test(error.message) ? error.message : 'Registration could not be completed. Please try again or contact Lobo.'
@@ -58,7 +59,7 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
         const result = await fetchObject('https://discord.com/api/v10/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: clientId, client_secret: secret, grant_type: 'authorization_code', code: url.searchParams.get('code'), redirect_uri: PORTAL_CALLBACK }), signal: AbortSignal.timeout(10000) })
         if (!result.ok) throw Error('Discord verification failed.')
         const token = await result.json()
-        if (!(intent.returnPath === '/little-helper' ? ['identify'] : ['identify', 'guilds.join']).every(scope => String(token.scope || '').split(' ').includes(scope))) throw Error('Discord verification failed.')
+        if (!(toolPaths.has(intent.returnPath) ? ['identify'] : ['identify', 'guilds.join']).every(scope => String(token.scope || '').split(' ').includes(scope))) throw Error('Discord verification failed.')
         const identity = await fetchObject('https://discord.com/api/v10/users/@me', { headers: { authorization: `Bearer ${token.access_token}` }, signal: AbortSignal.timeout(10000) })
         if (!identity.ok) throw Error('Discord verification failed.')
         const user = await identity.json()
@@ -78,7 +79,7 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
       const raw = await body(request)
       const login = action === 'login'
       const input = login ? null : validate(raw)
-      const returnPath = login && raw.returnPath === '/little-helper' ? '/little-helper' : login && /^\/campaign\/aurora-vii\/(submit|games|decisions)(\?game=[a-f0-9-]{36})?$/.test(raw.returnPath || '') ? raw.returnPath : '/campaign/aurora-vii/submit'
+      const returnPath = login && toolPaths.has(raw.returnPath) ? raw.returnPath : login && /^\/campaign\/aurora-vii\/(submit|games|decisions)(\?game=[a-f0-9-]{36})?$/.test(raw.returnPath || '') ? raw.returnPath : '/campaign/aurora-vii/submit'
       if (identity && !login) return json(200, { registration: project(await register({ ...input, userId: identity.id })) })
       if (action === 'register') return json(401, { error: 'Confirm your Discord account before registering.' })
       const counts = login ? null : await summary()
@@ -88,7 +89,7 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
       pending.set(state, { input, login, returnPath, expires: now() + 600000 })
       response.setHeader('set-cookie', cookie('aurora_state', state, 600))
       const authorize = new URL('https://discord.com/oauth2/authorize')
-      authorize.search = new URLSearchParams({ client_id: clientId, response_type: 'code', scope: returnPath === '/little-helper' ? 'identify' : 'identify guilds.join', redirect_uri: PORTAL_CALLBACK, state }).toString()
+      authorize.search = new URLSearchParams({ client_id: clientId, response_type: 'code', scope: toolPaths.has(returnPath) ? 'identify' : 'identify guilds.join', redirect_uri: PORTAL_CALLBACK, state }).toString()
       return json(200, { authorizeUrl: authorize.href })
     } catch (error) { return json(400, { error: safeError(error) }) }
   }
