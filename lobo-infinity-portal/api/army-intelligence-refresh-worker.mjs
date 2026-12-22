@@ -1,3 +1,4 @@
+import { isIglEmbargoedSource } from '../shared/igl-privacy.mjs'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -421,10 +422,7 @@ async function loadAuthoritativeSources(apiUrl, credential, signal) {
   const payload = await getAction(apiUrl, 'armyIntelligenceSources', credential, signal)
   // Keep IGL submissions out until an authoritative post-event release exists.
   if (payload?.success !== true || !Array.isArray(payload.sources)) throw new Error('Source inventory unavailable.')
-  return Array.isArray(payload.sources) ? payload.sources.filter(source =>
-    !source.private && !source.isPrivate && source.visibility !== 'private' &&
-    ![source.event, source.eventId, source.eventName, source.sourceType, source.sourceId].some(value =>
-      /(?:^|[^a-z])igl(?:[^a-z]|$)|infinity[ -]+global[ -]+league/i.test(String(value || '')))) : []
+  return payload.sources.filter(source=>!isIglEmbargoedSource(source))
 }
 
 async function loadSnapshotState(apiUrl, credential, signal) {

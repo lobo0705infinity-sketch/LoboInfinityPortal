@@ -7,7 +7,7 @@ const dir=await mkdtemp(join(tmpdir(),'igl-check-'))
 const ids=['12345678901234567','12345678901234568']
 const sides=ids.map((discord,i)=>({discord,player:'Example'+i}))
 const base={id:'match1',round:1}
-const data={event:'61fd4ac6-654d-45d5-b66d-2a1d6655df21',updated:'2027-01-11',matches:[{...base,sides,open:true,deadline:'2027-01-20'}],standings:sides.map(s=>({...s,rank:null,games:0,tp:0,op:0,vp:0,list:'secret'}))}
+const data={status:'running',syncedAt:'2027-01-12T00:00:00Z',event:'61fd4ac6-654d-45d5-b66d-2a1d6655df21',updated:'2027-01-11',matches:[{...base,sides,open:true,deadline:'2027-01-20'}],standings:sides.map(s=>({...s,rank:null,games:0,tp:0,op:0,vp:0,list:'secret'}))}
 const dm=[]
 const run=(n,actionName,body={})=>action(dir, data,ids[n],{...base,opponent:sides[1-n]?.player,action:actionName,...body},async(...msg)=>dm.push(msg),Date.parse('2027-01-12'))
 try{

@@ -1,6 +1,7 @@
 import {timingSafeEqual} from 'node:crypto'
 import {access,mkdir,readFile,rename,writeFile,chmod} from 'node:fs/promises'
 import {join} from 'node:path'
+import {MAX_SNAPSHOT_AGE_MS} from './igl-sync.mjs'
 
 const event='61fd4ac6-654d-45d5-b66d-2a1d6655df21'
 const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
@@ -34,6 +35,10 @@ let queue=Promise.resolve()
 export async function action(dir,data,user,input,notify,now=Date.now()){
   const publicData=project(data)
   if(input.action==='standings')return publicData
+  // Fail closed on old, unversioned, frozen or completed snapshots. A source
+  // outage cannot leave stale match reports enabled until their round deadline.
+  const syncedAt=Date.parse(data.syncedAt)
+  if(data.status!=='running'||!Number.isFinite(syncedAt)||syncedAt>now+300000||now-syncedAt>MAX_SNAPSHOT_AGE_MS)return {error:'IGL pairings are not verified as current. Check CorvuSphere.'}
   const match=user&&data.matches.find(m=>m.sides.some(s=>s.discord===user))
   if(!match)return {error:'No verified pairing available.'}
   const {id,round,sides}=match

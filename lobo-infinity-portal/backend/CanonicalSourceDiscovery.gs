@@ -7,6 +7,18 @@
 
 var CanonicalSourceDiscovery = (function() {
 
+  // IGL storage stays deliberately separate. Fail closed if a tagged source
+  // is accidentally passed through canonical discovery; status/date do not release.
+  function isIglEmbargoed(source) {
+    if (!source || source.private || source.isPrivate || String(source.visibility || "").trim().toLowerCase() === "private")
+      return true;
+    return [source.event, source.eventId, source.eventName, source.eventSlug,
+      source.competitionId, source.sourceEventId, source.sourceEventName, source.sourceType, source.sourceId]
+      .some(function(value) {
+        return /(?:^|[^a-z])igl(?:[^a-z]|$)|infinity[ -]+global[ -]+league|61fd4ac6-654d-45d5-b66d-2a1d6655df21/i.test(String(value || ""));
+      });
+  }
+
   function discover(options) {
 
     const sources = [];
@@ -18,11 +30,13 @@ var CanonicalSourceDiscovery = (function() {
       : (options.games || []);
 
     games.forEach(function(game) {
+      if (isIglEmbargoed(game)) return;
       appendSource(sources, buildGameSource(game, "winner", options), options);
       appendSource(sources, buildGameSource(game, "loser", options), options);
     });
 
     (options.tournamentResults || []).forEach(function(item) {
+      if (isIglEmbargoed(item) || isIglEmbargoed(item.result)) return;
       appendSource(sources, buildTournamentSource(item, "player1", options), options);
       appendSource(sources, buildTournamentSource(item, "player2", options), options);
     });
@@ -93,6 +107,7 @@ var CanonicalSourceDiscovery = (function() {
 
   function appendSource(sources, source, options) {
 
+    if (isIglEmbargoed(source)) return;
     const armyCode = options.normalizeString(source.armyCode);
 
     if (!armyCode)
@@ -176,7 +191,8 @@ var CanonicalSourceDiscovery = (function() {
   }
 
   return Object.freeze({
-    discover: discover
+    discover: discover,
+    isIglEmbargoed: isIglEmbargoed
   });
 
 })();
