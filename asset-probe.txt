@@ -1,1 +1,1 @@
-Public asset delivery probe: no production files or data.
+Public asset delivery probe version 2: no production files or data.
