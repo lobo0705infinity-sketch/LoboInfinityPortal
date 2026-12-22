@@ -6,7 +6,7 @@ import './Igl.css'
 const sphere='https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21'
 const handbook='https://drive.google.com/file/d/1QLe6zw3VmXrxkG6tHZJMU-xiCF-LQFOE/view'
 
-const sections=['My match','Rounds','Standings','Event info']
+const sections=['Pairings','Rounds','Standings','Event info']
 function addDates(){
   const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
   const calendar=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lobo Infinity//IGL Satellite 2027//EN',
@@ -30,32 +30,31 @@ export default function Igl(){
       <img src="/api/igl-logo" alt="Infinity Global League" onError={e=>{e.currentTarget.hidden=true}}/>
       <div><small>Infinity Global League</small><h1>Satellite 2027</h1>
         <p>Six rounds · One final · Team Ops allowed</p></div>
-      <a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">Open CorvuSphere ↗</a>
+      <a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">Register / report on CorvuSphere ↗</a>
     </header>
     <nav aria-label="Tournament">{sections.map((s,i)=><button key={s} aria-pressed={i===tab} onClick={()=>setTab(i)}>{s}</button>)}</nav>
     {tab===0&&<section>
-      <small>Round 1 of 6 · Jan 11, 2027</small>
-      <h2>Battleground</h2>
-      <p>No pairings have been imported into the Portal. Check CorvuSphere for your opponent and arrange a time in the IGL Discord.</p>
-      <div className="igl-actions"><a className="igl-primary" href={discord} target="_blank" rel="noreferrer">Open IGL Discord ↗</a>
+      <small>Read-only event mirror · Round 1 opens Jan 11, 2027</small>
+      <h2>Pairings · Battleground</h2>
+      <p>CorvuSphere creates all pairings and is the official source for your opponent. No pairings have been imported into the Portal yet.</p>
+      <div className="igl-actions"><a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">View official pairings ↗</a>
+      <a href={discord} target="_blank" rel="noreferrer">Arrange your match in IGL Discord ↗</a>
       <button onClick={()=>setTab(1)}>View rounds</button></div>
-      <details><summary>How to report a match</summary>
-        <p>Portal reporting is closed. Follow the organizer’s instructions in Discord for official results.</p>
-        <p>Once reporting opens here, one player will submit both army codes alongside the scores in a single form. Byes require no match report.</p>
-        <fieldset disabled><legend>Submit results · Preview</legend>
-        <div className="igl-pair">{['Your side','Opponent'].map(side=><div key={side}><h3>{side}</h3>
-          {['Faction','Army list code','Objective points','Victory points','Tournament points'].map(field=><label key={field}>{field}<input aria-label={side+' '+field} placeholder="—" /></label>)}
-        </div>)}</div></fieldset>
-        <p>Army lists stay private throughout the tournament. They will be excluded from Army Intelligence, public profiles, statistics and exports until the event ends.</p>
-      </details>
+      <h3>Report your match in CorvuSphere</h3>
+      <p>All IGL registration and match results are handled in CorvuSphere. Do not submit IGL scores or army lists through the Lobo Portal.</p>
+      <a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">Report in CorvuSphere ↗</a>
+      <h3>Army lists</h3>
+      <p>Army lists will not be displayed on the Portal during the tournament. After the tournament is officially complete, Lobo will import and display the lists from CorvuSphere once the official data is available.</p>
     </section>}
-    {tab===1&&<section><small>2027 · Planned opening dates</small><h2>Rounds</h2>
+    {tab===1&&<section><small>2027 · Confirmed round starts</small><h2>Rounds</h2>
       <ol>{[...rounds,['Final','TBA']].map(([name,date],i)=><li key={name}><b>{i===6?'F':i+1}</b><strong>{name}</strong><span>{date}</span></li>)}</ol>
-      <p>Check CorvuSphere for changes and exact deadlines.</p>
+      <p>CorvuSphere manages rounds and exact reporting deadlines. The final date is not yet confirmed.</p>
       <button onClick={addDates}>Add round starts to calendar ↓</button></section>}
     {tab===2&&<Standings/>}
     {tab===3&&<section><small>Organized by BlessedBe</small><h2>Announcements</h2>
       <p>The 2027 Satellite opens with Battleground on January 11. The two finalists play a seventh game.</p>
+      <p>Register, view official pairings, and report results in CorvuSphere. The Lobo Portal is a read-only tournament companion for public pairings, standings and round dates. Army lists will be imported from CorvuSphere after the tournament is officially complete and available for release.</p>
+      <a href={sphere} target="_blank" rel="noreferrer">Official CorvuSphere tournament ↗</a>
       <a href={discord} target="_blank" rel="noreferrer">Follow live announcements on IGL Discord ↗</a>
       <h3>Handbook</h3><p>The previous event’s handbook is available for reference. Check with the organizer for the 2027 rules and map pack.</p>
       <a href={handbook} target="_blank" rel="noreferrer">Previous tournament handbook ↗</a></section>}
@@ -78,9 +77,9 @@ function Standings(){
   const [query,setQuery]=useState('')
   const rows=standings.filter(r=>r.player.toLowerCase().includes(query.trim().toLowerCase()))
   return <section className="igl-board">
-    <small>CorvuSphere snapshot · Dec 21, 2026</small>
+    <small>Read-only CorvuSphere snapshot · Dec 21, 2026</small>
     <h2>Standings</h2>
-    <p>{standings.length} players · No matches recorded. Players appear alphabetically until the first results.</p>
+    <p>{standings.length} players in the December 21 snapshot. No matches were recorded as of that snapshot; players are listed alphabetically. This table is not automatically synchronized yet. Check CorvuSphere for current registration, rankings and results.</p>
     <input type="search" aria-label="Find a player" placeholder="Find a player" value={query} onChange={e=>setQuery(e.target.value)}/>
     <table aria-label="IGL Satellite 2027 standings">
       <thead><tr><th aria-label="Rank">#</th><th>Player</th><th aria-label="Games played">GP</th><th>TP</th><th>OP</th><th>VP</th></tr></thead>
