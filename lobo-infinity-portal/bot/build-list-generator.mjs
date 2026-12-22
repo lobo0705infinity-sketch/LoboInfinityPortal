@@ -140,7 +140,8 @@ export function availableProfiles({ importedMember, payload, metadata, sectorial
     const lieutenant = (choice.orders || []).some(order => String(order.type).toUpperCase() === 'LIEUTENANT')
     const orderCount = type => (choice.orders || []).filter(order => String(order.type).toUpperCase() === type)
       .reduce((sum, order) => sum + Number(order.total || 0), 0)
-    const side = (base.chars || []).includes(surfaceId) ? 'Surface'
+    const side = unit.slug === 'iguana-squadron' ? 'Surface' : unit.slug === 'gator-squadron' ? 'Deepspace'
+      : (base.chars || []).includes(surfaceId) ? 'Surface'
       : (base.chars || []).includes(deepspaceId) ? 'Deepspace' : null
     const primaryWeapon = weapons.find(weapon => /rifle|shotgun|machine gun|spitfire|sniper|feuerbach|thunderbolt|launcher|smg|submachine/i.test(weapon)) || weapons[0]
     // A Lieutenant decoy must have the same visible unit and complete loadout,
@@ -165,6 +166,7 @@ export function availableProfiles({ importedMember, payload, metadata, sectorial
       armyChars: (base?.chars || []).map(Number),
       troopType: Number(base.type), armor: Number(base.arm || 0), wounds: Number(base.w || 1),
       lieutenant, side, disguiseKey, wip:Number(base.wip), strategos:lieutenant?strategosLevel(skills):0,
+      baseOrders: orderCount('REGULAR') + orderCount('IRREGULAR'),
       regular: (choice.orders || []).some(order => String(order.type).toUpperCase() === 'REGULAR'),
       irregular: (choice.orders || []).some(order => String(order.type).toUpperCase() === 'IRREGULAR'),
       // The extra order is restricted to its own trooper, so it earns only a
@@ -309,6 +311,29 @@ function profilePrior(p, plan) {
   const combat = Math.min(5,p.gunfighter/13) + Math.min(3,p.aroRating/15) + Math.min(2,p.ccRating/18)
   const support = Number(p.regular) + Number(p.linkable) + Math.min(p.deploymentPosition || 0,plan?.stagingCap??Infinity) + Math.min(2,p.armor/4+p.wounds/3)
   return (combat + support + (p.lieutenant?opening(p.wip,p.strategos,1).credit:0) + missionScore([p],plan)*.35) / (1+p.points/35+p.swc*.35)
+}
+
+// Count the roster's printed orders, not projected group spend. NCO and
+// Strategos make Lieutenant orders easier to use but don't generate extra ones.
+export function listEconomy(profiles, troopers) {
+  let base = 0, tactical = 0, lieutenant = 0
+  for (const p of profiles) {
+    base += p.baseOrders || Number(Boolean(p.regular || p.irregular))
+    tactical += p.tacticalOrders || 0
+    lieutenant += p.lieutenantOrders || 0
+  }
+  // The legality count collapses shared trooper pools and excludes peripherals.
+  return { troopers, orders: Math.min(troopers, base) + tactical + lieutenant }
+}
+
+// Input is already sorted by quality. Keep rating and capability values intact.
+export function prioritizeEconomy(ranked, points, quality, window) {
+  if (points < 300 || !ranked.length || ranked.some(x => !x.economy)) return ranked
+  const floor = Math.min(13, Math.max(...ranked.map(x => x.economy.troopers)))
+  const eligible = ranked.filter(x => x.economy.troopers >= floor)
+  const threshold = quality(eligible[0]) - window
+  const priority = x => quality(x) >= threshold ? Math.min(15, x.economy.orders) : -1
+  return eligible.sort((a,b) => priority(b) - priority(a))
 }
 
 export function buildArmyListOptions(input) {
@@ -523,6 +548,7 @@ export function searchPreparedArmy({ payload, sectorialId, faction, profiles, lo
     const quality = roleCoverage(grouped, fireteams, mission, plan)
     const lieutenantPlan = assessLieutenantPackage(grouped, fireteams, plan)
     options.push({ searchAttempt: attempt, code, url: `https://infinitytheuniverse.com/army/list/${encodeURIComponent(code)}`, profiles: grouped, fireteams,
+      economy: listEconomy(grouped, legality.totals.troopers),
       legality, mission, missionPlan: plan, missionSummary: missionSummary(grouped, plan), lieutenantPlan,
       faction: faction.name, payloadVersion: payload.version, quality,
       specialistCount: grouped.filter(item => item.specialist).length,
@@ -530,9 +556,11 @@ export function searchPreparedArmy({ payload, sectorialId, faction, profiles, lo
       score: scoreList(grouped, fireteams, mission, points, teamPreference, plan) })
   }
   if (!options.length) throw new ListBuilderError('I could not make a legal list with those required profiles and points.')
-  const ranked = options.sort((a, b) => b.score - a.score)
-  if (allCandidates) return ranked
-  const minTroopers = points >= 300 ? 12 : points >= 200 ? 10 : 0
+  const byScore = options.sort((a, b) => b.score - a.score)
+  // Rate all legal candidates, including fallbacks, before applying the floor.
+  if (allCandidates) return byScore
+  const ranked = prioritizeEconomy(byScore, points, x => x.score, 6)
+  const minTroopers = points >= 300 ? 13 : points >= 200 ? 10 : 0
   const viable = ranked.filter(item => item.legality.totals.troopers >= minTroopers)
   const fullEnough = viable.filter(item => item.score >= ranked[0].score - 12)
   const candidates = fullEnough.length >= Math.min(3, count) ? fullEnough
@@ -598,7 +626,8 @@ export function searchPreparedArmy({ payload, sectorialId, faction, profiles, lo
   // the active-Lt option even when a different pair satisfies both requests.
   const primary = doubleBind ? eligible.filter(item => item.missionPlan.variant === 0) : [...new Set([...pool, ...eligible])]
   const firstSeen = new Set()
-  const firstChoices = [...primary].sort((a, b) => Number(fresh(b)) - Number(fresh(a))).filter(item => {
+  const orderTarget = item => points >= 300 && item.economy.orders >= 15 ? 1 : 0
+  const firstChoices = [...primary].sort((a, b) => orderTarget(b) - orderTarget(a) || Number(fresh(b)) - Number(fresh(a))).filter(item => {
     const key = [[...combatCore(item.profiles, requiredUnits)].sort().join(','), hasTag(item), hasActiveLieutenant(item)].join(':')
     if (firstSeen.has(key)) return false
     firstSeen.add(key)
@@ -806,7 +835,7 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
   const count = selected.reduce((n, item) => n + item.slots, 0)
   const currentPoints = selected.reduce((n, item) => n + item.points, 0)
   const remaining = constraints.points - currentPoints
-  const targetCount = attempt % 3 === 2 ? 12 : 15
+  const targetCount = attempt % 3 === 2 ? (constraints.points >= 300 ? 13 : 12) : 15
   const currentSynergy = rosterSynergy(selected)
   const currentRedundancy = rosterRedundancy(selected)
   const currentQuality = rosterQuality(selected, [], constraints.mission, constraints.points)
@@ -848,7 +877,9 @@ function bestNext(profiles, selected, constraints, attempt, mode) {
     const spend = count >= 12 ? Math.min(item.points, remaining) * .055 : Math.min(item.points, 45) * .025
     // Most attempts reserve room for 15 troopers. Other attempts retain the
     // stronger expensive-profile builds for comparison in the final ranking.
-    const affordable = targetCount === 15 && count < 15
+    const affordable = targetCount === 13 && count < 13
+      ? Math.max(0, item.points / item.slots - remaining / (13 - count)) * .45
+      : targetCount === 15 && count < 15
       ? Math.max(0, item.points / item.slots - remaining / (15 - count)) * .3
       : count < 12 ? Math.max(0, item.points - remaining / Math.max(1, 14 - count) * 1.6) * .10 : 0
     const prior = constraints.prior?.get(item.id) ?? 0

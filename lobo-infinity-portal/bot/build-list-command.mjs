@@ -14,7 +14,7 @@ import { loadCloseCombatCatalog } from './close-combat-catalog-store.mjs'
 import { loadMobilityCatalog } from './mobility-catalog-store.mjs'
 import { calculate } from './llr/run.mjs'
 import { plans } from './llr/missions.mjs'
-import { rosterDistance, availableProfiles, ListBuilderError, rosterConnections,
+import { prioritizeEconomy, rosterDistance, availableProfiles, ListBuilderError, rosterConnections,
   resolveRequiredProfile } from './build-list-generator.mjs'
 import { loadTeamTypeEvidence } from './build-list-team-evidence.mjs'
 
@@ -165,8 +165,9 @@ export function selectMissionBuilds(candidates, ratings) {
     return Number.isFinite(r?.rating) ? [{...list, rating:r.rating, rawRating:r.rawRating, capability:r.capability, rawCapability:r.rawCapability, branches:r.branches, fireteams:r.teams}] : []
   }).sort((a,b)=>b.rating-a.rating || (b.rawRating??0)-(a.rawRating??0) || b.capability-a.capability || b.score-a.score)
   if (!ranked.length) return []
-  const first = ranked[0]
-  const next = ranked.find(x=>rosterDistance(first.profiles,x.profiles) >= 0.15)
+  const preferred = prioritizeEconomy(ranked, 300, x => Math.round(x.rating * 100), 500)
+  const first = preferred[0]
+  const next = preferred.find(x=>rosterDistance(first.profiles,x.profiles) >= 0.15)
   if (next && Math.round(first.rating*100)-Math.round(next.rating*100)<=500) return [first,next]
   first.varietyNotes = [next ? 'Closest distinct alternative scored '+next.rating.toFixed(2)+'/100, more than five mission rating points behind.' : 'No other distinct rated roster found.']
   return [first]
@@ -200,7 +201,7 @@ export async function generateListChoices({ faction, mission, partialList = '', 
     const ratings=await calculate(candidates.map(c=>c.code),{mission:all ? 'All Comers' : chart[1].split(' · ')[0]})
     lists=selectMissionBuilds(candidates,ratings)
   }
-  if (!lists.length) lists=[{...candidates[0],varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
+  if (!lists.length) lists=[{...(rated ? prioritizeEconomy(candidates, points, x => x.score, 6)[0] : candidates[0]),varietyNotes:['Mission rating unavailable for this mission, list format or scoring run. Showing one unranked build.']}]
   return {lists,source,all}
 }
 
@@ -226,6 +227,7 @@ export async function buildListResponses(input={}) {
     const kept = list.profiles.filter(p => p.locked).length
     const heading = [
       `**Option ${index + 1} · ${list.faction} · ${list.mission}**`,
+      list.economy && list.economy.troopers+' troopers · '+list.economy.orders+' orders incl. Lt',
       Number.isFinite(list.rating) && `**Mission rating** ${list.rating.toFixed(2)}/100 global · Raw ${list.rawRating.toFixed(2)}/100` +
         (all ? ` (average of ${list.branches} missions)` : list.branches > 1 ? ' (average across variants)' : ''),
       kept && `Kept ${kept} submitted selections in their original groups.`,
@@ -258,7 +260,7 @@ export function formatBuiltList(list, index = 1) {
         : ltPlan?.kind?.startsWith('active-')
           ? `**Lieutenant plan** ${ltPlan.lieutenant.optionName} · active combat Lt${ltPlan.partner ? ` + ${ltPlan.partner.optionName} (Chain of Command)` : '; no Chain of Command backup'}`
           : `**Lieutenant plan** ${ltPlan?.lieutenant?.optionName || 'No Lieutenant plan available'}`
-  const header = `**Option ${index} · ${list.faction} · ${list.mission}** · ${list.points}/${list.legality.limits.points} pts · ${list.swc}/${list.legality.limits.swc} SWC`
+  const header = `**Option ${index} · ${list.faction} · ${list.mission}** · ${list.points}/${list.legality.limits.points} pts · ${list.swc}/${list.legality.limits.swc} SWC${list.economy ? ` · ${list.economy.troopers} troopers · ${list.economy.orders} orders incl. Lt` : ''}`
   const missionNote = `**Mission plan** ${list.missionSummary || list.missionPlan?.focus || 'Complete mission objectives'}`
   const rating = Number.isFinite(list.rating) ? '**Mission rating** '+list.rating.toFixed(2)+'/100'+(list.branches>1?list.mission==='All Comers'?' (average of '+list.branches+' missions)':' (average across variants)':'')+(Number.isFinite(list.rawCapability)?'\n'+capabilityLine(list.rawCapability):'') : ''
   const kept = list.profiles.filter(p=>p.locked).length
