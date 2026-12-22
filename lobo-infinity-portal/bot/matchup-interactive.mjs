@@ -36,6 +36,7 @@ export function workbenchPayload(s,result){
   if(result.comparison)field.push({name:'Alternative attacker · same defender and conditions',value:`${short(result.comparison.attacker.name)}\n${resultText(result.comparison.selected)}`.slice(0,1024)})
   let description=`${resultText(c)}\n\nCover: 1 ${settings.cover1?'on':'off'} / 2 ${settings.cover2?'on':'off'} · +1SD Fireteams: 1 ${result.first.fireteamSpecialDice?'on':'off'} / 2 ${result.second.fireteamSpecialDice?'on':'off'}\nStates: 1 ${settings.state1} / 2 ${settings.state2} · Remaining W/STR: 1 ${result.first.inNwi?'NWI/Dogged':result.first.remainingWounds} / 2 ${result.second.inNwi?'NWI/Dogged':result.second.remainingWounds}`
   if(s.note)description+='\n'+s.note
+  if(result.calculator){description+='\n[Open selected exchange in Infinity the Calculator]('+result.calculator.url+')';if(result.calculator.warnings.length)description+='\nCalculator link caveats: '+result.calculator.warnings.join(' ')}
   if((settings.linked1&&!result.first.fireteamSpecialDice)||(settings.linked2&&!result.second.fireteamSpecialDice))description+='\nA requested Fireteam bonus was not applied: the selected profile or starting state is ineligible.'
   if(c?.effect.continuation||result.first.inNwi||result.second.inNwi)description+='\nNWI/Dogged models are assumed to continue acting until their next incapacitating wound.'
   if(settings.kind==='hacking')description+='\nAssumes both targets are in the relevant Hacking Area and in model form. Cover and BS Fireteam bonuses do not apply.'
@@ -55,7 +56,9 @@ export async function startWorkbench(interaction,{calculate=calculateWorkbench}=
     const imported=link?importedMatchup(link,source):null
     const modelOne=interaction.options.getString('model-1')||imported?.modelOne,modelTwo=interaction.options.getString('model-2')||imported?.modelTwo
     if(!modelOne||!modelTwo)throw Error('Select both model profiles, or provide a calculator-link.')
-    const s={id:randomUUID(),owner:interaction.user.id,guild:interaction.guildId,at:Date.now(),modelOne,modelTwo,alternative:interaction.options.getString('alternative'),settings:{...DEFAULT_MATCHUP_SETTINGS,...imported?.settings,range:interaction.options.getString('range')||imported?.settings.range||DEFAULT_MATCHUP_SETTINGS.range,kind:interaction.options.getString('combat-type')||'shooting',goal:interaction.options.getString('goal')||'neutralize'},view:'summary',note:imported?.note}
+    if(imported&&(modelOne!==imported.modelOne||modelTwo!==imported.modelTwo))throw Error('Explicit profile selection conflicts with the Calculator link. Use the link alone or select the same profiles.')
+    const s={id:randomUUID(),owner:interaction.user.id,guild:interaction.guildId,at:Date.now(),modelOne,modelTwo,alternative:interaction.options.getString('alternative'),settings:{...DEFAULT_MATCHUP_SETTINGS,...imported?.settings,range:interaction.options.getString('range')||imported?.settings.range||DEFAULT_MATCHUP_SETTINGS.range,kind:interaction.options.getString('combat-type')||imported?.settings.kind||'shooting',goal:interaction.options.getString('goal')||'neutralize'},view:'summary',note:imported?.note}
+    if(imported&&s.settings.kind!==imported.settings.kind){s.settings.weapon='auto';s.settings.aro='auto';s.note+=' Combat type changed; select the intended attacks again.'}
     const result=await calculate({...s,source}),payload=workbenchPayload(s,result);await saveSession(s);await prune();await interaction.editReply(payload)
   }catch(e){await interaction.editReply({content:e.message,allowedMentions:{parse:[]}})}
   return true

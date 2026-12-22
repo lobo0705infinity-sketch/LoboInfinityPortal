@@ -68,6 +68,7 @@ const MobileMenu = lazy(() => import('../pages/MobileMenu'))
 const Explore = lazy(() => import('../pages/Explore'))
 const PortalGuide = lazy(() => import('../pages/PortalGuide'))
 const LittleHelper = lazy(() => import('../pages/LittleHelper'))
+const CombatLab = lazy(() => import('../pages/CombatLab'))
 const MapLibrary = lazy(() => import('./MapLibrary'))
 
 export default function SnapshotPublicApp() {
@@ -95,6 +96,7 @@ export default function SnapshotPublicApp() {
     <Route path="/explore" element={<Suspense fallback={<Loading />}><Explore /></Suspense>} />
     <Route path="/portal-guide" element={<Suspense fallback={<Loading />}><PortalGuide /></Suspense>} />
     <Route path="/little-helper" element={<Suspense fallback={<Loading />}><LittleHelper /></Suspense>} />
+    <Route path="/combat-lab" element={<Suspense fallback={<Loading />}><CombatLab /></Suspense>} />
     <Route path="/missions/:missionName" element={<MissionProfile />} />
     <Route path="/mission/:missionName" element={<MissionProfile />} />
     <Route path="/compare" element={<Compare />} />

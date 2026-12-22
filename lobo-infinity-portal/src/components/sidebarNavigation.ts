@@ -56,6 +56,7 @@ export const communityItems: NavigationItem[] = [
     label: "Lobo's Little Helper",
     to: '/little-helper',
   },
+  { icon: 'army', label: 'Combat Lab', to: '/combat-lab' },
   {
     icon: 'army',
     label: 'Army Intelligence',

@@ -13,7 +13,7 @@ const destinations = [
 
 const groups = [
  [['Rankings','/elo'],['Players','/players'],['Faction results','/factions'],['Mission results','/mission-results'],['Battle reports','/games']],
- [['Faction analysis','/army-intelligence'],['Army lists','/army-lists'],['Lobo’s Little Helper','/little-helper']],
+ [['Faction analysis','/army-intelligence'],['Army lists','/army-lists'],['Lobo’s Little Helper','/little-helper'],['Combat Lab','/combat-lab']],
  [['Missions','/missions'],['Map library','/maps']],
  [['Top 40','/event/lobos-top-40'],['Bracket','/event/lobos-top-40/bracket'],['Results','/event/lobos-top-40/results'],['Rules','/event/lobos-top-40/rules'],['Submit game','/submit-game']],
  [['League','/event/event-league-season-2'],['Schedule','/event/event-league-season-2/rounds'],['Standings','/standings?eventId=event-league-season-2'],['Submit game','/submit-game']]

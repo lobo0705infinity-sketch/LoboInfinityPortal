@@ -228,6 +228,8 @@
     "test:aurora-campaign": "node tests/aurora-publication-check.mjs",
     "test:top-40-portal-registration": "node scripts/top-40-portal-registration-check.mjs",
     "test:aurora-registration": "node scripts/aurora-registration-check.mjs && node scripts/aurora-portal-registration-check.mjs",
+    "test:combat-lab": "node scripts/combat-lab-check.mjs",
+    "test:combat-lab:browser": "node scripts/combat-lab-browser-check.mjs",
     "test:matchup-workbench": "node scripts/matchup-workbench-check.mjs",
     "test:workshop-current-collection": "node scripts/assemble-map-installers.mjs && node --experimental-strip-types scripts/workshop-current-collection-check.mjs",
     "test:top-40-branding": "node scripts/top-40-branding-check.mjs",
