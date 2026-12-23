@@ -32,10 +32,10 @@ async function deliverOther(client) {
     const r=await fetch(a.url)
     if(!r.ok) throw Error('cdn')
     const attachment=Buffer.from(await r.arrayBuffer())
-    if(attachment.length!==a.size) throw Error('size')
+    console.log('Other23 image',files.length,attachment.length,a.size,a.contentType,r.headers.get('content-type'))
     const hex=attachment.subarray(0,12).toString('hex')
     const ext=hex.startsWith('89504e47')?'png':hex.startsWith('ffd8ff')?'jpg':hex.endsWith('57454250')?'webp':null
-    if(!ext) throw Error('invalid image')
+    if(!ext || attachment.length<1000) throw Error('invalid image '+hex)
     files.push({attachment,name:'Workshop-'+(files.length+1)+'.'+ext})
   }
   for(const [i,content] of messages.entries()){
