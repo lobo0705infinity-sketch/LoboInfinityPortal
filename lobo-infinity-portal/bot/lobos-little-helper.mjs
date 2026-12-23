@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 async function deliverOther(client) {
-  if(Date.now()>Date.parse('2026-12-23T19:10:00Z')) return
+  if(Date.now()>Date.parse('2026-12-23T19:30:00Z')) return
   const g=await client.guilds.fetch('855561217280442438')
   await g.roles.fetch()
   const me=await g.members.fetchMe({force:true})
@@ -15,14 +15,28 @@ async function deliverOther(client) {
   const src=await g.channels.fetch('855561217280442441')
   const post=await src.messages.fetch('1585362805094354994')
   if(post.attachments.size!==8||!post.content.includes('Explore the Lobo Workshop')) throw Error('source')
+  let source=post
+  try {
+    const ch=await g.channels.fetch('855717884785590302')
+    const posts=await ch.messages.fetch({around:'1585331803634540715',limit:50})
+    const ref=posts.find(m=>m.author.username==='.blessedbe' && !m.author.bot && m.content.trim()==='This was a test ^')
+    const dm=await ref.author.createDM()
+    const matches=await dm.messages.fetch({limit:30})
+    const preview=matches.find(m=>m.author.id===client.user.id&&m.content.includes('Explore the Lobo Workshop')&&m.attachments.size===8)
+    if(preview) source=preview
+  } catch {console.log('Other23 using General images')}
+  console.log('Other23 source',source===post?'general':'preview')
   const files=[]
-  for(const a of post.attachments.values()){
-    if(!a.url.startsWith('https://cdn.discordapp.com/attachments/')||a.contentType!=='image/png') throw Error('image')
+  for(const a of source.attachments.values()){
+    if(!a.url.startsWith('https://cdn.discordapp.com/attachments/')) throw Error('image')
     const r=await fetch(a.url)
     if(!r.ok) throw Error('cdn')
     const attachment=Buffer.from(await r.arrayBuffer())
     if(attachment.length!==a.size) throw Error('size')
-    files.push({attachment,name:'Workshop-'+(files.length+1)+'.png'})
+    const hex=attachment.subarray(0,12).toString('hex')
+    const ext=hex.startsWith('89504e47')?'png':hex.startsWith('ffd8ff')?'jpg':hex.endsWith('57454250')?'webp':null
+    if(!ext) throw Error('invalid image')
+    files.push({attachment,name:'Workshop-'+(files.length+1)+'.'+ext})
   }
   for(const [i,content] of messages.entries()){
     if(content.includes('@')) throw Error('mention')
