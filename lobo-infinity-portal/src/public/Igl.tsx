@@ -69,17 +69,18 @@ const standings:Standing[]=[
   'Gulf16','Pripekarius','kotenok','xtapro','Apestrong','kagemaru','KakTusGalaxus','Sitsu',
   'tau24','Yaeshna','Heletilla','Genghis Cohen','El_titan','pronouncedDead','Magekiller','Zhukov2',
   'Lobo0705','FriendlyFatOctopus','mahtamori','Tsutsula','GloriousEND','Eiha','Theronth','Loulle',
-  'lusavi','BlessedBe','vermisse','Arg','PAtreide','Serpentis','O.L.E.G','Kenobi-Chan',
-  'Defuser','Archy_Foxtrot','Chainsaw','vsvoboden','Doozer','Ozymandias','mr_spock','Sparrow2137'
+  'lusavi','BlessedBe','vermisse','Arg','PAtreide','Serpentis','Kenobi-Chan',
+  'Defuser','Archy_Foxtrot','Chainsaw','vsvoboden','Doozer','Ozymandias','mr_spock','Sparrow2137',
+  'Sam','Sarga01','Ktulhuist09'
 ].sort((a,b)=>a.localeCompare(b,'en')).map(player=>({player,rank:null,games:0,tp:0,op:0,vp:0}))
 
 function Standings(){
   const [query,setQuery]=useState('')
   const rows=standings.filter(r=>r.player.toLowerCase().includes(query.trim().toLowerCase()))
   return <section className="igl-board">
-    <small>Read-only CorvuSphere snapshot · Dec 21, 2026</small>
+    <small>Read-only CorvuSphere snapshot · Dec 23, 2026</small>
     <h2>Standings</h2>
-    <p>{standings.length} players in the December 21 snapshot. No matches were recorded as of that snapshot; players are listed alphabetically. This table is not automatically synchronized yet. Check CorvuSphere for current registration, rankings and results.</p>
+    <p>{standings.length} players in the December 23 snapshot. No matches were recorded as of that snapshot; players are listed alphabetically. This table is not automatically synchronized yet. Check CorvuSphere for current registration, rankings and results.</p>
     <input type="search" aria-label="Find a player" placeholder="Find a player" value={query} onChange={e=>setQuery(e.target.value)}/>
     <table aria-label="IGL Satellite 2027 standings">
       <thead><tr><th aria-label="Rank">#</th><th>Player</th><th aria-label="Games played">GP</th><th>TP</th><th>OP</th><th>VP</th></tr></thead>
