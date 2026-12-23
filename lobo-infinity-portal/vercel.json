@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/pano-d13-geometry": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
