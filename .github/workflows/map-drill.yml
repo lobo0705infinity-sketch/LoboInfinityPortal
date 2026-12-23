@@ -1,0 +1,33 @@
+name: Map release drill
+on:
+  push:
+    branches: [map-guard-drill-281aa323]
+    paths: [.github/workflows/map-drill.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 48714f821a9ca1c475faa8f80ff7634ea553ccfd
+          sparse-checkout: |
+            tts-map-controls-standard
+            tools/army-release
+          path: source
+          persist-credentials: false
+      - run: pip install lupa
+      - run: |
+          PYTHONPATH=source/tts-map-controls-standard python - <<'PY'
+          from test_standard import validate_map
+          import json
+          for k in ['8100c6','be7400']:
+              try:validate_map(json.load(open('r40/'+k+'.json')));print('CONTROL PASS',k)
+              except Exception:
+                  import traceback
+                  traceback.print_exc()
+          PY
