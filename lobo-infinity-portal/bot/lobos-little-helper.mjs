@@ -190,6 +190,55 @@ export function createLobosLittleHelper() {
   return client
 }
 
+// Only reviewed, date-bounded jobs run here. No public command can supply content or targets.
+async function postIglAnnouncement(client, { content, nonce, opens, expires }, now = Date.now()) {
+  if (now < Date.parse(opens) || now >= Date.parse(expires)) return
+  const channel = await client.channels.fetch('855717884785590302', { force: true })
+  if (channel?.guildId !== '855561217280442438' || channel.type !== 5 || channel.name !== 'tournament-announcements')
+    throw new Error('Unexpected IGL announcement destination')
+  const me = await channel.guild.members.fetchMe({ force: true })
+  const missing = channel.permissionsFor(me).missing(['ViewChannel','SendMessages','ReadMessageHistory','MentionEveryone'])
+  if (missing.length) throw new Error('Missing permissions: ' + missing.join(', '))
+  const recent = await channel.messages.fetch({ limit: 100 })
+  if (!recent.size) throw new Error('Cannot verify announcement history')
+  if (recent.some(m => m.content?.trim() === content.trim())) {
+    console.log('IGL announcement already posted', nonce)
+    return
+  }
+  if (recent.size === 100 && Math.min(...recent.map(m => m.createdTimestamp)) > Date.parse(opens))
+    throw new Error('Incomplete IGL announcement history')
+  const sent = await channel.send({ content, nonce, enforceNonce: true, allowedMentions: { parse: ['everyone'] } })
+  console.log('IGL announcement result', nonce, sent.id, 'mentionEveryone=' + sent.mentions.everyone)
+}
+
+function startIglAnnouncements(client) {
+  if (process.env.RAILWAY_SERVICE_ID !== '04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' ||
+      process.env.RAILWAY_ENVIRONMENT_ID !== '6d1b97c9-7a62-4000-ba40-2bffe73656e8') return
+  const run = () => postIglAnnouncement(client, {
+    nonce: 'igl-202701-reg-20261223',
+    opens: '2026-12-23T05:00:00Z', expires: '2026-12-24T05:00:00Z',
+    content: `@everyone
+
+🏆 **Infinity Global League — January 2027 Satellite**
+
+We're already at **50 registered players** and there's still time to join us!
+
+Kick off 2027 with six rounds of competitive Infinity against players from around the world, culminating in a championship final.
+
+📅 **Registration closes:** January 10
+⚔️ **Round 1 begins:** January 11
+🎯 **First mission:** Battleground
+
+Whether you're an experienced tournament veteran or looking to participate in your first international online event, we'd love to have you!
+
+📝 [Register on CorvuSphere](https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21)
+
+Let's see how many players we can get before registration closes!`,
+  }).catch(error => console.error('IGL announcement blocked:', error.message))
+  if (client.isReady()) void run()
+  else client.once(Events.ClientReady, run)
+}
+
 export async function startLobosLittleHelper({ token = process.env[DISCORD_TOKEN_ENV] } = {}) {
   if (!token) throw new Error(`${DISCORD_TOKEN_ENV} is required to connect ${BOT_NAME}.`)
   const gunfighterCatalog = await loadGunfighterBenchmarkCatalog()
@@ -201,6 +250,7 @@ export async function startLobosLittleHelper({ token = process.env[DISCORD_TOKEN
   if (!closeCombatCatalog) throw new Error('The bundled close-combat benchmark catalog could not be loaded.')
   const client = createLobosLittleHelper()
   await client.login(token)
+  startIglAnnouncements(client)
   try { await client.auroraRegistration.start(client) }
   catch (error) { process.stderr.write(`Aurora VII registration could not start: ${error.message}\n`) }
   try { await client.top40Notifications.start(client) }
