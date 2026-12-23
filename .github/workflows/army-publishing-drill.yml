@@ -1,0 +1,18 @@
+name: Isolated Army publishing drill
+on:
+  push:
+    branches: [army-release-test-0d6d0064]
+permissions:
+  contents: write
+jobs:
+  drill:
+    if: github.ref == 'refs/heads/army-release-test-0d6d0064'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y liblua5.4-0
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 tools/army-release/drill.py
