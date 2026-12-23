@@ -1,4 +1,38 @@
 #!/usr/bin/env node
+async function deliverOther(client) {
+  if(Date.now()>Date.parse('2026-12-23T19:10:00Z')) return
+  const g=await client.guilds.fetch('855561217280442438')
+  await g.roles.fetch()
+  const me=await g.members.fetchMe({force:true})
+  const dst=await g.channels.fetch('862064552232353842',{force:true})
+  if(dst.name!=='other-announcement'||dst.type!==5) return
+  const missing=['ViewChannel','SendMessages','AttachFiles','ReadMessageHistory','EmbedLinks'].filter(k=>!dst.permissionsFor(me).has(k))
+  console.log('Other23 missing',JSON.stringify(missing))
+  if(missing.length) return
+  const messages=["🤝 **Infinity Global League × Lobo Infinity Portal**  •  1/3\n\nStarting with the **January 2027 Satellite**, IGL and the Lobo Infinity Portal are teaming up to make it easier to find your opponent, follow the standings and prepare for your next game.\n\n**How do I enter?**\nRegister on CorvuSphere by **January 10**. Round 1 opens **January 11** with **Battleground**. BlessedBe and the IGL team will continue to run the event. CorvuSphere is where you’ll find official pairings and report your results.\n\n📢 **Want a ping when you’re paired?**\nSign up for the Lobo Infinity Portal and link your Discord account. Once we can match your Portal profile to your CorvuSphere registration, Lobo’s Little Helper (LLH) can mention you alongside your opponent in the round announcement.\n\nLLH will post the full round in one place in **#tournament-announcements**, with the mission, deadline and a link to the official pairings.\n\n📊 **Follow the tournament**\nThe IGL hub brings together round dates, missions and standings. Army lists stay private during the event. Once IGL has officially wrapped up, we’ll share the lists available for release.\n\n**A Portal account is free and optional for IGL.** You’ll need one for personalized pairing mentions and verified player tools.\n\n📝 [Register on CorvuSphere](https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21)\n🏆 [Visit the IGL tournament hub](https://lobo-infinity-portal.vercel.app/igl)","🐺 **Meet Lobo’s Little Helper**  •  2/3\n\nWhat happens to your plan if you lose your best gun on Turn 1?\n\nThat’s the kind of question you can put to **LLH**, the Portal’s Infinity N5 assistant. Sign up and get verified to use the AI and army list tools.\n\n📖 **Ask a rules question**\nDescribe the situation in plain English. For a tricky ARO or Fireteam interaction, include what each player declared and in what order. LLH can walk you through the sequence and point you to the relevant rules.\n\n🔍 **Analyze your army**\nPaste your Infinity Army code and ask LLH to check your list against the mission. For example:\n\n> Which specialists can reach the objectives? How many orders will they have left to get out? If my main attack piece goes down, who takes over?\n\nLLH can also flag gaps in hacking defense, combat group balance and your ability to withstand a first-turn attack.\n\n🛠️ **Build a list**\nStart with a faction and mission, or bring a favorite trooper, Fireteam or partial list. Tell LLH how you like to play and ask it to explain the trade-offs behind each recommendation.\n\nThe Portal also lets you track your game history and Elo, explore missions and maps, and find leagues, tournaments and narrative campaigns.\n\n🌐 [Sign up for the Lobo Infinity Portal](https://lobo-infinity-portal.vercel.app/)","🎲 **Explore the Lobo Workshop on Tabletop Simulator**  •  3/3\n\nTake a look at the screenshots below. You’ll see Military Orders and Bakunin fighting over a snowy objective, Kosmoflot moving through the trenches and Next Wave taking cover in a stone courtyard.\n\n🏙️ **146 custom 3D maps**\nScout the streets of Neon Shogunate from a rooftop, move through building interiors and check firing lanes from your miniature’s perspective. Switch between day and night, toggle deployment zones and scoring overlays, and load or clear the battlefield with the map controls.\n\n⚔️ **From Army code to tabletop**\nPaste your Infinity Army code into the Army Spawner, choose your colors and spawn your faction’s transport case. Deploy the army from the case without searching for each miniature individually.\n\nThe growing 3D collection includes faction-specific paint schemes, scenic bases and weapon variants where available. Combat group colors help you track orders. Facing marks, Zone of Control indicators and hover details make it easier to check the board during play. Eligible profiles also support Camouflage and Hidden Deployment states.\n\n🔄 **Keep your table current**\nThe Workshop’s automatic updates bring new maps, miniatures and fixes to your setup without repeated installer downloads.\n\n🎮 [Subscribe to Lobo’s Infinity Maps on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3719263238)\n\nSee you on the battlefield!\n\n**BlessedBe & Lobo**"]
+  const recent=await dst.messages.fetch({limit:100})
+  if(recent.some(m=>messages.some(t=>m.content.includes(t.split('\n')[0].slice(4,29))))) return console.log('Other23 duplicate')
+  const src=await g.channels.fetch('855561217280442441')
+  const post=await src.messages.fetch('1585362805094354994')
+  if(post.attachments.size!==8||!post.content.includes('Explore the Lobo Workshop')) throw Error('source')
+  const files=[]
+  for(const a of post.attachments.values()){
+    if(!a.url.startsWith('https://cdn.discordapp.com/attachments/')||a.contentType!=='image/png') throw Error('image')
+    const r=await fetch(a.url)
+    if(!r.ok) throw Error('cdn')
+    const attachment=Buffer.from(await r.arrayBuffer())
+    if(attachment.length!==a.size) throw Error('size')
+    files.push({attachment,name:'Workshop-'+(files.length+1)+'.png'})
+  }
+  for(const [i,content] of messages.entries()){
+    if(content.includes('@')) throw Error('mention')
+    const m=await dst.send({content,flags:4096,allowedMentions:{parse:[],users:[],roles:[],repliedUser:false},nonce:'igl-other-261223-'+i,enforceNonce:true,files:i===2?files:[]})
+    const v=await dst.messages.fetch({message:m.id,force:true})
+    console.log('Other23 sent',i+1,v.id,v.attachments.size,v.flags.bitfield,v.mentions.everyone,v.mentions.users.size,v.mentions.roles.size)
+    if(!(v.flags.bitfield&4096)||v.content!==content||v.attachments.size!==(i===2?8:0)) throw Error('verify')
+  }
+}
+
 import { createBotInventoryHandler, inventoryAtStartup } from './bot-inventory.mjs'
 import { predict } from './llr/private.mjs'
 import { createPlayerRatings } from './player-ratings.mjs'
@@ -244,6 +278,9 @@ function startIglAnnouncements(client) {
       process.env.RAILWAY_ENVIRONMENT_ID !== '6d1b97c9-7a62-4000-ba40-2bffe73656e8') return
   // The Dec 23 post was delivered. Avoid re-running it while auditing.
   if (Date.now() < Date.parse('2026-12-24T05:00:00Z')) {
+    const deliver = () => deliverOther(client).catch(e=>console.error("Other23 error",e.code,e.message.slice(0,100)))
+    if(client.isReady()) void deliver()
+    else client.once(Events.ClientReady,deliver)
     const inspect = () => auditIglPermissions(client).catch(e => console.error('IGLperm23 failed', e.code, e.message))
     if (client.isReady()) void inspect()
     else client.once(Events.ClientReady, inspect)
