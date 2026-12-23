@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import './Igl.css'
 
 const sphere='https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21'
-const handbook='https://drive.google.com/file/d/1QLe6zw3VmXrxkG6tHZJMU-xiCF-LQFOE/view'
+const handbook='https://docs.google.com/document/d/1f08_tphXZKz1T-rTL8LvGorHlYCBbRX_oE-S7Xj0xvQ/edit?tab=t.0'
 
 const sections=['Pairings','Rounds','Standings','Event info']
 function addDates(){
@@ -55,8 +55,8 @@ export default function Igl(){
       <p>Register, view official pairings, and report results in CorvuSphere. The Lobo Portal is a read-only tournament companion for public pairings, standings and round dates. Army lists will be imported from CorvuSphere after the tournament is officially complete and available for release.</p>
       <a href={sphere} target="_blank" rel="noreferrer">Official CorvuSphere tournament ↗</a>
       <a href={discord} target="_blank" rel="noreferrer">Follow live announcements on IGL Discord ↗</a>
-      <h3>Handbook</h3><p>The previous event’s handbook is available for reference. Check with the organizer for the 2027 rules and map pack.</p>
-      <a href={handbook} target="_blank" rel="noreferrer">Previous tournament handbook ↗</a></section>}
+      <h3>Handbook</h3><p>Read the official January 2027 Satellite handbook for registration, rules, schedule and map guidance.</p>
+      <a href={handbook} target="_blank" rel="noreferrer">January 2027 handbook ↗</a></section>}
     {tab!==3&&<button className="igl-info" onClick={()=>setTab(3)}>Announcements &amp; handbook →</button>}
   </main>
 }
