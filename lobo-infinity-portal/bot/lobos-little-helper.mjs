@@ -211,9 +211,44 @@ async function postIglAnnouncement(client, { content, nonce, opens, expires }, n
   console.log('IGL announcement result', nonce, sent.id, 'mentionEveryone=' + sent.mentions.everyone)
 }
 
+// Read-only snapshot for the Dec 23 IGL permission review. No message API calls.
+async function auditIglPermissions(client) {
+  const guild = await client.guilds.fetch('855561217280442438')
+  await guild.roles.fetch()
+  const me = await guild.members.fetchMe({force:true})
+  const channels = await guild.channels.fetch()
+  const report = []
+  function record(c) {
+    if (!c || c.type === 4) return
+    const p = c.permissionsFor(me)
+    const visible = !!p?.has('ViewChannel')
+    const thread = c.isThread()
+    const send = visible && p.has(thread ? 'SendMessagesInThreads' : 'SendMessages') &&
+      (!thread || (!c.archived && (!c.locked || p.has('ManageThreads'))))
+    report.push([c.type,visible ? c.name : null,send,send && p.has('MentionEveryone'), visible && p.has('ReadMessageHistory'),visible && p.has('MentionEveryone'),visible && p.has('SendMessagesInThreads')])
+  }
+  for (const c of channels.values()) record(c)
+  try {
+    const active = await guild.channels.fetchActiveThreads()
+    for (const t of active.threads.values()) {
+      if (t.type !== 12 || t.members.cache.has(me.id)) record(t)
+    }
+  } catch (err) { console.log('IGLperm23 threads unavailable',err.code) }
+  const stamp = Date.now()
+  for (let i=0;i<report.length;i+=5) console.log('IGLperm23',stamp,i,JSON.stringify(report.slice(i,i+5)))
+  console.log('IGLperm23',stamp,'total',report.length)
+}
+
 function startIglAnnouncements(client) {
   if (process.env.RAILWAY_SERVICE_ID !== '04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' ||
       process.env.RAILWAY_ENVIRONMENT_ID !== '6d1b97c9-7a62-4000-ba40-2bffe73656e8') return
+  // The Dec 23 post was delivered. Avoid re-running it while auditing.
+  if (Date.now() < Date.parse('2026-12-24T05:00:00Z')) {
+    const inspect = () => auditIglPermissions(client).catch(e => console.error('IGLperm23 failed', e.code, e.message))
+    if (client.isReady()) void inspect()
+    else client.once(Events.ClientReady, inspect)
+    return
+  }
   const run = () => postIglAnnouncement(client, {
     nonce: 'igl-202701-reg-20261223',
     opens: '2026-12-23T05:00:00Z', expires: '2026-12-24T05:00:00Z',
