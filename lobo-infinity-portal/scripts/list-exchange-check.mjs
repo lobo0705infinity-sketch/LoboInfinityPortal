@@ -381,12 +381,13 @@ context.ensureListExchangeFormField_(form); context.ensureListExchangeFormField_
 assert.equal(items.length, 4); assert.deepEqual(items.slice(0, 3).map(item => item.id), originalIds)
 assert.equal(items[0].required, false); assert.equal(items[1].required, false); assert.equal(items[2].required, true)
 assert.equal(items[3].getTitle(), 'LLH Game Code'); assert.equal(items[3].required, false)
-context.ensureListExchangeFormField_(form,true)
-assert.equal(items[3].required,true)
-assert.match(items[3].help,/January 2027/)
-assert.ok(items.slice(0,2).every(item=>!item.required && item.help.includes('Leave blank')))
-context.ensureListExchangeFormField_(form,false)
+items[3].required = true // previously mandatory in the League form
+items[3].help = 'January 2027 League requires one LLH Game Code';
+context.ensureListExchangeFormField_(form)
 assert.equal(items[3].required,false)
+assert.match(items[3].help,/Optional/)
+assert.ok(items.slice(0,2).every(item=>!item.required && item.help.includes('Required unless')))
+assert.deepEqual(items.slice(0,3).map(item=>item.id),originalIds)
 items.push(new TextItem('LLH Game Code'))
 assert.throws(() => context.ensureListExchangeFormField_(form), /ambiguous/)
 
@@ -409,9 +410,12 @@ context.lifWriteImportLog_ = () => {}
 context.canonicalSubmissionEnqueueGameAutomation_ = () => {}
 context.coordinateCanonicalRebuild = () => {}
 context.canonicalSubmissionSuccess_ = () => ({ success: true })
-for(const invalid of ['', '   ', 'LLH-BAD']) {
-  assert.throws(()=>context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'season2',submission:{...formSubmission,eventId:'event-league-season-2',listExchangeCode:invalid,playerArmyCode:'a',opponentArmyCode:'b'}},'league'),/January 2027/)
+for(const [index, blank] of ['', '   '].entries()) {
+  assert.equal(context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'season2-manual-'+index,submission:{...formSubmission,eventId:'event-league-season-2',listExchangeCode:blank,playerArmyCode:'a',opponentArmyCode:'b'}},'league').success,true)
+  assert.equal(validated.playerArmyCode,'a'); assert.equal(validated.opponentArmyCode,'b'); assert.equal(validated.listExchangeCode,'')
+  assert.equal(sheet.rows.at(-1)[28],undefined,'manual report must not attach an exchange')
 }
+assert.throws(()=>context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'season2-invalid',submission:{...formSubmission,eventId:'event-league-season-2',listExchangeCode:'LLH-BAD',playerArmyCode:'a',opponentArmyCode:'b'}},'league'),/valid LLH/)
 const anotherCode = 'LLH-FEDCBA9876543210'
 assert.equal(context.canonicalSubmitGoogleFormGame_({ importLog: {}, responseKey: 'form:2', submission: { ...formSubmission, listExchangeCode: anotherCode } }, 'casual').success, true)
 assert.equal(validated.playerArmyCode, 'committed-A'); assert.equal(validated.opponentArmyCode, 'committed-B')
@@ -419,9 +423,24 @@ assert.equal(sheet.rows.at(-1)[28], anotherCode); assert.equal(sheet.rows.at(-1)
 console.log('PASS Google Forms: idempotent optional field installation preserves existing IDs and requirements; actual importer resolves, validates and atomically records locked codes with the native report timestamp.')
 const season2Id = 'event-league-season-2'
 context.validateCanonicalGame = () => ({valid:true,value:{eventId:season2Id}})
+// Stub only persistence after the existing validator, not the game-code policy.
+context.canonicalSubmissionBuildPortalGameCommand_ = input => input
+context.lifGetTargetSpreadsheet_ = () => ({ getSheetByName: () => sheet })
+context.CONFIG = { SHEETS: { FORM: 'Form' } }
+context.ensureResultSubmissionArmyListHeaders = () => {}
+context.canonicalSubmissionRecordPortalAudit_ = () => {}
+context.invalidateResultSubmissionCaches = () => {}
 const withoutLock = context.canonicalSubmitPortalGame_({params:{eventId:season2Id,player1ArmyCode:'one',player2ArmyCode:'two'}},'league')
-assert.equal(withoutLock.success,false)
-assert.match(withoutLock.error,/locked LLH Game Code/)
+assert.equal(withoutLock.success,true)
+assert.equal(sheet.rows.at(-1)[28],undefined)
+// The real form validator still requires both manual list codes.
+vm.runInContext(await readFile('backend/CanonicalValidationService.gs','utf8'),context)
+context.lifNormalize_ = value => String(value || '').trim().toLowerCase()
+const manual = { eventId:season2Id, mission:'Double Bind', player:'Alice', opponent:'Bob', playerFaction:'PanOceania', opponentFaction:'Yu Jing', playerArmyCode:'code-A', opponentArmyCode:'code-B', gameResult:'Draw', firstTurn:'Player', playerTp:2, opponentTp:2, playerOp:4, opponentOp:4, playerVp:150, opponentVp:150 }
+assert.equal(context.validateCanonicalGame({source:'google-form',workflow:'league',submission:manual}).valid,true)
+for (const key of ['playerArmyCode','opponentArmyCode']) {
+  assert.equal(context.validateCanonicalGame({source:'google-form',workflow:'league',submission:{...manual,[key]:''}}).valid,false)
+}
 const rules = await readFile('src/content/rulebooks/leagueSeason2.ts','utf8')
-for(const marker of ['Mandatory LLH List Exchange','/list game create','/list game join','/list game status','before rolling for Initiative','including makeups']) assert.ok(rules.includes(marker))
-console.log('PASS January 2027 requires an exchange on both intake paths and preserves optional nonleague exchanges')
+for(const marker of ['List Submission Rules','/list game create','/list game join','/list game status','before rolling for Initiative','including makeups','LLH private list exchange is optional']) assert.ok(rules.includes(marker))
+console.log('PASS January 2027 permits manual entries and preserves optional private exchanges')

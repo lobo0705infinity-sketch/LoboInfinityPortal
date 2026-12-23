@@ -83,13 +83,13 @@ function SubmitResult() {
   return (
     <main className="portal-shell submit-game-page">
       <CompactArtwork title="Submit Game" eyebrow="Log your battles. Fuel the league." src="/src/assets/game-submission-hero.png"/>
-      <p><strong>January 2027 League players must lock both lists before Initiative.</strong> One player uses <strong>/list game create</strong> in Discord. The opponent uses <strong>/list game join</strong>. Include the same <strong>LLH Game Code</strong> in the result and leave both Army Code fields blank. LLH sends each player their opponent’s list after the report is accepted.</p>
+      <p><strong>January 2027 League:</strong> Enter both players’ Infinity Army codes when reporting a game. If you used LLH to lock both lists, enter the optional <strong>LLH Game Code</strong> instead and leave both Army Code fields blank. LLH sends each player their opponent’s list after the report is accepted.</p>
 
       <section className="submit-game-form-grid" aria-label="Game submissions">
         <AuroraPortalCard reporting/>
         <GoogleFormLauncher
           buttonLabel="Submit League Game"
-          description="January 2027 League · LLH Game Code required for every game, including makeups."
+          description="January 2027 League · enter both Army Codes or an optional LLH Game Code."
           label="League Game"
           url={GOOGLE_FORM_URLS.league}
           unavailableMessage={eventReportingClosure(events.data?.find(event => event.id === 'event-league-season-2'))}
@@ -976,17 +976,17 @@ export function LegacySubmitResult() {
           placeholder="Search approved lists"
           value={leagueResult.opponentArmyListId || ''}
         />
-        <ListExchangeField required={leagueResult.eventId === 'event-league-season-2'} onChange={value => updateField('listExchangeCode', value)} />
+        <ListExchangeField onChange={value => updateField('listExchangeCode', value)} />
         <FormField
           label="Player 1 Army Code"
           onChange={(value) => updateField('player1ArmyCode', value)}
-          required={leagueResult.eventId !== 'event-league-season-2' && !leagueResult.listExchangeCode?.trim()}
+          required={!leagueResult.listExchangeCode?.trim()}
           value={leagueResult.player1ArmyCode ?? ''}
         />
         <FormField
           label="Player 2 Army Code"
           onChange={(value) => updateField('player2ArmyCode', value)}
-          required={leagueResult.eventId !== 'event-league-season-2' && !leagueResult.listExchangeCode?.trim()}
+          required={!leagueResult.listExchangeCode?.trim()}
           value={leagueResult.player2ArmyCode ?? ''}
         />
         <SelectField
@@ -1409,8 +1409,8 @@ function validateLeagueResult(
     issues.push('Both factions are required.')
   }
 
-  if (data.event.id === 'event-league-season-2' && !/^LLH-[A-F0-9]{16}$/i.test(submission.listExchangeCode?.trim() || '')) {
-    issues.push('Enter the LLH Game Code from the locked Season 2 exchange.')
+  if (submission.listExchangeCode?.trim() && !/^LLH-[A-F0-9]{16}$/i.test(submission.listExchangeCode.trim())) {
+    issues.push('Enter a valid LLH Game Code, or leave it blank and enter both Army Codes.')
   } else if (!submission.listExchangeCode?.trim() && (!submission.player1ArmyCode?.trim() || !submission.player2ArmyCode?.trim())) {
     issues.push('Player 1 Army Code and Player 2 Army Code are required.')
   }
