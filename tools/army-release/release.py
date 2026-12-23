@@ -81,13 +81,25 @@ def save(files,message):
     git('commit','-m',message+' [skip ci]')
     git('push','origin','HEAD:refs/heads/main')
     return git('rev-parse','HEAD')
+def verify_pointer(m):
+    # Resolve main through Git, then read immutable content, never a cached branch URL.
+    head=git('ls-remote','--exit-code','origin','refs/heads/main').split()[0]
+    require(re.fullmatch('[0-9a-f]{40}',head),'invalid main commit')
+    require(json.loads(retrieve(head+'/'+str(LIVE)))==m,'published Git manifest mismatch')
+    print('Verified remote manifest',head,m['revision'],flush=True)
 def verify_live(m):
-    for delay in [0,5,15,30]:
-        time.sleep(delay)
-        if json.loads(retrieve('main/'+str(LIVE)+'?check='+str(time.time_ns())))==m:
-            validate(m,download(m))
-            return
-    raise RuntimeError('published pointer did not converge')
+    verify_pointer(m)
+    validate(m,download(m))
+    for alias in ['main','refs/heads/main']:
+        try:
+            actual=json.loads(retrieve(alias+'/'+str(LIVE)+'?check='+str(time.time_ns())))
+            if actual!=m:
+                print('::warning::Public manifest propagation pending for',alias,
+                      'observed',actual.get('revision'),'expected',m['revision'],flush=True)
+            else:
+                print('Public manifest verified',alias,m['revision'],flush=True)
+        except Exception as e:
+            print('::warning::Public manifest check unavailable for',alias,str(e),flush=True)
 def recovery(old,parts,revision):
     before=('LOBO_ARMY_DATA_REVISION = '+str(old['revision'])).encode()
     after=('LOBO_ARMY_DATA_REVISION = '+str(revision)).encode()
@@ -105,7 +117,7 @@ def promote(commit,directory,expected):
     new=candidate(commit,directory)
     require(new["payloadSha256"]==expected,"candidate differs from source SHA-256")
     require(old['revision']<new['revision']<9999999999,'revision must increase with room for recovery')
-    require(json.loads(retrieve('main/'+str(LIVE)+'?check='+str(time.time_ns())))==old,'stale pointer')
+    verify_pointer(old)
     # Prepare and verify a recovery before exposing the candidate. No active pointer change yet.
     rev=new['revision']+1
     backup=recovery(old,parts,rev)

@@ -16,23 +16,23 @@ def exercise(fault):
         if fault=='corrupt': data['a'*40][0]=b'!'+future[0][1:]
         writes=[]
         def get(path):
-            if path.startswith('main/'):return live.read_bytes()
+            if path.startswith(('main/','refs/heads/main/')):
+                return r.encode(old) if fault=='stale-cache' else live.read_bytes()
+            if path.startswith('c'*40+'/'):
+                if fault=='postflight' and len(writes)==2: return r.encode(old)
+                return live.read_bytes()
             return data[path[:40]][int(path[-5])-1]
         def push(files,msg):
             writes.append(msg)
             if live not in files: data['b'*40]=list(files.values())
             else: live.write_bytes(files[live])
             return 'b'*40
-        def verify(m):
-            if fault=='postflight' and m['commit']=='a'*40: raise ValueError('forced failure')
-            original(m)
-        original=r.verify_live
-        with patch.multiple(r,LIVE=live,ROOT=Path(td),retrieve=get,save=push,verify_live=verify):
+        with patch.multiple(r,LIVE=live,ROOT=Path(td),retrieve=get,save=push,git=lambda *args: "c"*40):
             try: r.promote('a'*40,'army-spawner-simulation',r.sha(b''.join(future)))
             except ValueError:
                 if fault=='postflight':
                     assert len(writes)==3 and json.loads(live.read_bytes())['revision']==old['revision']+2
                 else: assert fault in ('corrupt','truncated') and not writes
-            else: assert fault=='normal' and len(writes)==2 and json.loads(live.read_bytes())['commit']=='a'*40
+            else: assert fault in ('normal','stale-cache') and len(writes)==2 and json.loads(live.read_bytes())['commit']=='a'*40
         print('PASS',fault)
-for scenario in ['normal','truncated','corrupt','postflight']: exercise(scenario)
+for scenario in ['normal','stale-cache','truncated','corrupt','postflight']: exercise(scenario)
