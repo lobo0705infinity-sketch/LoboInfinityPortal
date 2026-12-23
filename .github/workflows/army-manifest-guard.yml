@@ -48,3 +48,5 @@ jobs:
             fi
           done
           exit 1
+
+# Verify the accepted release after the isolated publishing drill.
