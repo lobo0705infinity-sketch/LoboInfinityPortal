@@ -1,0 +1,114 @@
+name: Workshop map releases
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Immutable public commit containing the staged r40/GUID.json files
+        required: true
+        type: string
+      checksums:
+        description: JSON object mapping each selected map GUID to its source SHA-256
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: [tools/map-release/**, .github/workflows/workshop-maps.yml]
+  schedule:
+    - cron: '8,38 * * * *'
+permissions:
+  contents: read
+env:
+  COMMIT: ${{ inputs.commit }}
+  CHECKSUMS: ${{ inputs.checksums }}
+jobs:
+  guard:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/map-release
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: lobo-maps-production
+          path: maps
+          sparse-checkout: |
+            r40/catalog.json
+            r40/approved.json
+            lobo-infinity-portal/vercel.json
+          sparse-checkout-cone-mode: false
+      - run: cd maps && bash ../tools/map-release/reconcile.sh
+  preflight:
+    if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/map-release
+            tools/army-release
+            tts-map-controls-standard
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: lobo-maps-production
+          path: maps
+          persist-credentials: false
+          sparse-checkout: |
+            r40/catalog.json
+            r40/approved.json
+            lobo-infinity-portal/vercel.json
+          sparse-checkout-cone-mode: false
+      - run: |
+          sudo apt-get install -y liblua5.4-0
+          python -m pip install lupa
+          python tools/army-release/release.py verify
+      - if: github.event_name == 'push'
+        run: cd maps && python ../tools/map-release/release.py audit
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
+          cd maps
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python ../tools/map-release/runtime.py "$COMMIT" "$CHECKSUMS"
+        id: validate
+    outputs:
+      base: ${{ steps.validate.outputs.base }}
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: preflight
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency: workshop-maps-publication
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/map-release
+            tools/army-release
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: lobo-maps-production
+          path: maps
+          sparse-checkout: |
+            r40/catalog.json
+            r40/approved.json
+            r40/previous.json
+            lobo-infinity-portal/vercel.json
+          sparse-checkout-cone-mode: false
+      - env:
+          BASE: ${{ needs.preflight.outputs.base }}
+        run: |
+          cd maps
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python ../tools/map-release/release.py publish "$COMMIT" "$CHECKSUMS"

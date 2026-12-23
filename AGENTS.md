@@ -34,3 +34,7 @@ The guard was tested with two commits on an isolated asset-only branch: no Verce
 # Army Spawner releases
 
 Use the Army spawner release workflow on main or the equivalent tools/army-release/release.py publish command documented in tools/army-release/README.md. Stage only the four payload parts before promotion. Compute the trusted SHA-256 from the original combined bytes. Never publish a hand-written active manifest. Keep byte and UTF-16 counts, both seat tests, staged forward recovery and postflight checks enabled. Confirm the actual published revision and all four files after promotion. Routine spawner releases do not require republishing maps.
+
+# R40 Workshop map release protection
+
+Use the Workshop map releases workflow on main and follow tools/map-release/README.md for every existing map update. Run the standard controls validation and simulated button tests before release. Stage approved r40/GUID.json files at immutable public commits on guarded asset branches and compute trusted SHA-256 values from the source bytes. Always fetch the old bag from its catalog-pinned commit. Never hand-edit the active or approved catalog. Keep unrelated entries and the Vercel guard intact. Verify the published payloads and guard after publication.

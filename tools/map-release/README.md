@@ -1,0 +1,13 @@
+# Workshop map releases
+
+Use the Workshop map releases action on main. The two inputs are an immutable public staging commit in this repository and a JSON object containing each approved GUID and the SHA-256 of its original staged bytes. Keep the staging commit reachable and retain public asset URLs. Never update the production catalog manually. A single run can update one or all existing GUIDs. New maps, renames and changes to the control standard require a separate review.
+
+Stage complete UTF-8 Bag objects at r40/GUID.json. Do not supply a save wrapper. Use a separate guarded asset branch with Vercel disabled as specified in AGENTS.md. Keep the tested source files byte-identical. Compute the input from those files with the following command.
+
+    python3 -c 'import hashlib,json,pathlib,sys;print(json.dumps({p.stem:hashlib.sha256(p.read_bytes()).hexdigest() for p in map(pathlib.Path,sys.argv[1:])}))' r40/8100c6.json r40/be7400.json
+
+Run the canonical controls checks in tts-map-controls-standard/STANDARD.md before approval. The read-only preflight runs simulated button tests, including the selected map's controls, order panel placement and launcher placement, and verifies the current Army release. Never use the publisher to execute unreviewed code. Visually check terrain, asset access from another computer, physics and sight lines in TTS. Verify the selected missions, both seats, original geometry and unchanged variants.
+
+The publisher rechecks the checksums, existing pinned payloads, inventory and deployment guard, then updates the catalog, approved copy and previous snapshot together. The catalog is authoritative. Files at the branch tip may be historical. Always start with the immutable commit named by the current entry. On failed postflight it points the affected entries back to prior payloads under higher revisions. If GitHub is unavailable or concurrent writes prevent recovery, inspect the run and compare the pinned catalog to previous.json before attempting another promotion. Stale public branch URLs issue warnings. Cache refresh may take time.
+
+The asset branch guards catalog edits and deletions on push. A scheduled job on main retries twice an hour. Both compare to approved.json. Changes can be visible before repair. Simultaneous changes to both copies and disabled Actions are outside this guard. Workflow publication uses skip-ci commits and performs its own postflight. These safeguards cover the R40 auto-updating Workshop maps; they do not alter standalone historical exports, Steam installers, or Army data.
