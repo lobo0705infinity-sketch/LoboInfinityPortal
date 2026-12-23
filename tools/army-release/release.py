@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE=Path(__file__).resolve().parent
 ROOT=Path('lobo-infinity-portal/public/assets/maps')
 LIVE=ROOT/'army-spawner-current/release.json'
+APPROVED=Path('tools/army-release/approved.json')
 RAW='https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/'
 def require(ok,msg):
     if not ok: raise ValueError(msg)
@@ -78,7 +79,7 @@ def save(files,message):
         path.parent.mkdir(parents=True,exist_ok=True)
         path.write_bytes(b)
     git('add','--sparse','-f','--',*map(str,files))
-    git('commit','-m',message+' [skip ci]')
+    git('-c','lobo.armyPublisher=true','commit','-m',message+' [skip ci]')
     git('push','origin','HEAD:refs/heads/main')
     return git('rev-parse','HEAD')
 def verify_pointer(m):
@@ -111,6 +112,7 @@ def recovery(old,parts,revision):
     updated=[data[l:r] for l,r in zip(offsets,offsets[1:])]
     return updated
 def promote(commit,directory,expected):
+    require(LIVE.read_bytes()==APPROVED.read_bytes(),'manifest differs from validated release')
     old=json.loads(LIVE.read_bytes())
     parts=download(old)
     validate(old,parts)
@@ -129,12 +131,12 @@ def promote(commit,directory,expected):
     require(fallback['revision']==rev and fallback['payloadSha256']==sha(b''.join(backup)),'bad recovery')
     previous=LIVE.with_name('previous.json')
     rescue=LIVE.with_name('recovery.json')
-    save({LIVE:encode(new),previous:encode(old),rescue:encode(fallback)},'Activate Army '+str(new['revision']))
+    save({LIVE:encode(new),APPROVED:encode(new),previous:encode(old),rescue:encode(fallback)},'Activate Army '+str(new['revision']))
     try:
         verify_live(new)
     except Exception:
         print('Postflight failed. Restoring prior spawner at',rev,flush=True)
-        save({LIVE:encode(fallback)},'Recover previous Army spawner at '+str(rev))
+        save({LIVE:encode(fallback),APPROVED:encode(fallback)},'Recover previous Army spawner at '+str(rev))
         verify_live(fallback)
         raise
 if __name__=='__main__':

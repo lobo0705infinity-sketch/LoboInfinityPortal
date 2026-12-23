@@ -11,6 +11,8 @@ def exercise(fault):
     with tempfile.TemporaryDirectory() as td:
         live=Path(td)/'release.json'
         live.write_bytes(r.encode(old))
+        approved=Path(td)/'approved.json'
+        approved.write_bytes(live.read_bytes())
         data={old['commit']:parts,'a'*40:future.copy()}
         if fault=='truncated': data['a'*40][0]=future[0][:-1]
         if fault=='corrupt': data['a'*40][0]=b'!'+future[0][1:]
@@ -25,9 +27,11 @@ def exercise(fault):
         def push(files,msg):
             writes.append(msg)
             if live not in files: data['b'*40]=list(files.values())
-            else: live.write_bytes(files[live])
+            else:
+                assert files[live]==files[approved]
+                live.write_bytes(files[live]); approved.write_bytes(files[approved])
             return 'b'*40
-        with patch.multiple(r,LIVE=live,ROOT=Path(td),retrieve=get,save=push,git=lambda *args: "c"*40):
+        with patch.multiple(r,LIVE=live,APPROVED=approved,ROOT=Path(td),retrieve=get,save=push,git=lambda *args: "c"*40):
             try: r.promote('a'*40,'army-spawner-simulation',r.sha(b''.join(future)))
             except ValueError:
                 if fault=='postflight':
