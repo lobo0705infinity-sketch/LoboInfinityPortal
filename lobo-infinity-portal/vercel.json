@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/army-spawner-20261223-r40-cross": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
