@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/haqq-d9-expansion-27": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
