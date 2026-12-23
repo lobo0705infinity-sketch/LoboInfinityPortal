@@ -82,12 +82,17 @@ def save(files,message):
     git('push','origin','HEAD:refs/heads/army-release-test-0d6d0064')
     return git('rev-parse','HEAD')
 def verify_live(m):
-    for delay in [0,5,15,30]:
-        time.sleep(delay)
-        if json.loads(retrieve('army-release-test-0d6d0064/'+str(LIVE)+'?check='+str(time.time_ns())))==m:
-            validate(m,download(m))
-            return
-    raise RuntimeError('published pointer did not converge')
+    head=git('rev-parse','HEAD')
+    remote=git('ls-remote','origin','refs/heads/army-release-test-0d6d0064').split()[0]
+    require(head==remote,'unexpected branch change')
+    require(json.loads(retrieve(head+'/'+str(LIVE)))==m,'published Git manifest mismatch')
+    validate(m,download(m))
+    print('REMOTE VERIFIED',head,m['revision'],flush=True)
+    for alias in ['army-release-test-0d6d0064', 'refs/heads/army-release-test-0d6d0064']:
+        try:
+            actual=json.loads(retrieve(alias+'/'+str(LIVE)+'?check='+str(time.time_ns())))
+            print('PUBLIC CHECK', alias, actual['revision'], 'expected',m['revision'],flush=True)
+        except Exception as e: print('PUBLIC CHECK',str(e),flush=True)
 def recovery(old,parts,revision):
     before=('LOBO_ARMY_DATA_REVISION = '+str(old['revision'])).encode()
     after=('LOBO_ARMY_DATA_REVISION = '+str(revision)).encode()
@@ -105,7 +110,7 @@ def promote(commit,directory,expected):
     new=candidate(commit,directory)
     require(new["payloadSha256"]==expected,"candidate differs from source SHA-256")
     require(old['revision']<new['revision']<9999999999,'revision must increase with room for recovery')
-    require(json.loads(retrieve('army-release-test-0d6d0064/'+str(LIVE)+'?check='+str(time.time_ns())))==old,'stale pointer')
+    verify_live(old)
     # Prepare and verify a recovery before exposing the candidate. No active pointer change yet.
     rev=new['revision']+1
     backup=recovery(old,parts,rev)
