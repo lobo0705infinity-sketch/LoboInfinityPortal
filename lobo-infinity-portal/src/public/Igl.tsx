@@ -38,7 +38,6 @@ export default function Igl(){
       <h2>Pairings · Battleground</h2>
       <p>CorvuSphere creates all pairings and is the official source for your opponent. No pairings have been imported into the Portal yet.</p>
       <div className="igl-actions"><a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">View official pairings ↗</a>
-      <a href={discord} target="_blank" rel="noreferrer">Arrange your match in IGL Discord ↗</a>
       <button onClick={()=>setTab(1)}>View rounds</button></div>
       <h3>Report your match in CorvuSphere</h3>
       <p>All IGL registration and match results are handled in CorvuSphere. Do not submit IGL scores or army lists through the Lobo Portal.</p>
