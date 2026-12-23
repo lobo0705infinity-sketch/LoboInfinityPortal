@@ -1,0 +1,19 @@
+name: Valid release drill
+on:
+  push:
+    branches: [army-guard-drill-3286299f2]
+    paths: [tools/army-release/drill.py]
+permissions:
+  contents: write
+jobs:
+  test:
+    if: github.ref == 'refs/heads/army-guard-drill-3286299f2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y liblua5.4-0
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 tools/army-release/drill.py
