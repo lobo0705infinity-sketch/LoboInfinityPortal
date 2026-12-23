@@ -239,6 +239,38 @@ async function auditIglPermissions(client) {
   console.log('IGLperm23',stamp,'total',report.length)
 }
 
+// Temporary private review. Only a verified DM can be used as the destination.
+async function deliverPrivateReview(client) {
+  const secret = process.env.IGL_PREVIEW_ONCE
+  if (!secret || process.env.RAILWAY_SERVICE_ID !== '04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' ||
+      process.env.RAILWAY_ENVIRONMENT_ID !== '6d1b97c9-7a62-4000-ba40-2bffe73656e8' ||
+      Date.now() >= Date.parse('2026-12-23T21:00:00Z')) return
+  const { readFile } = await import('node:fs/promises')
+  const { createDecipheriv } = await import('node:crypto')
+  const { gunzipSync } = await import('node:zlib')
+  const b = Buffer.from(await readFile(new URL('../igl-preview.enc',import.meta.url),'utf8'),'base64')
+  const d = createDecipheriv('aes-256-gcm',Buffer.from(secret,'hex'),b.subarray(0,12))
+  d.setAuthTag(b.subarray(-16))
+  const {messages,files} = JSON.parse(gunzipSync(Buffer.concat([d.update(b.subarray(12,-16)),d.final()])))
+  if (messages.length!==3 || files.length!==8 || messages.some(s=>s.length>2000)) throw Error('invalid package')
+  const channel=await client.channels.fetch('855717884785590302')
+  if(channel.guildId!=='855561217280442438') throw Error('wrong server')
+  const posts=await channel.messages.fetch({around:'1585331803634540715',limit:50})
+  const ref=posts.find(m=>m.author.username==='.blessedbe' && !m.author.bot && m.content.trim()==='This was a test ^')
+  if(!ref) throw Error('recipient verification failed')
+  const dm=await ref.author.createDM()
+  if(dm.type!==1 || dm.recipientId!==ref.author.id) throw Error('not verified DM')
+  const history=await dm.messages.fetch({limit:100})
+  for(const [i,content] of messages.entries()){
+    const exists=history.find(m=>m.author.id===client.user.id && m.content===content)
+    const m=exists || await dm.send({content,allowedMentions:{parse:[]},nonce:'iglpreview231226-'+i,enforceNonce:true,
+      files:i===2?files.map(f=>({name:f.name,attachment:Buffer.from(f.bytes,'base64')})):[]})
+    const check=await dm.messages.fetch({message:m.id,force:true})
+    if(check.content!==content || check.attachments.size!==(i===2?8:0)) throw Error('could not verify part '+i)
+    console.log('IGLprivate verified',i+1,check.id,check.attachments.size)
+  }
+}
+
 function startIglAnnouncements(client) {
   if (process.env.RAILWAY_SERVICE_ID !== '04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' ||
       process.env.RAILWAY_ENVIRONMENT_ID !== '6d1b97c9-7a62-4000-ba40-2bffe73656e8') return
@@ -286,6 +318,9 @@ export async function startLobosLittleHelper({ token = process.env[DISCORD_TOKEN
   const client = createLobosLittleHelper()
   await client.login(token)
   startIglAnnouncements(client)
+  const privateReview = () => deliverPrivateReview(client).catch(e=>console.error('IGLprivate stopped',e.code || e.message.slice(0,70)))
+  if(client.isReady()) void privateReview()
+  else client.once(Events.ClientReady,privateReview)
   try { await client.auroraRegistration.start(client) }
   catch (error) { process.stderr.write(`Aurora VII registration could not start: ${error.message}\n`) }
   try { await client.top40Notifications.start(client) }
