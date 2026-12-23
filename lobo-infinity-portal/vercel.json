@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "lobo-maps-production": false
+      "map-guard-drill-281aa323": false
     }
   },
   "ignoreCommand": "exit 0"
