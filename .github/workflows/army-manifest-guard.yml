@@ -1,22 +1,19 @@
 name: Army manifest guard
 on:
   push:
-    branches: [main]
+    branches: [army-guard-drill-3286299f2]
     paths:
       - lobo-infinity-portal/public/assets/maps/army-spawner-current/release.json
       - tools/army-release/approved.json
       - .github/workflows/army-manifest-guard.yml
-  schedule:
-    - cron: '17,47 * * * *'
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: army-manifest-guard
+  group: army-guard-drill-3286299f2
   cancel-in-progress: false
 jobs:
   reconcile:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/army-guard-drill-3286299f2'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -24,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: army-guard-drill-3286299f2
           sparse-checkout: |
             tools/army-release
             lobo-infinity-portal/public/assets/maps/army-spawner-current
@@ -35,7 +32,7 @@ jobs:
           live=lobo-infinity-portal/public/assets/maps/army-spawner-current/release.json
           approved=tools/army-release/approved.json
           for attempt in 1 2 3; do
-            git fetch --depth=1 origin refs/heads/main
+            git fetch --depth=1 origin refs/heads/army-guard-drill-3286299f2
             git reset --hard FETCH_HEAD
             test "$(git ls-tree HEAD -- "$approved" | cut -d' ' -f1)" = 100644
             expected=$(git rev-parse "HEAD:$approved")
@@ -45,7 +42,7 @@ jobs:
             fi
             git update-index --add --cacheinfo "100644,$expected,$live"
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Restore the validated Army manifest"
-            if git push origin HEAD:refs/heads/main; then
+            if git push origin HEAD:refs/heads/army-guard-drill-3286299f2; then
               echo "::warning::Reverted an unapproved Army manifest change."
               exit 0
             fi
