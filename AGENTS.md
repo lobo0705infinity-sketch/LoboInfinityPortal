@@ -30,3 +30,7 @@ The exact name matters. Preserve this file on every subsequent asset-only commit
 For a previously published asset-only branch without a guard, add only the above configuration file to that branch, retaining its asset tree and links. Verify no automatic Vercel deployment is created and a representative GitHub-hosted asset still downloads. Do not delete, rename, repoint, or force-push published branches. Do not apply this minimal config or an exit-zero ignore command to main, production, release branches that contain Portal code, or legitimate Portal preview branches. The normal production and preview configuration must remain unchanged. Do not rely on broad branch-name wildcards; inspect the actual branch contents and intended use.
 
 The guard was tested with two commits on an isolated asset-only branch: no Vercel deployment was created and the public GitHub asset downloaded correctly. It is intended to reduce unnecessary builds, not to change asset hosting.
+
+# Army Spawner releases
+
+Use the Army spawner release workflow on main or the equivalent tools/army-release/release.py publish command documented in tools/army-release/README.md. Stage only the four payload parts before promotion. Compute the trusted SHA-256 from the original combined bytes. Never publish a hand-written active manifest. Keep byte and UTF-16 counts, both seat tests, staged forward recovery and postflight checks enabled. Confirm the actual published revision and all four files after promotion. Routine spawner releases do not require republishing maps.
