@@ -50,3 +50,5 @@ jobs:
           exit 1
 
 # Verify the accepted release after the isolated publishing drill.
+
+# Verify that forward recovery remains the accepted release.
