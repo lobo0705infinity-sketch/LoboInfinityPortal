@@ -22,12 +22,23 @@ jobs:
           persist-credentials: false
       - run: pip install lupa
       - run: |
-          PYTHONPATH=source/tts-map-controls-standard python - <<'PY'
-          from test_standard import validate_map
-          import json
+          cp -r tools/map-release source/tools/
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'source/tools/map-release')
+          from runtime import *
           for k in ['8100c6','be7400']:
-              try:validate_map(json.load(open('r40/'+k+'.json')));print('CONTROL PASS',k)
-              except Exception:
-                  import traceback
-                  traceback.print_exc()
+              data=Path('r40/'+k+'.json').read_bytes()
+              test(k,data,data)
           PY
+  publish:
+    needs: test
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python tools/map-release/drill.py
