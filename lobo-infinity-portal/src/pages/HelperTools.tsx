@@ -80,6 +80,6 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
     {out.files?.map(f=><button type="button" key={f.name} onClick={()=>{const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))]));const a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Download {f.name}</button>)}
     {mode==='army'&&<p><Link to="/army-lab?tab=stress">Open Stress Test →</Link></p>}
     </div>
-    {verified?<small>Verified Portal player</small>:<footer>{signed?'Discord connected. Ask Lobo to confirm your Portal profile link.':'Local rules are open to everyone. AI and lists require a verified Portal profile.'} <button disabled={!!busy} onClick={()=>run('login')}>{signed?'Switch Discord account':'Sign in with Discord'}</button></footer>}
+    {verified?<small>Verified Portal player</small>:<footer>{signed?'Discord connected. Join or link your Portal profile below.':'Local rules are open to everyone. AI and lists require a verified Portal profile.'} <button disabled={!!busy} onClick={()=>run('login')}>{signed?'Switch Discord account':'Sign in with Discord'}</button> <a href="/join">Join or link your Portal profile</a></footer>}
   </section>
 }

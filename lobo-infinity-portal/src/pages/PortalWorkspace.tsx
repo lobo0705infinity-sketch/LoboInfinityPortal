@@ -8,7 +8,7 @@ import './PortalWorkspace.css'
 
 type FileResult={name:string,data:string}
 type ResponseItem={content:string,files?:FileResult[]}
-type WorkspaceResult={results?:ResponseItem[],summary?:string,files?:FileResult[],ratings?:object,cache?:object,bot?:string,guild?:string}
+type WorkspaceResult={results?:ResponseItem[],summary?:string,files?:FileResult[],ratings?:object,cache?:object,bot?:string,guild?:string,requests?:{account:string,player:string,requestedAt:string}[]}
 export async function workspacePost<T=WorkspaceResult>(action:string,fields:object={}):Promise<T>{
  const r=await fetch('/api/llh',{method:'POST',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({action,...fields}),signal:AbortSignal.timeout(215000)})
  const data=await r.json().catch(()=>null)
@@ -36,7 +36,7 @@ function useIdentity(){
  return {identity,error,signIn}
 }
 function SignIn({identity,error,signIn}:ReturnType<typeof useIdentity>){
- return <>{error&&<p role="alert">{error}</p>}{!identity?<p>Checking sign-in…</p>:!identity.verified?<p>{identity.signedIn?'This Discord account is not verified against a Portal profile. Ask Lobo to confirm your account.':'Sign in with the Discord account linked to your Portal profile.'} <button type="button" onClick={()=>void signIn()}>{identity.signedIn?'Switch Discord account':'Sign in with Discord'}</button></p>:<small>Verified Portal player</small>}</>
+ return <>{error&&<p role="alert">{error}</p>}{!identity?<p>Checking sign-in…</p>:!identity.verified?<p>{identity.signedIn?'This Discord account is not linked to a Portal profile yet.':'Sign in with the Discord account linked to your Portal profile.'} <button type="button" onClick={()=>void signIn()}>{identity.signedIn?'Switch Discord account':'Sign in with Discord'}</button> <Link to="/join">Join or link your Portal profile</Link></p>:<small>Verified Portal player</small>}</>
 }
 function Output({data}:{data:WorkspaceResult|null}){
  return data?<div aria-live="polite">{data.summary&&<p className="workspace-output">{data.summary}</p>}<ResultFiles files={data.files}/>
@@ -87,6 +87,8 @@ export function CommissionerWorkspace(){
  async function run(action:string,fields:object={}){B(true);E('');D(null);try{D(await workspacePost('workspace-admin-'+action,fields))}catch(e){E(e instanceof Error?e.message:'Could not complete the action.')}finally{B(false);C(false)}}
  return <main className="portal-shell workspace"><h1>LLH Commissioner tools</h1><p>Private controls require Commissioner authorization AND the confirmed Commissioner Discord identity. Reports may contain private player data; download only to your own device.</p><section className="lh-tools"><SignIn {...auth}/>
  <fieldset disabled={busy||!auth.identity?.verified}><button type="button" onClick={()=>void run('health')}>Bot health and cache metrics</button><button type="button" onClick={()=>void run('inventory',{refresh:false})}>Bot inventory report</button><button type="button" onClick={()=>void run('inventory',{refresh:true})}>Refresh inventory</button><button type="button" onClick={()=>void run('reports')}>Incorrect-answer reports</button><button type="button" onClick={()=>void run('ratings',{mode:'status'})}>Rating reconciliation report</button><button type="button" onClick={()=>void run('ratings',{mode:'sync'})}>Refresh verified ratings</button>
+ <h2>Pending Discord signup reviews</h2><button type="button" onClick={()=>void run('community-reviews')}>Load signup requests</button>
+ {data?.requests&&<div>{data.requests.length===0?<p>No pending identity reviews.</p>:data.requests.map(r=><p key={r.account}>{r.player} · {new Date(r.requestedAt).toLocaleDateString()} <button type="button" onClick={()=>{P(r.player);A(r.account);C(false)}}>Review identity</button></p>)}</div>}
  <h2>Confirm player identity</h2><label>Exact Portal player name<input type="text" value={player} onChange={e=>P(e.target.value)} maxLength={100}/></label><label>Verified Discord account ID<input type="text" inputMode="numeric" value={account} onChange={e=>A(e.target.value)} maxLength={20}/></label><label>Optional InfinityTheMeta person ID<input type="text" value={meta} onChange={e=>M(e.target.value)} maxLength={100}/></label><label><input type="checkbox" checked={confirm} onChange={e=>C(e.target.checked)}/> I verified this exact account belongs to this Portal player and approve linking their private profile.</label><button type="button" disabled={!confirm||!player.trim()||!account.trim()} onClick={()=>void run('ratings',{mode:'link',player,account,meta_id:meta,confirm})}>Confirm link</button>
  </fieldset>{error&&<p role="alert">{error}</p>}<Output data={data}/></section></main>
 }

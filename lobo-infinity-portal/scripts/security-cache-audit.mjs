@@ -131,6 +131,7 @@ const endpointPolicy = {
   processAutomationQueueBatch: { authRequired: true, userScoped: false },
   getListExchangeReports: { authRequired: true, userScoped: false },
   requestCanonicalRebuildRecovery: { authRequired: true, userScoped: false },
+  joinPortalCommunity: { authRequired: true, userScoped: true },
   requestPreparedProjectionRecovery: { authRequired: true, userScoped: false },
   getPreparedProjectionReliabilityStatus: { authRequired: true, userScoped: false },
   provisionEvent: { authRequired: true, userScoped: false },

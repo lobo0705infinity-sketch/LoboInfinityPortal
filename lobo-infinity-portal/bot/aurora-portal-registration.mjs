@@ -4,7 +4,7 @@ import { AURORA_REGISTRATION_FACTIONS } from '../shared/aurora-registration.mjs'
 export const PORTAL_ORIGIN = 'https://lobo-infinity-portal.vercel.app'
 export const PORTAL_CALLBACK = `${PORTAL_ORIGIN}/api/aurora-signup?action=callback`
 const RETURN_PATH = '/campaign/aurora-vii/register'
-const toolPaths=new Set(['/little-helper','/army-lab','/combat-lab','/scouting','/rules-missions','/game-workspace','/commissioner/system/llh'])
+const toolPaths=new Set(['/join','/little-helper','/army-lab','/combat-lab','/scouting','/rules-missions','/game-workspace','/commissioner/system/llh'])
 const cookie = (name, value, seconds) => `${name}=${value}; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=${seconds}`
 const cookies = request => Object.fromEntries(String(request.headers.cookie || '').split(';').map(value => value.trim().split('=')))
 const safeError = error => /^(You are already|Choose one|Enter a player|That player|That faction|Registration is temporarily|Join Lobo)/.test(error.message) ? error.message : 'Registration could not be completed. Please try again or contact Lobo.'

@@ -40,9 +40,31 @@ export async function serveLLH(req,res,session,client,guild){
   try{input=JSON.parse(raw)}catch{return fail(400,'Invalid request.')}
   if(!input||typeof input!=='object'||Array.isArray(input))return fail(400,'Invalid request.')
   const {action}=input
-  const id=session(req)?.id
+  const account=session(req), id=account?.id
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
   if(action==='status')return send(200,{verified,signedIn:!!id})
+  if(action==='community-status'){
+    if(!id)return send(200,{status:'signed-out'})
+    if(!take('community-status:'+id,12))return slow()
+    try{return send(200,{...await client.playerRatings.communityStatus(id),displayName:account.displayName})}
+    catch{return fail(503,'Registration is temporarily unavailable. Try again shortly.')}
+  }
+  if(action==='community-register'){
+    if(!id)return fail(401,'Sign in with Discord before registering.')
+    if(!take('community-register:'+id,3)||!take('community-register:global',25))return slow()
+    try{
+      const result=await client.playerRatings.communityRegister(id,input)
+      if(result.notify){
+        const recipient=process.env.LLR_COMMISSIONER_ID||guild.ownerId
+        // No code, token or other private profile data in Discord.
+        const player=String(input.player).normalize('NFKC').trim().replace(/[\r\n]/g,' ').slice(0,80)
+        // Authenticated ID comes only from the signed session.
+        void client.users.send(recipient,{content:'Portal identity needs review: '+player+' — verified Discord '+id+'. Confirm the player in Commissioner → System → LLH administration if ownership is established.',allowedMentions:{parse:[]},flags:4}).catch(()=>console.warn('Community signup review notification failed'))
+      }
+      return send(result.status==='invalid'?400:result.status==='unavailable'?503:200,
+        result.status==='invalid'?{error:'Enter a valid ITS name and Corvus Belli player code.'}:result.status==='unavailable'?{error:'Registration is temporarily unavailable. Try again shortly.'}:{status:result.status})
+    }catch{return fail(503,'Registration is temporarily unavailable. Try again shortly.')}
+  }
   if(['combat-catalog','combat-import','combat-matchup','combat-stress','combat-scout'].includes(action)){
     // Public calculations are deterministic; list imports retain the existing
     // verified-player gate and are never persisted. Bound expensive jobs globally.

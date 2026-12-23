@@ -109,6 +109,7 @@ export async function workspaceAction({input,id,verified,client,guild},{matchmak
  if(!member||member.user?.bot||member.user?.id!==id)throw new WorkspaceError('Join the Lobo Discord and sign in with your verified account.')
  if(action.startsWith('workspace-admin-')){
   if(id!==(process.env.LLR_COMMISSIONER_ID||guild.ownerId))throw new WorkspaceError('Commissioner account required.')
+  if(action==='workspace-admin-community-reviews')return {requests:await client.playerRatings.communityReviewRequests(id)}
   if(action==='workspace-admin-health'){
    const cache=await import('./rules-command.mjs')
    const stats=typeof cache.rulesCacheStats==='function'?await cache.rulesCacheStats():null

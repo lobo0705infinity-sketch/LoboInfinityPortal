@@ -1324,6 +1324,9 @@ function handleApiPost(e, action) {
   try {
     switch (action) {
 
+    case "joinPortalCommunity":
+      return portalCommunityRegistration_(e);
+
     case "session":
       return getAuthSession(e);
 

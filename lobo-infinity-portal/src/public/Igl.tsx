@@ -1,6 +1,7 @@
 import { rounds } from './iglSchedule'
 import { IGL_DISCORD_INVITE_URL as discord } from '../config/communityLinks'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './Igl.css'
 
 const sphere='https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21'
@@ -39,6 +40,7 @@ export default function Igl(){
       <p>CorvuSphere creates all pairings and is the official source for your opponent. No pairings have been imported into the Portal yet.</p>
       <div className="igl-actions"><a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">View official pairings ↗</a>
       <button onClick={()=>setTab(1)}>View rounds</button></div>
+      <h3>Discord pairing notifications</h3><p>Connect your verified Discord account to your ITS name so LLH can mention you when pairings go live.</p><Link className="igl-primary" to="/join">Link Discord account →</Link>
       <h3>Report your match in CorvuSphere</h3>
       <p>All IGL registration and match results are handled in CorvuSphere. Do not submit IGL scores or army lists through the Lobo Portal.</p>
       <a className="igl-primary" href={sphere} target="_blank" rel="noreferrer">Report in CorvuSphere ↗</a>

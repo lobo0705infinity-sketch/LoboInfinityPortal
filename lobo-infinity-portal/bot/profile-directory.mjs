@@ -139,7 +139,27 @@ export function privateProfiles(file,clock=Date.now,initial=process.env.PRIVATE_
     sessions.delete(token)
     return {saved:true}
   }
-  return {issue,initialize,run(...args){
+  async function claimNew(player,code,create){
+    const key=ratingKey(player)
+    // Production requires the existing private ledger. Never silently replace
+    // an unreadable ledger, overwrite a code, or reuse another player's code.
+    const records=JSON.parse(await readFile(file,'utf8'))
+    if(!Array.isArray(records))throw Error('Code storage unavailable')
+    if(records.some(r=>r.key!==key&&r.code===code||r.key===key&&r.code!==code))return {status:'review'}
+    const result=await create()
+    if(result.status!=='registered')return result
+    if(!records.some(r=>r.key===key&&r.code===code)){
+      records.push({key,code})
+      await writeFile(file+'.tmp',JSON.stringify(records),{mode:0o600})
+      await rename(file+'.tmp',file)
+    }
+    return result
+  }
+  return {issue,initialize,claimNew(...args){
+    const result=queue.then(()=>claimNew(...args))
+    queue=result.catch(()=>{})
+    return result
+  },run(...args){
     const result=queue.then(()=>access(...args))
     queue=result.catch(()=>{})
     return result

@@ -21,7 +21,7 @@ const checks = [
   ['No Users or authentication record is created', !form.includes('ensureUsersSheet') && !importer.includes('createUserRow') && !registry.includes('ensureUsersSheet')],
   ['Existing form IDs remain configured', constants.includes('LEAGUE_FORM_ID') && constants.includes('TEAM_FORM_ID') && constants.includes('CASUAL_FORM_ID')],
   ['Installer is additive and idempotent', installer.includes('function installJoinCommunityForm()') && installer.includes('RESPONSE_SPREADSHEET_ID')],
-  ['Public navigation opens configured Join form safely', sidebarNavigation.includes('Join the Lobo Game Network') && sidebarNavigation.includes('external: true') && sidebar.includes('settings?.joinCommunityFormUrl') && mobileNavigation.includes('settings?.joinCommunityFormUrl') && !players.includes('Join Community')],
+  ['Public navigation opens Discord-first onboarding', sidebarNavigation.includes('Join the Lobo Game Network') && sidebarNavigation.includes("to: '/join'") && sidebar.includes('getJoinCommunityNavigationItem') && mobileNavigation.includes('getJoinCommunityNavigationItem') && !players.includes('Join Community')],
 ]
 
 const joinFormFunctions = [

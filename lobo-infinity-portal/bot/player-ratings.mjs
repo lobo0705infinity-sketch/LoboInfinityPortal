@@ -1,3 +1,4 @@
+import {communityKey,validateCommunitySignup,requestCommunityRegistration,communityConflict} from './community-registration.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
 import { verifiedPortalIdentities } from './verified-identities.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
@@ -223,7 +224,58 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     if(linking||dataIssue||!directory.length)return null
     return verifiedPortalIdentities(directory,(await store.read()).links,await linkedPlayers())
   }
-  return { tick, summary: () => report,
+  async function communityStatus(id){
+    if(!validId(id))return {status:'signed-out'}
+    const identities=await confirmedIdentities()
+    if(identities?.confirmed.some(p=>p.userId===id)||id===owner())return {status:'linked'}
+    if(!identities)return {status:'unavailable'}
+    const state=await store.read()
+    if(state.communityReviews?.[id]||identities.conflictIds.has(id))return {status:'review'}
+    const prior=Object.values(state.links).find(link=>link.userId===id)
+    if(prior)return {status:prior.source==='discord-community-signup'?'syncing':'review'}
+    return {status:'ready'}
+  }
+  async function communityRegister(id,input){
+    const valid=validateCommunitySignup(id,input)
+    if(!valid)return {status:'invalid'}
+    if(!guild||dataIssue||!directory.length||linking)return {status:'unavailable'}
+    linking=true
+    try{
+      if(running)await running
+      if(dataIssue||!directory.length)return {status:'unavailable'}
+      const state=await store.read(), registrations=await linkedPlayers()
+      const identities=verifiedPortalIdentities(directory,state.links,registrations)
+      if(identities.confirmed.some(p=>p.userId===id)||id===owner())return {status:'linked'}
+      const prior=Object.entries(state.links).find(([,link])=>link.userId===id)
+      if(prior&&communityKey(prior[0])===communityKey(valid.player)&&!identities.conflictIds.has(id))return {status:'syncing'}
+      if(state.communityReviews?.[id])return {status:'review'}
+      async function review(){
+        // Private pending request contains the authenticated account and name,
+        // never the submitted code. Duplicate requests don't generate new DMs.
+        state.communityReviews ||= {}
+        state.communityReviews[id]={player:valid.player,requestedAt:new Date().toISOString()}
+        await store.write(state)
+        return {status:'review',notify:true}
+      }
+      if(communityConflict({id,player:valid.player,links:state.links,registrations}))return await review()
+      const key=ratingKey(valid.player),existingSnapshot=directory.some(p=>communityKey(p.player)===communityKey(valid.player)||communityKey(p.displayName)===communityKey(valid.player))
+      const result=await profiles.claimNew(valid.player,valid.code,()=>requestCommunityRegistration({...valid,existingSnapshot}))
+      if(result.status==='review')return await review()
+      // Only a durable, idempotent backend creation receipt can authorize
+      // adding a new link. Never overwrite a confirmed link or a private code.
+      if(communityConflict({id,player:result.player,links:state.links,registrations}))return await review()
+      state.links[key]={...(Object.hasOwn(state.links,key)?state.links[key]:{}),userId:id,playerName:result.player,confirmedAt:new Date().toISOString(),source:'discord-community-signup'}
+      await store.write(state)
+      return {status:'syncing'}
+    }catch{return {status:'unavailable'}}
+    finally{linking=false}
+  }
+  return { tick, summary: () => report, communityStatus, communityRegister,
+    async communityReviewRequests(id){
+      if(id!==owner())throw Error('Commissioner account required.')
+      const state=await store.read()
+      return Object.entries(state.communityReviews||{}).map(([account,r])=>({account,player:r.player,requestedAt:r.requestedAt}))
+    },
     async confirmedExchangePlayers(guildId){
       if(guildId!==AURORA_DISCORD_GUILD_ID)return []
       return (await confirmedIdentities())?.confirmed||[]
@@ -301,6 +353,7 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
           const identities=verifiedPortalIdentities(snapshot.players,proposed,await linkedPlayers())
           if(identities.explicit[ratingKey(p.player)]?.userId!==account.id)throw Error('This conflicts with an existing confirmed registration or Portal link. Resolve the conflicting links first.')
           state.links=proposed
+          if(state.communityReviews)delete state.communityReviews[account.id]
           await store.write(state)
           linking = false
         }

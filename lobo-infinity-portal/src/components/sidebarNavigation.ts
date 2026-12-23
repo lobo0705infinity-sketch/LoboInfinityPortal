@@ -35,17 +35,12 @@ export const topLevelItems: NavigationItem[] = [
 export const authenticatedTopLevelItems: NavigationItem[] = []
 
 export function getJoinCommunityNavigationItem(
-  joinCommunityFormUrl: string,
+  _joinCommunityFormUrl: string,
 ): NavigationItem | null {
-  if (!joinCommunityFormUrl) {
-    return null
-  }
-
   return {
-    external: true,
     icon: 'players',
     label: 'Join the Lobo Game Network',
-    to: joinCommunityFormUrl,
+    to: '/join',
   }
 }
 

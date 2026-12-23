@@ -69,6 +69,7 @@ const Explore = lazy(() => import('../pages/Explore'))
 const PortalGuide = lazy(() => import('../pages/PortalGuide'))
 const LittleHelper = lazy(() => import('../pages/LittleHelper'))
 const CombatLab = lazy(() => import('../pages/CombatLab'))
+const JoinCommunity = lazy(() => import('../pages/JoinCommunity'))
 const ArmyLab = lazy(() => import('../pages/PortalWorkspace').then(m=>({default:m.ArmyLab})))
 const RulesMissions = lazy(() => import('../pages/PortalWorkspace').then(m=>({default:m.RulesMissions})))
 const GameWorkspace = lazy(() => import('../pages/PortalWorkspace').then(m=>({default:m.GameWorkspace})))
@@ -79,6 +80,7 @@ export default function SnapshotPublicApp() {
   return <>{/^\/event\/(?:lobos-top-40|event-lobo-s-american-top-40)(?:\/(?:overview|registration|bracket|results))?\/?$/.test(location.pathname) ? <Top40PublicationStatus/> : null}<Routes>
     <Route path="/" element={<Dashboard />} />
     <Route path="/dashboard" element={<Dashboard />} />
+    <Route path="/join" element={<Suspense fallback={<Loading />}><JoinCommunity /></Suspense>} />
     <Route path="/players" element={<Players />} />
     <Route path="/elo" element={<PlayerRatings />} />
     <Route path="/community" element={<Community />} />
@@ -484,7 +486,6 @@ function Events() {
   const { settings } = useSettings()
   const [params] = useSearchParams()
   const past = params.get('view') === 'past'
-  const joinUrl = settings?.joinCommunityFormUrl
   const discordUrl = getDiscordCommunityLink(settings)?.url
   return <DataGate states={[state]}>{() => {
     const events = state.data!.filter(event => !(/aurora\s*vii/i.test(event.name) && /narrative campaign/i.test(event.type)))
@@ -495,7 +496,7 @@ function Events() {
       <CardGrid>{!past && <LinkCard to="/igl" title="IGL · Satellite 2027" meta="Six round starts · Jan 11 – Mar 2 · Final TBA"/>}{!past ? <LinkCard to="/campaign/aurora-vii" title="Aurora VII · Race for the Gate" meta="Narrative Campaign · 12 weeks · 6 Campaign Turns"/> : null}
         {visible.map(event => <LinkCard key={event.id} to={`/event/${eventUrlSlug(event.id)}`} title={eventEditionName({ ...event, name: getConfiguredEventDisplayName({ eventId: event.id, eventName: event.name }) })} meta={`${event.type} · ${eventLifecycle(event)} · ${event.completedGames} games`}/>)}
         {!visible.length && past ? <p>No completed events have been archived yet.</p> : null}
-        {!past ? <article className="panel snapshot-card snapshot-casual-play-card"><h2>Casual play</h2><p>Connect with other players for a game. Casual results can be submitted separately from league games.</p><div>{joinUrl ? <a href={joinUrl} rel="noopener noreferrer" target="_blank">Join the Game Network ↗</a> : null}{discordUrl ? <a href={discordUrl} rel="noopener noreferrer" target="_blank">Find players on Discord ↗</a> : null}<Link to="/submit-game?gameType=casual">Submit a casual game</Link></div></article> : null}
+        {!past ? <article className="panel snapshot-card snapshot-casual-play-card"><h2>Casual play</h2><p>Connect with other players for a game. Casual results can be submitted separately from league games.</p><div><Link to="/join">Join the Game Network →</Link>{discordUrl ? <a href={discordUrl} rel="noopener noreferrer" target="_blank">Find players on Discord ↗</a> : null}<Link to="/submit-game?gameType=casual">Submit a casual game</Link></div></article> : null}
       </CardGrid>
     </Page>
   }}</DataGate>
