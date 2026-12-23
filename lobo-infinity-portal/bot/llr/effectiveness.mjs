@@ -44,6 +44,19 @@ export function reach(m){
  readings.set(m,result)
  return result
 }
+// The catalog has solo and +1 SD percentiles only. Approximate the
+// marginal +1 BS as one d20 face on the 100-point scale, capped at 100.
+// Never award this adjustment to templates, technical weapons or smoke alone.
+const bsWeapons=new WeakMap()
+export function linkedRating(m,key,level){
+ const [solo,linked]=m[key]
+ if(!(level>=2)||linked==null)return solo
+ if(level<4||workerData?.details?.frozen)return linked
+ if(!bsWeapons.has(m))bsWeapons.set(m,m.weapons.some(w=>modes(w.name).some(r=>
+  r.attackAttribute==='bs'&&r.attackType==='bs-attack'&&!r.nonLethal)))
+ return bsWeapons.get(m)?Math.min(100,linked+5):linked
+}
+
 export function assessTeam(t,ms){
  const a=ms.filter(m=>t.ids.includes(m.id)),lt=a.find(m=>m.lt)
  const coc=ms.filter(m=>m.has(/Chain of Command/i)&&!m.lt)
@@ -61,7 +74,12 @@ export function assessTeam(t,ms){
  ]
  const utility=a.filter(m=>m.specialist||m.vision.length||m.has(/\bNCO\b|Repeater/)).length
  const mixed=a.some(m=>m.fast)&&a.some(m=>!m.fast)
- const duplicate=a.length-new Set(a.map(m=>m.key)).size
+ // Repeated members contributing to the team's composition bonus supply
+ // useful support. Penalize only redundant profiles outside that group.
+ const redundant=t.level>=4&&!workerData?.details?.frozen
+  ?a.filter(m=>!t.members.find(x=>x.id===m.id)?.tags.some(tag=>t.members.filter(x=>x.tags.includes(tag)).length>=4))
+  :a
+ const duplicate=redundant.length-new Set(redundant.map(m=>m.key)).size
  const synergy=cap(.25+.22*combo.filter(Boolean).length+.12*utility-.12*duplicate)
  const readiness=cap(.5*mean(a.map(m=>m.dur))+.25*a.filter(m=>Math.max(m.gun[0],m.aro[0])>=60).length)
  const efficiency=cap(mean(a.map(m=>Number(m.reg||t.converted.includes(m.id))))-.15*mixed)
@@ -73,8 +91,8 @@ export function assessTeam(t,ms){
   const key=def?'aro':'gun'
   const movingRisk=def||support?.08:.55
   const security=lt?cap(1-(1-lt.dur)*(movingRisk+(long?0:.27))+(backup?.23:0)):1
-  const fire=max(a.map((m,i)=>((t.level>=2?m[key][1]:null)??m[key][0])/100*weighted(ranges[i],bands)))
-  const benefit=t.level<2?synergy:max(a.map((m,i)=>cap(((m[key][1]??m[key][0])-m[key][0])/20)*weighted(ranges[i],bands)))
+  const fire=max(a.map((m,i)=>linkedRating(m,key,t.level)/100*weighted(ranges[i],bands)))
+  const benefit=t.level<2?synergy:max(a.map((m,i)=>cap((linkedRating(m,key,t.level)-m[key][0])/20)*weighted(ranges[i],bands)))
   const values=[fire,weighted(coverage,bands),benefit,security,synergy,readiness,efficiency]
   // No objective runner means no specialist role, even with excellent guns.
   // Similarly, support and complementarity require actual utility or a pairing.

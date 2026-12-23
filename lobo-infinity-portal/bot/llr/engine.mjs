@@ -1,7 +1,7 @@
 import {isHackable} from './hackability.mjs'
 import {opening,strategosLevel} from './initiative.mjs'
 import {workerData} from 'node:worker_threads'
-import {assessTeam} from './effectiveness.mjs'
+import {assessTeam,linkedRating} from './effectiveness.mjs'
 const legacy=workerData?.details?.frozen===true
 import {recovery} from './recovery.mjs'
 import {classify} from './archetypes.mjs'
@@ -85,13 +85,15 @@ function rate(ms,chart,b,reserve,free=false,locked=null,continuing=[]){
  const linked=new Map(teams.flatMap(t=>t.ids.map(id=>[id,t])))
  function ranked(k){return ms.filter(m=>!m.ancillary).map(m=>{
  const t=linked.get(m.id),solo=m[k][0]??0
- const gain=t?.level>=2&&m[k][1]!=null?m[k][1]-solo:0
+ const gain=t?.level>=2&&m[k][1]!=null?linkedRating(m,k,t.level)-solo:0
  const v=solo+gain*(gain>0&&t?.effect?t.effect.score/100:1)
  return {id:m.id,q:cap(v/100),d:m.dur}
  }).sort((a,b)=>b.q-a.q||b.d-a.d||a.id-b.id)}
  const guns=ranked('gun'),aro=ranked('aro')
  const combat=(a,weights)=>sum(weights.map((w,i)=>w*(a[i]?.q||0)))
- const durability=(a,w)=>w*weighted(a.slice(0,3).map(x=>x.d*x.q),[.5,.3,.2])
+ // Rank durability independently so improving a fragile shooter's
+ // attack cannot displace a tougher gun and reduce the army's score.
+ const durability=(a,w)=>w*weighted(legacy?a.slice(0,3).map(x=>x.d*x.q):top(a.map(x=>x.d*x.q),3),[.5,.3,.2])
  const active=[combat(guns,[7,4,2.5,1.5]),durability(guns,3.5),support.total/2]
  const blockers=ms.filter(m=>m.has(/Mine\b|Mines\b|CrazyKoala|MadTrap|Drop Bear|Decoy|Camouflage/i))
  const reactive=[combat(aro,[5,3,1.5]),depth(blockers.length,[1.25,.75,.35,.15]),durability(aro,1.5),support.total/2]
