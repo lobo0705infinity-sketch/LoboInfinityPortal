@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/army-spawner-r39-pano-d13": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
