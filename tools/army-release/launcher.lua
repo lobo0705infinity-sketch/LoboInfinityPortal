@@ -1,7 +1,7 @@
 -- Only clicking a player's physical button can start a full spawner download.
 local rawRoot = "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/"
 local assetRoot = "/lobo-infinity-portal/public/assets/maps/"
-local manifestURL = rawRoot.."main"..assetRoot.."army-spawner-current/release.json"
+local manifestURL = rawRoot.."army-release-test-0d6d0064"..assetRoot.."army-spawner-current/release.json"
 local highWater=2026122304
 local function validLength(r,index,response)
     local n=#response.text

@@ -21,7 +21,7 @@ local root='/lobo-infinity-portal/public/assets/maps/'
 WebRequest={get=function(url,cb)
  requests=requests+1
  if requests==1 then
-  assert(url:find(prefix..'main'..root..'army-spawner-current/release.json?',1,true)==1)
+  assert(url:find(prefix..'army-release-test-0d6d0064'..root..'army-spawner-current/release.json?',1,true)==1)
   return cb({response_code=200,text=raw})
  end
  local i=requests-1

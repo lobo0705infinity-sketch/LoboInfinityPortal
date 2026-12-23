@@ -79,12 +79,12 @@ def save(files,message):
         path.write_bytes(b)
     git('add','--sparse','-f','--',*map(str,files))
     git('commit','-m',message+' [skip ci]')
-    git('push','origin','HEAD:refs/heads/main')
+    git('push','origin','HEAD:refs/heads/army-release-test-0d6d0064')
     return git('rev-parse','HEAD')
 def verify_live(m):
     for delay in [0,5,15,30]:
         time.sleep(delay)
-        if json.loads(retrieve('main/'+str(LIVE)+'?check='+str(time.time_ns())))==m:
+        if json.loads(retrieve('army-release-test-0d6d0064/'+str(LIVE)+'?check='+str(time.time_ns())))==m:
             validate(m,download(m))
             return
     raise RuntimeError('published pointer did not converge')
@@ -105,7 +105,7 @@ def promote(commit,directory,expected):
     new=candidate(commit,directory)
     require(new["payloadSha256"]==expected,"candidate differs from source SHA-256")
     require(old['revision']<new['revision']<9999999999,'revision must increase with room for recovery')
-    require(json.loads(retrieve('main/'+str(LIVE)+'?check='+str(time.time_ns())))==old,'stale pointer')
+    require(json.loads(retrieve('army-release-test-0d6d0064/'+str(LIVE)+'?check='+str(time.time_ns())))==old,'stale pointer')
     # Prepare and verify a recovery before exposing the candidate. No active pointer change yet.
     rev=new['revision']+1
     backup=recovery(old,parts,rev)
