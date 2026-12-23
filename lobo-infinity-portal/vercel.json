@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/army-r38-haqq-d11": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
