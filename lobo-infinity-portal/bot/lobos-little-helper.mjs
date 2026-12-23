@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { startAnnouncements } from './announcements.mjs'
 import { createBotInventoryHandler, inventoryAtStartup } from './bot-inventory.mjs'
 import { predict } from './llr/private.mjs'
 import { createPlayerRatings } from './player-ratings.mjs'
@@ -286,6 +287,7 @@ export async function startLobosLittleHelper({ token = process.env[DISCORD_TOKEN
   const client = createLobosLittleHelper()
   await client.login(token)
   startIglAnnouncements(client)
+  void startAnnouncements(client)
   try { await client.auroraRegistration.start(client) }
   catch (error) { process.stderr.write(`Aurora VII registration could not start: ${error.message}\n`) }
   try { await client.top40Notifications.start(client) }
