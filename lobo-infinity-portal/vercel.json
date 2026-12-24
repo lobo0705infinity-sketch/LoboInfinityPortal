@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/first-ref-guard-qa-20261224": false
+      "assets/guarded-publisher-live-qa-20261224": false
     }
   },
   "ignoreCommand": "exit 0"
