@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "yu-jing-paint-v4-test-20261224": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
