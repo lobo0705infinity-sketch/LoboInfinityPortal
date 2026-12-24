@@ -87,6 +87,12 @@ function SubmitResult() {
 
       <section className="submit-game-form-grid" aria-label="Game submissions">
         <AuroraPortalCard reporting/>
+        <article className="panel operations-panel submit-game-form-card">
+          <p className="eyebrow">CorvuSphere</p>
+          <h2>IGL · January</h2>
+          <p>All IGL results are reported on CorvuSphere. The Portal mirrors standings and pairings; no IGL results or army lists are submitted here.</p>
+          <a className="submit-match-button" href="https://sphere.corvusbelli.com/tournament/61fd4ac6-654d-45d5-b66d-2a1d6655df21" target="_blank" rel="noopener noreferrer">Report IGL game ↗</a>
+        </article>
         <GoogleFormLauncher
           buttonLabel="Submit League Game"
           description="January 2027 League · enter both Army Codes or an optional LLH Game Code."

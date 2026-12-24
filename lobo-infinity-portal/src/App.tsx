@@ -25,7 +25,7 @@ import { recordRouteDiagnostic } from './services/diagnostics'
 import { recordComponentMount } from './services/rumMetrics'
 import './App.css'
 import './DesktopRefinements.css'
-import { PortalStart, PortalBar, portalSection } from './public/PortalStart'
+import { PortalStart, PortalBar, PortalHub, portalSections, hubPath } from './public/PortalStart'
 import SnapshotUpdated from './components/SnapshotUpdated'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 
@@ -99,12 +99,13 @@ function AuthShell() {
   const home = location.pathname === '/'
   const igl = /^\/igl\/?$/.test(location.pathname)
   const calendar = /^\/calendar\/?$/.test(location.pathname)
-  const focused = home || calendar || igl || /^\/(events|standings)\/?$/.test(location.pathname) || Boolean(portalSection(location.pathname))
   const commissionerRoute =
     location.pathname.startsWith('/commissioner') ||
     location.pathname === '/diagnostics' ||
     location.pathname === '/integrity' ||
     location.pathname === '/automation'
+  const focused = !commissionerRoute
+  const hub = portalSections.find(section => location.pathname === hubPath(section.id))
 
   useEffect(() => {
     recordRouteDiagnostic({
@@ -130,7 +131,7 @@ function AuthShell() {
           {focused ? <PortalBar path={location.pathname}/> : !campaignRoute ? <><Header /><Breadcrumbs /></> : null}
           <div id="main-content" tabIndex={-1}><ApplicationErrorBoundary componentName="RouteContent" resetKey={routeKey}>
             <Suspense fallback={<RouteLoading />}>
-              {home ? <PortalStart/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
+              {home ? <PortalStart/> : hub ? <PortalHub section={hub}/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
                 <Route path="/" element={<MeasuredRoute name="Dashboard"><Dashboard /></MeasuredRoute>} />
                 <Route path="/standings" element={<MeasuredRoute name="Standings"><Standings /></MeasuredRoute>} />
                 <Route path="/league-operations" element={<Navigate replace to="/events" />} />

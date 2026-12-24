@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { describePublicSearchPage, publicDatasetForPath, SITE_ORIGIN } from '../../shared/public-search-content.mjs'
 import { getPublicSnapshotDataset } from '../services/publicSnapshot'
+import { portalSections, hubPath } from '../config/playerNavigation'
 
 const previewImage = `${SITE_ORIGIN}/favicon.svg`
 type EmbeddedSearchMeta = { pathname: string; title: string; description: string; canonicalPath: string; image?: string; imageAlt?: string }
@@ -64,6 +65,8 @@ function applyMeta(meta: { title: string; description: string; canonicalPath?: s
 }
 
 function getRouteMeta(pathname: string) {
+  const hub=portalSections.find(section=>pathname===hubPath(section.id))
+  if(hub)return {title:hub.title+' | Lobo Infinity Portal',description:hub.description,canonicalPath:pathname}
   const workspaceMeta:Record<string,[string,string]>={
     '/army-lab':['Army Lab','Analyze, build, randomize, stress-test, and export your own Infinity army lists.'],
     '/scouting':['Scouting','Prepare for opponents using published game history, public ratings and aggregate matchup practice.'],
