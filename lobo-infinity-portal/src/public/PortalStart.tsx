@@ -3,7 +3,7 @@ import { getDiscordCommunityLink } from '../config/communityLinks'
 import { Link, useLocation } from 'react-router-dom'
 import { useSettings } from '../contexts/SettingsContext'
 import { useEffect, useState } from 'react'
-import PortalIcon, { type PortalIconName } from '../components/PortalIcon'
+import PortalIcon from '../components/PortalIcon'
 import './PortalStart.css'
 import './NavigationReview.css'
 
