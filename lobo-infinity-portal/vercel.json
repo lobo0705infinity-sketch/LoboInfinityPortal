@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "review/yu-jing-four-bags-v7-811336f": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
