@@ -34,3 +34,24 @@ export function communityConflict({id,player,links,registrations}) {
   if(confirmed.some(v=>v.id===id&&communityKey(v.name)!==key||communityKey(v.name)===key&&v.id!==id))return true
   return false
 }
+
+// Enrollment confirms only the Discord account. A claimed ITS name is NOT
+// proof of ownership, never enters the canonical identity graph, and never
+// grants access to historical/private records or pairing mentions.
+export function communityEnrollment(state,id) {
+  if(!/^\d{17,20}$/.test(id||''))return null
+  const enrollment=state?.communityEnrollments?.[id]
+  if(enrollment?.enrolledAt)return enrollment
+  // Old pending reviews were created exclusively from authenticated sessions.
+  // Treat them as enrolled without transferring a historical identity or
+  // requiring a Commissioner to process the old backlog.
+  const legacy=state?.communityReviews?.[id]
+  return legacy?.requestedAt?{enrolledAt:legacy.requestedAt}:null
+}
+export function enrollCommunityAccount(state,id,now=new Date().toISOString()) {
+  if(!/^\d{17,20}$/.test(id||''))throw Error('Invalid Discord account.')
+  state.communityEnrollments||={}
+  state.communityEnrollments[id]={enrolledAt:communityEnrollment(state,id)?.enrolledAt||now}
+  if(state.communityReviews)delete state.communityReviews[id]
+  return {status:'enrolled'}
+}

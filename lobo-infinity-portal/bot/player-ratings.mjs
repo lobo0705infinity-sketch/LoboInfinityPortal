@@ -1,4 +1,4 @@
-import {communityKey,validateCommunitySignup,requestCommunityRegistration,communityConflict} from './community-registration.mjs'
+import {communityKey,validateCommunitySignup,requestCommunityRegistration,communityConflict,communityEnrollment,enrollCommunityAccount} from './community-registration.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
 import { verifiedPortalIdentities } from './verified-identities.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
@@ -228,11 +228,13 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     if(!validId(id))return {status:'signed-out'}
     const identities=await confirmedIdentities()
     if(identities?.confirmed.some(p=>p.userId===id)||id===owner())return {status:'linked'}
-    if(!identities)return {status:'unavailable'}
     const state=await store.read()
-    if(state.communityReviews?.[id]||identities.conflictIds.has(id))return {status:'review'}
     const prior=Object.values(state.links).find(link=>link.userId===id)
-    if(prior)return {status:prior.source==='discord-community-signup'?'syncing':'review'}
+    if(identities&&prior?.source==='discord-community-signup'&&(!identities.conflictIds.has(id)||!directory.some(p=>communityKey(p.player)===communityKey(prior.playerName))))return {status:'syncing'}
+    if(communityEnrollment(state,id))return {status:'enrolled'}
+    if(!identities)return {status:'unavailable'}
+    // Even a legacy/conflicting profile can enroll from its authenticated ID.
+    // Do not ask the Commissioner to approve enrollment.
     return {status:'ready'}
   }
   async function communityRegister(id,input){
@@ -247,30 +249,38 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       const identities=verifiedPortalIdentities(directory,state.links,registrations)
       if(identities.confirmed.some(p=>p.userId===id)||id===owner())return {status:'linked'}
       const prior=Object.entries(state.links).find(([,link])=>link.userId===id)
-      if(prior&&communityKey(prior[0])===communityKey(valid.player)&&!identities.conflictIds.has(id))return {status:'syncing'}
-      if(state.communityReviews?.[id])return {status:'review'}
-      async function review(){
-        // Private pending request contains the authenticated account and name,
-        // never the submitted code. Duplicate requests don't generate new DMs.
-        state.communityReviews ||= {}
-        state.communityReviews[id]={player:valid.player,requestedAt:new Date().toISOString()}
+      if(prior&&prior[1].source==='discord-community-signup'&&communityKey(prior[0])===communityKey(valid.player)&&!communityConflict({id,player:valid.player,links:state.links,registrations}))return {status:'syncing'}
+      async function enroll(){
+        // No code or unverified player-name mapping is persisted here.
+        // Existing links and player records stay untouched.
+        const result=enrollCommunityAccount(state,id)
         await store.write(state)
-        return {status:'review',notify:true}
+        return result
       }
-      if(communityConflict({id,player:valid.player,links:state.links,registrations}))return await review()
+      if(identities.conflictIds.has(id)||communityConflict({id,player:valid.player,links:state.links,registrations}))return await enroll()
       const key=ratingKey(valid.player),existingSnapshot=directory.some(p=>communityKey(p.player)===communityKey(valid.player)||communityKey(p.displayName)===communityKey(valid.player))
+      // Historical player ownership needs stronger evidence than a name and
+      // a short ITS identifier. Enrollment succeeds separately.
+      // Still ask the backend: a durable receipt for this exact account
+      // may exist after an interrupted signup. The backend never claims a
+      // pre-existing player without that receipt.
       const result=await profiles.claimNew(valid.player,valid.code,()=>requestCommunityRegistration({...valid,existingSnapshot}))
-      if(result.status==='review')return await review()
+      if(result.status==='review')return await enroll()
+      if(communityConflict({id,player:result.player,links:state.links,registrations}))return await enroll()
       // Only a durable, idempotent backend creation receipt can authorize
-      // adding a new link. Never overwrite a confirmed link or a private code.
-      if(communityConflict({id,player:result.player,links:state.links,registrations}))return await review()
+      // adding a new link. Never overwrite a confirmed link or private code.
       state.links[key]={...(Object.hasOwn(state.links,key)?state.links[key]:{}),userId:id,playerName:result.player,confirmedAt:new Date().toISOString(),source:'discord-community-signup'}
+      enrollCommunityAccount(state,id)
       await store.write(state)
       return {status:'syncing'}
     }catch{return {status:'unavailable'}}
     finally{linking=false}
   }
   return { tick, summary: () => report, communityStatus, communityRegister,
+    async hasCommunityEnrollment(id){
+      if(!guild||!validId(id))return false
+      try{return Boolean(communityEnrollment(await store.read(),id))}catch{return false}
+    },
     async communityReviewRequests(id){
       if(id!==owner())throw Error('Commissioner account required.')
       const state=await store.read()
@@ -343,12 +353,12 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
           if (running) await running
           const account = interaction.options.getUser('account', true), player = interaction.options.getString('player', true).trim()
           const snapshot = await loadSnapshot(), p = snapshot.players.find(p => ratingKey(p.player) === ratingKey(player))
-          if (!p || account.bot || !validId(account.id)) throw Error('Choose a Portal player and a human Discord member.')
-          await guild.members.fetch(account.id)
+          if (!p || !account || account.bot || !validId(account.id)) throw Error('Choose a Portal player and a human Discord account.')
           const metaId = interaction.options.getString('meta_id')?.trim()
           if (metaId && !meta?.rows.some(p => p.person_id === metaId)) throw Error('Choose a profile ID from the imported Infinity the Meta directory.')
           const state = await store.read()
           if (Object.entries(state.links).some(([key, link]) => key !== ratingKey(p.player) && link.userId === account.id)) throw Error('That Discord account is linked to another Portal player.')
+          if(state.links[ratingKey(p.player)]?.userId&&state.links[ratingKey(p.player)].userId!==account.id)throw Error('This player is already linked to another Discord account. Do not transfer ownership without separate recovery proof.')
           const proposed={...state.links,[ratingKey(p.player)]:{userId:account.id,playerName:p.player,...(metaId?{metaId}:{}),confirmedAt:new Date().toISOString()}}
           const identities=verifiedPortalIdentities(snapshot.players,proposed,await linkedPlayers())
           if(identities.explicit[ratingKey(p.player)]?.userId!==account.id)throw Error('This conflicts with an existing confirmed registration or Portal link. Resolve the conflicting links first.')

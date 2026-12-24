@@ -42,7 +42,8 @@ export async function serveLLH(req,res,session,client,guild){
   const {action}=input
   const account=session(req), id=account?.id
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
-  if(action==='status')return send(200,{verified,signedIn:!!id})
+  const enrolled=verified||!!id&&!!(await client.playerRatings.hasCommunityEnrollment?.(id))
+  if(action==='status')return send(200,{verified,enrolled,signedIn:!!id})
   if(action==='community-status'){
     if(!id)return send(200,{status:'signed-out'})
     if(!take('community-status:'+id,12))return slow()
@@ -54,13 +55,6 @@ export async function serveLLH(req,res,session,client,guild){
     if(!take('community-register:'+id,3)||!take('community-register:global',25))return slow()
     try{
       const result=await client.playerRatings.communityRegister(id,input)
-      if(result.notify){
-        const recipient=process.env.LLR_COMMISSIONER_ID||guild.ownerId
-        // No code, token or other private profile data in Discord.
-        const player=String(input.player).normalize('NFKC').trim().replace(/[\r\n]/g,' ').slice(0,80)
-        // Authenticated ID comes only from the signed session.
-        void client.users.send(recipient,{content:'Portal identity needs review: '+player+' — verified Discord '+id+'. Confirm the player in Commissioner → System → LLH administration if ownership is established.',allowedMentions:{parse:[]},flags:4}).catch(()=>console.warn('Community signup review notification failed'))
-      }
       return send(result.status==='invalid'?400:result.status==='unavailable'?503:200,
         result.status==='invalid'?{error:'Enter a valid ITS name and Corvus Belli player code.'}:result.status==='unavailable'?{error:'Registration is temporarily unavailable. Try again shortly.'}:{status:result.status})
     }catch{return fail(503,'Registration is temporarily unavailable. Try again shortly.')}
@@ -68,7 +62,7 @@ export async function serveLLH(req,res,session,client,guild){
   if(['combat-catalog','combat-import','combat-matchup','combat-stress','combat-scout'].includes(action)){
     // Public calculations are deterministic; list imports retain the existing
     // verified-player gate and are never persisted. Bound expensive jobs globally.
-    if(action==='combat-stress'&&!verified)return fail(403,'Sign in with a verified Portal account to stress-test a list.')
+    if(action==='combat-stress'&&!enrolled)return fail(403,'Register your Discord account on the Portal to stress-test a list.')
     const expensive=['combat-matchup','combat-stress'].includes(action)
     const job=expensive?'combat:'+String(req.headers['x-helper-client']||'unknown'):null
     if(expensive&&(!take(action+job,action==='combat-stress'?3:12)||busy.has(job)||busy.size>=3))return slow()
@@ -82,17 +76,19 @@ export async function serveLLH(req,res,session,client,guild){
   if(typeof action==='string'&&action.startsWith('workspace-')){
     const publicAction=['workspace-mission','workspace-counters'].includes(action)
     if(action.startsWith('workspace-admin-')&&id!==(process.env.LLR_COMMISSIONER_ID||guild.ownerId))return fail(403,'Commissioner account required.')
-    if(!verified&&!publicAction)return fail(403,'Sign in with a verified Portal account to continue.')
+    const ownTools=['workspace-random','workspace-tts','workspace-identify'].includes(action)
+    if(!publicAction&&!(ownTools?enrolled:verified))return fail(403,ownTools?'Register your Discord account on the Portal to continue.':'This tool requires a linked Portal player profile.')
+
     const job='workspace:'+String(id||req.headers['x-helper-client']||'unknown')
     if(!take(action+job,action==='workspace-counters'||action==='workspace-identify'||action==='workspace-random'?2:8)||busy.has(job)||busy.size>=3)return slow()
     busy.add(job)
     try {
       const {workspaceAction,WorkspaceError}=await import('./portal-workspace-actions.mjs')
-      try{return send(200,await workspaceAction({input,id,verified,client,guild}))}
+      try{return send(200,await workspaceAction({input,id,verified:ownTools?enrolled:verified,client,guild}))}
       catch(e){return fail(e instanceof WorkspaceError?400:503,e instanceof WorkspaceError?e.message:'The Portal tool is temporarily unavailable. No private data has been returned.')}
     }finally{busy.delete(job)}
   }
-  if(!verified&&action!=='rules')return fail(403,'Sign in with a verified Portal account to continue.')
+  if(!enrolled&&action!=='rules')return fail(403,'Register your Discord account on the Portal to continue.')
   if(action==='choices')return send(200,await (await import('./build-list-command.mjs')).webChoices())
   if(!['rules','ai','analyze','build'].includes(action))return fail(400,'Unknown tool.')
   const text=(v,max)=>typeof v==='string'&&v.length<=max?v.trim():''
@@ -105,8 +101,8 @@ export async function serveLLH(req,res,session,client,guild){
       if(question.length<4)return fail(400,'Ask a rules question in 4–700 characters.')
       if(!take('rules',90))return slow()
       const {retrieveRulesReference}=await import('./rules-command.mjs')
-      return send(200,await webRuling(retrieveRulesReference,{question,its,guild:guild.id,ai:verified&&action==='ai',
-        notify:()=>notifyMiss(client,guild,question,its,verified)}))
+      return send(200,await webRuling(retrieveRulesReference,{question,its,guild:guild.id,ai:enrolled&&action==='ai',
+        notify:()=>notifyMiss(client,guild,question,its,enrolled)}))
     }
     if(action==='analyze'){
       const code=text(input.code,3000)

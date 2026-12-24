@@ -34,7 +34,7 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
   const [swc,SWC]=useState(6),[consent,Consent]=useState(false)
   const [points,P]=useState(300),[must,U]=useState(''),[partial,A]=useState('')
   useEffect(()=>{let active=true
-    post('status').then(d=>{if(active){V(d.verified);S(d.signedIn)}}).catch(()=>{if(active)E('Could not check your sign-in. Reload this page to retry.')})
+    post('status').then(d=>{if(active){V(Boolean(d.verified||d.enrolled));S(d.signedIn)}}).catch(()=>{if(active)E('Could not check your sign-in. Reload this page to retry.')})
     return ()=>{active=false}
   },[])
   async function run(action:string){
@@ -47,7 +47,7 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
         window.location.assign(d.authorizeUrl)
       }else if(action==='choices'){O(d);F(d.factions[0]?.id||'')}
       else R(d)
-    }catch(e){E(e instanceof Error?e.message:'Please retry.');if(action!=='login')post('status').then(d=>{V(d.verified);S(d.signedIn)}).catch(()=>{})}
+    }catch(e){E(e instanceof Error?e.message:'Please retry.');if(action!=='login')post('status').then(d=>{V(Boolean(d.verified||d.enrolled));S(d.signedIn)}).catch(()=>{})}
     finally{B('')}
   }
   return <section className="lh-tools" aria-label="Little Helper tools">
@@ -57,7 +57,7 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
       <label><input type="checkbox" checked={its} onChange={e=>I(e.target.checked)}/> Include ITS missions</label>
       <small>Unresolved questions are shared privately with Lobo for review. Leave out personal details.</small>
       <button className="lh-go" disabled={q.trim().length<4} onClick={()=>run('rules')}>Check rules</button></>:
-    !verified?<p>Sign in with the Discord account linked to your Portal profile to use these private list tools.</p>:
+    !verified?<p>Sign in and register your Discord account to use these list tools.</p>:
     (tab===1||tab===4||tab===5)?<><label>Infinity Army code<textarea value={code} maxLength={3000} onChange={e=>{C(e.target.value);Consent(false)}} placeholder="Paste the code for a complete 290–300 point list"/></label>
     {tab===4&&<label><input type="checkbox" checked={consent} onChange={e=>Consent(e.target.checked)}/> I own this list and consent to sending its Army code to the external Infinity Data service to retrieve miniature images and render the identification sheet. Do not use an unreleased league list.</label>}
     {tab===5&&<small>Locally decodes your code and fetches only public Army profile information, not your list.</small>}
@@ -73,13 +73,13 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
     <div aria-live="polite">
     {busy&&<p>{busy==='build'?'Building and scoring your roster. This can take a few minutes…':'Working…'}</p>}
     {error&&<p role="alert">{error}</p>}
-    {out.needsAI&&<article>No local ruling matched. {verified?<button onClick={()=>run('ai')}>Ask AI</button>:'Verified players can ask AI after signing in.'}</article>}
+    {out.needsAI&&<article>No local ruling matched. {verified?<button onClick={()=>run('ai')}>Ask AI</button>:'Registered players can ask AI after signing in.'}</article>}
     {out.answer&&<article><h3>{out.title}</h3>{lines(out.answer)}{!!out.sources?.length&&<details><summary>Sources</summary>{lines(out.sources.join('\n'))}</details>}</article>}
     {out.summary&&<article>{lines(out.summary)}{out.sections?.map(([label,body],i)=><details key={i}><summary>{label}</summary>{lines(body)}</details>)}</article>}
     {out.lists?.map(l=><Roster key={l.code} list={l}/>)}
     {out.files?.map(f=><button type="button" key={f.name} onClick={()=>{const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))]));const a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Download {f.name}</button>)}
     {mode==='army'&&<p><Link to="/army-lab?tab=stress">Open Stress Test →</Link></p>}
     </div>
-    {verified?<small>Verified Portal player</small>:<footer>{signed?'Discord connected. Join or link your Portal profile below.':'Local rules are open to everyone. AI and lists require a verified Portal profile.'} <button disabled={!!busy} onClick={()=>run('login')}>{signed?'Switch Discord account':'Sign in with Discord'}</button> <a href="/join">Join or link your Portal profile</a></footer>}
+    {verified?<small>Registered Portal account</small>:<footer>{signed?'Discord connected. Join or link your Portal profile below.':'Local rules are open to everyone. AI and lists require Portal registration.'} <button disabled={!!busy} onClick={()=>run('login')}>{signed?'Switch Discord account':'Sign in with Discord'}</button> <a href="/join">Join or link your Portal profile</a></footer>}
   </section>
 }

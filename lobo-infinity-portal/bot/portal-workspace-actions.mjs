@@ -56,7 +56,7 @@ async function runInteraction(handler,params){
  return {results}
 }
 const weekdays=['monday','tuesday','wednesday','thursday','friday','saturday','sunday','weekdays','weekends']
-export async function workspaceAction({input,id,verified,client,guild},{matchmaking=createMatchmakingInteractionHandler(),feedback=createBotFeedbackHandler(),inventory=createBotInventoryHandler(),getMember=async id=>guild.members.fetch(id),getArmySource=getCurrentArmySource}={}){
+export async function workspaceAction({input,id,verified,client,guild},{matchmaking=createMatchmakingInteractionHandler(),feedback=createBotFeedbackHandler(),inventory=createBotInventoryHandler(),getMember=async id=>guild.members.fetch(id),getUser=async id=>client.users.fetch(id,{force:true}),getArmySource=getCurrentArmySource}={}){
  const {action}=input
  if(action==='workspace-mission'){
   const query=requireValue(text(input.query,120),'Enter a scenario name.')
@@ -121,11 +121,11 @@ export async function workspaceAction({input,id,verified,client,guild},{matchmak
    const subcommand=pick(input.mode,['status','sync','link'],'status')
    const account=subcommand==='link'?requireValue(text(input.account,20),'Enter a human Discord account ID.'):null
    if(account&&!userId(account))throw new WorkspaceError('Enter a valid Discord account ID.')
-   const target=account?await getMember(account):null
-   if(account&&(!target||target.user.bot))throw new WorkspaceError('Choose a human member of the Lobo Discord.')
+   const target=account?await getUser(account).catch(()=>null):null
+   if(account&&(!target||target.bot||target.id!==account))throw new WorkspaceError('Choose a valid human Discord account.')
    const fields={player:text(input.player,100),meta_id:text(input.meta_id,100)}
    if(subcommand==='link'&&(!fields.player||input.confirm!==true))throw new WorkspaceError('Confirm the exact player and account before linking.')
-   return runInteraction(client.playerRatings.handler,{client,guild,member,commandName:'ratings',subcommand,fields,users:target?{account:target.user}:{}})
+   return runInteraction(client.playerRatings.handler,{client,guild,member,commandName:'ratings',subcommand,fields,users:target?{account:target}:{}})
   }
   throw new WorkspaceError('Unknown Commissioner action.')
  }
