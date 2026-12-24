@@ -147,10 +147,24 @@ function validatePointer(pointer: PublicSnapshotPointer) {
   return Object.freeze({ ...pointer })
 }
 
+// The event export can contain more than one form entry for a single profile.
+// Normalize before any signup overlay, including when that feed is unavailable.
+function januaryParticipants(event: { id: string; participants?: Record<string, unknown>[] }) {
+  if (event.id !== 'event-league-season-2' || !Array.isArray(event.participants)) return {}
+  const seen = new Set<string>()
+  const participants = event.participants.filter(row => {
+    const key = januaryRegistrationKey(row.player)
+    if (!key || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return { participants, registeredCount: participants.length }
+}
+
 function normalizeEventNames<T>(data: T): T {
   if (!Array.isArray(data)) return data
   return data.map((event: { id: string; name: string }) => ({
-    ...event, name: archivedEventEditions[event.id]?.name || eventDisplayName(event.id, event.name),
+    ...event, ...januaryParticipants(event), name: archivedEventEditions[event.id]?.name || eventDisplayName(event.id, event.name),
     ...(archivedEventEditions[event.id] ? { status: 'Archived', lifecycleStage: 'Archived' } : {}),
   })) as T
 }
