@@ -11,6 +11,8 @@ A terrain or texture update must retain the standard panel, Turn 180 and separat
 
 All GitHub branches that exist solely to serve raw TTS model, texture, installer, or map payloads must opt out of Vercel deployments **before the first push**. The Portal project root is `lobo-infinity-portal`; a commit message containing `[skip ci]` does not prevent Vercel from cloning a branch, and the ordinary Portal ignore script cannot run when that directory is absent.
 
+**Required staging entry point:** read `tools/asset-release/README.md`. For a new asset-only GitHub/API branch, upload the asset tree and detached commit without creating the ref, then run the **Guarded TTS asset branch publisher** workflow on `main` (or `python3 tools/asset-release/stage_new_asset_ref.py COMMIT EXACT_NEW_BRANCH`, followed by `--publish` after validation). It checks the complete tree, preserves every asset blob and creates the ref only after verifying the exact target guard. For local Git use the same utility with `--prepare-local`; push the returned guarded commit to the verified-absent exact branch using an ordinary non-force push. Do not create a temporary unguarded ref to upload assets. A guard inherited from another branch is not sufficient. Keep the existing guard for subsequent updates, and verify a representative public raw URL and no automatic deployment. These staging steps do not replace the Army or Workshop release gates below.
+
 For each new **asset-only** branch, include the following minimal file in its initial commit at `lobo-infinity-portal/vercel.json` (replace `EXACT-ASSET-BRANCH-NAME` with the actual branch name):
 
 ```json
