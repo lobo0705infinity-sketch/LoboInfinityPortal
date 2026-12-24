@@ -19,15 +19,13 @@ import Loading from './components/Loading'
 import MobileBottomNavigation from './components/MobileBottomNavigation'
 import RouteMeta from './components/RouteMeta'
 import Sidebar from './components/Sidebar'
-import UserActivityTracker from './components/UserActivityTracker'
 import { SettingsProvider } from './contexts/SettingsContext'
 import { recordRouteDiagnostic } from './services/diagnostics'
 import { recordComponentMount } from './services/rumMetrics'
 import './App.css'
 import './DesktopRefinements.css'
-import { PortalStart, PortalBar, portalSection } from './public/PortalStart'
+import { PortalStart, PortalBar, PortalHub, portalSections, hubPath } from './public/PortalStart'
 import SnapshotUpdated from './components/SnapshotUpdated'
-import { SpeedInsights } from '@vercel/speed-insights/react'
 
 const Analytics = lazyRoute('Analytics', () => import('./pages/Analytics'))
 const ArmyIntelligence = lazyRoute('ArmyIntelligence', () => import('./pages/ArmyIntelligence'))
@@ -99,12 +97,13 @@ function AuthShell() {
   const home = location.pathname === '/'
   const igl = /^\/igl\/?$/.test(location.pathname)
   const calendar = /^\/calendar\/?$/.test(location.pathname)
-  const focused = home || calendar || igl || /^\/(events|standings)\/?$/.test(location.pathname) || Boolean(portalSection(location.pathname))
   const commissionerRoute =
     location.pathname.startsWith('/commissioner') ||
     location.pathname === '/diagnostics' ||
     location.pathname === '/integrity' ||
     location.pathname === '/automation'
+  const focused = !commissionerRoute
+  const hub = portalSections.find(section => location.pathname === hubPath(section.id))
 
   useEffect(() => {
     recordRouteDiagnostic({
@@ -120,17 +119,17 @@ function AuthShell() {
   return (
     <SettingsProvider enabled={!commissionerRoute}>
       <div className={`app-shell auth-ready${focused ? (home ? ' lp-focus lp-home' : ' lp-focus') : ''}${campaignRoute ? ' aurora-focused-shell' : ''}`}>
-        <SpeedInsights />
+        {/* No production analytics in this review. */}
         <a className="skip-link" href="#main-content">Skip to content</a>
         <RouteMeta />
-        <UserActivityTracker />
+        {/* Navigation review is read-only; no player activity tracking. */}
         <RouteScrollReset />
         {!campaignRoute && !focused ? <Sidebar /> : null}
         <div className="app-main">
           {focused ? <PortalBar path={location.pathname}/> : !campaignRoute ? <><Header /><Breadcrumbs /></> : null}
           <div id="main-content" tabIndex={-1}><ApplicationErrorBoundary componentName="RouteContent" resetKey={routeKey}>
             <Suspense fallback={<RouteLoading />}>
-              {home ? <PortalStart/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
+              {home ? <PortalStart/> : hub ? <PortalHub section={hub}/> : calendar ? <EventCalendar/> : igl ? <Igl/> : !commissionerRoute ? <SnapshotPublicApp /> : !auth.authenticated ? <CommissionerLogin /> : <Routes>
                 <Route path="/" element={<MeasuredRoute name="Dashboard"><Dashboard /></MeasuredRoute>} />
                 <Route path="/standings" element={<MeasuredRoute name="Standings"><Standings /></MeasuredRoute>} />
                 <Route path="/league-operations" element={<Navigate replace to="/events" />} />
