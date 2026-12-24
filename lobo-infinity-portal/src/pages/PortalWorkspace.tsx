@@ -1,6 +1,5 @@
 import {useEffect,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
-import WorkspaceNav from '../components/WorkspaceNav'
 import CombatLab from './CombatLab'
 import HelperTools from './HelperTools'
 import './HelperTools.css'
@@ -36,7 +35,7 @@ function useIdentity(){
  return {identity,error,signIn}
 }
 function SignIn({identity,error,signIn}:ReturnType<typeof useIdentity>){
- return <>{error&&<p role="alert">{error}</p>}{!identity?<p>Checking sign-in…</p>:!identity.verified?<p>{identity.signedIn?'This Discord account is not linked to a Portal profile yet.':'Sign in with the Discord account linked to your Portal profile.'} <button type="button" onClick={()=>void signIn()}>{identity.signedIn?'Switch Discord account':'Sign in with Discord'}</button> <Link to="/join">Join or link your Portal profile</Link></p>:<small>Verified Portal player</small>}</>
+ return <>{error&&<p role="alert">{error}</p>}{!identity?<p>Checking sign-in…</p>:!identity.verified?<p>{identity.signedIn?'This Discord account is not linked to a Portal profile yet.':'Sign in with the Discord account linked to your Portal profile.'} <button type="button" className="lh-go" onClick={()=>void signIn()}>{identity.signedIn?'Switch Discord account':'Sign in with Discord'}</button> <Link to="/join">Join or link your Portal profile</Link></p>:<small>Verified Portal player</small>}</>
 }
 function Output({data}:{data:WorkspaceResult|null}){
  return data?<div aria-live="polite">{data.summary&&<p className="workspace-output">{data.summary}</p>}<ResultFiles files={data.files}/>
@@ -49,27 +48,31 @@ function Output({data}:{data:WorkspaceResult|null}){
 export function ArmyLab(){
  const [params]=useSearchParams()
  if(params.get('tab')==='stress')return <CombatLab initialTab="stress" armyMode/>
- return <main className="portal-shell workspace"><h1>Army Lab</h1><p>Build, analyze and export your own lists. All results stay in your session unless you choose to share them.</p><WorkspaceNav/><HelperTools mode="army"/>
- <section className="workspace-links" aria-label="Army reference"><Link to="/army-lab?tab=stress">Stress-test your own list →</Link><Link to="/army-intelligence">Army Intelligence →</Link><Link to="/army-lists">Published army lists →</Link></section></main>
+ return <main className="portal-shell workspace"><h1>Army Lab</h1><p>Build, analyze and export your own lists. All results stay in your session unless you choose to share them.</p><HelperTools mode="army"/>
+ <section className="workspace-links" aria-label="Army reference"><Link to="/army-lab?tab=stress">Stress-test your own list →</Link></section></main>
 }
 type MissionResult={kind:string;mission?:{name:string,source:string,current:boolean,url:string}|null;matches:{name:string,source:string,current:boolean,url:string}[]}
 export function RulesMissions(){
  const [query,Q]=useState(''),[data,D]=useState<MissionResult|null>(null),[error,E]=useState(''),[busy,B]=useState(false)
  async function search(){B(true);E('');D(null);try{D(await workspacePost<MissionResult>('workspace-mission',{query}))}catch(e){E(String(e instanceof Error?e.message:e))}finally{B(false)}}
- return <main className="portal-shell workspace"><h1>Rules &amp; Missions</h1><p>Ask the rules desk or look up a mission in MissionGeist. Rule answers cite their sources; event rulebooks remain separate.</p><WorkspaceNav/><HelperTools mode="rules"/>
+ return <main className="portal-shell workspace"><h1>Rules &amp; Missions</h1><p>Ask the rules desk or look up a mission in MissionGeist. Rule answers cite their sources; event rulebooks remain separate.</p><HelperTools mode="rules"/>
  <section className="lh-tools"><h2>Mission reference</h2><label>Scenario name<input type="text" value={query} onChange={e=>Q(e.target.value)} maxLength={120} placeholder="Supplies"/></label><button type="button" disabled={busy||!query.trim()} onClick={()=>void search()}>Find mission</button>
  {error&&<p role="alert">{error}</p>}{data&&<> {data.mission?<p><a href={data.mission.url} rel="noreferrer" target="_blank">{data.mission.name} · {data.mission.source}{data.mission.current?' (current)':''} ↗</a></p>:<p>{data.kind==='ambiguous'?'Choose a matching scenario.':'No exact mission found.'}</p>}{data.matches.filter(m=>m.url!==data.mission?.url).map(m=><p key={m.url}><a href={m.url} target="_blank" rel="noreferrer">{m.name} · {m.source} ↗</a></p>)}</>}</section>
- <section className="workspace-links"><Link to="/missions">Portal mission results →</Link><Link to="/maps">TTS map library →</Link><Link to="/rules">League rulebook →</Link></section></main>
+ <section className="workspace-links"><Link to="/maps">TTS map library →</Link><Link to="/rules">League rulebook →</Link></section></main>
 }
 const weekdayOptions=['monday','tuesday','wednesday','thursday','friday','saturday','sunday','weekdays','weekends','all']
 export function GameWorkspace(){
- const auth=useIdentity(),[tab,T]=useState<'availability'|'find-game'|'exchange'>('availability')
- const [mode,M]=useState('show'),[day,Day]=useState('monday'),[start,S]=useState('19:00'),[end,End]=useState('22:00'),[tz,Tz]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'),[date,DateValue]=useState(''),[format,F]=useState('tts'),[points,P]=useState(300),[need,N]=useState('open'),[note,Note]=useState(''),[mention,Mention]=useState(false)
+ const auth=useIdentity(),[params,setParams]=useSearchParams()
+ const selectedTab=params.get('tab')
+ const tab: 'availability'|'find-game'|'exchange'=selectedTab==='find-game'||selectedTab==='exchange'?selectedTab:'availability'
+ const defaultMode=(value:typeof tab)=>value==='availability'?'show':value==='find-game'?'now':'status'
+ const [mode,M]=useState(()=>defaultMode(tab)),[day,Day]=useState('monday'),[start,S]=useState('19:00'),[end,End]=useState('22:00'),[tz,Tz]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'),[date,DateValue]=useState(''),[format,F]=useState('tts'),[points,P]=useState(300),[need,N]=useState('open'),[note,Note]=useState(''),[mention,Mention]=useState(false)
  const [game,G]=useState(''),[opponent,O]=useState(''),[code,C]=useState(''),[title,Title]=useState(''),[confirm,Confirm]=useState(false),[busy,B]=useState(false),[error,E]=useState(''),[data,D]=useState<WorkspaceResult|null>(null)
- function change(t:typeof tab){T(t);M(t==='availability'?'show':t==='find-game'?'now':'status');D(null);C('');Confirm(false)}
+ useEffect(()=>{M(defaultMode(tab));D(null);C('');E('');Confirm(false)},[tab])
+ function change(t:typeof tab){setParams({tab:t})}
  async function run(){B(true);D(null);E('');try{D(await workspacePost('workspace-'+tab,tab==='exchange'?{mode,game,opponent,code,title,confirm}: {mode,weekday:day,start,end,timezone:tz,date,format,points,need,note,mention,confirm}));C('');Confirm(false)}catch(e){E(e instanceof Error?e.message:'Could not complete the action.')}finally{B(false)}}
  const write=tab==='exchange'?mode!=='status':tab==='find-game'&&mode==='now'
- return <main className="portal-shell workspace"><h1>Game workspace</h1><p>Set your schedule, find a game, or lock lists. These actions use the same LLH Discord records as the slash commands.</p><WorkspaceNav/>
+ return <main className="portal-shell workspace"><h1>Game workspace</h1><p>Set your schedule, find a game, or lock lists. These actions use the same LLH Discord records as the slash commands.</p>
  <section className="lh-tools"><SignIn {...auth}/><nav aria-label="Game tools">{([['availability','Availability'],['find-game','Find game'],['exchange','Private list exchange']] as const).map(([t,label])=><button type="button" key={t} aria-pressed={tab===t} disabled={busy} onClick={()=>change(t)}>{label}</button>)}</nav>
  <fieldset disabled={busy||!auth.identity?.verified}><label>Action<select value={mode} onChange={e=>{M(e.target.value);D(null);Confirm(false)}}>{(tab==='availability'?['show','set','clear']:tab==='find-game'?['now','close']:['status','create','join','resend','cancel']).map(m=><option key={m}>{m}</option>)}</select></label>
  {tab==='exchange'?<><p>Your Army code is visible only to LLH; your opponent receives it only after the accepted game report. Create sends them an invitation, joining locks both lists.</p>{mode!=='create'&&<label>LLH game code (optional for status)<input type="text" autoComplete="off" value={game} maxLength={20} onChange={e=>G(e.target.value)}/></label>}{mode==='create'&&<><label>Opponent Discord user ID<input type="text" inputMode="numeric" value={opponent} maxLength={20} onChange={e=>O(e.target.value)}/></label><small>Enable Discord Developer Mode, right-click your opponent and choose Copy User ID.</small><label>Game name<input type="text" value={title} maxLength={100} onChange={e=>Title(e.target.value)}/></label></>}{['create','join'].includes(mode)&&<label>Your own Infinity Army code<textarea autoComplete="off" value={code} maxLength={4000} onChange={e=>C(e.target.value)}/></label>}</>:<>
@@ -80,7 +83,7 @@ export function GameWorkspace(){
  {write&&<label><input type="checkbox" checked={confirm} onChange={e=>Confirm(e.target.checked)}/> {tab==='exchange'?'Confirm this private list exchange action':'Post this request to the Discord scheduling feed'}</label>}
  <button type="button" className="lh-go" disabled={write&&!confirm} onClick={()=>void run()}>{busy?'Working…':mode==='status'?'Check status':mode==='show'?'Show availability':mode==='now'?'Post game request':mode==='create'?'Create private game':mode==='join'?'Join and lock lists':mode==='set'?'Save availability':mode}</button></fieldset>
  {error&&<p role="alert">{error}</p>}<Output data={data}/></section>
- <section className="workspace-links" aria-label="League workflows"><Link to="/schedule?eventId=event-league-season-2">League schedule →</Link><Link to="/campaign/aurora-vii/register">Aurora registration and status →</Link><Link to="/event/lobos-top-40/registration">Top 40 registration →</Link><Link to="/event/lobos-top-40/bracket">Top 40 bracket and status →</Link><Link to="/submit-game">Submit result →</Link></section></main>
+ <section className="workspace-links" aria-label="League workflows"><Link to="/event/event-league-season-2/rounds">League schedule →</Link><Link to="/submit-game">Report League or casual result →</Link></section></main>
 }
 export function CommissionerWorkspace(){
  const auth=useIdentity(),[data,D]=useState<WorkspaceResult|null>(null),[error,E]=useState(''),[busy,B]=useState(false),[player,P]=useState(''),[account,A]=useState(''),[meta,M]=useState(''),[confirm,C]=useState(false)

@@ -62,7 +62,7 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
     {tab===4&&<label><input type="checkbox" checked={consent} onChange={e=>Consent(e.target.checked)}/> I own this list and consent to sending its Army code to the external Infinity Data service to retrieve miniature images and render the identification sheet. Do not use an unreleased league list.</label>}
     {tab===5&&<small>Locally decodes your code and fetches only public Army profile information, not your list.</small>}
     <button className="lh-go" disabled={!code.trim()||tab===4&&!consent} onClick={()=>run(tab===1?'analyze':tab===4?'workspace-identify':'workspace-tts')}>{tab===1?'Analyze list':tab===4?'Generate identification sheet':'Download TTS JSON'}</button></>:
-    !options?<button onClick={()=>run('choices')}>Load factions</button>:<>
+    !options?<button className="lh-go" onClick={()=>run('choices')}>Load factions</button>:<>
     <label>Faction or sectorial<select value={faction} onChange={e=>F(e.target.value)}>{options.factions.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
     {tab===2&&<label>Mission<select value={mission} onChange={e=>M(e.target.value)}>{options.missions.map(m=><option key={m}>{m}</option>)}</select></label>}
     <label>Points<select value={points} onChange={e=>{const value=Number(e.target.value);P(value);SWC(Math.min(swc,value/50))}}>{[100,150,200,250,300,350,400].map(p=><option key={p}>{p}</option>)}</select></label>
@@ -80,6 +80,6 @@ export default function HelperTools({mode='all'}:{mode?:'all'|'army'|'rules'}){
     {out.files?.map(f=><button type="button" key={f.name} onClick={()=>{const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))]));const a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Download {f.name}</button>)}
     {mode==='army'&&<p><Link to="/army-lab?tab=stress">Open Stress Test →</Link></p>}
     </div>
-    {verified?<small>Registered Portal account</small>:<footer>{signed?'Discord connected. Join or link your Portal profile below.':'Local rules are open to everyone. AI and lists require Portal registration.'} <button disabled={!!busy} onClick={()=>run('login')}>{signed?'Switch Discord account':'Sign in with Discord'}</button> <a href="/join">Join or link your Portal profile</a></footer>}
+    {verified?<small>Registered Portal account</small>:<footer>{signed?'Discord connected. Join or link your Portal profile below.':'Local rules are open to everyone. AI and lists require Portal registration.'} <button className={mode==='army'?'lh-go':undefined} disabled={!!busy} onClick={()=>run('login')}>{signed?'Switch Discord account':'Sign in with Discord'}</button> <a href="/join">Join or link your Portal profile</a></footer>}
   </section>
 }

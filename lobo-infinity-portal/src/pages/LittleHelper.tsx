@@ -1,6 +1,6 @@
 import HelperTools from './HelperTools'
 import CompactArtwork from '../components/CompactArtwork'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import DiscordCommunityLink from '../components/DiscordCommunityLink'
 import PortalIcon from '../components/PortalIcon'
 import './LittleHelper.css'
@@ -23,12 +23,14 @@ const playCommands = [
 ] as const
 
 function LittleHelper() {
+  const [params]=useSearchParams()
+  const guideOnly=params.get('view')==='guide'
   return (
     <main className="portal-shell helper-page">
       <CompactArtwork title="Lobo’s Little Helper" eyebrow="Infinity tools" src="/assets/portal-artwork/little-helper-lobo-robot-v1.webp" alt="Little Lobo robot helping Lobo review a holographic army roster at the tactical desk"/>
-      <HelperTools/>
-      <section className="helper-section-intro"><div><h2>Combat Lab</h2><p>Exact matchup odds, Calculator share links, list coverage and public-data scouting.</p></div><Link className="helper-button helper-button-primary" to="/combat-lab">Open Combat Lab ↗</Link></section>
-      <details><summary style={{cursor:'pointer',padding:'16px'}}>Discord commands and help</summary>
+      {!guideOnly&&<><HelperTools/>
+      <section className="helper-section-intro"><div><h2>Combat Lab</h2><p>Exact matchup odds, Calculator share links, list coverage and public-data scouting.</p></div><Link className="helper-button helper-button-primary" to="/combat-lab">Open Combat Lab ↗</Link></section></>}
+      <details open={guideOnly||undefined}><summary style={{cursor:'pointer',padding:'16px'}}>Discord commands and help</summary>
       <section className="helper-hero" aria-labelledby="helper-title">
         <div className="helper-hero-copy">
           <p className="helper-kicker"><span className="helper-signal" /> Lobo Infinity Portal / Discord tools</p>

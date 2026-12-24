@@ -222,7 +222,7 @@
     "test:benchmarks": "npm run test:gunfighter-rating && node scripts/benchmark-artifacts-check.mjs && node scripts/benchmark-audit-regression-check.mjs && npm run test:close-combat-benchmark && node scripts/benchmark-catalog-integrity-check.mjs && npm run test:profile-audit && npm run test:mobility && npm run test:mobile-gunfighter",
     "benchmarks:rebuild": "node scripts/rebuild-combat-benchmarks.mjs",
     "artwork:build": "node scripts/build-responsive-artwork.mjs",
-    "test:desktop-experience": "node --experimental-strip-types scripts/desktop-experience-check.mjs",
+    "test:desktop-experience": "node --experimental-strip-types scripts/desktop-experience-check.mjs && node --experimental-strip-types scripts/navigation-category-check.mts && node scripts/player-navigation-release-check.mjs",
     "test:aurora-territory-videos": "node scripts/aurora-territory-videos-check.mjs",
     "test:aurora-games": "node scripts/aurora-games-check.mjs && node scripts/aurora-reporting-practice-check.mjs",
     "test:aurora-campaign": "node tests/aurora-publication-check.mjs",

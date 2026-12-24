@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link,useSearchParams } from 'react-router-dom'
-import WorkspaceNav from '../components/WorkspaceNav'
 import { useRatings } from '../public/PlayerRatings'
 import { useSnapshotData } from '../public/useSnapshotData'
 import type { PublicPlayer } from '../public/snapshotTypes'
@@ -165,9 +164,13 @@ export default function CombatLab({initialTab='matchup',armyMode=false}:{initial
   function chooseScout(r:Recommendation){T(r.profile.id);S(s=>({...s,direction:0,kind:'shooting',weapon:'auto',aro:'auto',linked2:r.linked&&r.profile.fireteamCapable,state2:'normal',wounds2:null,firewall2:0}));R(null);I([]);setTab('matchup')}
   const profiles=catalog?.profiles||[]
   const current1=profiles.find(p=>p.id===one),current2=profiles.find(p=>p.id===two)
+  const availableTabs:readonly (readonly [typeof tab,string])[]=initialTab==='scout'
+    ? [['scout','Scouting'],['matchup','Matchup practice']]
+    : tab==='stress' ? [['matchup','Matchup'],['counters','ARO counters'],['stress','List stress test']]
+    : [['matchup','Matchup'],['counters','ARO counters']]
   return <main className="portal-shell combat-lab">
-    <header><p className="combat-muted">LOBO’S LITTLE HELPER / DETERMINISTIC ANALYSIS</p><h1>{armyMode?'Army Lab · Stress test':initialTab==='scout'?'Scouting':'Combat Lab'}</h1><p>Two exact profiles, all range bands, list coverage and public-data scouting. No AI credits required for these calculations.</p><Link to="/little-helper">← Little Helper</Link></header><WorkspaceNav/>
-    {armyMode?<p><Link to="/army-lab">← Army Lab controls</Link></p>:<nav aria-label="Combat Lab tools" className="combat-tabs">{([['matchup','Matchup'],['counters','ARO counters'],['stress','List stress test'],['scout','Scouting']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} disabled={!!busy} onClick={()=>chooseTab(id)}>{label}</button>)}</nav>}
+    <header><p className="combat-muted">LOBO’S LITTLE HELPER / DETERMINISTIC ANALYSIS</p><h1>{armyMode?'Army Lab · Stress test':initialTab==='scout'?'Scouting':'Combat Lab'}</h1><p>Two exact profiles, all range bands, list coverage and public-data scouting. No AI credits required for these calculations.</p></header>
+    {armyMode?<p><Link to="/army-lab">← Army Lab controls</Link></p>:<nav aria-label="Combat Lab tools" className="combat-tabs">{availableTabs.map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} disabled={!!busy} onClick={()=>chooseTab(id)}>{label}</button>)}</nav>}
     {loading&&<p role="status">Loading exact Army profiles…</p>}
     {error&&<p role="alert" className="combat-warnings">{error} {!catalog&&<button type="button" onClick={()=>void load()}>Retry</button>}</p>}
     {busy&&<p role="status">Working on {busy}…</p>}
