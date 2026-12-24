@@ -62,10 +62,14 @@ export function RulesMissions(){
 }
 const weekdayOptions=['monday','tuesday','wednesday','thursday','friday','saturday','sunday','weekdays','weekends','all']
 export function GameWorkspace(){
- const auth=useIdentity(),[tab,T]=useState<'availability'|'find-game'|'exchange'>('availability')
- const [mode,M]=useState('show'),[day,Day]=useState('monday'),[start,S]=useState('19:00'),[end,End]=useState('22:00'),[tz,Tz]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'),[date,DateValue]=useState(''),[format,F]=useState('tts'),[points,P]=useState(300),[need,N]=useState('open'),[note,Note]=useState(''),[mention,Mention]=useState(false)
+ const auth=useIdentity(),[params,setParams]=useSearchParams()
+ const selectedTab=params.get('tab')
+ const tab: 'availability'|'find-game'|'exchange'=selectedTab==='find-game'||selectedTab==='exchange'?selectedTab:'availability'
+ const defaultMode=(value:typeof tab)=>value==='availability'?'show':value==='find-game'?'now':'status'
+ const [mode,M]=useState(()=>defaultMode(tab)),[day,Day]=useState('monday'),[start,S]=useState('19:00'),[end,End]=useState('22:00'),[tz,Tz]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York'),[date,DateValue]=useState(''),[format,F]=useState('tts'),[points,P]=useState(300),[need,N]=useState('open'),[note,Note]=useState(''),[mention,Mention]=useState(false)
  const [game,G]=useState(''),[opponent,O]=useState(''),[code,C]=useState(''),[title,Title]=useState(''),[confirm,Confirm]=useState(false),[busy,B]=useState(false),[error,E]=useState(''),[data,D]=useState<WorkspaceResult|null>(null)
- function change(t:typeof tab){T(t);M(t==='availability'?'show':t==='find-game'?'now':'status');D(null);C('');Confirm(false)}
+ useEffect(()=>{M(defaultMode(tab));D(null);C('');E('');Confirm(false)},[tab])
+ function change(t:typeof tab){setParams({tab:t})}
  async function run(){B(true);D(null);E('');try{D(await workspacePost('workspace-'+tab,tab==='exchange'?{mode,game,opponent,code,title,confirm}: {mode,weekday:day,start,end,timezone:tz,date,format,points,need,note,mention,confirm}));C('');Confirm(false)}catch(e){E(e instanceof Error?e.message:'Could not complete the action.')}finally{B(false)}}
  const write=tab==='exchange'?mode!=='status':tab==='find-game'&&mode==='now'
  return <main className="portal-shell workspace"><h1>Game workspace</h1><p>Set your schedule, find a game, or lock lists. These actions use the same LLH Discord records as the slash commands.</p>
