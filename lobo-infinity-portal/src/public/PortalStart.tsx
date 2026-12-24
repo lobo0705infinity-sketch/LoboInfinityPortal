@@ -2,12 +2,12 @@ import { UpcomingEvents } from './EventCalendar'
 import { getDiscordCommunityLink } from '../config/communityLinks'
 import { Link, useLocation } from 'react-router-dom'
 import { useSettings } from '../contexts/SettingsContext'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PortalIcon from '../components/PortalIcon'
 import './PortalStart.css'
 import './NavigationReview.css'
 
-import { portalSections, portalSection, hubPath, type Section, type Destination } from '../config/playerNavigation'
+import { portalSections, portalSection, portalBreadcrumbs, hubPath, type Section, type Destination } from '../config/playerNavigation'
 export { portalSections, portalSection, hubPath } from '../config/playerNavigation'
 
 function Brand(){return <Link className="review-brand" to="/" aria-label="Lobo Infinity Portal home"><svg aria-hidden="true" width="37" height="40" viewBox="0 0 40 44"><path d="M20 1 39 12V32L20 43 1 32V12Z" stroke="#6cc3e9" fill="#11263a"/><path d="M6 9 16 15 20 13 24 15 34 9 30 25 20 36 10 25Z" fill="#d8e6f0"/><path d="M10 17 18 22 20 30 22 22 30 17 25 27 20 33 15 27" fill="#14253b"/><path d="M11 18 18 22 14 23M29 18 22 22 26 23" fill="#ef544d"/></svg><span>LOBO<small>INFINITY PORTAL</small></span></Link>}
@@ -15,6 +15,8 @@ export function PortalBar({path}:{path:string}){
  const location=useLocation()
  const [open,setOpen]=useState(false),[expanded,setExpanded]=useState<string|null>(null)
  const active=portalSection(path)
+ const crumbs=portalBreadcrumbs(path,location.search)
+ const headerRef=useRef<HTMLElement>(null)
  const closeAll=()=>{setExpanded(null);setOpen(false)}
  useEffect(()=>{setExpanded(null);setOpen(false)},[location.pathname,location.search])
  useEffect(()=>{
@@ -22,16 +24,24 @@ export function PortalBar({path}:{path:string}){
    document.addEventListener('pointerdown',dismiss)
    return ()=>document.removeEventListener('pointerdown',dismiss)
  },[])
+ useEffect(()=>{
+   const header=headerRef.current
+   if(!header)return
+   const sync=()=>document.documentElement.style.setProperty('--review-sticky-height',Math.ceil(header.getBoundingClientRect().height)+'px')
+   const observer=new ResizeObserver(sync)
+   observer.observe(header);sync()
+   return ()=>{observer.disconnect();document.documentElement.style.removeProperty('--review-sticky-height')}
+ },[])
  const desktopMouse=(pointerType:string)=>pointerType==='mouse'&&window.matchMedia('(min-width:821px)').matches
- return <header className="review-header">
+ return <header ref={headerRef} className={'review-header'+(path==='/'?' review-home-header':'')}>
    <div className="review-notice"><strong>TEST PORTAL</strong><span>Navigation preview · use sample data only · no live submissions</span></div>
    <div className="review-bar">
      <Brand/>
      <button type="button" className="review-menu-toggle" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="review-primary-nav" onClick={()=>{setOpen(v=>!v);setExpanded(null)}}>{open?'Close ×':'Menu ☰'}</button>
      <nav id="review-primary-nav" className={'review-primary-nav'+(open?' is-open':'')} aria-label="Main navigation">
        {portalSections.map(s=><div className="review-nav-group" key={s.id}
-          onPointerEnter={e=>{if(desktopMouse(e.pointerType))setExpanded(s.id)}}
-          onPointerLeave={e=>{if(desktopMouse(e.pointerType))setExpanded(v=>v===s.id?null:v)}}
+          onPointerEnter={e=>{if(desktopMouse(e.pointerType)){const focusedMenu=document.activeElement?.closest('.review-submenu');if(!focusedMenu||focusedMenu.id==='review-menu-'+s.id)setExpanded(s.id)}}}
+          onPointerLeave={e=>{if(desktopMouse(e.pointerType)&&!e.currentTarget.querySelector('.review-submenu')?.contains(document.activeElement))setExpanded(v=>v===s.id?null:v)}}
           onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setExpanded(v=>v===s.id?null:v)}}
           onKeyDown={e=>{if(e.key==='Escape'&&expanded===s.id){e.preventDefault();setExpanded(null);e.currentTarget.querySelector<HTMLButtonElement>('.review-nav-trigger')?.focus()}}}>
          <button type="button" className="review-nav-trigger" aria-expanded={expanded===s.id}
@@ -50,7 +60,7 @@ export function PortalBar({path}:{path:string}){
      </nav>
      <Link className="review-join" to="/join">Join Portal</Link>
    </div>
-   {active&&location.pathname!==hubPath(active.id)&&<div className="review-context"><Link to={hubPath(active.id)}>← {active.title}</Link></div>}
+   {crumbs.length>1&&<nav className="review-context review-breadcrumbs" aria-label="Breadcrumb"><ol>{crumbs.map((crumb,index)=><li key={index}>{index>0&&<span className="review-crumb-divider" aria-hidden="true">›</span>}{crumb.to?<Link to={crumb.to} title={crumb.label}>{crumb.label}</Link>:<span aria-current="page" title={crumb.label}>{crumb.label}</span>}</li>)}</ol></nav>}
  </header>
 }
 function DestinationRow({item,featured=false}:{item:Destination;featured?:boolean}){return <Link className={'review-row'+(featured?' featured':'')} to={item.to}><span className="review-row-icon"><PortalIcon name={item.icon}/></span><span><strong>{item.title}</strong><small>{item.description}</small></span><span className="review-arrow" aria-hidden="true">→</span></Link>}

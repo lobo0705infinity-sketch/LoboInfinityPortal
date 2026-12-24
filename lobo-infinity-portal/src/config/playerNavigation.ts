@@ -59,3 +59,69 @@ export function portalSection(path:string){
  const normal = path.split(/[?#]/,1)[0].replace(/\/$/,'')||'/'
  return portalSections.flatMap(s=>[hubPath(s.id),...s.matches].filter(p=>normal===p||normal.startsWith(p+'/')).map(p=>({section:s,length:p.length}))).sort((a,b)=>b.length-a.length)[0]?.section
 }
+
+export type PortalCrumb = {label:string;to?:string}
+const normalPath=(value:string)=>value.replace(/\/$/,'')||'/'
+function decodeSegment(value:string){
+ try{return decodeURIComponent(value)}catch{return value}
+}
+function readableSegment(value:string){
+ return decodeSegment(value).replace(/^event-/,'').replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())
+}
+const legacyLabel:Record<string,string>={
+ '/dashboard':'Community dashboard','/explore':'Explore','/menu':'Menu','/join':'Join Portal',
+ '/schedule':'League schedule','/standings':'Standings','/league-operations':'All events and archives',
+ '/team-tournament':'Team Tournament','/match-finder':'Find a game','/casual-result':'Report a game',
+ '/intelligence':'Army Intelligence','/rivalries':'Compare players','/hall-of-fame':'League statistics',
+ '/mission-results':'Mission directory & results','/little-helper':'Discord LLH command guide',
+ '/game-workspace':'Set your availability','/army-lists/submit':'Submit army list',
+}
+const detailParents:Record<string,string>={
+ '/player':'/players','/faction':'/factions','/mission':'/missions','/game':'/games',
+}
+// Build player wayfinding from the menu registry; never use a generic URL
+// segment when a human menu label or known event title is available.
+export function portalBreadcrumbs(pathname:string,search=''):PortalCrumb[]{
+ const path=normalPath(pathname),section=portalSection(path)
+ if(path==='/')return []
+ if(!section)return [{label:'Home',to:'/'},{label:legacyLabel[path]??readableSegment(path.split('/').filter(Boolean).at(-1)??'Page')}]
+ if(path===hubPath(section.id))return [{label:section.title}]
+ const root:PortalCrumb={label:section.title,to:hubPath(section.id)}
+ const entries=[section.primary,...section.links]
+ const params=new URLSearchParams(search)
+ const canonicalDetail=Object.entries(detailParents).find(([from])=>path.startsWith(from+'/'))
+ const lookupPath=canonicalDetail?canonicalDetail[1]+path.slice(canonicalDetail[0].length):path
+ if(path==='/campaign/aurora-vii/submit')return [root,{label:'Report a game',to:'/submit-game'},{label:'Aurora VII report'}]
+ if(path==='/game-workspace'&&!params.has('tab'))return [root,{label:'Set your availability'}]
+ if(path==='/calendar'&&params.get('event')){
+  const calendarNames:Record<string,string>={league2:'Lobo League Season 2',igl1:'IGL — January',aurora:'Aurora VII',olympics:'Infinity Olympics',league3:'Lobo League Season 3',igl2:'IGL — July',league4:'Lobo League Season 4',roulette:'Army Roulette',top40:'Lobo Top 40'}
+  const event=calendarNames[params.get('event')!.replace(/^roulette[123]$/,'roulette')]
+  if(event)return [root,{label:'2027 event calendar',to:'/calendar'},{label:event}]
+ }
+ if(path==='/rules'&&params.get('eventId'))return [root,{label:'Event rulebook'}]
+ if(path==='/army-lists/submit')return [root,{label:'Published army lists',to:'/army-lists'},{label:'Submit army list'}]
+ const candidates=entries.map(item=>{
+  const [base,query]=item.to.split('?')
+  const required=new URLSearchParams(query||'')
+  const queryMatch=Array.from(required.entries()).every(([key,value])=>params.get(key)===value)
+  return {item,base,queryMatch,queryCount:Array.from(required).length}
+ }).filter(item=>item.queryMatch&&(lookupPath===item.base||lookupPath.startsWith(item.base+'/')))
+  .sort((a,b)=>b.base.length-a.base.length||b.queryCount-a.queryCount)
+ const match=candidates[0]
+ if(match){
+  if(lookupPath===match.base)return [root,{label:match.item.title}]
+  const tail=lookupPath.slice(match.base.length+1).split('/').filter(Boolean)
+  let label:string
+  if(match.base==='/games')label='Report #'+decodeSegment(tail.at(-1)??'')
+  else if(['/players','/factions','/missions'].includes(match.base))label=decodeSegment(tail.join('/'))
+  else if(tail.length===1)label=readableSegment(tail[0])
+  else label=tail.map(readableSegment).join(' › ')
+  return [root,{label:match.item.title,to:match.item.to},{label}]
+ }
+ if(path.startsWith('/event/')){
+  const [, ,eventId,...tail]=path.split('/')
+  const name=readableSegment(eventId)
+  return tail.length?[root,{label:name,to:'/event/'+eventId},{label:tail.map(readableSegment).join(' › ')}]:[root,{label:name}]
+ }
+ return [root,{label:legacyLabel[path]??readableSegment(path.split('/').filter(Boolean).at(-1)??'Page')}]
+}

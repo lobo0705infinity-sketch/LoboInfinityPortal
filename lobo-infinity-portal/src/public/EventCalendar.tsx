@@ -53,8 +53,8 @@ function EventCard({event}:{event:Event}){
  <p>{dateLabel(event)}</p>
  {event.opens&&event.closes&&!inactive&&<p>{now<event.opens?'Registration opens '+format(event.opens):now>event.closes?'Registration closed':'Registration open through '+format(event.closes)}</p>}
  {inactive?<p>{event.status}</p>:<p>{event.confirmed?(event.id==='igl1'?'Round starts confirmed':'Confirmed dates'):'Provisional dates'}{['aurora','igl2','top40','olympics'].includes(event.id)?null:<> · {now>event.end?(event.id==='igl1'?'All rounds scheduled':'Window ended'):remaining>0?(event.confirmed?'Starts in ':'Planned in ')+remaining+' days':event.confirmed?'In progress':'Planned window'}</>}</p>}
- {!changed(event)&&event.id==='igl1'&&<p>Six rounds · Final TBA</p>}
- {!changed(event)&&notes[event.id]&&<p>{notes[event.id]}</p>}
+ {!changed(event)&&event.id==='igl1'&&<p className="annual-event-extra">Six rounds · Final TBA</p>}
+ {!changed(event)&&notes[event.id]&&<p className="annual-event-note">{notes[event.id]}</p>}
  <span>Visit event page →</span></div></>
  return <Link className="annual-event annual-event-link" to={eventPath(event)}>{body}</Link>
 }

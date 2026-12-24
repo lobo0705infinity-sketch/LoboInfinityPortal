@@ -35,7 +35,7 @@ function useIdentity(){
  return {identity,error,signIn}
 }
 function SignIn({identity,error,signIn}:ReturnType<typeof useIdentity>){
- return <>{error&&<p role="alert">{error}</p>}{!identity?<p>Checking sign-in…</p>:!identity.verified?<p>{identity.signedIn?'This Discord account is not linked to a Portal profile yet.':'Sign in with the Discord account linked to your Portal profile.'} <button type="button" onClick={()=>void signIn()}>{identity.signedIn?'Switch Discord account':'Sign in with Discord'}</button> <Link to="/join">Join or link your Portal profile</Link></p>:<small>Verified Portal player</small>}</>
+ return <>{error&&<p role="alert">{error}</p>}{!identity?<p>Checking sign-in…</p>:!identity.verified?<p>{identity.signedIn?'This Discord account is not linked to a Portal profile yet.':'Sign in with the Discord account linked to your Portal profile.'} <button type="button" className="lh-go" onClick={()=>void signIn()}>{identity.signedIn?'Switch Discord account':'Sign in with Discord'}</button> <Link to="/join">Join or link your Portal profile</Link></p>:<small>Verified Portal player</small>}</>
 }
 function Output({data}:{data:WorkspaceResult|null}){
  return data?<div aria-live="polite">{data.summary&&<p className="workspace-output">{data.summary}</p>}<ResultFiles files={data.files}/>
