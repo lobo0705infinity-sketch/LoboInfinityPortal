@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "lobo-maps-production": false
+      "lobo-maps-production": false,
+      "lobo-map-repair-assets-20261224": false
     }
   },
   "ignoreCommand": "exit 0"
