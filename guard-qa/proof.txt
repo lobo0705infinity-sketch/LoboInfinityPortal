@@ -1,0 +1,1 @@
+Asset-only first-ref guard fixture. Synthetic QA data; not a production asset.
