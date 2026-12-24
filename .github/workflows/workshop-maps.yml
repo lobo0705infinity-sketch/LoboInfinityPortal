@@ -10,6 +10,8 @@ on:
         description: JSON object mapping each selected map GUID to its source SHA-256
         required: true
         type: string
+  pull_request:
+    paths: [tools/map-release/**, .github/workflows/workshop-maps.yml]
   push:
     branches: [main]
     paths: [tools/map-release/**, .github/workflows/workshop-maps.yml]
@@ -43,7 +45,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - run: cd maps && bash ../tools/map-release/reconcile.sh
   preflight:
-    if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || (github.event_name != 'schedule' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -68,6 +70,7 @@ jobs:
       - run: |
           sudo apt-get install -y liblua5.4-0
           python -m pip install lupa
+          python tools/map-release/test_reconcile.py
           python tools/army-release/release.py verify
       - if: github.event_name == 'push'
         run: cd maps && python ../tools/map-release/release.py audit

@@ -11,3 +11,33 @@ Run the canonical controls checks in tts-map-controls-standard/STANDARD.md befor
 The publisher rechecks the checksums, existing pinned payloads, inventory and deployment guard, then updates the catalog, approved copy and previous snapshot together. The catalog is authoritative. Files at the branch tip may be historical. Always start with the immutable commit named by the current entry. On failed postflight it points the affected entries back to prior payloads under higher revisions. If GitHub is unavailable or concurrent writes prevent recovery, inspect the run and compare the pinned catalog to previous.json before attempting another promotion. Stale public branch URLs issue warnings. Cache refresh may take time.
 
 The asset branch guards catalog edits and deletions on push. A scheduled job on main retries twice an hour. Both compare to approved.json. Changes can be visible before repair. Simultaneous changes to both copies and disabled Actions are outside this guard. Workflow publication uses skip-ci commits and performs its own postflight. These safeguards cover the R40 auto-updating Workshop maps; they do not alter standalone historical exports, Steam installers, or Army data.
+
+## Compatibility and shared tools (December 2026)
+
+Before staging, serialize the complete Bag with ASCII-safe JSON (JSON escapes, not
+replacement characters). The installed Workshop wrapper checks Lua string
+length against the catalog's UTF-8 byte count; TTS MoonSharp counts UTF-16 units.
+ASCII-only transport makes both counts identical without altering decoded text.
+The candidate gate rejects non-ASCII transport, noncanonical panel/launcher
+scripts, missing periodic reconciliation, and direct duplicate map tools. Old
+pinned files remain readable for recovery until migration. The checked-in R9
+panel and the current canonical Army launcher are the approved shared tools.
+Map-scoped launchers and panels must not be packed as additional objects.
+
+Run `python tools/map-release/normalize.py input-dir output-dir` on the current
+immutable approved Bags to migrate the previous standard. Re-run on already
+normalized files to verify idempotence. The migration retains all non-tool
+objects and Stage placements, removing only verified tagged duplicate tools and
+their matching Stage markers. Active spawner objects, held launchers, and an
+in-progress Army download are protected. The shared HUD owner wins equal-version
+ties. A replacement must initialize before removing outdated tools. The order
+panel's per-map epoch is preserved. The First Ruin's incompatible embedded UI
+broker is separately restored from the checked-in standard.
+
+The publisher runs the strict candidate gate both before simulation and before
+publication; its test suite covers repeated loads, duplicate old/current tools,
+held objects, active download leases, an overlapping map change, and failed
+spawn retries. After guarded staging, verify actual TTS host and guest from
+fresh and disposable existing-table saves, including the latest pinned map
+revision (not an original fallback) and exactly one panel plus one launcher per
+seat. Do not overwrite the live Workshop or an active save as part of testing.
