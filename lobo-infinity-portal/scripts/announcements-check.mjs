@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp,rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { queue,parseDraft,payload } from '../bot/announcements.mjs'
+import { queue,parseDraft,payload,attachmentsFor,isPdf } from '../bot/announcements.mjs'
 const root=await mkdtemp(join(tmpdir(),'llh-test-'))
 const id='123456789123456789',id2='223456789123456789'
 let now=Date.now(),n=0,denied='',crash=false
@@ -78,14 +78,51 @@ try{
  await add('!send '+c)
  globalThis.fetch=original
  assert.equal(out.at(-1).files.length,8)
+ // PDFs retain their filename, mixed image/PDF announcements are silent by default,
+ // and invalid or oversized files never reach channel.send().
+ const pdf=Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n')
+ const png=Buffer.from('89504e470d0a1a0a','hex')
+ assert.equal(isPdf(pdf),true)
+ assert.equal(isPdf(Buffer.from('%PDF-1.4\ntruncated')),false)
+ const item=(id,name,contentType,size,url='https://cdn.discordapp.com/attachments/test/'+id)=>({id,name,contentType,size,url})
+ const pdfItem=item('pdf','Lobo-Portal-Registration-Guide.pdf','application/pdf',pdf.length)
+ const pngItem=item('png','preview.png','image/png',png.length)
+ globalThis.fetch=async url=>new Response(url.endsWith('/pdf')?pdf:png)
+ let mixed=await attachmentsFor({attachments:new Map([['pdf',pdfItem],['png',pngItem]])})
+ assert.equal(mixed[0].name,'Lobo-Portal-Registration-Guide.pdf')
+ assert.deepEqual(mixed[0].attachment,pdf)
+ assert.equal(mixed[1].name,'image-2.png')
+ const before=out.length
+ c=await add('!announce '+id+'\nPDF guide','owner',new Map([['pdf',pdfItem],['png',pngItem]]))
+ assert.match(receipts.at(-1),/2 attachments/)
+ await add('!send '+c)
+ assert.equal(out.length,before+1)
+ assert.equal(out.at(-1).flags,4096)
+ assert.deepEqual(out.at(-1).allowedMentions.parse,[])
+ assert.deepEqual(out.at(-1).files[0].attachment,pdf)
+ tick=restart()
+ await tick()
+ assert.equal(out.length,before+1)
+ globalThis.fetch=async()=>new Response(png)
+ c=await add('!announce '+id+'\nFake PDF','owner',new Map([['pdf',pdfItem]]))
+ await add('!send '+c)
+ assert.equal(out.length,before+1)
+ assert.match(receipts.at(-1),/Expected PNG/)
+ await assert.rejects(attachmentsFor({attachments:new Map([['bad',item('bad','bad.pdf','application/pdf',11*1024*1024)]])}),/Invalid attachment/)
+ await assert.rejects(attachmentsFor({attachments:new Map([['bad',item('bad','bad.pdf','application/pdf',16,'https://example.com/bad.pdf')]])}),/Invalid attachment/)
+ globalThis.fetch=async()=>new Response(Buffer.from('%PDF-1.4\ntruncated'))
+ await assert.rejects(attachmentsFor({attachments:new Map([['pdf',pdfItem]])}),/Expected PNG/)
+ globalThis.fetch=async()=>new Response(pdf,{headers:{'content-length':String(11*1024*1024)}})
+ await assert.rejects(attachmentsFor({attachments:new Map([['pdf',pdfItem]])}),/over 10 MB/)
+ globalThis.fetch=original
  crash=true
  c=await add(draft+' network')
  await add('!send '+c)
  crash=false
  tick=restart()
  await tick()
- assert.equal(out.length,6)
+ assert.equal(out.length,7)
  assert.match(receipts.at(-1),/lost response/)
  assert.throws(()=>parseDraft({content:'!announce invalid\nbody',attachments:new Map()}))
- console.log('PASS: private approvals, permission checks, duplicate prevention, restarts, schedules, DMs, images, cancellation, partial failure and ping controls')
+ console.log('PASS: private approvals, permission checks, duplicate prevention, restarts, schedules, DMs, mixed images and PDFs, invalid attachment rejection, cancellation, partial failure and ping controls')
 }finally{await rm(root,{recursive:true,force:true})}

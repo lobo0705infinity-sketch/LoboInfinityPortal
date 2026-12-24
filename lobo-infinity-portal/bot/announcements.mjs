@@ -1,12 +1,13 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, createDecipheriv } from 'node:crypto'
 import { mkdir, readFile, writeFile, rename, open, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const minute = 60000
+const MAX_ATTACHMENT_BYTES = 10*1024*1024
 const silent = { flags:4096, allowedMentions:{parse:[],users:[],roles:[],repliedUser:false} }
 const hash = x => createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const help = [
-  'DM me !announce followed by one or more space-separated channel IDs, Discord channel links or dm:USER_ID. Start the message body on the next line. Attach up to 10 images.',
+  'DM me !announce followed by one or more space-separated channel IDs, Discord channel links or dm:USER_ID. Start the message body on the next line. Attach up to 10 images or PDFs (10 MB each).',
   'Optional first-line settings: at=2027-01-11T09:00:00-05:00 or ping=everyone, ping=here, ping=user:ID, ping=role:ID. Include the matching mention in the body for a ping.',
   'Use the confirmation from my preview within 10 minutes. !status CODE checks a job, !cancel CODE cancels a pending job. Keep the draft DM unchanged until delivery.'
 ].join('\n')
@@ -30,6 +31,7 @@ export function parseDraft(m) {
       targets.push({id,guild:link?.[1]})
     }
   }
+  // Keep the existing signature field for drafts queued by the image-only release.
   const images=[...m.attachments.values()].map(a=>a.id)
   requireOK(body && body.length<=2000 && targets.length && targets.length<=8 && images.length<=10,'Provide 1–8 destinations and a message on the next line.')
   const data={body,targets,at,ping,images}
@@ -66,17 +68,55 @@ export function payload(d,files) {
   requireOK(mentions.length===1 && mentions[0]===tag,'Include exactly the selected mention in the message.')
   return {content:d.body,files,allowedMentions:{parse:id?[]:['everyone'],roles:kind==='role'?[id]:[],users:kind==='user'?[id]:[],repliedUser:false}}
 }
-async function imagesFor(m) {
-  const files=[]
+// A PDF is never executed or rendered by LLH. Validate bytes before forwarding.
+export function isPdf(attachment) {
+  if(!Buffer.isBuffer(attachment) || attachment.length > MAX_ATTACHMENT_BYTES) return false
+  return /^%PDF-(?:1\.[0-7]|2\.0)(?:[\r\n])/.test(attachment.subarray(0,16).toString('ascii')) &&
+    /%%EOF[\x00\t\r\n\f ]*$/.test(attachment.subarray(-1024).toString('latin1'))
+}
+function pdfName(original,index,used) {
+  const leaf = String(original || '').split(/[\\/]/).pop()
+  const safe = leaf.replace(/[^a-zA-Z0-9_.-]/g,'_').replace(/^\.+/,'').slice(0,120)
+  let name = safe && /\.pdf$/i.test(safe) ? safe.slice(0,-4)+'.pdf' : 'document-'+index+'.pdf'
+  if(used.has(name.toLowerCase())) name='document-'+index+'.pdf'
+  while(used.has(name.toLowerCase())) name='document-'+index+'-'+name
+  return name
+}
+async function boundedBytes(response) {
+  const size = Number(response.headers.get('content-length')||0)
+  requireOK(size<=MAX_ATTACHMENT_BYTES,'Attachment over 10 MB.')
+  requireOK(response.body,'Attachment download failed.')
+  const reader=response.body.getReader(), parts=[]
+  let total=0
+  try {
+    while(true) {
+      const {done,value}=await reader.read()
+      if(done) break
+      total+=value.byteLength
+      requireOK(total<=MAX_ATTACHMENT_BYTES,'Attachment over 10 MB.')
+      parts.push(Buffer.from(value))
+    }
+  } finally {
+    await reader.cancel().catch(()=>{})
+    reader.releaseLock()
+  }
+  return Buffer.concat(parts,total)
+}
+export async function attachmentsFor(m) {
+  const files=[], used=new Set()
   for(const a of m.attachments.values()){
-    requireOK(/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(a.url) && a.size<=10*1024*1024,'Invalid image or over 10 MB.')
+    requireOK(/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(a.url) && Number.isFinite(a.size) && a.size>0 && a.size<=MAX_ATTACHMENT_BYTES,'Invalid attachment or over 10 MB.')
     const r=await fetch(a.url,{redirect:'error',signal:AbortSignal.timeout(30000)})
-    requireOK(r.ok,'Image download failed.')
-    const attachment=Buffer.from(await r.arrayBuffer())
+    requireOK(r.ok,'Attachment download failed.')
+    const attachment=await boundedBytes(r)
     const h=attachment.subarray(0,12).toString('hex')
     const ext=h.startsWith('89504e470d0a1a0a')?'png':h.startsWith('ffd8ff')?'jpg':h.startsWith('47494638')?'gif':h.startsWith('52494646')&&h.endsWith('57454250')?'webp':''
-    requireOK(ext && attachment.length<=10*1024*1024,'Expected PNG, JPEG, GIF or WebP under 10 MB.')
-    files.push({attachment,name:'image-'+(files.length+1)+'.'+ext})
+    const declaredPdf = /\.pdf$/i.test(String(a.name || '')) || /^application\/pdf(?:;|$)/i.test(String(a.contentType||''))
+    const pdf = isPdf(attachment)
+    requireOK(declaredPdf ? pdf : (pdf || !!ext),'Expected PNG, JPEG, GIF, WebP or PDF under 10 MB.')
+    const name=pdf ? pdfName(a.name,files.length+1,used) : 'image-'+(files.length+1)+'.'+ext
+    used.add(name.toLowerCase())
+    files.push({attachment,name})
   }
   return files
 }
@@ -109,7 +149,7 @@ export function queue(client,dm,owner,root,now=Date.now) {
       const j={code:randomBytes(8).toString('hex'),source:m.id,signature:d.signature,at:d.at,ping:d.ping,created:now(),state:'preview',results:[]}
       jobs[j.code]=j
       await save(db,jobs)
-      return reply(['Preview for draft '+m.id,...labels,d.at?new Date(d.at).toISOString():'On confirmation',d.images.length+' images · '+(d.ping?'PING '+d.ping:'Silent, mentions disabled'),d.body.slice(0,400),'Confirm within 10 minutes with '+(d.ping?'!ping ':'!send ')+j.code].join('\n'))
+      return reply(['Preview for draft '+m.id,...labels,d.at?new Date(d.at).toISOString():'On confirmation',d.images.length+' attachments · '+(d.ping?'PING '+d.ping:'Silent, mentions disabled'),d.body.slice(0,400),'Confirm within 10 minutes with '+(d.ping?'!ping ':'!send ')+j.code].join('\n'))
     }
     requireOK(/^[a-f0-9]{16}$/.test(code)&&!extra.length&&Object.hasOwn(jobs,code),'Unknown code.')
     const j=jobs[code]
@@ -137,7 +177,7 @@ export function queue(client,dm,owner,root,now=Date.now) {
       requireOK(d.signature===j.signature,'Draft changed.')
       const targets=[]
       for(const t of d.targets) targets.push(await resolveTarget(client,t,d))
-      const files=await imagesFor(source)
+      const files=await attachmentsFor(source)
       for(const [i,t] of targets.entries()){
         const channel=t.channel||await t.user.createDM()
         const nonce=hash([j.source,i]).slice(0,24)
@@ -167,12 +207,71 @@ export function queue(client,dm,owner,root,now=Date.now) {
   }
 }
 
+// One authorized announcement bundled with the PDF-support release. The file is
+// encrypted in the repository and the short-lived key exists only in Railway.
+const guideTarget={guild:'855561217280442438',id:'862064552232353842'}
+const guideName='Lobo-Portal-Registration-Guide.pdf'
+const guideHash='a01eec78bb1ec34e88825027ebe98a6c886f4085b810a635f8c33560c15d2b3d'
+const guideSize=380647
+const guideDeadline=Date.parse('2026-12-24T12:00:00Z')
+const guideBody=`📢 **Lobo Infinity Portal — Registration Guide**
+
+IGL players can now register for the Lobo Infinity Portal directly using their existing Discord account. **You do not need to join the Lobo Discord server, and regular registration no longer requires Commissioner approval.**
+
+**How to register:**
+1. Open https://lobo-infinity-portal.vercel.app/join
+2. Sign in with Discord and authorize the Portal.
+3. If prompted, enter your exact CorvuSphere player name and personal Corvus Belli player code (not an Army list code).
+4. Select Register account. Your Discord account will be enrolled automatically.
+
+Linking your Discord and ITS identity helps LLH deliver player-specific tournament announcements when your player profile is matched. Registration also gives you access to Portal tools such as Little Helper and Army Lab.
+
+If a historical player profile cannot be matched securely, your Portal account is still enrolled; protected historical data and player-specific pairing mentions remain unavailable until the correct profile is linked.
+
+The attached PDF includes step-by-step instructions for players with and without an existing Discord account.
+
+**Important:** Portal registration is separate from IGL tournament registration. Register for the January Satellite and report your results through CorvuSphere as usual.
+
+Welcome to the Lobo Infinity Portal!`
+const sha256=bytes=>createHash('sha256').update(bytes).digest('hex')
+export async function deliverRegistrationGuideOnce(client,root,{
+  key=process.env.IGL_REG_GUIDE_20261223_KEY,now=Date.now(),
+  encrypted=()=>readFile(new URL('./assets/portal-registration-guide-20261223.aesgcm',import.meta.url))
+}={}) {
+  if(!key || now>=guideDeadline) return null
+  requireOK(/^[a-f0-9]{64}$/.test(key),'Invalid guide key.')
+  await mkdir(root,{recursive:true,mode:0o700})
+  const {channel}=await resolveTarget(client,guideTarget,{images:['guide'],body:guideBody,ping:''})
+  requireOK(channel.id===guideTarget.id && channel.guildId===guideTarget.guild && channel.type===5 && channel.name==='other-announcement','Unexpected guide destination.')
+  const bytes=await encrypted()
+  requireOK(bytes.length===guideSize+28,'Invalid guide package.')
+  const decipher=createDecipheriv('aes-256-gcm',Buffer.from(key,'hex'),bytes.subarray(0,12))
+  decipher.setAuthTag(bytes.subarray(-16))
+  const attachment=Buffer.concat([decipher.update(bytes.subarray(12,-16)),decipher.final()])
+  requireOK(isPdf(attachment)&&attachment.length===guideSize&&sha256(attachment)===guideHash,'Guide PDF does not match approved file.')
+  const history=await channel.messages.fetch({limit:100,cache:false})
+  const existing=[...history.values()].find(m=>m.author?.id===client.user.id&&m.content===guideBody)
+  const nonce=hash(['igl-registration-guide-20261223',guideHash]).slice(0,24)
+  if(!existing) requireOK(await claim(join(root,'sent-'+nonce)),'Guide already attempted; inspect Discord before retrying.')
+  const sent=existing || await channel.send({...payload({ping:'',body:guideBody},[{attachment,name:guideName}]),nonce,enforceNonce:true})
+  const check=await channel.messages.fetch({message:sent.id,force:true})
+  requireOK(check.author.id===client.user.id && check.content===guideBody && check.attachments.size===1,'Guide message verification failed.')
+  requireOK((check.flags.bitfield&4096) && !check.mentions.everyone && !check.mentions.roles.size && !check.mentions.users.size,'Guide silence verification failed.')
+  const [actual]=await attachmentsFor(check)
+  requireOK(actual.name===guideName && actual.attachment.length===guideSize && sha256(actual.attachment)===guideHash,'Guide attachment verification failed.')
+  console.info('IGL registration guide verified',check.id,check.url,guideName,guideSize,guideHash)
+  return check.url
+}
+
 // Pin the immutable author of Lobo's verified Dec 23 General post.
 // No username matching, delegated server roles or public commands.
 export async function startAnnouncements(client) {
   if(process.env.RAILWAY_SERVICE_ID!=='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' ||
      process.env.RAILWAY_ENVIRONMENT_ID!=='6d1b97c9-7a62-4000-ba40-2bffe73656e8') return
   const root='/data/llh-announcements'
+  const announceGuide=()=>deliverRegistrationGuideOnce(client,root).catch(e=>console.error('IGL registration guide stopped',describe(e)))
+  if(client.isReady()) void announceGuide()
+  else client.once('clientReady',announceGuide)
   let tick,healthy=false
   async function poll(){
     try{
