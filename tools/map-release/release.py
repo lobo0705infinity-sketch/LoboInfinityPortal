@@ -69,6 +69,22 @@ def inspect(k,b):
         if side!='panel':
             need((t['Transform']['posX']>0)==(side=='blue') and t['LuaScript'].strip()==(HERE.parent/'army-release/launcher.lua').read_text().strip(),k+' launcher drift')
     return o
+def reconcile_source():
+    launcher=(HERE.parent/'army-release/launcher.lua').read_text()
+    rev=re.search(r"(?m)^LOBO_ARMY_LAUNCHER_REVISION = (\d+)$",launcher)[1]
+    return (HERE/'reconcile-tools.lua').read_text().replace("__LAUNCHER_REVISION__",rev)
+def inspect_candidate(k,b):
+    o=inspect(k,b)
+    need(b.isascii(),k+' transport must be ASCII-safe for existing MoonSharp wrappers')
+    scripts=[x['LuaScript'] for x in walk(o) if 'LOBO_STANDARD_VERSION=1' in x.get('LuaScript','')]
+    s,=scripts
+    need(s.count(reconcile_source())==1,k+' tool reconciliation drift')
+    need('if deployed() then ensureTableTools() end' in s,k+' missing periodic reconciliation')
+    entries=dict(re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s))
+    need(read(entries['panel'])==read((HERE/'order-panel-r9.json').read_bytes()),k+' stale order panel')
+    for x in walk(o):
+        need(not set(x.get('Tags',[])) & {'LoboInfinityOrderPanel','LoboArmyLauncherBlue','LoboArmyLauncherRed','LoboArmyLauncher'},k+' duplicate direct map tools')
+    return o
 def metadata(k,b,commit,rev):
     o=inspect(k,b)
     return dict(name=o['Nickname'],size=len(b),count=len(o['ContainedObjects']),sha256=digest(b),revision=rev,commit=commit)
@@ -84,6 +100,7 @@ def plan(old,commit,spec):
         need(re.fullmatch('[a-f0-9]{64}',spec[k]) and spec[k]!=old[k]['sha256'],k+' source checksum or unchanged payload')
         b=download(commit+'/r40/'+k+'.json')
         need(digest(b)==spec[k],k+' source mismatch')
+        inspect_candidate(k,b)
         entry=metadata(k,b,commit,old[k]['revision']+1)
         need(entry['name']==old[k]['name'],k+' unexpected mission or map rename')
         get(k,old[k])
