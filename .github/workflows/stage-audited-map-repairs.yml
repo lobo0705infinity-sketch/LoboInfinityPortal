@@ -1,0 +1,71 @@
+name: Stage audited map repairs (one-off)
+on:
+  push:
+    branches: [map-repair-staging-builder-20261224]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/map-repair-staging-builder-20261224'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency: map-repair-stage-20261224
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/map-release
+            tools/army-release
+            tts-map-controls-standard
+      - uses: actions/checkout@v4
+        with:
+          ref: lobo-maps-production
+          path: maps
+          sparse-checkout: |
+            r40
+            lobo-infinity-portal/vercel.json
+          sparse-checkout-cone-mode: false
+      - name: Generate immutable reviewed candidates
+        run: |
+          test "$(git -C maps rev-parse HEAD)" = "ee6210e27d5c5c990b63720d1478316bb90963f6"
+          test "$(git -C maps ls-remote --exit-code origin refs/heads/lobo-maps-production | cut -f1)" = "ee6210e27d5c5c990b63720d1478316bb90963f6"
+          PYTHONPATH=tools/map-release python - <<'PY'
+          from release import *
+          from normalize import normalize
+          base=Path('maps')
+          c=catalog((base/'r40/catalog.json').read_bytes())
+          need((base/'r40/catalog.json').read_bytes()==(base/'r40/approved.json').read_bytes(),'approval changed')
+          spec=read((HERE/'reviewed-repair-spec.json').read_bytes())
+          need(set(c)==set(spec),'map inventory changed')
+          def prepare(k):
+              b=normalize(k,get(k,c[k]))
+              need(digest(b)==spec[k],k+' candidate differs from reviewed bytes')
+              (base/'r40'/f'{k}.json').write_bytes(b)
+              return True
+          parallel(sorted(c),prepare)
+          print('All 146 candidate hashes match local reviewed bytes')
+          PY
+      - name: Push ONLY the isolated guarded staging branch
+        run: |
+          cd maps
+          git switch -c lobo-map-repair-assets-20261224
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('lobo-infinity-portal/vercel.json')
+          v=json.loads(p.read_bytes())
+          v['git']['deploymentEnabled']['lobo-map-repair-assets-20261224']=False
+          assert v['ignoreCommand']=='exit 0'
+          p.write_text(json.dumps(v,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add r40/*.json lobo-infinity-portal/vercel.json
+          git commit -m 'Stage reviewed ASCII-safe map tools for 146 maps [skip ci]'
+          test "$(git ls-remote --exit-code origin refs/heads/lobo-maps-production | cut -f1)" = "ee6210e27d5c5c990b63720d1478316bb90963f6"
+          git push origin HEAD:refs/heads/lobo-map-repair-assets-20261224
+          echo "Staging commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
