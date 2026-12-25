@@ -210,3 +210,19 @@ console.log('PASS private code access, expiration, duplicates, exact identity co
   }
   console.log('PASS third form batch: verified public aliases and collision guards.')
 }
+
+{
+  const portal=[{player:'iliketacos'}]
+  const tacos={name:'tacos',person_id:'pin:01bbb828-95d0-5b01-8832-10bf568e3047',rating:1666.52,provisional:false}
+  const meta={rows:[tacos]}
+  assert.deepEqual(matchProfiles(portal,meta).resolved,[{player:'iliketacos',rating:1667,provisional:false}])
+  assert.equal(matchProfiles([...portal,{player:'tacos'}],meta).resolved.some(p=>p.player==='iliketacos'),false)
+  assert.equal(matchProfiles(portal,meta,{other:{metaId:tacos.person_id}}).resolved.some(p=>p.player==='iliketacos'),false)
+  assert.equal(matchProfiles(portal,{rows:[tacos,{...tacos,person_id:'duplicate'}]}).resolved.some(p=>p.player==='iliketacos'),false)
+  assert.equal(matchProfiles(portal,meta,{'iliketacos':{metaId:'absent'}}).resolved.some(p=>p.player==='iliketacos'),false)
+  const links={iliketacos:{userId:'123456789012345678',playerName:'iliketacos'}}
+  const before=JSON.stringify(links)
+  assert.equal(matchProfiles(portal,meta,links).resolved[0].rating,1667)
+  assert.equal(JSON.stringify(links),before)
+  console.log('PASS form-confirmed tacos rating: unique fallback, no private ownership changes.')
+}
