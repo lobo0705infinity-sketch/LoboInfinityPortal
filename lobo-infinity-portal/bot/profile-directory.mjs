@@ -13,6 +13,7 @@ const reportedRatings = new Map([
   [ratingKey('BigCatDragon'),{name:'BigCatPiranha',id:'pin:5a2e1cef-03bf-514d-8516-d4f27f76239c'}],
   [ratingKey('Vision'),{name:'pronouncedDead',id:'pin:d309e58b-b101-51e6-b8ef-a4deeff54841'}],
   [ratingKey('Snakes / Lucas'),{name:'Snakes',id:'pin:fed6be1a-432f-58d5-8210-3aab5ce73e5e'}],
+  [ratingKey('iliketacos'),{name:'tacos',id:'pin:01bbb828-95d0-5b01-8832-10bf568e3047'}],
   [ratingKey('Dr Hareng'),{name:'DrHareng',id:'pin:f3c9b9c3-899b-50e5-9ad8-052fdab2701b'}],
 ])
 
