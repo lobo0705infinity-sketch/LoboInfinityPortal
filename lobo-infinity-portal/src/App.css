@@ -10613,7 +10613,8 @@ a {
   padding: 0.1rem 0.25rem 0;
 }
 
-.sponsor-credit--mobile-menu {
+.sponsor-credit--mobile-menu,
+.sponsor-credit--event {
   margin-inline: clamp(0.65rem, 3vw, 1rem);
   border: 1px solid rgba(76, 201, 240, 0.16);
   border-radius: 12px;
@@ -10621,7 +10622,8 @@ a {
   background: rgba(8, 13, 19, 0.7);
 }
 
-.sponsor-credit--mobile-menu a {
+.sponsor-credit--mobile-menu a,
+.sponsor-credit--event a {
   min-height: 44px;
   align-items: center;
   padding-block: 0.45rem;
@@ -12657,7 +12659,7 @@ a {
   }
 }
 
-/* Mobile navigation: persistent primary destinations plus an ordinary More page. */
+/* Commissioner shell: persistent shortcuts to modern sections and Command Center. */
 @media (max-width: 920px) {
   .mobile-bottom-navigation {
     align-items: stretch;
@@ -12666,7 +12668,7 @@ a {
     bottom: 0;
     box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.34);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     left: 0;
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
     position: fixed;

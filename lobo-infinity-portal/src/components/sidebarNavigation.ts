@@ -16,8 +16,8 @@ export const topLevelItems: NavigationItem[] = [
   },
   {
     icon: 'army',
-    label: 'Explore',
-    to: '/explore',
+    label: 'Army Tools',
+    to: '/portal/army-tools',
   },
   {
     icon: 'standings',

@@ -41,7 +41,7 @@ export default function EventSectionTabs({ eventId, items, teamTournament = fals
           event.preventDefault()
           navigate(to, { state: { eventTabOffset: navRef.current?.getBoundingClientRect().top ?? 0 } })
         }}>
-        {item.replace(/(^|[-\s])\w/g, letter => letter.toUpperCase())}
+        {item === 'rounds' && eventId === 'event-league-season-2' ? 'Schedule' : item.replace(/(^|[-\s])\w/g, letter => letter.toUpperCase())}
       </Link>
     })}
   </nav>
