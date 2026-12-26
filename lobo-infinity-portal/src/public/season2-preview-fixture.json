@@ -1,0 +1,1733 @@
+{
+  "schemaVersion": 1,
+  "eventId": "event-league-season-2",
+  "drawVersion": "season2-preview-v1",
+  "seed": "DEMO-ONLY-245cc31e19d048958d9db015dc540194",
+  "label": "Synthetic example — not the actual league draft",
+  "players": [
+    {
+      "id": "main-08",
+      "name": "Test MAIN 08",
+      "parent": "main",
+      "subdivision": "A"
+    },
+    {
+      "id": "main-07",
+      "name": "Test MAIN 07",
+      "parent": "main",
+      "subdivision": "A"
+    },
+    {
+      "id": "main-09",
+      "name": "Test MAIN 09",
+      "parent": "main",
+      "subdivision": "A"
+    },
+    {
+      "id": "main-06",
+      "name": "Test MAIN 06",
+      "parent": "main",
+      "subdivision": "A"
+    },
+    {
+      "id": "main-10",
+      "name": "Test MAIN 10",
+      "parent": "main",
+      "subdivision": "A"
+    },
+    {
+      "id": "main-04",
+      "name": "Test MAIN 04",
+      "parent": "main",
+      "subdivision": "B"
+    },
+    {
+      "id": "main-02",
+      "name": "Test MAIN 02",
+      "parent": "main",
+      "subdivision": "B"
+    },
+    {
+      "id": "main-05",
+      "name": "Test MAIN 05",
+      "parent": "main",
+      "subdivision": "B"
+    },
+    {
+      "id": "main-01",
+      "name": "Test MAIN 01",
+      "parent": "main",
+      "subdivision": "B"
+    },
+    {
+      "id": "main-03",
+      "name": "Test MAIN 03",
+      "parent": "main",
+      "subdivision": "B"
+    },
+    {
+      "id": "pga-02",
+      "name": "Test PGA 02",
+      "parent": "pga",
+      "subdivision": "A"
+    },
+    {
+      "id": "pga-04",
+      "name": "Test PGA 04",
+      "parent": "pga",
+      "subdivision": "A"
+    },
+    {
+      "id": "pga-10",
+      "name": "Test PGA 10",
+      "parent": "pga",
+      "subdivision": "A"
+    },
+    {
+      "id": "pga-09",
+      "name": "Test PGA 09",
+      "parent": "pga",
+      "subdivision": "A"
+    },
+    {
+      "id": "pga-06",
+      "name": "Test PGA 06",
+      "parent": "pga",
+      "subdivision": "A"
+    },
+    {
+      "id": "pga-05",
+      "name": "Test PGA 05",
+      "parent": "pga",
+      "subdivision": "B"
+    },
+    {
+      "id": "pga-08",
+      "name": "Test PGA 08",
+      "parent": "pga",
+      "subdivision": "B"
+    },
+    {
+      "id": "pga-07",
+      "name": "Test PGA 07",
+      "parent": "pga",
+      "subdivision": "B"
+    },
+    {
+      "id": "pga-01",
+      "name": "Test PGA 01",
+      "parent": "pga",
+      "subdivision": "B"
+    },
+    {
+      "id": "pga-03",
+      "name": "Test PGA 03",
+      "parent": "pga",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgb-03",
+      "name": "Test PGB 03",
+      "parent": "pgb",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgb-05",
+      "name": "Test PGB 05",
+      "parent": "pgb",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgb-09",
+      "name": "Test PGB 09",
+      "parent": "pgb",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgb-10",
+      "name": "Test PGB 10",
+      "parent": "pgb",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgb-08",
+      "name": "Test PGB 08",
+      "parent": "pgb",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgb-04",
+      "name": "Test PGB 04",
+      "parent": "pgb",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgb-01",
+      "name": "Test PGB 01",
+      "parent": "pgb",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgb-02",
+      "name": "Test PGB 02",
+      "parent": "pgb",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgb-07",
+      "name": "Test PGB 07",
+      "parent": "pgb",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgb-06",
+      "name": "Test PGB 06",
+      "parent": "pgb",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgc-07",
+      "name": "Test PGC 07",
+      "parent": "pgc",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgc-05",
+      "name": "Test PGC 05",
+      "parent": "pgc",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgc-01",
+      "name": "Test PGC 01",
+      "parent": "pgc",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgc-03",
+      "name": "Test PGC 03",
+      "parent": "pgc",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgc-06",
+      "name": "Test PGC 06",
+      "parent": "pgc",
+      "subdivision": "A"
+    },
+    {
+      "id": "pgc-04",
+      "name": "Test PGC 04",
+      "parent": "pgc",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgc-10",
+      "name": "Test PGC 10",
+      "parent": "pgc",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgc-02",
+      "name": "Test PGC 02",
+      "parent": "pgc",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgc-08",
+      "name": "Test PGC 08",
+      "parent": "pgc",
+      "subdivision": "B"
+    },
+    {
+      "id": "pgc-09",
+      "name": "Test PGC 09",
+      "parent": "pgc",
+      "subdivision": "B"
+    }
+  ],
+  "rounds": [
+    {
+      "id": "round-league-season-2-1",
+      "number": 1,
+      "start": "2027-01-01",
+      "end": "2027-01-14",
+      "missions": [
+        {
+          "id": "s18_critical_intervention",
+          "name": "Critical Intervention",
+          "url": "https://infinitygeist.com/mission/s18_critical_intervention"
+        },
+        {
+          "id": "s18_area_of_interest",
+          "name": "Area of Interest",
+          "url": "https://infinitygeist.com/mission/s18_area_of_interest"
+        }
+      ],
+      "maps": [
+        {
+          "id": "1005e4",
+          "name": "Meridian Exchange",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/meridian-exchange",
+          "missionIds": [
+            "s18_critical_intervention"
+          ],
+          "assignedMissionId": "s18_critical_intervention"
+        },
+        {
+          "id": "ac7000",
+          "name": "Scarif: Archive Seven",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/scarif-archive-seven",
+          "missionIds": [
+            "s18_critical_intervention"
+          ],
+          "assignedMissionId": "s18_critical_intervention"
+        },
+        {
+          "id": "1002d9",
+          "name": "Saltwick Floodgate",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/saltwick-floodgate",
+          "missionIds": [
+            "s18_area_of_interest"
+          ],
+          "assignedMissionId": "s18_area_of_interest"
+        },
+        {
+          "id": "fa9e00",
+          "name": "The Prawn Exchange",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/the-prawn-exchange",
+          "missionIds": [
+            "s18_area_of_interest"
+          ],
+          "assignedMissionId": "s18_area_of_interest"
+        }
+      ]
+    },
+    {
+      "id": "round-league-season-2-2",
+      "number": 2,
+      "start": "2027-01-15",
+      "end": "2027-01-28",
+      "missions": [
+        {
+          "id": "s18_outbreak",
+          "name": "Outbreak",
+          "url": "https://infinitygeist.com/mission/s18_outbreak"
+        },
+        {
+          "id": "s18_cutthroat",
+          "name": "Cutthroat",
+          "url": "https://infinitygeist.com/mission/s18_cutthroat"
+        }
+      ],
+      "maps": [
+        {
+          "id": "ab8020",
+          "name": "Lazarus Institute",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/lazarus-institute",
+          "missionIds": [
+            "s18_outbreak"
+          ],
+          "assignedMissionId": "s18_outbreak"
+        },
+        {
+          "id": "100e3e",
+          "name": "Halcyon Thermal Baths",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/outbreak-2",
+          "missionIds": [
+            "s18_outbreak"
+          ],
+          "assignedMissionId": "s18_outbreak"
+        },
+        {
+          "id": "e71c00",
+          "name": "Tree of Life",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/tree-of-life",
+          "missionIds": [
+            "s18_cutthroat"
+          ],
+          "assignedMissionId": "s18_cutthroat"
+        },
+        {
+          "id": "1007ad",
+          "name": "Redline Interchange",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/cutthroat-1",
+          "missionIds": [
+            "s18_cutthroat"
+          ],
+          "assignedMissionId": "s18_cutthroat"
+        }
+      ]
+    },
+    {
+      "id": "round-league-season-2-3",
+      "number": 3,
+      "start": "2027-01-29",
+      "end": "2027-02-11",
+      "missions": [
+        {
+          "id": "s18_neutralization",
+          "name": "Neutralization",
+          "url": "https://infinitygeist.com/mission/s18_neutralization"
+        },
+        {
+          "id": "s18_double_bind",
+          "name": "Double Bind",
+          "url": "https://infinitygeist.com/mission/s18_double_bind"
+        }
+      ],
+      "maps": [
+        {
+          "id": "c17e07",
+          "name": "Poictesme",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/poictesme",
+          "missionIds": [
+            "s18_neutralization"
+          ],
+          "assignedMissionId": "s18_neutralization"
+        },
+        {
+          "id": "810241",
+          "name": "Vesper Glassworks",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/neutralization-1-satellite",
+          "missionIds": [
+            "s18_neutralization"
+          ],
+          "assignedMissionId": "s18_neutralization"
+        },
+        {
+          "id": "100993",
+          "name": "Neon Shogunate",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/double-bind-1",
+          "missionIds": [
+            "s18_double_bind"
+          ],
+          "assignedMissionId": "s18_double_bind"
+        },
+        {
+          "id": "f08001",
+          "name": "Fort Frolic",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/fort-frolic",
+          "missionIds": [
+            "s18_double_bind"
+          ],
+          "assignedMissionId": "s18_double_bind"
+        }
+      ]
+    },
+    {
+      "id": "round-league-season-2-4",
+      "number": 4,
+      "start": "2027-02-12",
+      "end": "2027-02-25",
+      "missions": [
+        {
+          "id": "s18_hard_lock",
+          "name": "Hardlock",
+          "url": "https://infinitygeist.com/mission/s18_hard_lock"
+        },
+        {
+          "id": "s18_superiority",
+          "name": "Superiority",
+          "url": "https://infinitygeist.com/mission/s18_superiority"
+        }
+      ],
+      "maps": [
+        {
+          "id": "b44000",
+          "name": "Night Shift at the Spinner Impound",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/night-shift-at-the-spinner-impound",
+          "missionIds": [
+            "s18_hard_lock"
+          ],
+          "assignedMissionId": "s18_hard_lock"
+        },
+        {
+          "id": "8101d2",
+          "name": "Ironveil Complex",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/hardlock-1-satellite",
+          "missionIds": [
+            "s18_hard_lock"
+          ],
+          "assignedMissionId": "s18_hard_lock"
+        },
+        {
+          "id": "dc9200",
+          "name": "Kitefall Ward",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/kitefall-ward",
+          "missionIds": [
+            "s18_superiority"
+          ],
+          "assignedMissionId": "s18_superiority"
+        },
+        {
+          "id": "100f50",
+          "name": "Frostline Relay",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/superiority-1",
+          "missionIds": [
+            "s18_superiority"
+          ],
+          "assignedMissionId": "s18_superiority"
+        }
+      ]
+    },
+    {
+      "id": "round-league-season-2-5",
+      "number": 5,
+      "start": "2027-02-26",
+      "end": "2027-03-11",
+      "missions": [
+        {
+          "id": "s18_the_dig",
+          "name": "The Dig",
+          "url": "https://infinitygeist.com/mission/s18_the_dig"
+        },
+        {
+          "id": "s18_data_harvest",
+          "name": "Data Harvest",
+          "url": "https://infinitygeist.com/mission/s18_data_harvest"
+        }
+      ],
+      "maps": [
+        {
+          "id": "810340",
+          "name": "Old Quarter Excavation",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/the-dig-2-satellite",
+          "missionIds": [
+            "s18_the_dig"
+          ],
+          "assignedMissionId": "s18_the_dig"
+        },
+        {
+          "id": "d73100",
+          "name": "The Find at Bore 03",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/the-find-at-bore-03",
+          "missionIds": [
+            "s18_the_dig"
+          ],
+          "assignedMissionId": "s18_the_dig"
+        },
+        {
+          "id": "b70cff",
+          "name": "Long Watch",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/long-watch",
+          "missionIds": [
+            "s18_data_harvest"
+          ],
+          "assignedMissionId": "s18_data_harvest"
+        },
+        {
+          "id": "1008da",
+          "name": "Kestrel Lunar Base",
+          "url": "https://lobo-infinity-portal.vercel.app/maps/data-harvest-1-kestrel-orbital",
+          "missionIds": [
+            "s18_data_harvest"
+          ],
+          "assignedMissionId": "s18_data_harvest"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "season2:1:main:A:bye:main-08",
+      "roundId": "round-league-season-2-1",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "main-08",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:main:A:main-07|main-10",
+      "roundId": "round-league-season-2-1",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-07",
+      "playerB": "main-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:main:A:main-06|main-09",
+      "roundId": "round-league-season-2-1",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-09",
+      "playerB": "main-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:main:A:main-08|main-10",
+      "roundId": "round-league-season-2-2",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-08",
+      "playerB": "main-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:main:A:bye:main-06",
+      "roundId": "round-league-season-2-2",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "main-06",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:main:A:main-07|main-09",
+      "roundId": "round-league-season-2-2",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-07",
+      "playerB": "main-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:main:A:main-06|main-08",
+      "roundId": "round-league-season-2-3",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-08",
+      "playerB": "main-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:main:A:main-09|main-10",
+      "roundId": "round-league-season-2-3",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-10",
+      "playerB": "main-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:main:A:bye:main-07",
+      "roundId": "round-league-season-2-3",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "main-07",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:main:A:main-08|main-09",
+      "roundId": "round-league-season-2-4",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-08",
+      "playerB": "main-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:main:A:main-06|main-07",
+      "roundId": "round-league-season-2-4",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-06",
+      "playerB": "main-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:main:A:bye:main-10",
+      "roundId": "round-league-season-2-4",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "main-10",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:main:A:main-07|main-08",
+      "roundId": "round-league-season-2-5",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-08",
+      "playerB": "main-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:main:A:bye:main-09",
+      "roundId": "round-league-season-2-5",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "main-09",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:main:A:main-06|main-10",
+      "roundId": "round-league-season-2-5",
+      "parent": "main",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "main-06",
+      "playerB": "main-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:main:B:bye:main-04",
+      "roundId": "round-league-season-2-1",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "main-04",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:main:B:main-02|main-03",
+      "roundId": "round-league-season-2-1",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-02",
+      "playerB": "main-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:main:B:main-01|main-05",
+      "roundId": "round-league-season-2-1",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-05",
+      "playerB": "main-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:main:B:main-03|main-04",
+      "roundId": "round-league-season-2-2",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-04",
+      "playerB": "main-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:main:B:bye:main-01",
+      "roundId": "round-league-season-2-2",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "main-01",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:main:B:main-02|main-05",
+      "roundId": "round-league-season-2-2",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-02",
+      "playerB": "main-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:main:B:main-01|main-04",
+      "roundId": "round-league-season-2-3",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-04",
+      "playerB": "main-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:main:B:main-03|main-05",
+      "roundId": "round-league-season-2-3",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-03",
+      "playerB": "main-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:main:B:bye:main-02",
+      "roundId": "round-league-season-2-3",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "main-02",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:main:B:main-04|main-05",
+      "roundId": "round-league-season-2-4",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-04",
+      "playerB": "main-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:main:B:main-01|main-02",
+      "roundId": "round-league-season-2-4",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-01",
+      "playerB": "main-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:main:B:bye:main-03",
+      "roundId": "round-league-season-2-4",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "main-03",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:main:B:main-02|main-04",
+      "roundId": "round-league-season-2-5",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-04",
+      "playerB": "main-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:main:B:bye:main-05",
+      "roundId": "round-league-season-2-5",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "main-05",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:main:B:main-01|main-03",
+      "roundId": "round-league-season-2-5",
+      "parent": "main",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "main-01",
+      "playerB": "main-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pga:A:bye:pga-02",
+      "roundId": "round-league-season-2-1",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pga-02",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:pga:A:pga-04|pga-06",
+      "roundId": "round-league-season-2-1",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-04",
+      "playerB": "pga-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pga:A:pga-09|pga-10",
+      "roundId": "round-league-season-2-1",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-10",
+      "playerB": "pga-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pga:A:pga-02|pga-06",
+      "roundId": "round-league-season-2-2",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-02",
+      "playerB": "pga-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pga:A:bye:pga-09",
+      "roundId": "round-league-season-2-2",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pga-09",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:pga:A:pga-04|pga-10",
+      "roundId": "round-league-season-2-2",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-04",
+      "playerB": "pga-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pga:A:pga-02|pga-09",
+      "roundId": "round-league-season-2-3",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-02",
+      "playerB": "pga-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pga:A:pga-06|pga-10",
+      "roundId": "round-league-season-2-3",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-06",
+      "playerB": "pga-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pga:A:bye:pga-04",
+      "roundId": "round-league-season-2-3",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pga-04",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:pga:A:pga-02|pga-10",
+      "roundId": "round-league-season-2-4",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-02",
+      "playerB": "pga-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pga:A:pga-04|pga-09",
+      "roundId": "round-league-season-2-4",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-09",
+      "playerB": "pga-04",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pga:A:bye:pga-06",
+      "roundId": "round-league-season-2-4",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pga-06",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pga:A:pga-02|pga-04",
+      "roundId": "round-league-season-2-5",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-02",
+      "playerB": "pga-04",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:pga:A:bye:pga-10",
+      "roundId": "round-league-season-2-5",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pga-10",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pga:A:pga-06|pga-09",
+      "roundId": "round-league-season-2-5",
+      "parent": "pga",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pga-09",
+      "playerB": "pga-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pga:B:bye:pga-05",
+      "roundId": "round-league-season-2-1",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pga-05",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:pga:B:pga-03|pga-08",
+      "roundId": "round-league-season-2-1",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-08",
+      "playerB": "pga-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pga:B:pga-01|pga-07",
+      "roundId": "round-league-season-2-1",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-07",
+      "playerB": "pga-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pga:B:pga-03|pga-05",
+      "roundId": "round-league-season-2-2",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-05",
+      "playerB": "pga-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pga:B:bye:pga-01",
+      "roundId": "round-league-season-2-2",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pga-01",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:pga:B:pga-07|pga-08",
+      "roundId": "round-league-season-2-2",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-08",
+      "playerB": "pga-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pga:B:pga-01|pga-05",
+      "roundId": "round-league-season-2-3",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-05",
+      "playerB": "pga-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pga:B:pga-03|pga-07",
+      "roundId": "round-league-season-2-3",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-03",
+      "playerB": "pga-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pga:B:bye:pga-08",
+      "roundId": "round-league-season-2-3",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pga-08",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:pga:B:pga-05|pga-07",
+      "roundId": "round-league-season-2-4",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-05",
+      "playerB": "pga-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pga:B:pga-01|pga-08",
+      "roundId": "round-league-season-2-4",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-01",
+      "playerB": "pga-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pga:B:bye:pga-03",
+      "roundId": "round-league-season-2-4",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pga-03",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pga:B:pga-05|pga-08",
+      "roundId": "round-league-season-2-5",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-05",
+      "playerB": "pga-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:pga:B:bye:pga-07",
+      "roundId": "round-league-season-2-5",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pga-07",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pga:B:pga-01|pga-03",
+      "roundId": "round-league-season-2-5",
+      "parent": "pga",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pga-01",
+      "playerB": "pga-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgb:A:bye:pgb-03",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgb-03",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:pgb:A:pgb-05|pgb-08",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-05",
+      "playerB": "pgb-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgb:A:pgb-09|pgb-10",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-09",
+      "playerB": "pgb-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgb:A:pgb-03|pgb-08",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-03",
+      "playerB": "pgb-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgb:A:bye:pgb-10",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgb-10",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:pgb:A:pgb-05|pgb-09",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-05",
+      "playerB": "pgb-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgb:A:pgb-03|pgb-10",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-03",
+      "playerB": "pgb-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgb:A:pgb-08|pgb-09",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-08",
+      "playerB": "pgb-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgb:A:bye:pgb-05",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgb-05",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:pgb:A:pgb-03|pgb-09",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-03",
+      "playerB": "pgb-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgb:A:pgb-05|pgb-10",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-10",
+      "playerB": "pgb-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgb:A:bye:pgb-08",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgb-08",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgb:A:pgb-03|pgb-05",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-03",
+      "playerB": "pgb-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:pgb:A:bye:pgb-09",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgb-09",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgb:A:pgb-08|pgb-10",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgb",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgb-10",
+      "playerB": "pgb-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgb:B:bye:pgb-04",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgb-04",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:pgb:B:pgb-01|pgb-06",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-01",
+      "playerB": "pgb-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgb:B:pgb-02|pgb-07",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-02",
+      "playerB": "pgb-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgb:B:pgb-04|pgb-06",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-04",
+      "playerB": "pgb-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgb:B:bye:pgb-07",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgb-07",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:pgb:B:pgb-01|pgb-02",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-01",
+      "playerB": "pgb-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgb:B:pgb-04|pgb-07",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-04",
+      "playerB": "pgb-07",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgb:B:pgb-02|pgb-06",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-06",
+      "playerB": "pgb-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgb:B:bye:pgb-01",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgb-01",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:pgb:B:pgb-02|pgb-04",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-04",
+      "playerB": "pgb-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgb:B:pgb-01|pgb-07",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-07",
+      "playerB": "pgb-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgb:B:bye:pgb-06",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgb-06",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgb:B:pgb-01|pgb-04",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-04",
+      "playerB": "pgb-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:pgb:B:bye:pgb-02",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgb-02",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgb:B:pgb-06|pgb-07",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgb",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgb-07",
+      "playerB": "pgb-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgc:A:bye:pgc-07",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgc-07",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:pgc:A:pgc-05|pgc-06",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-05",
+      "playerB": "pgc-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgc:A:pgc-01|pgc-03",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-01",
+      "playerB": "pgc-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgc:A:pgc-06|pgc-07",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-07",
+      "playerB": "pgc-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgc:A:bye:pgc-03",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgc-03",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:pgc:A:pgc-01|pgc-05",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-05",
+      "playerB": "pgc-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgc:A:pgc-03|pgc-07",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-07",
+      "playerB": "pgc-03",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgc:A:pgc-01|pgc-06",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-06",
+      "playerB": "pgc-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgc:A:bye:pgc-05",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgc-05",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:pgc:A:pgc-01|pgc-07",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-07",
+      "playerB": "pgc-01",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgc:A:pgc-03|pgc-05",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-03",
+      "playerB": "pgc-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgc:A:bye:pgc-06",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgc-06",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgc:A:pgc-05|pgc-07",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-07",
+      "playerB": "pgc-05",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:pgc:A:bye:pgc-01",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "bye",
+      "playerA": "pgc-01",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgc:A:pgc-03|pgc-06",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgc",
+      "subdivision": "A",
+      "kind": "match",
+      "playerA": "pgc-03",
+      "playerB": "pgc-06",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgc:B:bye:pgc-04",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgc-04",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:1:pgc:B:pgc-09|pgc-10",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-10",
+      "playerB": "pgc-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:1:pgc:B:pgc-02|pgc-08",
+      "roundId": "round-league-season-2-1",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-02",
+      "playerB": "pgc-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgc:B:pgc-04|pgc-09",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-04",
+      "playerB": "pgc-09",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:2:pgc:B:bye:pgc-08",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgc-08",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:2:pgc:B:pgc-02|pgc-10",
+      "roundId": "round-league-season-2-2",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-10",
+      "playerB": "pgc-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgc:B:pgc-04|pgc-08",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-04",
+      "playerB": "pgc-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgc:B:pgc-02|pgc-09",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-09",
+      "playerB": "pgc-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:3:pgc:B:bye:pgc-10",
+      "roundId": "round-league-season-2-3",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgc-10",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:4:pgc:B:pgc-02|pgc-04",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-04",
+      "playerB": "pgc-02",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgc:B:pgc-08|pgc-10",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-08",
+      "playerB": "pgc-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:4:pgc:B:bye:pgc-09",
+      "roundId": "round-league-season-2-4",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgc-09",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgc:B:pgc-04|pgc-10",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-04",
+      "playerB": "pgc-10",
+      "status": "scheduled"
+    },
+    {
+      "id": "season2:5:pgc:B:bye:pgc-02",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "bye",
+      "playerA": "pgc-02",
+      "playerB": null,
+      "status": "bye"
+    },
+    {
+      "id": "season2:5:pgc:B:pgc-08|pgc-09",
+      "roundId": "round-league-season-2-5",
+      "parent": "pgc",
+      "subdivision": "B",
+      "kind": "match",
+      "playerA": "pgc-08",
+      "playerB": "pgc-09",
+      "status": "scheduled"
+    }
+  ]
+}
