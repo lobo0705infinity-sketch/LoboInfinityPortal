@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "lobo-maps-r45-performance-assets-20261226": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
