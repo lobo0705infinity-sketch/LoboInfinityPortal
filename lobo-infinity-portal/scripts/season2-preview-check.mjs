@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {makeDraw,validateDraw,resolveFixture,EVENT_ID,PARENTS} from '../shared/season2-core.mjs';
+import {previewPortalLeagueResult,previewGoogleFormImport,previewArrangeRequest} from '../shared/season2-preview-adapters.mjs';
+const names=Object.fromEntries(PARENTS.map(p=>[p,Array.from({length:10},(_,i)=>'TEST-'+p+'-'+(i+1))]));
+const roundOptions=Array.from({length:5},(_,r)=>({
+ missions:[0,1].map(i=>({id:'mission-'+(r*2+i),name:'Synthetic mission '+(r*2+i),url:'https://example.invalid/mission/'+(r*2+i)})),
+ maps:[0,1,2,3].map(i=>({id:'map-'+(r*4+i),name:'Synthetic map '+(r*4+i),url:'https://example.invalid/map/'+(r*4+i),missionIds:['mission-'+(r*2+Math.floor(i/2))],assignedMissionId:'mission-'+(r*2+Math.floor(i/2))}))
+}));
+const d=makeDraw(names,'review-2026-12-26',{roundOptions,requireOptions:true});
+const clone=x=>structuredClone(x);
+let count=0;
+function test(name,fn){fn(); count++; console.log('PASS '+name);}
+function reject(name, mutator, pattern){test(name,()=>{const v=clone(d); mutator(v); assert.throws(()=>validateDraw(v,{requireOptions:true}),pattern);});}
+test('40 players / 8 groups / 80 fixtures / 40 byes',()=>assert.deepEqual(validateDraw(d,{requireOptions:true}),{players:40,subdivisions:8,rounds:5,matches:80,byes:40}));
+test('deterministic exact same seed/draw',()=>assert.deepEqual(makeDraw(names,'review-2026-12-26',{roundOptions,requireOptions:true}),d));
+test('different seed changes distribution',()=>assert.notDeepEqual(makeDraw(names,'another-seed',{roundOptions,requireOptions:true}).players,d.players));
+test('1,000 seeded draws all satisfy invariants',()=>{for(let i=0;i<1000;i++)validateDraw(makeDraw(names,'seed-'+i,{roundOptions}),{requireOptions:true});});
+test('invalid parent input rejected',()=>assert.throws(()=>makeDraw({...names,main:names.main.slice(1)},'x'),/ten/));
+test('draft without options valid only as draft',()=>{const v=makeDraw(names,'x');validateDraw(v);assert.throws(()=>validateDraw(v,{requireOptions:true}),/exactly two/);});
+reject('duplicate canonical identity',v=>v.players[1].id=v.players[0].id,/Duplicate/);
+reject('duplicate display identity, case-insensitive',v=>v.players[1].name=v.players[0].name.toLowerCase(),/Duplicate/);
+reject('wrong division population',v=>v.players[0].subdivision='B',/five players/);
+reject('duplicate match slot',v=>v.fixtures[1]=v.fixtures[0],/duplicate fixture/);
+reject('remove fixture',v=>v.fixtures.pop(),/120|80 matches/);
+reject('tampered round window',v=>v.rounds[0].end='2027-01-15',/date windows/);
+reject('duplicate mission across rounds',v=>v.rounds[1].missions[0]=v.rounds[0].missions[0],/Repeated/);
+reject('duplicate map across rounds',v=>v.rounds[1].maps[0]=v.rounds[0].maps[0],/incompatible|Repeated/);
+reject('wrong number of maps',v=>v.rounds[0].maps.pop(),/four maps/);
+reject('three maps assigned to one mission',v=>{const m=v.rounds[0].maps[2];m.assignedMissionId=v.rounds[0].missions[0].id;m.missionIds.push(m.assignedMissionId);},/exactly two distinct/);
+reject('missing explicit mission assignment',v=>delete v.rounds[0].maps[0].assignedMissionId,/assignment/);
+reject('incompatible map catalog',v=>v.rounds[0].maps[0].missionIds=['no-match'],/incompatible/);
+reject('tampered fixture ID',v=>v.fixtures[0].id='tampered',/fixture ID/);
+reject('bye cannot be completed',v=>v.fixtures.find(f=>f.kind==='bye').status='completed',/Bye/);
+const f=d.fixtures.find(f=>f.kind==='match');
+const r=d.rounds.find(r=>r.id===f.roundId);
+const a=d.players.find(p=>p.id===f.playerA), b=d.players.find(p=>p.id===f.playerB);
+const outsider=d.players.find(p=>p.parent!==a.parent);
+const sameParentWrongSub=d.players.find(p=>p.parent===a.parent&&p.subdivision!==a.subdivision);
+const ctx={actorId:a.id,testOnly:true,authorizedContext:true,authenticated:true,trustedFormTrigger:true,formIdentityVerified:true};
+const base={eventId:EVENT_ID,drawVersion:d.drawVersion,player:a.name,opponent:b.name,fixtureId:f.id,roundId:r.id,playedDate:r.start,mission:r.missions[0].name,mapSlug:r.maps[0].id};
+const ledger=new Set();
+let portalReceipt,formReceipt;
+test('Portal preview accepts own exact fixture, never writes',()=>{portalReceipt=previewPortalLeagueResult(d,base,ctx,ledger);assert.equal(portalReceipt.writePerformed,false);assert.equal(portalReceipt.fixtureId,f.id);});
+test('Google Form preview accepts same fixture without requiring Game Code',()=>{formReceipt=previewGoogleFormImport(d,{...base,fixtureId:undefined,roundId:undefined},ctx,ledger);assert.equal(formReceipt.submissionKey,portalReceipt.submissionKey);assert.equal(formReceipt.writePerformed,false);});
+test('identity aliases use exact unique mapping',()=>assert.equal(previewGoogleFormImport(d,{...base,player:'trusted synthetic alias'},{...ctx,aliases:{[a.id]:['trusted synthetic alias']}}).fixtureId,f.id));
+test('ambiguous alias fails closed',()=>assert.throws(()=>previewGoogleFormImport(d,{...base,player:'shared'},{...ctx,aliases:{[a.id]:['shared'],[b.id]:['shared']}}),/ambiguous/));
+test('Portal actor cannot forge different player',()=>assert.throws(()=>previewPortalLeagueResult(d,base,{...ctx,actorId:outsider.id}),/acting player/));
+test('anonymous Portal rejects',()=>assert.throws(()=>previewPortalLeagueResult(d,base,{...ctx,authenticated:false}),/sign-in/));
+test('Google Form trigger alone not identity proof',()=>assert.throws(()=>previewGoogleFormImport(d,base,{...ctx,formIdentityVerified:false}),/review required/));
+test('nontrusted Form trigger rejects',()=>assert.throws(()=>previewGoogleFormImport(d,base,{...ctx,trustedFormTrigger:false}),/Trusted/));
+test('outside event and subdivision rejected both report routes',()=>{for(const route of [previewPortalLeagueResult,previewGoogleFormImport])for(const opponent of [outsider.id,sameParentWrongSub.id,'opted-out-unregistered']) assert.throws(()=>route(d,{...base,opponent},ctx),/fixture|Unknown/);});
+test('wrong round and stale draw reject',()=>{assert.throws(()=>previewPortalLeagueResult(d,{...base,roundId:d.rounds.find(x=>x.id!==r.id).id},ctx),/Round/);assert.throws(()=>previewGoogleFormImport(d,{...base,drawVersion:'stale'},ctx),/stale/);});
+test('cross-event request rejected',()=>assert.throws(()=>previewPortalLeagueResult(d,{...base,eventId:'event-current-league'},ctx),/Wrong event/));
+test('unknown map or mission rejected',()=>{assert.throws(()=>previewPortalLeagueResult(d,{...base,mapSlug:'unapproved'},ctx),/Workshop map/);assert.throws(()=>previewGoogleFormImport(d,{...base,mission:'unapproved'},ctx),/Mission/);});
+test('incompatible selectable mission/map combination rejected',()=>assert.throws(()=>previewPortalLeagueResult(d,{...base,mapSlug:r.maps[2].id},ctx),/incompatible/));
+test('explicit makeup linked to original fixture and same options',()=>assert.equal(previewPortalLeagueResult(d,{...base,playedDate:'2027-03-15'},ctx).makeup,true));
+test('invalid or out-of-window play date rejected',()=>{for(const date of ['2027-04-01','2027-02-30','no-date','2026-12-31'])assert.throws(()=>previewGoogleFormImport(d,{...base,playedDate:date},ctx),/date/);});
+test('unpublished draft rejected outside isolated harness',()=>assert.throws(()=>previewPortalLeagueResult(d,base,{...ctx,testOnly:false}),/Isolated/));
+test('commissioner override requires reason, cannot override fixture',()=>{const override={...ctx,actorId:outsider.id,commissionerOverride:true};assert.throws(()=>previewPortalLeagueResult(d,base,override),/audit reason/);assert.equal(previewPortalLeagueResult(d,base,{...override,overrideReason:'Synthetic review'}).fixtureId,f.id);assert.throws(()=>previewPortalLeagueResult(d,{...base,opponent:outsider.id},{...override,overrideReason:'Synthetic review'}),/fixture/);});
+test('arrange uses trusted actor; same fixture and date',()=>assert.equal(previewArrangeRequest(d,{...base,player:outsider.id,proposedDate:r.start},ctx).fixtureId,f.id));
+test('arrange rejects unscheduled opponent or forged fixture',()=>{assert.throws(()=>previewArrangeRequest(d,{...base,opponent:sameParentWrongSub.id,proposedDate:r.start},ctx),/fixture/);assert.throws(()=>previewArrangeRequest(d,{...base,fixtureId:'forged',proposedDate:r.start},ctx),/Fixture ID/);});
+test('bye cannot be reported or arranged',()=>{const by=d.fixtures.find(x=>x.kind==='bye');assert.throws(()=>previewPortalLeagueResult(d,{...base,fixtureId:by.id},ctx),/Fixture ID/);});
+test('cross-channel retries resolve same durable key; isolated ledger blocks second write',()=>{ledger.add(portalReceipt.submissionKey);assert.throws(()=>previewGoogleFormImport(d,{...base,player:b.id,opponent:a.id},{...ctx,actorId:b.id},ledger),/already reported/);assert.throws(()=>previewArrangeRequest(d,{...base,proposedDate:r.start},ctx,ledger),/already reported/);});
+test('completed fixture prevents resubmission across both routes',()=>{const v=clone(d);const x=v.fixtures.find(x=>x.id===f.id);x.status='completed';x.resultId='synthetic-game-1';for(const route of [previewPortalLeagueResult,previewGoogleFormImport])assert.throws(()=>route(v,base,ctx),/already been reported/);});
+console.log('SEASON2 PREVIEW CHECK: '+count+' test cases passed; no external requests or writes.');

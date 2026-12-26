@@ -1,0 +1,378 @@
+{
+  "missions": [
+    {
+      "id": "s18_akial_interference",
+      "name": "Akial Interference",
+      "url": "https://infinitygeist.com/mission/s18_akial_interference"
+    },
+    {
+      "id": "s18_annihilation",
+      "name": "Annihilation",
+      "url": "https://infinitygeist.com/mission/s18_annihilation"
+    },
+    {
+      "id": "s18_area_of_interest",
+      "name": "Area of Interest",
+      "url": "https://infinitygeist.com/mission/s18_area_of_interest"
+    },
+    {
+      "id": "s18_battleground",
+      "name": "Battleground",
+      "url": "https://infinitygeist.com/mission/s18_battleground"
+    },
+    {
+      "id": "s18_b_pong",
+      "name": "B-Pong",
+      "url": "https://infinitygeist.com/mission/s18_b_pong"
+    },
+    {
+      "id": "s18_corporate_appropriation",
+      "name": "Corporate Appropriation",
+      "url": "https://infinitygeist.com/mission/s18_corporate_appropriation"
+    },
+    {
+      "id": "s18_critical_intervention",
+      "name": "Critical Intervention",
+      "url": "https://infinitygeist.com/mission/s18_critical_intervention"
+    },
+    {
+      "id": "s18_crossing_lines",
+      "name": "Crossing Lines",
+      "url": "https://infinitygeist.com/mission/s18_crossing_lines"
+    },
+    {
+      "id": "s18_cutthroat",
+      "name": "Cutthroat",
+      "url": "https://infinitygeist.com/mission/s18_cutthroat"
+    },
+    {
+      "id": "s18_data_harvest",
+      "name": "Data Harvest",
+      "url": "https://infinitygeist.com/mission/s18_data_harvest"
+    },
+    {
+      "id": "s18_double_bind",
+      "name": "Double Bind",
+      "url": "https://infinitygeist.com/mission/s18_double_bind"
+    },
+    {
+      "id": "s18_evacuation",
+      "name": "Evacuation",
+      "url": "https://infinitygeist.com/mission/s18_evacuation"
+    },
+    {
+      "id": "s18_hard_lock",
+      "name": "Hardlock",
+      "url": "https://infinitygeist.com/mission/s18_hard_lock"
+    },
+    {
+      "id": "s18_last_launch",
+      "name": "Last Launch",
+      "url": "https://infinitygeist.com/mission/s18_last_launch"
+    },
+    {
+      "id": "s18_neutralization",
+      "name": "Neutralization",
+      "url": "https://infinitygeist.com/mission/s18_neutralization"
+    },
+    {
+      "id": "s18_outbreak",
+      "name": "Outbreak",
+      "url": "https://infinitygeist.com/mission/s18_outbreak"
+    },
+    {
+      "id": "s18_provisioning",
+      "name": "Provisioning",
+      "url": "https://infinitygeist.com/mission/s18_provisioning"
+    },
+    {
+      "id": "s18_superiority",
+      "name": "Superiority",
+      "url": "https://infinitygeist.com/mission/s18_superiority"
+    },
+    {
+      "id": "s18_the_dig",
+      "name": "The Dig",
+      "url": "https://infinitygeist.com/mission/s18_the_dig"
+    },
+    {
+      "id": "s18_uplink_center",
+      "name": "Uplink Center",
+      "url": "https://infinitygeist.com/mission/s18_uplink_center"
+    }
+  ],
+  "maps": [
+    {
+      "id": "100f89",
+      "name": "Switchback Quarter",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/superiority-2",
+      "missionIds": [
+        "s18_akial_interference"
+      ]
+    },
+    {
+      "id": "100135",
+      "name": "Canopy Blacksite",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/annihilation-2",
+      "missionIds": [
+        "s18_annihilation"
+      ]
+    },
+    {
+      "id": "1002d9",
+      "name": "Saltwick Floodgate",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/saltwick-floodgate",
+      "missionIds": [
+        "s18_area_of_interest"
+      ]
+    },
+    {
+      "id": "fa9e00",
+      "name": "The Prawn Exchange",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/the-prawn-exchange",
+      "missionIds": [
+        "s18_area_of_interest"
+      ]
+    },
+    {
+      "id": "100326",
+      "name": "Cairnfall Sanctuary",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/battleground-1",
+      "missionIds": [
+        "s18_battleground"
+      ]
+    },
+    {
+      "id": "da7700",
+      "name": "Imperial Curfew",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/imperial-curfew",
+      "missionIds": [
+        "s18_battleground"
+      ]
+    },
+    {
+      "id": "810053",
+      "name": "Vanta Customs Yard",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/vanta-customs-yard",
+      "missionIds": [
+        "s18_b_pong"
+      ]
+    },
+    {
+      "id": "9ed000",
+      "name": "The Ninth Redoubt",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/the-ninth-redoubt",
+      "missionIds": [
+        "s18_b_pong"
+      ]
+    },
+    {
+      "id": "8100c6",
+      "name": "Asterion Research Campus",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/corporate-appropriation-1-satellite",
+      "missionIds": [
+        "s18_corporate_appropriation"
+      ]
+    },
+    {
+      "id": "be7400",
+      "name": "Bellwether Incline",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/bellwether-incline",
+      "missionIds": [
+        "s18_corporate_appropriation"
+      ]
+    },
+    {
+      "id": "1005e4",
+      "name": "Meridian Exchange",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/meridian-exchange",
+      "missionIds": [
+        "s18_critical_intervention"
+      ]
+    },
+    {
+      "id": "ac7000",
+      "name": "Scarif: Archive Seven",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/scarif-archive-seven",
+      "missionIds": [
+        "s18_critical_intervention"
+      ]
+    },
+    {
+      "id": "87b699",
+      "name": "Azure Palace",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/azure-palace",
+      "missionIds": [
+        "s18_crossing_lines"
+      ]
+    },
+    {
+      "id": "810108",
+      "name": "Veyra Gate",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/veyra-gate",
+      "missionIds": [
+        "s18_crossing_lines"
+      ]
+    },
+    {
+      "id": "1007ad",
+      "name": "Redline Interchange",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/cutthroat-1",
+      "missionIds": [
+        "s18_cutthroat"
+      ]
+    },
+    {
+      "id": "e71c00",
+      "name": "Tree of Life",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/tree-of-life",
+      "missionIds": [
+        "s18_cutthroat"
+      ]
+    },
+    {
+      "id": "1008da",
+      "name": "Kestrel Lunar Base",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/data-harvest-1-kestrel-orbital",
+      "missionIds": [
+        "s18_data_harvest"
+      ]
+    },
+    {
+      "id": "b70cff",
+      "name": "Long Watch",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/long-watch",
+      "missionIds": [
+        "s18_data_harvest"
+      ]
+    },
+    {
+      "id": "f08001",
+      "name": "Fort Frolic",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/fort-frolic",
+      "missionIds": [
+        "s18_double_bind"
+      ]
+    },
+    {
+      "id": "100993",
+      "name": "Neon Shogunate",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/double-bind-1",
+      "missionIds": [
+        "s18_double_bind"
+      ]
+    },
+    {
+      "id": "af0667",
+      "name": "Leviathan’s Wake",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/leviathans-wake",
+      "missionIds": [
+        "s18_evacuation"
+      ]
+    },
+    {
+      "id": "8101d2",
+      "name": "Ironveil Complex",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/hardlock-1-satellite",
+      "missionIds": [
+        "s18_hard_lock"
+      ]
+    },
+    {
+      "id": "b44000",
+      "name": "Night Shift at the Spinner Impound",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/night-shift-at-the-spinner-impound",
+      "missionIds": [
+        "s18_hard_lock"
+      ]
+    },
+    {
+      "id": "100ca1",
+      "name": "Port Meridian",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/port-meridian",
+      "missionIds": [
+        "s18_last_launch"
+      ]
+    },
+    {
+      "id": "810241",
+      "name": "Vesper Glassworks",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/neutralization-1-satellite",
+      "missionIds": [
+        "s18_neutralization"
+      ]
+    },
+    {
+      "id": "c17e07",
+      "name": "Poictesme",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/poictesme",
+      "missionIds": [
+        "s18_neutralization"
+      ]
+    },
+    {
+      "id": "100e3e",
+      "name": "Halcyon Thermal Baths",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/outbreak-2",
+      "missionIds": [
+        "s18_outbreak"
+      ]
+    },
+    {
+      "id": "ab8020",
+      "name": "Lazarus Institute",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/lazarus-institute",
+      "missionIds": [
+        "s18_outbreak"
+      ]
+    },
+    {
+      "id": "8102b2",
+      "name": "Sirocco Wells",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/provisioning-2-satellite",
+      "missionIds": [
+        "s18_provisioning"
+      ]
+    },
+    {
+      "id": "100f50",
+      "name": "Frostline Relay",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/superiority-1",
+      "missionIds": [
+        "s18_superiority"
+      ]
+    },
+    {
+      "id": "dc9200",
+      "name": "Kitefall Ward",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/kitefall-ward",
+      "missionIds": [
+        "s18_superiority"
+      ]
+    },
+    {
+      "id": "810340",
+      "name": "Old Quarter Excavation",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/the-dig-2-satellite",
+      "missionIds": [
+        "s18_the_dig"
+      ]
+    },
+    {
+      "id": "d73100",
+      "name": "The Find at Bore 03",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/the-find-at-bore-03",
+      "missionIds": [
+        "s18_the_dig"
+      ]
+    },
+    {
+      "id": "1010b1",
+      "name": "Verdant Exchange",
+      "url": "https://lobo-infinity-portal.vercel.app/maps/uplink-center-2",
+      "missionIds": [
+        "s18_uplink_center"
+      ]
+    }
+  ]
+}

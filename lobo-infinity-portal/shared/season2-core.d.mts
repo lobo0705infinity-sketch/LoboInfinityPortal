@@ -1,0 +1,1 @@
+export function validateImportedDraw(draw: unknown, catalog: { missions: unknown[]; maps: unknown[] }, options?: {requireOptions?: boolean}): {players:number;subdivisions:number;rounds:number;matches:number;byes:number}

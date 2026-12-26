@@ -5,18 +5,32 @@ import '@fontsource/rajdhani/latin-500.css'
 import '@fontsource/rajdhani/latin-700.css'
 import '@fontsource/bebas-neue/latin-400.css'
 import './index.css'
-import App from './App'
-import { initializeDeploymentRecovery } from './services/deploymentRecovery'
-import { initializePerformanceMonitoring } from './services/rumMetrics'
 
-initializeDeploymentRecovery()
-initializePerformanceMonitoring()
+const root = createRoot(document.getElementById('root')!)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// The explicitly isolated test region never initializes Portal identity, live API,
+// or analytics. Draft JSON remains in this tab. Normal Portal routes are unchanged.
+if (/^\/season2-preview\/?$/.test(location.pathname)) {
+  document.title = 'Season 2 | Test only | Lobo Infinity Portal'
+  const robots = document.createElement('meta')
+  robots.name = 'robots'
+  robots.content = 'noindex, nofollow'
+  document.head.appendChild(robots)
+  void import('./public/Season2Preview').then(({ default: Preview }) => {
+    root.render(<StrictMode><Preview /></StrictMode>)
+  })
+} else {
+  void Promise.all([
+    import('./App'),
+    import('./services/deploymentRecovery'),
+    import('./services/rumMetrics'),
+  ]).then(([{ default: App }, recovery, metrics]) => {
+    recovery.initializeDeploymentRecovery()
+    metrics.initializePerformanceMonitoring()
+    root.render(<StrictMode><App /></StrictMode>)
+    initializeVisitorCounts()
+  })
+}
 
 // Count visits on the public host only. Keep routes, player IDs and query
 // parameters out of analytics, including on client-side navigation.
@@ -43,4 +57,3 @@ function initializeVisitorCounts() {
   document.head.appendChild(script)
 }
 
-initializeVisitorCounts()
