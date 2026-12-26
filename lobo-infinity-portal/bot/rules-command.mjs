@@ -61,14 +61,15 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   // ordinary Berserk/Engaged or movement benchmark. Unhandled compounds must
   // reach the full evidence path rather than an unrelated fuzzy match.
   const berserkJump = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
-  const benchmark = berserkFireteam || berserkJump ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
+  const cautiousHidden = /\bcautious\s+mov(?:ement|e)\b/i.test(question) && /\bhidden[ -]deployment(?: state)?\b/i.test(question)
+  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
-  if (!berserkJump && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
+  if (!berserkJump && !cautiousHidden && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
     return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}
   if (verified) return verified
-  if (!berserkJump && !modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
+  if (!berserkJump && !cautiousHidden && !modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
     return electromagneticDeployableResult(question, corpus)
-  if (!berserkJump && !modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
+  if (!berserkJump && !cautiousHidden && !modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
     return publicFireteamIdentityResult(question, corpus)
   const request = {question,corpus:lang==='es'?{...corpus,revision:corpus.revision+'-es',contentRevision:corpus.contentRevision+'-es',deskLanguage:'es'}:corpus,modelResolution,cacheScope}
   // Keep injected test providers isolated from live results.
@@ -145,6 +146,31 @@ export function verifiedRulesInteraction(question, corpus) {
   // The unhandled combination has multiple governing skills. Do not let
   // unrelated broad verified-interaction patterns consume its compound cases.
   if (/\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)) return null
+  // The specific Cautious Movement REMEMBER is an official rule, not a
+  // Lobo interpretation. Match the entire uncomplicated reactive question,
+  // not the active hidden mover, a Hackable/Hacking Area scenario, a
+  // Marker re-entry, a named profile or a compound interaction.
+  const hiddenSubject = '(?:(?:a|an|the|my|your|enemy|an enemy|a reactive|the reactive) )?(?:hidden deployment(?: state)?(?: model| trooper| unit)?|(?:model|trooper|unit) (?:in|while in) hidden deployment(?: state)?)'
+  const cautiousMove = '(?:(?:a|an|the|another|another models|another troopers|another units|an enemy|the enemys|the opponents|their|its|my|your|an opponents|an enemys) )?cautious (?:move|movement)'
+  const cautiousHiddenReact = [
+    new RegExp('^(?:can|could|may|does) ' + hiddenSubject + ' (?:reveal(?: itself| themselves)?|come out of hidden deployment) (?:to|and) (?:cancel|stop|break|interrupt|prevent) ' + cautiousMove + '$'),
+    new RegExp('^(?:can|could|may|does) ' + hiddenSubject + ' (?:declare (?:an? )?aro|react|reveal(?: itself| themselves)?) (?:against|to|during|in response to) ' + cautiousMove + '$'),
+    new RegExp('^(?:can|could|may|does) ' + hiddenSubject + ' (?:cancel|stop|break|interrupt|prevent) ' + cautiousMove + '(?: by revealing)?$'),
+    new RegExp('^(?:can|could|may|does) ' + hiddenSubject + ' (?:react|declare (?:an? )?aro) (?:to|against) ' + cautiousMove + ' (?:in|inside|within|through) (?:its|their|the) (?:lof|zoc|line of fire|zone of control)$'),
+  ].some(pattern => pattern.test(words))
+  if (cautiousHiddenReact) {
+    return {
+      question: String(question).trim(),
+      versions: corpus.manifest.sources.map(source => ({ id: source.id, version: source.version, label: source.id === 'its-season-18' ? 'ITS Season 18' : source.title + ' ' + source.version })),
+      status: 'VERIFIED RULES ANSWER', answerSource: 'VERIFIED_RULES',
+      deepSeek: {
+        conclusion: 'NO', certainty: 'EXPLICIT RULES ANSWER', interpretationRequired: false,
+        answer: 'No. If the Cautious Movement otherwise generates no AROs, a Trooper still in Hidden Deployment cannot reveal just because the moving Trooper starts, passes, or ends within its recorded LoF or ZoC. The Cautious Movement REMEMBER explicitly excludes Hidden Deployment Troopers from the Model/Marker check. Revealing on an available ARO is not permission to create an ARO. Normal restrictions still apply: the mover must meet the Cautious Movement conditions for other enemy Models and Markers, and the separate Hacking Area restriction for Hackable Models where applicable. Revealing to prevent an enemy from returning to a Marker State in LoF is a different interaction.',
+        sources: ['Cautious_Movement','Hidden_Deployment_State'].map((page,index) => ({id:'CH'+index,title:'Official Infinity N5.3 Wiki',section:page.replaceAll('_',' '),url:'https://infinitythewiki.com/'+page})),
+      },
+    }
+  }
+  if (/\bcautious\s+mov(?:ement|e)\b/i.test(question) && /\bhidden[ -]deployment(?: state)?\b/i.test(question)) return null
   const dropBearDodge = [
     /^my trooper declares throw drop bear nearby an enemy the enemy declares dodge both my trooper and the enemy pass their rolls can the enemy dodge to the placement of the drop bear to make it an illegal placement and thus stop the drop bear from being placed at all$/,
     /^(?:can|may) (?:an? |the )?(?:enemy|reactive trooper|trooper|model) dodge (?:into|onto|to) (?:the |a )?(?:(?:declared |chosen )?(?:spot|space|position|location|placement) (?:of|for) (?:a |the )?(?:thrown )?drop bear|(?:thrown )?drop bear(?:s)? (?:declared |chosen )?(?:spot|space|position|location|placement))(?: (?:and|to) (?:block|prevent|stop) (?:its |the |drop bear )?placement)?$/,

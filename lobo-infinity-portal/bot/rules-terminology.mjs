@@ -26,6 +26,7 @@ const COMMUNITY_ALIASES = Object.freeze({
   'automatic reaction order': ['aro', 'reaction order', 'reactive order', 'shoot back'],
   'ballistic skill attack': ['bs attack', 'shoot', 'shooting'],
   'camouflaged state': ['camo', 'camo state', 'camouflage marker', 'camouflaged marker', 'camo marker'],
+  'cautious movement': ['cautious move'],
   'fireteam': ['link', 'link team', 'linked team'],
   'killer hacking device': ['khd'],
   'line of fire': ['lof', 'line of sight', 'los'],

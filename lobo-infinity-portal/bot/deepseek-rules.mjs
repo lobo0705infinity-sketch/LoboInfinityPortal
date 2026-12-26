@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v3'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v4'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -42,6 +42,21 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     ]
     for (const [term,page] of governing) {
       const chunk = corpus.chunks.find(c => c.sourceId === 'infinity-rules-n5.3' && c.canonicalTerm === term && c.pdfPage === page)
+      if (chunk) add(chunk)
+    }
+  }
+  // Preserve the specific REMEMBER before page expansion; both the generic
+  // Hidden Deployment ARO rule and its separate Marker re-entry exception
+  // must be considered, rather than treating either as unrestricted reveal.
+  const cautiousQuestion = /\bcautious\s+mov(?:ement|e)\b/i.test(question)
+  const hiddenQuestion = /\bhidden[ -]deployment(?: state)?\b/i.test(question)
+  if (cautiousQuestion || hiddenQuestion) {
+    const governing = [
+      ...(cautiousQuestion ? ['CAUTIOUS MOVEMENT'] : []),
+      ...(hiddenQuestion ? ['HIDDEN DEPLOYMENT STATE — EFFECTS','HIDDEN DEPLOYMENT STATE — CANCELLATION'] : []),
+    ]
+    for (const section of governing) {
+      const chunk = corpus.chunks.find(c => c.sourceId === 'infinity-rules-n5.3' && c.section === section)
       if (chunk) add(chunk)
     }
   }
@@ -214,6 +229,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     berserkJumpQuestion ? 'Distinguish the declared Move in Berserk from Jump. Berserk is a single Long Skill consisting of Move and CC Attack, with combined MOV distance. Super-Jump changes Jump, not Move or the Berserk distance. A separate Super-Jump plus CC Attack order can be legal if the required Silhouette contact and all other requirements are met; it receives no Berserk bonuses. Short Jump uses first MOV plus 2 inches unless a bracketed variant replaces the bonus; Super-Jump as a Long Skill uses first MOV plus 4 inches. Consider any named profiles, state, Fireteam, scenario and other restrictions independently. Cite the governing rules and do not substitute one declaration for the other.' : '',
     (!berserkJumpQuestion || /\b(?:fireteams?|links?|linked teams?|ft)\b/i.test(question)) ? 'For Berserk in a Fireteam, read the specific Fireteams and Berserk Sibylla clarification alongside the general Fireteam Order and CC restrictions. The clarification permits members possessing Berserk to declare and perform it; members without it Idle. Berserk includes Move + CC Attack, not a later separate CC declaration. The Fireteam leader-only CC Roll restriction specifically refers to several members engaged in the same CC. The nearby reminder says except Berserk, so acknowledge the conflicting wording rather than asserting an unqualified leader-only prohibition or calling the different-target interaction an explicit official answer. For named profiles, states, scenario exceptions or other compound questions, check all applicable requirements and identify unresolved points; do not silently extend a general interpretation.' : '',
     'For ammunition calculations, distinguish hits, Saving Rolls per hit, additional Critical saves, and Wounds per failed save. T2 is one save per hit, inflicting 2 Wounds on failure; its extra Critical save inflicts only 1 Wound on failure. A single T2 Critical therefore requires two saves, not three. Failing both causes 3 Wounds (2 + 1). Identify the dice before rolling. Do not substitute Double Action mechanics or silently change the number of failures in the question. Questions asking how many Wounds are EXPLANATORY and should begin with the numerical result, not Yes.',
+    cautiousQuestion && hiddenQuestion ? 'Cautious Movement has a specific REMEMBER: a Trooper still in Hidden Deployment is neither a Model nor a Marker. Its LoF or ZoC from the recorded position cannot by itself generate an ARO to an otherwise ARO-free Cautious Movement, so it cannot reveal to create that ARO. Check other enemies, endpoint LoF/ZoC, the Hackable Model Hacking Area rule, applicable Stealth and user eligibility separately rather than assuming every movement has no ARO. Do not extend the REMEMBER to every source of ARO eligibility. The general Hidden Deployment rule about checking its recorded position presupposes an available ARO; revealing on a legal ARO does not create one retroactively. The active hidden Trooper declaring its own Cautious Movement, or revealing to prevent an opponent returning to a Marker State in LoF, are different rules; explain the relevant cases and cite the respective evidence. If a material fact changes the result, explicitly distinguish those branches.' : '',
     'For Cautious Movement near an opposing Impersonation marker, apply the recommended table ruling: the marker counts as enemy for the endpoint check despite its allied targeting protection. Without Stealth, starting or ending inside its ZoC prevents ARO suppression; its choice not to react does not protect the mover from other eligible AROs. With applicable Stealth and outside the marker’s LoF, Cautious Movement can suppress AROs inside its ZoC/Hacking Area if all other conditions pass. Check Sixth Sense, Combat Instinct, other enemies, and user eligibility. Distinguish permission to declare the Skill from suppressing AROs. State that the Impersonation interaction is a recommended table ruling, not an explicit official clarification; label it EVIDENCE-BOUNDED INTERPRETATION. Cite Cautious Movement, Impersonation, Stealth, and Alignment when supported by the selected evidence. Never justify an unconditional yes merely because the marker remains unrevealed, or assume an Attack ARO exists when Cautious Movement suppresses it. Questions where the mover is impersonating are a separate interaction.',
     'Deployable Cover grants Partial Cover or a specified variant; Vitroferro replaces its ordinary +3 Saving Roll MOD with +6. Check No Cover before granting that benefit: a Trooper with No Cover cannot receive Partial Cover MODs, including Vitroferro. Nanoscreen has separate BS and Saving Roll MODs and does not itself grant permission to claim Partial Cover. Do not assume Nanoscreen overrides No Cover, or grant +9 without checking the actual profile and restrictions. Keep hypothetical profiles without No Cover and explicit scenario exceptions on the evidence path.',
     'Engineer cancels only states whose own cancellation rules permit Engineer, not every state affecting a STR Trooper. Read the named state’s cancellation conditions before granting a repair. Possessed is not canceled by Engineer or a GizmoKit: its ordinary cancellation methods are 1 Command Token during the owning player’s Tactical Phase Executive Use step, or the owning player’s Total Control causing a failed Saving Roll on the Possessed TAG. Total Control is the program; Possessed is the state. Do not confuse Possessed with Isolated or Immobilized.',

@@ -10,6 +10,7 @@ export const RULES_INDEX_PATH = resolve(root, 'data/infinity-rules/rules-search-
 const aliases = new Map([
   ['dodging', ['dodge']], ['dodged', ['dodge']],
   ['super jump', ['super-jump']], ['superjump', ['super-jump']],
+  ['cautious move', ['cautious movement']],
   ['aro', ['automatic reaction order']], ['camo', ['camouflaged state', 'camouflage']],
   ['link team', ['fireteam', 'fireteam integrity']], ['shoot back', ['automatic reaction order', 'bs attack']],
   ['repeater penalty', ['repeater', 'firewall', 'hacking area']], ['zoc', ['zone of control']], ['lof', ['line of fire']],
@@ -96,10 +97,24 @@ const rulesSupplements = Object.freeze([
 },
 {
   sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
-  authority: 1, scope: 'core', pdfPage: 77, printedPage: '77',
-  section: 'CAUTIOUS MOVEMENT', headings: ['CAUTIOUS MOVEMENT', 'EFFECTS'],
-  structuredBlockTypes: ['EFFECTS'], canonicalTerm: 'cautious movement',
-  text: 'CAUTIOUS MOVEMENT\nLong Skill. Movement, No LoF, No Roll.\nThe user moves up to its first MOV value. To avoid generating AROs, both the starting and ending positions must be outside every enemy Model and Marker’s LoF and ZoC. Otherwise AROs are generated normally. A Hackable Trooper in Model form must also start and finish outside enemy Hackers’ Hacking Areas; this additional restriction does not apply to non-Hackable models. Follow General Movement Rules and Moving and Measuring. TAGs, Remotes, Vehicles, motorcycle users, Aerial users and Troopers in Targeted State cannot declare this Skill.',
+  authority: 1, scope: 'core', pdfPage: 32, printedPage: '32',
+  section: 'CAUTIOUS MOVEMENT', headings: ['CAUTIOUS MOVEMENT', 'EFFECTS', 'IMPORTANT', 'REMEMBER'],
+  structuredBlockTypes: ['EFFECTS', 'IMPORTANT', 'REMEMBER'], canonicalTerm: 'cautious movement',
+  text: 'CAUTIOUS MOVEMENT\nLong Skill. Movement, No LoF, No Roll.\nEFFECTS\nThe user moves up to its first MOV value. To avoid generating AROs, both the starting and ending positions must be outside every enemy Model and Marker’s LoF and ZoC. Otherwise AROs are generated normally. A Hackable Trooper in Model form must also start and finish outside enemy Hackers’ Hacking Areas; this additional restriction does not apply to non-Hackable models. Follow General Movement Rules and Moving and Measuring.\nIMPORTANT\nTAGs, Remotes, Vehicles, motorcycle users, Aerial users and Troopers in Targeted State cannot declare this Skill.\nREMEMBER\nA Trooper still in Hidden Deployment is not a Model or Marker on the table. Its recorded position therefore cannot generate a reaction to Cautious Movement through LoF or ZoC.',
+},
+{
+  sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
+  authority: 1, scope: 'core', pdfPage: 161, printedPage: '161',
+  section: 'HIDDEN DEPLOYMENT STATE — EFFECTS', headings: ['HIDDEN DEPLOYMENT STATE', 'EFFECTS'],
+  structuredBlockTypes: ['EFFECTS'], canonicalTerm: 'hidden deployment state',
+  text: 'HIDDEN DEPLOYMENT STATE\nEFFECTS\nThe user is not on the battlefield as a Model or Marker until their State is canceled. Normally the recorded position is checked when determining eligibility to declare an ARO; the specific Cautious Movement REMEMBER exception still applies. The state cannot be regained once canceled.',
+},
+{
+  sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
+  authority: 1, scope: 'core', pdfPage: 162, printedPage: '162',
+  section: 'HIDDEN DEPLOYMENT STATE — CANCELLATION', headings: ['HIDDEN DEPLOYMENT STATE', 'CANCELLATION'],
+  structuredBlockTypes: ['CANCELLATION'], canonicalTerm: 'hidden deployment state',
+  text: 'HIDDEN DEPLOYMENT STATE\nCANCELLATION\nDeclaring an Order or a legal ARO reveals the Trooper at the recorded position; a specific Skill such as Sensor can also cancel Hidden Deployment. A Trooper eligible for a Marker State may retain that Marker State when declaring Cautious Movement themselves, delaying an ARO against a Marker, or preventing an enemy from returning to a Marker State. These are not permission to declare an otherwise unavailable ARO. To prevent an enemy within LoF from returning to Camouflaged or Impersonation State, reveal the Model or Marker when that enemy announces their intention; this special case concerns entering a Marker State, not its Cautious Movement.',
 },
 {
   sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
@@ -458,7 +473,11 @@ export async function loadProductionRulesCorpus({manifestPath=RULES_MANIFEST_PAT
   const indexedChunks=index.chunks.map((chunk)=>chunk.canonicalTerm==='impetuous'&&chunk.pdfPage===88?{...chunk,canonicalTerm:'climbing plus'}:
     chunk.sourceId==='infinity-rules-n5.3'&&chunk.canonicalTerm==='super-jump'&&chunk.pdfPage===86?{...chunk,canonicalTerm:'aerial'}:chunk)
   const chunks=[...indexedChunks,...rulesSupplements.map((chunk)=>({...chunk,sourceUrl:trustedUrls.get(chunk.sourceId)}))].map((chunk)=>{const source=manifest.sources.find((item)=>item.id===chunk.sourceId);if(!source)throw new Error(`Unknown indexed source: ${chunk.sourceId}`);if(chunk.sourceUrl!==trustedUrls.get(chunk.sourceId))throw new Error(`Untrusted indexed URL: ${chunk.sourceId}`);if(!Number.isInteger(chunk.pdfPage)||chunk.pdfPage<1||chunk.pdfPage>source.pageCount)throw new Error(`Invalid indexed page: ${chunk.sourceId}`);if(chunk.printedPage!==printedPageForSource(source,chunk.pdfPage))throw new Error(`Invalid printed page mapping: ${chunk.sourceId}:${chunk.pdfPage}`);return{...chunk,normalized:normalizeRuleText(`${chunk.section} ${chunk.headings.join(' ')} ${chunk.text}`)}})
-  const ruleCatalog=(index.ruleCatalog??[]).map((item)=>({...item,normalizedName:normalizeRuleText(item.normalizedName??item.canonicalName),family:normalizeRuleText(item.family??item.canonicalName)}))
+  const ruleCatalog=(index.ruleCatalog??[]).map((item)=>{
+    const corrected=item.sourceId==='infinity-rules-n5.3'&&item.normalizedName==='cautious movement'&&item.pdfPage===77
+      ? {...item,pdfPage:32,printedPage:'32'} : item
+    return {...corrected,normalizedName:normalizeRuleText(corrected.normalizedName??corrected.canonicalName),family:normalizeRuleText(corrected.family??corrected.canonicalName)}
+  })
   const corpus={revision,contentRevision:sha256(Buffer.concat([manifestRaw,indexRaw,Buffer.from(JSON.stringify(rulesSupplements))])),manifest,chunks,ruleCatalog,indexMetadata:{generatedAt:index.generatedAt,sourceCount:index.sources.length,chunkCount:chunks.length,catalogCount:ruleCatalog.length}}
   if(manifestPath===RULES_MANIFEST_PATH&&indexPath===RULES_INDEX_PATH)cachedCorpus=corpus
   return corpus
