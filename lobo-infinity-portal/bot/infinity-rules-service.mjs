@@ -9,6 +9,7 @@ export const RULES_INDEX_PATH = resolve(root, 'data/infinity-rules/rules-search-
 
 const aliases = new Map([
   ['dodging', ['dodge']], ['dodged', ['dodge']],
+  ['super jump', ['super-jump']], ['superjump', ['super-jump']],
   ['aro', ['automatic reaction order']], ['camo', ['camouflaged state', 'camouflage']],
   ['link team', ['fireteam', 'fireteam integrity']], ['shoot back', ['automatic reaction order', 'bs attack']],
   ['repeater penalty', ['repeater', 'firewall', 'hacking area']], ['zoc', ['zone of control']], ['lof', ['line of fire']],
@@ -22,6 +23,13 @@ const officialTerms = ['zero pain','discover','camouflaged state','camouflaged m
 // plain-text extraction reliably. Each excerpt is checked against the matching
 // official N5.3 wiki page as well as the activated PDF.
 const rulesSupplements = Object.freeze([
+{
+  sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
+  authority: 1, scope: 'core', pdfPage: 113, printedPage: '113',
+  section: 'SUPER-JUMP', headings: ['SUPER-JUMP', 'EFFECTS'],
+  structuredBlockTypes: ['EFFECTS', 'REMEMBER'], canonicalTerm: 'super-jump',
+  text: 'SUPER-JUMP\nAutomatic Skill, Movement, Optional.\nEFFECTS\nThe user can declare Jump as the first Basic Short Skill of the Order rather than a Long Skill, and combine it with another legal Basic Short Skill or Short Skill. Short Jump normally uses the first MOV value plus 2 inches; if the profile lists a bracketed Super-Jump distance, the bracketed distance replaces the 2 inches for Short Jump only. A Trooper may declare Jump as a Basic Short Skill once per Order; a second Move uses the second MOV value. If Jump is instead declared as a Long Skill with Super-Jump, the maximum is first MOV plus 4 inches. These distances are effects of declaring Jump. The user has no Partial Cover MODs along the jump route; Super-Jump can be used in the Impetuous Phase under the applicable restrictions. Announce the entire trajectory; Jump cancels Prone and the Trooper has 360-degree LoF along that trajectory.',
+},
 {
   sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
   authority: 1, scope: 'core', pdfPage: 47, printedPage: '47',
@@ -444,7 +452,11 @@ export async function loadProductionRulesCorpus({manifestPath=RULES_MANIFEST_PAT
   if(!manifest.derivedIndex?.sha256||sha256(indexRaw)!==manifest.derivedIndex.sha256)throw new Error('Infinity rules search index checksum mismatch')
   for(const source of manifest.sources){const indexed=index.sources.find((item)=>item.id===source.id);if(!indexed||indexed.version!==source.version||indexed.sourceSha256!==source.sha256)throw new Error(`Infinity rules index source mismatch: ${source.id}`)}
   const trustedUrls=new Map(manifest.sources.map((source)=>[source.id,source.officialUrl]))
-  const indexedChunks=index.chunks.map((chunk)=>chunk.canonicalTerm==='impetuous'&&chunk.pdfPage===88?{...chunk,canonicalTerm:'climbing plus'}:chunk)
+  // The p. 86 parser attached an Aerial sidebar to Super-Jump, which made
+  // lookup select that sidebar instead of the actual p. 113 rule. Keep the
+  // sidebar text searchable as Aerial; the p. 113 supplement owns Super-Jump.
+  const indexedChunks=index.chunks.map((chunk)=>chunk.canonicalTerm==='impetuous'&&chunk.pdfPage===88?{...chunk,canonicalTerm:'climbing plus'}:
+    chunk.sourceId==='infinity-rules-n5.3'&&chunk.canonicalTerm==='super-jump'&&chunk.pdfPage===86?{...chunk,canonicalTerm:'aerial'}:chunk)
   const chunks=[...indexedChunks,...rulesSupplements.map((chunk)=>({...chunk,sourceUrl:trustedUrls.get(chunk.sourceId)}))].map((chunk)=>{const source=manifest.sources.find((item)=>item.id===chunk.sourceId);if(!source)throw new Error(`Unknown indexed source: ${chunk.sourceId}`);if(chunk.sourceUrl!==trustedUrls.get(chunk.sourceId))throw new Error(`Untrusted indexed URL: ${chunk.sourceId}`);if(!Number.isInteger(chunk.pdfPage)||chunk.pdfPage<1||chunk.pdfPage>source.pageCount)throw new Error(`Invalid indexed page: ${chunk.sourceId}`);if(chunk.printedPage!==printedPageForSource(source,chunk.pdfPage))throw new Error(`Invalid printed page mapping: ${chunk.sourceId}:${chunk.pdfPage}`);return{...chunk,normalized:normalizeRuleText(`${chunk.section} ${chunk.headings.join(' ')} ${chunk.text}`)}})
   const ruleCatalog=(index.ruleCatalog??[]).map((item)=>({...item,normalizedName:normalizeRuleText(item.normalizedName??item.canonicalName),family:normalizeRuleText(item.family??item.canonicalName)}))
   const corpus={revision,contentRevision:sha256(Buffer.concat([manifestRaw,indexRaw,Buffer.from(JSON.stringify(rulesSupplements))])),manifest,chunks,ruleCatalog,indexMetadata:{generatedAt:index.generatedAt,sourceCount:index.sources.length,chunkCount:chunks.length,catalogCount:ruleCatalog.length}}
@@ -457,7 +469,7 @@ export const RULES_STATUS=Object.freeze({DIRECT:'DIRECT RULE REFERENCE',MULTI:'M
 function trustedSourceLabel(source){if(source.id==='infinity-rules-n5.3')return `Infinity Rules N${source.version}`;if(source.id==='infinity-faq-n5-v0.1')return `Infinity FAQ v${source.version}`;if(source.id==='its-season-18')return 'ITS Season 18';return `${source.title} ${source.version}`}
 function resultFamily(result){const heading=normalizeRuleText(result.section);return officialTerms.find((term)=>heading.includes(term))??heading}
 export function resolveRuleQuery(corpus,question){
-  const normalized=normalizeRuleText(question),stripped=stripLookupWrapper(normalized)
+  const normalized=normalizeRuleText(question).replace(/\bsuper ?jump\b/g,'super-jump'),stripped=stripLookupWrapper(normalized)
   const interaction=Boolean(interactionPatterns.some((pattern)=>pattern.test(stripped)))||/\b(against|interact(?:s|ing)? with|through|see through|versus|vs|and|while|when|with)\b/.test(stripped)
   const aliasHits=[]
   for(const [alias,values] of aliases)if(new RegExp(`(?:^| )${alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:$| )`).test(normalized))aliasHits.push(...values)

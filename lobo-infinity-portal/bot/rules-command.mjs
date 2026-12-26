@@ -57,14 +57,18 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   const berserkFireteam = /\bberserk\b/i.test(question) && /\b(?:fireteams?|link(?:ed)? teams?)\b/i.test(question)
   const alert = !modelResolution.models.length && engagedAlertBenchmark(question,benchmarkIndex)
   const verified = verifiedRulesInteraction(question, corpus)
-  const benchmark = berserkFireteam ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
+  // Combining Berserk with Jump is a distinct declaration question, not an
+  // ordinary Berserk/Engaged or movement benchmark. Unhandled compounds must
+  // reach the full evidence path rather than an unrelated fuzzy match.
+  const berserkJump = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
+  const benchmark = berserkFireteam || berserkJump ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
-  if (alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
+  if (!berserkJump && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
     return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}
   if (verified) return verified
-  if (!modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
+  if (!berserkJump && !modelResolution.models.length && asksIfElectromagneticDestroysDeployable(question))
     return electromagneticDeployableResult(question, corpus)
-  if (!modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
+  if (!berserkJump && !modelResolution.models.length && asksAboutPublicFireteamIdentity(question))
     return publicFireteamIdentityResult(question, corpus)
   const request = {question,corpus:lang==='es'?{...corpus,revision:corpus.revision+'-es',contentRevision:corpus.contentRevision+'-es',deskLanguage:'es'}:corpus,modelResolution,cacheScope}
   // Keep injected test providers isolated from live results.
@@ -107,6 +111,40 @@ export function verifiedRulesInteraction(question, corpus) {
     .replace(/\bimmobili[sz]ed\b/g, 'immobilized')
     .replace(/\bimmobili[sz]ation\b/g, 'immobilized')
     .replace(/[()?.,]/g, '').replace(/\s+/g, ' ').trim()
+  // Keep this explicit general rule anchored to the full question. Do not
+  // swallow profile names, special states, Fireteam/Coordinated Orders, or
+  // compound questions that need their own evidence.
+  const subject = '(?:you|i|we|a trooper|a model|a unit|the trooper|the model)'
+  const jump = 'super[ -]?jump'
+  const distance = '(?:2|two) (?:additional |extra |more )?inches'
+  const gain = '(?: (?:to (?:gain|get|add|move) |for |and (?:gain|get|add|move) )' + distance + ')?'
+  const berserkSuperJump = [
+    new RegExp('^(?:can|could|may) ' + subject + ' (?:use |declare |perform )?berserk(?: charge)? (?:using|with|by using|and use|and) ' + jump + gain + '$'),
+    new RegExp('^(?:can|could|may) ' + subject + ' (?:use|declare|perform) (?:a )?' + jump + ' (?:during|with|as part of|instead of move in) (?:a )?berserk(?: charge)?' + gain + '$'),
+    new RegExp('^(?:can|does|could) ' + jump + ' (?:(?:add|give|grant) ' + distance + ' (?:to|during|when using) (?:a )?berserk(?: charge)?|(?:extend|increase) (?:the )?berserk (?:move|movement|range|distance)(?: by ' + distance + ')?)$'),
+    new RegExp('^(?:can|could|may) ' + subject + ' (?:replace|substitute) (?:the )?move (?:in|during|of) (?:a )?berserk(?: charge)? with ' + jump + '$'),
+    new RegExp('^(?:can|could|may) ' + subject + ' (?:use|declare|perform) (?:a )?' + jump + ' (?:and|then) berserk (?:in the|in one|in a single|in the same) order$'),
+    new RegExp('^(?:can|could|may) ' + subject + ' (?:use |declare |perform )?berserk(?: charge)? (?:and|with) ' + jump + ' (?:together|in the same order|in one order|in a single order)$'),
+    new RegExp('^(?:can|could|may) ' + subject + ' ' + jump + ' (?:during|with|as part of) (?:a )?berserk(?: charge)?$'),
+    new RegExp('^(?:can|could|may) berserk be (?:combined|used) with ' + jump + '$'),
+    new RegExp('^(?:does|can|could) ' + jump + ' (?:increase|extend) (?:the )?(?:movement|range|distance) of berserk$'),
+
+  ].some(pattern => pattern.test(words))
+  if (berserkSuperJump) {
+    return {
+      question: String(question).trim(),
+      versions: corpus.manifest.sources.map(source => ({ id: source.id, version: source.version, label: source.id === 'its-season-18' ? 'ITS Season 18' : source.title + ' ' + source.version })),
+      status: 'VERIFIED RULES ANSWER', answerSource: 'VERIFIED_RULES',
+      deepSeek: {
+        conclusion: 'NO', certainty: 'EXPLICIT RULES ANSWER', interpretationRequired: false,
+        answer: 'No. Berserk is one Long Skill consisting specifically of Move + CC Attack. Its maximum movement is the sum of both MOV values, not that sum plus 2 inches. The target must be in LoF at declaration, and if Silhouette contact cannot be reached the user Idles without moving or attacking. Super-Jump modifies the separately declared Jump Skill; it does not replace the Move in Berserk. A normal Super-Jump Short Skill uses first MOV + 2 inches (or the bracketed profile distance instead), and Super-Jump as a Long Skill uses first MOV + 4 inches. A separate order of Super-Jump as the first Basic Short Skill + CC Attack can be legal if the user reaches Silhouette contact and meets the other requirements. That is not Berserk and receives no Berserk bonuses.',
+        sources: ['Berserk', 'Super-Jump', 'Jump', 'CC_Attack'].map((page,index) => ({id:'BJ'+index,title:'Official Infinity N5.3 Wiki',section:page.replaceAll('_',' '),url:'https://infinitythewiki.com/'+page})),
+      },
+    }
+  }
+  // The unhandled combination has multiple governing skills. Do not let
+  // unrelated broad verified-interaction patterns consume its compound cases.
+  if (/\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)) return null
   const dropBearDodge = [
     /^my trooper declares throw drop bear nearby an enemy the enemy declares dodge both my trooper and the enemy pass their rolls can the enemy dodge to the placement of the drop bear to make it an illegal placement and thus stop the drop bear from being placed at all$/,
     /^(?:can|may) (?:an? |the )?(?:enemy|reactive trooper|trooper|model) dodge (?:into|onto|to) (?:the |a )?(?:(?:declared |chosen )?(?:spot|space|position|location|placement) (?:of|for) (?:a |the )?(?:thrown )?drop bear|(?:thrown )?drop bear(?:s)? (?:declared |chosen )?(?:spot|space|position|location|placement))(?: (?:and|to) (?:block|prevent|stop) (?:its |the |drop bear )?placement)?$/,

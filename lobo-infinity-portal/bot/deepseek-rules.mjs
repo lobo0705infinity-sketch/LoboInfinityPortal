@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v2'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v3'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -29,6 +29,22 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const originals = new Map(corpus.chunks.map((chunk, index) => [key(chunk), { chunk, index }]))
   const selected = new Map()
   const add = (candidate) => { const original = originals.get(key(candidate)); if (original) selected.set(original.index, original.chunk) }
+  // The restored Super-Jump rule was being lost to ordinary Jump and Aerial
+  // matches. Reserve the governing clauses before all lexical/page expansion,
+  // including on the compact retry path and compound/profile-specific cases.
+  const superJumpQuestion = /\bsuper[ -]?jump\b/i.test(question)
+  const berserkJumpQuestion = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
+  if (superJumpQuestion || berserkJumpQuestion) {
+    const governing = [
+      ...(berserkJumpQuestion ? [['berserk',86]] : []),
+      ['super-jump',113], ['jump',34],
+      ...(berserkJumpQuestion || /\bcc attack\b|close combat|melee/i.test(question) ? [['cc attack',51]] : []),
+    ]
+    for (const [term,page] of governing) {
+      const chunk = corpus.chunks.find(c => c.sourceId === 'infinity-rules-n5.3' && c.canonicalTerm === term && c.pdfPage === page)
+      if (chunk) add(chunk)
+    }
+  }
   // Keep the main-target modifier and splash-critical exceptions together.
   // Model names and generic Dodge hits otherwise crowd out the impact rules.
   if (/\btemplate\b|\bsplash(?:es|ed)?\b|\bblast\b/i.test(question)) {
@@ -195,7 +211,8 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'Mine Dispenser uses Drop Bears in BS Mode, including its restriction on placing a mine with an enemy Camouflage Marker in its Trigger Area. Placement requires a valid, non-camouflaged enemy also in that area; otherwise it is prohibited. Targetless removes the need to target a Trooper, not placement restrictions. If that other enemy is unspecified, explain both outcomes. Total Cover is excluded from Trigger Area. Do not transfer the Intuitive Attack option of Deployable Mode to a Mine Dispenser BS Attack. A fired mine cannot detonate during the same Order. Cite the Mine Dispenser and Drop Bears dependency, not just Camouflaged State.',
     'For ordinary circular blast templates, the official geometry diagram shows a hemisphere (dome), not a cylinder or prism. Height equals radius; do not infer a constant-height cylinder from that sentence. Impact templates are centered on the underside of the main target’s base. Applying the illustrated upward dome to an airborne base is an interpretation, not an explicit airborne FAQ: label that direction EVIDENCE-BOUNDED INTERPRETATION. Do not invent a full sphere or downward hemisphere. Smoke, Eclipse and other specified exceptions require their own evidence.',
     'Read across every relevant rule and exception yourself. Do not ask the caller to search, retrieve, validate, or interpret rules for you.',
-    'For Berserk in a Fireteam, read the specific Fireteams and Berserk Sibylla clarification alongside the general Fireteam Order and CC restrictions. The clarification permits members possessing Berserk to declare and perform it; members without it Idle. Berserk includes Move + CC Attack, not a later separate CC declaration. The Fireteam leader-only CC Roll restriction specifically refers to several members engaged in the same CC. The nearby reminder says except Berserk, so acknowledge the conflicting wording rather than asserting an unqualified leader-only prohibition or calling the different-target interaction an explicit official answer. For named profiles, states, scenario exceptions or other compound questions, check all applicable requirements and identify unresolved points; do not silently extend a general interpretation.',
+    berserkJumpQuestion ? 'Distinguish the declared Move in Berserk from Jump. Berserk is a single Long Skill consisting of Move and CC Attack, with combined MOV distance. Super-Jump changes Jump, not Move or the Berserk distance. A separate Super-Jump plus CC Attack order can be legal if the required Silhouette contact and all other requirements are met; it receives no Berserk bonuses. Short Jump uses first MOV plus 2 inches unless a bracketed variant replaces the bonus; Super-Jump as a Long Skill uses first MOV plus 4 inches. Consider any named profiles, state, Fireteam, scenario and other restrictions independently. Cite the governing rules and do not substitute one declaration for the other.' : '',
+    (!berserkJumpQuestion || /\b(?:fireteams?|links?|linked teams?|ft)\b/i.test(question)) ? 'For Berserk in a Fireteam, read the specific Fireteams and Berserk Sibylla clarification alongside the general Fireteam Order and CC restrictions. The clarification permits members possessing Berserk to declare and perform it; members without it Idle. Berserk includes Move + CC Attack, not a later separate CC declaration. The Fireteam leader-only CC Roll restriction specifically refers to several members engaged in the same CC. The nearby reminder says except Berserk, so acknowledge the conflicting wording rather than asserting an unqualified leader-only prohibition or calling the different-target interaction an explicit official answer. For named profiles, states, scenario exceptions or other compound questions, check all applicable requirements and identify unresolved points; do not silently extend a general interpretation.' : '',
     'For ammunition calculations, distinguish hits, Saving Rolls per hit, additional Critical saves, and Wounds per failed save. T2 is one save per hit, inflicting 2 Wounds on failure; its extra Critical save inflicts only 1 Wound on failure. A single T2 Critical therefore requires two saves, not three. Failing both causes 3 Wounds (2 + 1). Identify the dice before rolling. Do not substitute Double Action mechanics or silently change the number of failures in the question. Questions asking how many Wounds are EXPLANATORY and should begin with the numerical result, not Yes.',
     'For Cautious Movement near an opposing Impersonation marker, apply the recommended table ruling: the marker counts as enemy for the endpoint check despite its allied targeting protection. Without Stealth, starting or ending inside its ZoC prevents ARO suppression; its choice not to react does not protect the mover from other eligible AROs. With applicable Stealth and outside the marker’s LoF, Cautious Movement can suppress AROs inside its ZoC/Hacking Area if all other conditions pass. Check Sixth Sense, Combat Instinct, other enemies, and user eligibility. Distinguish permission to declare the Skill from suppressing AROs. State that the Impersonation interaction is a recommended table ruling, not an explicit official clarification; label it EVIDENCE-BOUNDED INTERPRETATION. Cite Cautious Movement, Impersonation, Stealth, and Alignment when supported by the selected evidence. Never justify an unconditional yes merely because the marker remains unrevealed, or assume an Attack ARO exists when Cautious Movement suppresses it. Questions where the mover is impersonating are a separate interaction.',
     'Deployable Cover grants Partial Cover or a specified variant; Vitroferro replaces its ordinary +3 Saving Roll MOD with +6. Check No Cover before granting that benefit: a Trooper with No Cover cannot receive Partial Cover MODs, including Vitroferro. Nanoscreen has separate BS and Saving Roll MODs and does not itself grant permission to claim Partial Cover. Do not assume Nanoscreen overrides No Cover, or grant +9 without checking the actual profile and restrictions. Keep hypothetical profiles without No Cover and explicit scenario exceptions on the evidence path.',
