@@ -71,6 +71,7 @@ jobs:
           sudo apt-get install -y liblua5.4-0
           python -m pip install lupa
           python tools/map-release/test_reconcile.py
+          python tools/map-release/test_launcher_transition.py
           python tools/army-release/release.py verify
       - if: github.event_name == 'push'
         run: cd maps && python ../tools/map-release/release.py audit

@@ -1,0 +1,77 @@
+{
+  "offlineCandidate": {
+    "commit": "0000000000000000000000000000000000000000",
+    "directory": "army-spawner-20261226-r50-zoc-markers",
+    "revision": 2026122601,
+    "sizes": [
+      6821326,
+      6821326,
+      6821326,
+      6821326
+    ],
+    "utf16Sizes": [
+      6778366,
+      6790703,
+      6821326,
+      6808348
+    ],
+    "sha256": [
+      "6a5129e5edc8d9a7065c9e9df3c393658dd82991c175291098d22ed136d60261",
+      "8a6911d7258d3a55d6ca8639dbd927105077bfb4a58dcb96847d7267e6cf0c47",
+      "c8526e02ab24a5cb2c3e80154a96c1c4f35906d1ab48b23a62c467b3fd7ebfe5",
+      "d2ba4f01b7129ee9a41e6992c6958b74e54b1749d334337031b017cc97c81b62"
+    ],
+    "payloadSha256": "059bcf8cfcf73a2f1314ee001294b29ed0b7aad18a601c5973cdf814e0bb23d7"
+  },
+  "oldManifest": {
+    "commit": "25916130ce761c536cbdc85cd71f3ae785fc5ebe",
+    "directory": "army-spawner-20261224-r49-ivory",
+    "revision": 2026122411,
+    "sizes": [
+      6398371,
+      6398372,
+      6398371,
+      6398372
+    ],
+    "utf16Sizes": [
+      6358291,
+      6365429,
+      6397811,
+      6385394
+    ],
+    "sha256": [
+      "778b069af715f3712e919fa6f16ba779e70d940ff6654980a54a69058f5d9150",
+      "3f6cd95392a00f4ee0695461cb46c1f866423decc3e6058392499a818e74bc83",
+      "5f30e205c7364dc497fcc049b9c8c27998625997022450257aeebb35d2272cfa",
+      "ed8f633977d98c431bd08aef61a85edf85947b8949a8663f8b4af9ace2e3bc55"
+    ],
+    "payloadSha256": "c0c4cdcacc6b1c646f1a91b3ae575d9e15a78af86d61049339bb22c7d80221b4"
+  },
+  "offlineRecovery": {
+    "commit": "0000000000000000000000000000000000000000",
+    "directory": "army-spawner-recovery-2026122602-preflight",
+    "revision": 2026122602,
+    "sizes": [
+      6398371,
+      6398372,
+      6398371,
+      6398372
+    ],
+    "utf16Sizes": [
+      6358291,
+      6365429,
+      6397811,
+      6385394
+    ],
+    "sha256": [
+      "778b069af715f3712e919fa6f16ba779e70d940ff6654980a54a69058f5d9150",
+      "fb9cb5fa1873db09322a91f48b05ea62a098a39b29ed1282beb112a6bea69c64",
+      "5f30e205c7364dc497fcc049b9c8c27998625997022450257aeebb35d2272cfa",
+      "ed8f633977d98c431bd08aef61a85edf85947b8949a8663f8b4af9ace2e3bc55"
+    ],
+    "payloadSha256": "436b3577a9c479ff0c497b67235112598fe68841755c13183bee95927c35625e"
+  },
+  "branch": "assets/army-spawner-r50-zoc-markers-20261226",
+  "approvedInstallerSHA256": "832e60b810c0cb0ecbbda4e8b2ba99bcbc2e6c0191557def4bced6f73ab6dc36",
+  "note": "Commit placeholders are offline only. Never edit active manifest."
+}

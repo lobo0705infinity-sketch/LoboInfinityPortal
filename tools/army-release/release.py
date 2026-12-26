@@ -55,16 +55,22 @@ def validate(m,parts):
     with tempfile.TemporaryDirectory() as td:
         d=Path(td)
         for i,p in enumerate(parts,1): (d/f'part{i}').write_bytes(p)
-        for f in ['launcher.lua','test.lua']: (d/f).write_bytes((HERE/f).read_bytes())
+        # Preserve the exact R44 offline fixture for already-installed Workshop
+        # tables; run current R45 single-flight / async launcher tests as well.
+        (d/'launcher.lua').write_bytes((HERE/'launcher-r44.lua').read_bytes())
+        for f in ['test.lua','dual-seat-test.lua']: (d/f).write_bytes((HERE/f).read_bytes())
+        (d/'launcher-r45.lua').write_bytes((HERE/'launcher.lua').read_bytes())
         (d/'release.json').write_bytes(encode(m))
-        fields={k:m[k] for k in ['revision','directory','commit','sizes','utf16Sizes']}
+        fields={k:m[k] for k in ['revision','directory','commit','sizes','utf16Sizes','sha256','payloadSha256']}
         (d/'release.lua').write_text('return {'+','.join(k+'='+json.dumps(v).replace('[','{').replace(']','}') for k,v in fields.items())+'}')
         for seat in ['Red','Blue']:
             for mode in ['short','full']:
                 lua(f'assert(loadfile({json.dumps(td+"/test.lua")}))({json.dumps(td)},"{seat}","{mode}")')
             expected=data[:-2]+b',"LoboArmySpawner'+seat.encode()+b'"]}'
             require((d/'result').read_bytes()==expected,'wrong seat payload')
-    print('Verified four parts, revision, Lua, Red and Blue for',rev,flush=True)
+        for scenario in ['concurrent','slow-manifest','partial-retry','cache-hit','revision','settings','wrong-suffix','wrong-revision']:
+            lua(f'assert(loadfile({json.dumps(td+"/dual-seat-test.lua")}))({json.dumps(td+"/launcher-r45.lua")},{json.dumps(scenario)},{json.dumps(td)})')
+    print('Verified pinned bytes, revision, Lua, exact R44 Red/Blue plus R45 dual-seat cache/retry/fault gates for',rev,flush=True)
 def candidate(commit,directory):
     m=dict(commit=commit,directory=directory)
     parts=download(m)
