@@ -8,6 +8,8 @@ const approved = new Map([['lobo','pin:28bb3356-6315-57f8-ad60-28459244f2a6']])
 // Meta run of 2026-12-21. These are fallback matches, NOT Discord identity links.
 // Never override an explicit or ordinary unique name match.
 const reportedRatings = new Map([
+  // Commissioner confirmed this public rating alias on 2026-12-26.
+  [ratingKey('Blitchga'),{name:'Bradford S',id:'pin:9656837a-bd20-50c4-8599-7e25a510556b'}],
   [ratingKey('EihaMagniese'),{name:'Eiha',id:'pin:a4ff46d2-43fb-5562-954d-d908464627f5'}],
   [ratingKey('Sebastian (Ozymandias)'),{name:'Ozymandias',id:'pin:751a3028-2f0e-57ea-97cc-3544b1873c22'}],
   [ratingKey('BigCatDragon'),{name:'BigCatPiranha',id:'pin:5a2e1cef-03bf-514d-8516-d4f27f76239c'}],
