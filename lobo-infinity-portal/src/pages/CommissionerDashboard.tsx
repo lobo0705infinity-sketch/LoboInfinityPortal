@@ -810,7 +810,7 @@ function CompactCommandCenter() {
     ['Games & Army Lists', 'Game search, score corrections, historical Army List links, and Army Code Validation.', '/commissioner/game-center'],
     ['Players & Access', 'Identity management, account access, display-name corrections, and safe player cleanup.', '/commissioner/players'],
     ['Community', 'Streams, Discord, and automation administration.', '/commissioner/community-manager'],
-    ['Homepage Feature', 'Choose the battle report shown on the homepage.', '/commissioner?section=settings'],
+    ['Featured Battle Report', 'Choose the report highlighted in Battle Reports.', '/commissioner?section=settings'],
     ['System & Recovery', 'System status, diagnostics, and exceptional recovery tools.', '/commissioner/system'],
   ] as const
 
@@ -2263,18 +2263,18 @@ function FeaturedReportPanel({ canManage }: { canManage: boolean }) {
   }
 
   return <section className="panel operations-panel" aria-label="Featured Battle Report">
-    <PanelTitle eyebrow="Homepage" title="Featured Battle Report" />
-    <p className="operations-empty">Choose a published report to keep in the homepage spotlight. Automatic selection uses the newest report with a submitted highlight.</p>
+    <PanelTitle eyebrow="Battle Reports" title="Featured Battle Report" />
+    <p className="operations-empty">Choose a published report to highlight in Battle Reports. Automatic selection uses the newest report with a submitted highlight.</p>
     {current ? <p className="operations-empty">Currently featured: <Link to={`/games/${current.id}`}>#{current.id} · {current.mission}</Link></p> : null}
     <form className="operations-form" onSubmit={save}>
       <label className="operations-form-wide" htmlFor="featured-report-choice">
-        <span>Homepage feature</span>
+        <span>Featured report</span>
         <select id="featured-report-choice" disabled={!canManage || loading || saving || Boolean(error && !games.length)} value={selected} onChange={event => { setSelected(event.target.value); setMessage('') }}>
           <option value="">Automatic · newest highlighted report</option>
           {games.map(game => <option key={game.id} value={game.id}>#{game.id} · {game.mission} · {game.player1Faction} vs {game.player2Faction}</option>)}
         </select>
       </label>
-      <button disabled={!canManage || loading || saving || !games.length} type="submit">{saving ? 'Saving…' : 'Save Homepage Feature'}</button>
+      <button disabled={!canManage || loading || saving || !games.length} type="submit">{saving ? 'Saving…' : 'Save Featured Report'}</button>
       {message ? <p className="operations-form-wide" role="status">{message}</p> : null}
       {error ? <p className="operations-form-wide" role="alert">{error}</p> : null}
     </form>

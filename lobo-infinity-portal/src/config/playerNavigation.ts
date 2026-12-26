@@ -20,7 +20,7 @@ export const portalSections:Section[] = [
    links:[
      destination('Set your availability','Save when you are free to arrange a game.','/game-workspace?tab=availability','timeline'),
      destination('Private list exchange','Invite an opponent and lock your army lists.','/game-workspace?tab=exchange','army'),
-     destination('Report a game','Choose League, casual, Top 40, Aurora or IGL reporting.','/submit-game','submit'),
+     destination('Report a game','Choose the appropriate result-reporting flow. IGL uses CorvuSphere.','/submit-game','submit'),
    ],matches:['/game-workspace','/submit-game','/casual-result','/match-finder','/campaign/aurora-vii/submit'] },
  { id:'army-tools',title:'Army Tools',description:'Build better lists, compare profiles, study factions and prepare your army for TTS.',icon:'army',
    primary:destination('Army Lab','Analyze, build, randomize and export army lists.','/army-lab','army'),
@@ -53,7 +53,15 @@ export const portalSections:Section[] = [
    ],matches:['/rules-missions','/maps','/rules','/portal-guide','/little-helper','/community','/streams','/missions','/mission','/mission-results'] },
 ]
 export const hubPath=(id:string)=>'/portal/'+id
+const knownEventQueries:Record<string,{title:string;to:string}>={
+ 'event-league-season-2':{title:'Lobo League · Season 2',to:'/event/event-league-season-2'},
+ 'event-current-league':{title:'July League',to:'/event/event-current-league'},
+ 'event-august-2026-team-tournament':{title:'Team Tournament',to:'/event/event-august-2026-team-tournament'},
+ 'event-lobo-s-american-top-40':{title:'Top 40',to:'/event/lobos-top-40'},
+}
 export function portalSection(path:string){
+ const [base,query]=path.split('?')
+ if(['/rules','/standings','/schedule'].includes(base)&&Object.hasOwn(knownEventQueries,new URLSearchParams(query).get('eventId')??''))return portalSections[0]
  // More specific routes win over a general prefix, such as Play's Aurora
  // reporting screen within the otherwise Events-owned Aurora campaign.
  const normal = path.split(/[?#]/,1)[0].replace(/\/$/,'')||'/'
@@ -82,7 +90,7 @@ const detailParents:Record<string,string>={
 // Build player wayfinding from the menu registry; never use a generic URL
 // segment when a human menu label or known event title is available.
 export function portalBreadcrumbs(pathname:string,search=''):PortalCrumb[]{
- const path=normalPath(pathname),section=portalSection(path)
+ const path=normalPath(pathname),section=portalSection(path+(search?(search.startsWith('?')?search:'?'+search):''))
  if(path==='/')return []
  if(!section)return [{label:'Home',to:'/'},{label:legacyLabel[path]??readableSegment(path.split('/').filter(Boolean).at(-1)??'Page')}]
  if(path===hubPath(section.id))return [{label:section.title}]
@@ -98,7 +106,10 @@ export function portalBreadcrumbs(pathname:string,search=''):PortalCrumb[]{
   const event=calendarNames[params.get('event')!.replace(/^roulette[123]$/,'roulette')]
   if(event)return [root,{label:'2027 event calendar',to:'/calendar'},{label:event}]
  }
- if(path==='/rules'&&params.get('eventId'))return [root,{label:'Event rulebook'}]
+ if(['/rules','/standings','/schedule'].includes(path)&&Object.hasOwn(knownEventQueries,params.get('eventId')??'')){
+  const event=knownEventQueries[params.get('eventId')!]
+  return [root,{label:event.title,to:event.to},{label:path==='/rules'?'Rules':path==='/standings'?'Standings':'Schedule'}]
+ }
  if(path==='/army-lists/submit')return [root,{label:'Published army lists',to:'/army-lists'},{label:'Submit army list'}]
  const candidates=entries.map(item=>{
   const [base,query]=item.to.split('?')
@@ -114,7 +125,7 @@ export function portalBreadcrumbs(pathname:string,search=''):PortalCrumb[]{
   let label:string
   if(match.base==='/games')label='Report #'+decodeSegment(tail.at(-1)??'')
   else if(['/players','/factions','/missions'].includes(match.base))label=decodeSegment(tail.join('/'))
-  else if(tail.length===1)label=readableSegment(tail[0])
+  else if(tail.length===1)label=match.base==='/event/event-league-season-2'&&tail[0]==='rounds'?'Schedule':readableSegment(tail[0])
   else label=tail.map(readableSegment).join(' › ')
   return [root,{label:match.item.title,to:match.item.to},{label}]
  }

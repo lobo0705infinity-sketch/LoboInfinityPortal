@@ -19,7 +19,7 @@ export function PortalBar({path}:{path:string}){
  const location=useLocation()
  const auth=useAuth()
  const [open,setOpen]=useState(false),[expanded,setExpanded]=useState<string|null>(null)
- const active=portalSection(path)
+ const active=portalSection(path+location.search)
  const crumbs=portalBreadcrumbs(path,location.search)
  const headerRef=useRef<HTMLElement>(null)
  const closeAll=()=>{setExpanded(null);setOpen(false)}

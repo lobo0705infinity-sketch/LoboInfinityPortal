@@ -48,6 +48,7 @@ function invalidateNotificationCache() {
 function NotificationCenter({ compact = false }: { compact?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isOpen, setIsOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const [state, setState] = useState<NotificationState>({
     status: 'idle',
   })
@@ -165,7 +166,7 @@ function NotificationCenter({ compact = false }: { compact?: boolean }) {
         aria-haspopup="dialog"
         aria-label={triggerLabel}
         className="notification-trigger"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => { setExpanded(false); setIsOpen((open) => !open) }}
         type="button"
       >
         {compact ? <PortalIcon name="bell" /> : <span>Alerts</span>}
@@ -186,9 +187,7 @@ function NotificationCenter({ compact = false }: { compact?: boolean }) {
                 Mark read
               </button>
             ) : null}
-            <Link onClick={() => setIsOpen(false)} to="/dashboard">
-              View all
-            </Link>
+            {state.status === 'success' && state.notifications.length > 6 && <button type="button" aria-expanded={expanded} aria-controls={panelId + '-list'} onClick={() => setExpanded(value => !value)}>{expanded ? 'Show recent' : `View all (${state.notifications.length})`}</button>}
           </div>
 
           {state.status === 'idle' ? (
@@ -196,8 +195,8 @@ function NotificationCenter({ compact = false }: { compact?: boolean }) {
           ) : state.status === 'error' ? (
             <p>Notifications are unavailable.</p>
           ) : (
-            <div className="notification-list">
-              {state.notifications.slice(0, 6).map((notification) => (
+            <div className="notification-list" id={panelId + '-list'}>
+              {(expanded ? state.notifications : state.notifications.slice(0, 6)).map((notification) => (
                 <Link
                   className={
                     notification.priority === 'high'
@@ -206,7 +205,7 @@ function NotificationCenter({ compact = false }: { compact?: boolean }) {
                   }
                   key={notification.id}
                   onClick={() => setIsOpen(false)}
-                  to={notification.link || '/dashboard'}
+                  to={!notification.link || notification.link === '/dashboard' ? '/community' : notification.link}
                 >
                   {notification.unread ? <span aria-hidden="true" /> : null}
                   <small>{notification.type}</small>

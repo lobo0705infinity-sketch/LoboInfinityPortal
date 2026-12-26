@@ -58,7 +58,7 @@ function Rules() {
 
       <EventSectionTabs eventId={eventId}
         teamTournament={rulebookId === 'teamTournament'}
-        items={rulebookId === 'teamTournament' ? ['overview', 'standings', 'results', 'rules'] : ['overview', 'registration', 'standings', 'schedule', 'rules']} />
+        items={rulebookId === 'teamTournament' ? ['overview', 'standings', 'results', 'rules'] : eventId === 'event-league-season-2' ? ['overview', 'players', 'rounds', 'standings', 'rules', 'results'] : ['overview', 'registration', 'standings', 'schedule', 'rules']} />
 
       <section className="rules-layout" aria-label="Event rules reference">
         <nav className="panel rules-toc" aria-label="Rules table of contents">

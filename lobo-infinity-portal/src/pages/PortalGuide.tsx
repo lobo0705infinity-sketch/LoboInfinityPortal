@@ -62,6 +62,6 @@ export default function PortalGuide() {
 <p><strong>Rules, missions and finding a game:</strong> Slash rules answers rules questions with cited sources, slash mission looks up scenarios, and slash list identify makes a printable model reference. Use slash play availability to share recurring times, or slash play find now for a one-off request. Include your local time and time zone so other players know when you can play.</p>
 <p><strong>Your next move:</strong> Choose an event or campaign faction, find an opponent, and check your mission and table. Play, report the result, and return for the reports and ideas that will help you prepare for your next game.</p>
     </details>
-    <p><Link to="/explore">Explore the portal →</Link></p>
+    <p><Link to="/">Return to the portal home →</Link></p>
   </main>
 }

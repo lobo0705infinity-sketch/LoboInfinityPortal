@@ -1,3 +1,4 @@
+import SponsorCredit from '../components/SponsorCredit'
 import workshopSetups from '../../shared/workshop-r27.json'
 import { januaryPreference, regions } from './januaryLeagueRegions'
 import './JanuaryLeaguePlayers.css'
@@ -64,8 +65,6 @@ const SubmitResult = lazy(() => import('../pages/SubmitResult'))
 const SubmitArmyList = lazy(() => import('../pages/SubmitArmyList'))
 const PublicGameDetails = lazy(() => import('../pages/GameDetails'))
 const Rules = lazy(() => import('../pages/Rules'))
-const MobileMenu = lazy(() => import('../pages/MobileMenu'))
-const Explore = lazy(() => import('../pages/Explore'))
 const PortalGuide = lazy(() => import('../pages/PortalGuide'))
 const LittleHelper = lazy(() => import('../pages/LittleHelper'))
 const CombatLab = lazy(() => import('../pages/CombatLab'))
@@ -97,8 +96,8 @@ export default function SnapshotPublicApp() {
     <Route path="/faction/:name" element={<FactionProfile />} />
     <Route path="/mission-results" element={<Missions />} />
     <Route path="/missions" element={<Missions />} />
-    <Route path="/menu" element={<Suspense fallback={<Loading />}><MobileMenu /></Suspense>} />
-    <Route path="/explore" element={<Suspense fallback={<Loading />}><Explore /></Suspense>} />
+    <Route path="/menu" element={<Navigate replace to="/" />} />
+    <Route path="/explore" element={<Navigate replace to="/" />} />
     <Route path="/portal-guide" element={<Suspense fallback={<Loading />}><PortalGuide /></Suspense>} />
     <Route path="/little-helper" element={<Suspense fallback={<Loading />}><LittleHelper /></Suspense>} />
     <Route path="/army-lab" element={<Suspense fallback={<Loading />}><ArmyLab /></Suspense>} />
@@ -153,9 +152,7 @@ export default function SnapshotPublicApp() {
 
 function TeamTournamentTeamsRedirect(){const {eventId=''}=useParams();return <Navigate replace to={`/event/${eventId}`}/>}
 
-function Dashboard() {
-  const games = useSnapshotData<PublicGame[]>('games')
-  const events = useSnapshotData<PublicEvent[]>('events')
+function useFeaturedReportPin() {
   const [pinnedId, setPinnedId] = useState<number | null>(null)
   useEffect(() => {
     const controller = new AbortController()
@@ -165,6 +162,28 @@ function Dashboard() {
       .catch(() => { /* Keep automatic selection when the setting is unavailable. */ })
     return () => controller.abort()
   }, [])
+  return pinnedId
+}
+
+function FeaturedBattleReport({report:featuredReport}:{report:PublicGame}) {
+  return <section className="snapshot-dashboard-featured-report" aria-labelledby="dashboard-featured-report-title">
+        <div>
+          <p className="eyebrow">Featured battle report · BR-{featuredReport.id}</p>
+          <h2 id="dashboard-featured-report-title">{featuredReport.mission}</h2>
+          <p>{featuredReport.player1Faction} vs {featuredReport.player2Faction}. {featuredReportHighlight(featuredReport.bestMoment)}</p>
+        </div>
+        <nav aria-label="Explore the featured report">
+          <Link className="snapshot-dashboard-featured-primary" to={`/games/${featuredReport.id}`}>Read the battle report <span aria-hidden="true">→</span></Link>
+          <Link to={buildArmyIntelligenceFactionPath(featuredReport.player1Faction)}>Explore {featuredReport.player1Faction} army lists</Link>
+          <Link to={`/missions/${encodeURIComponent(featuredReport.mission)}`}>Explore {featuredReport.mission} results</Link>
+        </nav>
+      </section>
+}
+
+function Dashboard() {
+  const games = useSnapshotData<PublicGame[]>('games')
+  const events = useSnapshotData<PublicEvent[]>('events')
+  const pinnedId = useFeaturedReportPin()
   return <DataGate states={[games, events]}>{() => {
     const programs = [
       { tone: 'league', event: events.data!.find(event => event.id === 'event-league-season-2'), to: '/event/event-league-season-2', action: 'View League' },
@@ -194,18 +213,7 @@ function Dashboard() {
         <span><small>New to the portal?</small><strong>Watch the portal walkthrough on YouTube</strong><span>7:36 · Events, reports, army tools, and the Aurora VII campaign</span></span>
         <b aria-hidden="true">▶</b>
       </a>
-      {featuredReport ? <section className="snapshot-dashboard-featured-report" aria-labelledby="dashboard-featured-report-title">
-        <div>
-          <p className="eyebrow">Featured battle report · BR-{featuredReport.id}</p>
-          <h2 id="dashboard-featured-report-title">{featuredReport.mission}</h2>
-          <p>{featuredReport.player1Faction} vs {featuredReport.player2Faction}. {featuredReportHighlight(featuredReport.bestMoment)}</p>
-        </div>
-        <nav aria-label="Explore the featured report">
-          <Link className="snapshot-dashboard-featured-primary" to={`/games/${featuredReport.id}`}>Read the battle report <span aria-hidden="true">→</span></Link>
-          <Link to={buildArmyIntelligenceFactionPath(featuredReport.player1Faction)}>Explore {featuredReport.player1Faction} army lists</Link>
-          <Link to={`/missions/${encodeURIComponent(featuredReport.mission)}`}>Explore {featuredReport.mission} results</Link>
-        </nav>
-      </section> : null}
+      {featuredReport ? <FeaturedBattleReport report={featuredReport}/> : null}
       <section className="snapshot-dashboard-section snapshot-dashboard-programs" aria-labelledby="dashboard-programs-title">
         <div className="snapshot-dashboard-section-heading snapshot-dashboard-section-heading--action">
           <p className="eyebrow">Portal programs</p>
@@ -363,7 +371,7 @@ function PlayerDirectoryCard({ entry }: { entry: PlayerDirectoryEntry }) {
 function PlayerProfile(){const {playerName=''}=useParams();const players=useSnapshotData<PublicPlayer[]>('players');const games=useSnapshotData<PublicGame[]>('games');const events=useSnapshotData<PublicEvent[]>('events');return <DataGate states={[players,games,events]}>{()=>{const directory=indexPlayerProfiles(players.data!);const p=directory.get(playerNameKey(playerName));if(!p)return <Missing label="Player"/>;const history=sortPublicStreamsByDate(games.data!.filter(g=>isPlayerInGame(g,p.player)));return <main className="portal-shell snapshot-public-page snapshot-player-profile" data-page="player-profile"><PlayerProfileHero artwork={resolvePlayerProfileHero(p.preferredArmy)} division={p.divisionLabel||p.division} playerName={p.displayName}/><PlayerRating player={p.player}/><MetricGrid items={[['Games',p.games],['Record',`${p.wins}-${p.losses}-${p.draws}`],['TP',p.tp],['OP',p.op],['VP',p.vp]]} /><div className="snapshot-player-army"><span>Preferred army</span>{p.preferredArmy?<Link to={`/factions/${encodeURIComponent(p.preferredArmy)}`}>{p.preferredArmy}</Link>:<strong>No Army Selected</strong>}</div><Panel title="Event History"><CardGrid>{events.data!.filter(event=>history.some(game=>game.eventId===event.id)||event.participants?.some(participant=>directory.get(playerNameKey(String(participant.player||participant.name||'')))===p)||event.teams?.some(team=>Array.isArray(team.players)&&team.players.includes(p.player))).map(event=><LinkCard key={event.id} to={`/event/${eventUrlSlug(event.id)}`} title={eventEditionName(event)} meta={eventLifecycle(event)}/>)}</CardGrid></Panel><Panel title="Game History"><GameTable games={history} perspectivePlayer={p.player}/></Panel></main>}}</DataGate>}
 
 function PlayerProfileHero({artwork,division,playerName}:{artwork:PlayerProfileHeroArtwork|null;division:string;playerName:string}){if(!artwork)return <section className="page-header snapshot-player-profile-fallback"><p className="eyebrow">{division}</p><h1>{playerName}</h1></section>;return <><CompactArtwork title={playerName} eyebrow={division} src={artwork.src} alt={artwork.alt}/></>}
-function Games(){const state=useSnapshotData<PublicGame[]>('games');return <DataGate states={[state]}>{()=><main className="portal-shell snapshot-public-page" data-page="battle-reports"><CompactArtwork title="Battle Reports" eyebrow="Public results" src="/assets/portal-artwork/battle-reports-approved-v1.webp" alt="Ochre-armoured combat machine fighting through a ruined futuristic city"/><p className="snapshot-section-intro">Open a recorded game to read its result, submitted highlight, and review.</p><BattleReportDirectory games={state.data!}/></main>}</DataGate>}
+function Games(){const state=useSnapshotData<PublicGame[]>('games');const pinnedId=useFeaturedReportPin();return <DataGate states={[state]}>{()=>{const featured=selectFeaturedReport(state.data!,pinnedId);return <main className="portal-shell snapshot-public-page" data-page="battle-reports"><CompactArtwork title="Battle Reports" eyebrow="Public results" src="/assets/portal-artwork/battle-reports-approved-v1.webp" alt="Ochre-armoured combat machine fighting through a ruined futuristic city"/><p className="snapshot-section-intro">Open a recorded game to read its result, submitted highlight, and review.</p>{featured?<FeaturedBattleReport report={featured}/>:null}<BattleReportDirectory games={state.data!}/></main>}}</DataGate>}
 function BattleReportDirectory({games}:{games:PublicGame[]}) {
   const [params,setParams]=useSearchParams()
   const query=params.get('q') || '', mission=params.get('mission') || '', event=params.get('event') || ''
@@ -560,10 +568,11 @@ function JanuaryLeaguePlayers({ event, tabs, previousStandings }: { event: Publi
 
 function EventPage(){const {eventId:routeEventId='',section='overview'}=useParams();const eventId=resolveEventId(routeEventId);const events=useSnapshotData<PublicEvent[]>('events');const games=useSnapshotData<PublicGame[]>('games');const standings=useSnapshotData<PublicStandingsDivision[]>('standings');const schedule=useSnapshotData<PublicSchedule[]>('schedule');return <DataGate states={[events,games,standings,schedule]}>{()=>{const event=events.data!.find(e=>e.id===eventId);if(!event)return <Missing label="Event"/>;const eventGames=games.data!.filter(g=>g.eventId===event.id);const isLeague=event.id==='event-current-league';const isLeagueRegistration=isLeague&&section==='registration';const isLeagueSchedule=isLeague&&section==='schedule';const isTeam=/team tournament/i.test(event.type);const isTop40=event.id==='event-lobo-s-american-top-40';const isTeamOverview=isTeam&&section==='overview';const isTeamStandings=isTeam&&section==='standings';const isTeamResults=isTeam&&section==='results';const currentLeagueDivisions=standings.data!.filter(division=>division.eventId==='event-current-league');if(isLeague&&section==='standings'&&!isPastEvent(event))return <CurrentLeagueStandings divisions={currentLeagueDivisions}/>;const january=event.id==='event-league-season-2';
 const nav=january?[
- 'overview','players',
+ 'overview','players','rounds','rules',
+ ...(standings.data!.some(d=>d.eventId===event.id&&d.standings.length)||section==='standings'?['standings']:[]),
  ...(event.bracket?.length?['bracket']:[]),
  ...(event.bracketMissions?.length?['missions']:[]),
- ...(eventGames.length?['results']:[]),
+ ...(eventGames.length||section==='results'?['results']:[]),
  ...(!isPastEvent(event)&&section!=='overview'&&section!=='registration'&&/registration open/i.test([event.status,event.lifecycleStage].join(' '))?['registration']:[])
 ]:isLeague?['overview','registration','standings','schedule','rules']:isTeam?['overview','standings','results','rules']:isTop40?['overview','bracket','results','rules']:['overview','players','bracket','rounds','missions','results','registration'];if(event.id==='event-league-season-2'&&section==='players')return <JanuaryLeaguePlayers event={event} previousStandings={currentLeagueDivisions} tabs={isPastEvent(event)?nav.filter(item=>item!=='registration'):nav}/>;const registrationUrl=isPastEvent(event)?undefined:getEventNavigationConfig(event.id)?.registrationUrl;return <main className="portal-shell snapshot-public-page snapshot-event-page" data-event={isLeague&&section==='overview'?'current-league-overview':isLeagueRegistration?'current-league-registration':isLeagueSchedule?'current-league-schedule':isTeamOverview?'team-tournament-overview':isTeamStandings?'team-tournament-standings':isTeamResults?'team-tournament-results':undefined}>{isTeamStandings?<TeamTournamentStandingsHero/>:isTeamOverview?<TeamTournamentOverviewHero/>:isTeamResults?<TeamTournamentResultsHero/>:<EventHero event={event}/>}<PublicTabs eventId={event.id} items={isPastEvent(event)?nav.filter(item=>item!=='registration'):nav} teamTournament={isTeam}/>{isPastEvent(event)?<EventArchiveSummary event={event} standings={standings.data!} games={eventGames}/>:null}{!isLeagueRegistration&&!isLeagueSchedule&&!isTeamOverview&&!isTeamStandings&&!isTeamResults?<MetricGrid items={[['Status',event.status||event.lifecycleStage],['Registered',event.registeredCount??event.participants?.length??0],['Completed Games',event.completedGames??eventGames.length],['Start',formatDate(event.startDate)],['End',formatDate(event.endDate)]]}/>:null}<EventSection section={section} event={event} games={eventGames} standings={standings.data!} schedule={schedule.data!} registrationUrl={registrationUrl}/></main>}}</DataGate>}
 function EventArchiveSummary({ event, standings, games }: { event: PublicEvent; standings: PublicStandingsDivision[]; games: PublicGame[] }) {
@@ -581,7 +590,7 @@ function EventArchiveSummary({ event, standings, games }: { event: PublicEvent; 
     <Link to="/events?view=past">← All Past Events</Link>
   </section>
 }
-function JanuaryLeagueSignup({ overview, showSignup }: { overview: boolean; showSignup: boolean }) {
+function JanuaryLeagueSignup({ overview, showSignup, hasStandings, hasResults }: { overview: boolean; showSignup: boolean; hasStandings: boolean; hasResults: boolean }) {
   return <section className="snapshot-event-overview">
     <div className="snapshot-current-league-registration-panel">
       <p className="eyebrow">January 1 – March 31, 2027</p>
@@ -597,6 +606,10 @@ function JanuaryLeagueSignup({ overview, showSignup }: { overview: boolean; show
         <dt><strong>New players</strong></dt><dd>Portal Elo determines your division, including eligibility for Main Man.</dd>
       </dl>
     </Panel>}
+    {overview && (!hasStandings || !hasResults) && <nav className="snapshot-event-secondary-links" aria-label="Season results">
+      {!hasStandings && <Link to="/event/event-league-season-2/standings">Standings (pending division placement)</Link>}
+      {!hasResults && <Link to="/event/event-league-season-2/results">Results (no games yet)</Link>}
+    </nav>}
   </section>
 }
 
@@ -617,9 +630,9 @@ function JanuarySchedule({event}:{event:PublicEvent}){
 }
 function EventSection({section,event,games,standings,schedule,registrationUrl}:{section:string;event:PublicEvent;games:PublicGame[];standings:PublicStandingsDivision[];schedule:PublicSchedule[];registrationUrl?:string}){if(isPastEvent(event)&&section==='registration')return <Panel title="Registration closed"><p>This event is complete. Contact the Commissioner for corrections.</p></Panel>;if(event.id==='event-league-season-2' && (section==='rounds'||section==='schedule'))return <JanuarySchedule event={event}/>
 if (event.id === 'event-league-season-2' && (section === 'overview' || section === 'registration')) {
-  return <JanuaryLeagueSignup overview={section === 'overview'} showSignup={!isPastEvent(event) && !/closed/i.test([event.status, event.lifecycleStage].join(' '))} />
+  return <JanuaryLeagueSignup overview={section === 'overview'} showSignup={!isPastEvent(event) && !/closed/i.test([event.status, event.lifecycleStage].join(' '))} hasStandings={standings.some(d=>d.eventId===event.id&&d.standings.length>0)} hasResults={games.length>0} />
 }
-const isTeam=/team tournament/i.test(event.type);const displayGames=isTeam?orderPublicTeamTournamentGames(games):games;const displayStandings=isTeam?orderPublicTeamTournamentStandings(event.standings??[]):event.standings??[];if(section==='overview'&&isTeam)return <TeamTournamentOverview event={{...event,standings:displayStandings}} games={displayGames}/>;if(section==='standings'&&isTeam)return <TeamTournamentStandings standings={displayStandings}/>;if(section==='standings')return <>{standings.filter(division=>division.eventId===event.id).map(d=><Panel key={d.division} title={d.divisionLabel}><StandingsTable rows={d.standings}/></Panel>)}</>;if(section==='statistics')return <MetricGrid items={[['Games',games.length],['Players',event.registeredCount||event.participants?.length||0],['Rounds',event.rounds?.length||0]]}/>;if(section==='schedule'&&event.id==='event-current-league')return <CurrentLeagueSchedule schedule={schedule}/>;if(section==='schedule')return <Panel title="Schedule"><RecordList records={schedule[0]?.missions??[]}/></Panel>;if(section==='teams')return <RecordList title="Teams" records={event.teams}/>;if(section==='pairings')return <RecordList title="Pairings" records={event.pairings}/>;if(section==='bracket')return <RecordList title="Bracket" records={event.bracket}/>;if(section==='rounds')return <RecordList title="Rounds" records={event.rounds}/>;if(section==='missions')return <RecordList title="Missions" records={event.bracketMissions}/>;if(section==='registration'&&event.id==='event-current-league')return <CurrentLeagueRegistration registrationUrl={registrationUrl}/>;if(section==='players'||section==='registration')return <RecordList title={section==='players'?'Participants':'Registration'} records={event.participants}/>;if(section==='results')return <Panel title="Results"><GameTable games={displayGames} teamTournament={isTeam}/></Panel>;if(event.id==='event-current-league')return <CurrentLeagueOverview event={event} games={games}/>;return <section className="snapshot-event-overview"><Panel title="Event Overview"><p className="snapshot-overview-copy">{event.rules||event.description||'Public event information will be updated in the next update.'}</p></Panel><Panel title="Recent Results"><GameTable games={sortPublicStreamsByDate(games).slice(0,8)}/></Panel></section>}
+const isTeam=/team tournament/i.test(event.type);const displayGames=isTeam?orderPublicTeamTournamentGames(games):games;const displayStandings=isTeam?orderPublicTeamTournamentStandings(event.standings??[]):event.standings??[];if(section==='overview'&&isTeam)return <TeamTournamentOverview event={{...event,standings:displayStandings}} games={displayGames}/>;if(section==='standings'&&isTeam)return <TeamTournamentStandings standings={displayStandings}/>;if(section==='standings'&&event.id==='event-league-season-2'&&!standings.some(d=>d.eventId===event.id&&d.standings.length))return <Panel title="Standings"><PublicEmptyState message="Standings will appear after division placement."/></Panel>;if(section==='standings')return <>{standings.filter(division=>division.eventId===event.id).map(d=><Panel key={d.division} title={d.divisionLabel}><StandingsTable rows={d.standings}/></Panel>)}</>;if(section==='statistics')return <MetricGrid items={[['Games',games.length],['Players',event.registeredCount||event.participants?.length||0],['Rounds',event.rounds?.length||0]]}/>;if(section==='schedule'&&event.id==='event-current-league')return <CurrentLeagueSchedule schedule={schedule}/>;if(section==='schedule')return <Panel title="Schedule"><RecordList records={schedule[0]?.missions??[]}/></Panel>;if(section==='teams')return <RecordList title="Teams" records={event.teams}/>;if(section==='pairings')return <RecordList title="Pairings" records={event.pairings}/>;if(section==='bracket')return <RecordList title="Bracket" records={event.bracket}/>;if(section==='rounds')return <RecordList title="Rounds" records={event.rounds}/>;if(section==='missions')return <RecordList title="Missions" records={event.bracketMissions}/>;if(section==='registration'&&event.id==='event-current-league')return <CurrentLeagueRegistration registrationUrl={registrationUrl}/>;if(section==='players'||section==='registration')return <RecordList title={section==='players'?'Participants':'Registration'} records={event.participants}/>;if(section==='results')return <Panel title="Results"><GameTable games={displayGames} teamTournament={isTeam}/></Panel>;if(event.id==='event-current-league')return <CurrentLeagueOverview event={event} games={games}/>;return <section className="snapshot-event-overview"><Panel title="Event Overview"><p className="snapshot-overview-copy">{event.rules||event.description||'Public event information will be updated in the next update.'}</p></Panel><Panel title="Recent Results"><GameTable games={sortPublicStreamsByDate(games).slice(0,8)}/></Panel></section>}
 function TeamTournamentStandingsHero(){return <CompactArtwork title="Team Standings" eyebrow="Team Tournament" src={teamTournamentStandingsHero}/> }
 function TeamTournamentOverviewHero(){return <CompactArtwork title="Team Tournament" eyebrow="August 2026" src={teamOverviewArtwork}/>}
 function TeamTournamentResultsHero(){return <CompactArtwork title="Results" eyebrow="Team Tournament" src="/assets/team-tournament/team-tournament-results-fc3f8021.png"/> }
@@ -699,7 +712,7 @@ function TeamTournamentTeams({teams}:{teams:Array<Record<string,unknown>>}){
     })}</div>:<PublicEmptyState message="No teams are registered for this tournament yet."/>}
   </section>
 }
-function CurrentLeagueOverview({event,games}:{event:PublicEvent;games:PublicGame[]}){const rulesDestination=buildCapabilityNavigationItem({id:event.id},'rules').to;return <section className="snapshot-event-overview snapshot-current-league-overview"><Panel title="League Rules"><p className="snapshot-overview-copy">{event.rules||event.description||'Public event information will be updated in the next update.'}</p><Link className="snapshot-league-rules-cta" to={rulesDestination}>View League Rules</Link></Panel><Panel title="Recent Results"><GameTable games={sortPublicStreamsByDate(games).slice(0,8)}/></Panel></section>}
+function CurrentLeagueOverview({event,games}:{event:PublicEvent;games:PublicGame[]}){const rulesDestination=buildCapabilityNavigationItem({id:event.id},'rules').to;return <section className="snapshot-event-overview snapshot-current-league-overview"><SponsorCredit placement="event"/><Panel title="League Rules"><p className="snapshot-overview-copy">{event.rules||event.description||'Public event information will be updated in the next update.'}</p><Link className="snapshot-league-rules-cta" to={rulesDestination}>View League Rules</Link></Panel><Panel title="Recent Results"><GameTable games={sortPublicStreamsByDate(games).slice(0,8)}/></Panel></section>}
 function CurrentLeagueRegistration({registrationUrl}:{registrationUrl?:string}){if(!registrationUrl)return <PublicEmptyState message="League registration is not available yet."/>;return <section className="snapshot-current-league-registration-panel" aria-labelledby="current-league-registration-title"><p className="eyebrow">July 2026 League</p><h2 id="current-league-registration-title">League Registration</h2><p>Registration for the July 2026 League is handled through the official registration form.</p><a className="snapshot-registration-form-cta" href={registrationUrl} target="_blank" rel="noopener noreferrer">REGISTER FOR THE LEAGUE</a></section>}
 function CurrentLeagueSchedule({schedule}:{schedule:PublicSchedule[]}){const source=schedule.find(item=>item.eventId==='event-current-league')??schedule[0];const divisions=source?.remainingMatchups??[];const mainMan=divisions.find(division=>division.divisionLabel==='Main Man')??divisions[0];const [selectedDivision,setSelectedDivision]=useState(mainMan?.division??'');const selected=divisions.find(division=>division.division===selectedDivision)??mainMan;if(!selected)return <section className="snapshot-current-league-schedule"><PublicEmptyState message="Remaining matchups are not available yet."/></section>;return <section className="snapshot-current-league-schedule" aria-labelledby="current-league-schedule-title"><div className="snapshot-current-league-schedule-heading"><p className="eyebrow">League Match Schedule</p><h2 id="current-league-schedule-title">Remaining Matchups</h2></div><nav className="snapshot-standings-division-switcher snapshot-schedule-division-switcher" aria-label="Current League schedule divisions">{divisions.map(division=><button type="button" key={division.division} aria-pressed={selected.division===division.division} onClick={()=>setSelectedDivision(division.division)}>{division.divisionLabel}</button>)}</nav><section className="snapshot-schedule-division-heading"><div><h3>{selected.divisionLabel}</h3><span>{selected.playerCount} Players</span></div><p>Required opponents</p></section><section className="panel snapshot-schedule-table-panel"><div className="table-wrapper snapshot-schedule-table-shell"><table className="snapshot-schedule-table"><thead><tr><th scope="col">Player</th><th scope="col">Opponents Completed</th><th scope="col">Opponents Remaining</th><th scope="col">Remaining Opponents</th></tr></thead><tbody>{selected.players.map(player=><tr className={player.opponentsRemaining===0?'snapshot-schedule-complete':''} key={player.player}><td><Link to={`/players/${encodeURIComponent(player.player)}`}>{player.displayName||player.player}</Link></td><td>{player.opponentsCompleted}</td><td>{player.opponentsRemaining}</td><td>{player.remainingOpponents.length?<span className="snapshot-schedule-opponents">{player.remainingOpponents.map(opponent=>opponent.displayName||opponent.player).join(' ✦ ')}</span>:<span className="snapshot-schedule-complete-label">Complete</span>}</td></tr>)}</tbody></table></div></section></section>}
 

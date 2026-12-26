@@ -56,7 +56,6 @@ const GameDetails = lazyRoute('GameDetails', () => import('./pages/GameDetails')
 const LeagueIntegrity = lazyRoute('LeagueIntegrity', () => import('./pages/LeagueIntegrity'))
 const MissionProfile = lazyRoute('MissionProfile', () => import('./pages/MissionProfile'))
 const Missions = lazyRoute('Missions', () => import('./pages/Missions'))
-const MobileMenu = lazyRoute('MobileMenu', () => import('./pages/MobileMenu'))
 const PastEvents = lazyRoute('PastEvents', () => import('./pages/PastEvents'))
 const PlayerComparison = lazyRoute('PlayerComparison', () => import('./pages/PlayerComparison'))
 const PlayerProfile = lazyRoute('PlayerProfile', () => import('./pages/PlayerProfile'))
@@ -149,7 +148,7 @@ function AuthShell() {
                 <Route path="/factions/:name" element={<MeasuredRoute name="FactionProfile"><FactionProfile /></MeasuredRoute>} />
                 <Route path="/faction/:name" element={<MeasuredRoute name="FactionProfile"><FactionProfile /></MeasuredRoute>} />
                 <Route path="/missions" element={<MeasuredRoute name="Missions"><Missions /></MeasuredRoute>} />
-                <Route path="/menu" element={<MeasuredRoute name="MobileMenu"><MobileMenu /></MeasuredRoute>} />
+                <Route path="/menu" element={<Navigate replace to="/" />} />
                 <Route path="/missions/:missionName" element={<MeasuredRoute name="MissionProfile"><MissionProfile /></MeasuredRoute>} />
                 <Route path="/mission/:missionName" element={<MeasuredRoute name="MissionProfile"><MissionProfile /></MeasuredRoute>} />
                 <Route path="/season/:seasonName" element={<DeepLinkRedirect target="season" />} />
@@ -193,6 +192,7 @@ function AuthShell() {
                     { title: 'Portal Settings', description: 'Retained operational portal settings.', to: '/commissioner?section=settings' },
                     { title: 'Top 40 Operations', description: 'Seeding, bracket generation, missions, deadlines, and forfeits.', to: '/commissioner/events/top-40' },
                     { title: 'Team Tournament Operations', description: 'Teams, pairings, and required tournament administration.', to: '/commissioner/events/team-tournament' },
+                    { title: 'Aurora VII', description: 'Campaign publication and administration.', to: '/commissioner/aurora-vii' },
                   ]}
                   description="Event administration and tournament operations."
                   title="Events"
