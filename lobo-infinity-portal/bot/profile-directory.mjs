@@ -17,6 +17,12 @@ const reportedRatings = new Map([
   [ratingKey('Dr Hareng'),{name:'DrHareng',id:'pin:f3c9b9c3-899b-50e5-9ad8-052fdab2701b'}],
 ])
 
+// Commissioner-confirmed public profile among duplicate exact Meta names.
+// This selection is not an account link, and must never silently switch IDs.
+const confirmedAmbiguousRatings = new Map([
+  [ratingKey('tau24'),{name:'tau24',id:'pin:0213610d-0fa1-5beb-85d7-f34f57aa6ca8'}],
+])
+
 export function matchProfiles(players, meta, links={}) {
   const byName=new Map(), byId=new Map()
   for (const row of meta.rows) {
@@ -46,6 +52,26 @@ export function matchProfiles(players, meta, links={}) {
     item.matches=[candidates[0]]
     item.id=fallback.id
     reserved.add(fallback.id)
+  }
+  for(const item of pending){
+    const confirmed=confirmedAmbiguousRatings.get(item.key)
+    if(!confirmed||item.id)continue
+    const candidates=byName.get(ratingKey(confirmed.name))||[]
+    const row=byId.get(confirmed.id)
+    const uniqueCanonical=item.player===confirmed.name&&pending.filter(other=>other.key===item.key).length===1
+    const exactRow=row&&row.name===confirmed.name&&candidates.filter(r=>r.person_id===confirmed.id).length===1&&meta.rows.filter(r=>r.person_id===confirmed.id).length===1
+    const collision=approved.has(item.key)||[...approved.values()].includes(confirmed.id)||
+      Object.values(links).some(link=>link?.metaId===confirmed.id)||
+      pending.some(other=>other!==item&&(other.id===confirmed.id||other.matches.some(r=>r.person_id===confirmed.id)))
+    if(!uniqueCanonical||!exactRow||collision||!item.matches.includes(row)||item.matches.some(r=>r.name!==confirmed.name)){
+      // Withhold this confirmed mapping rather than drift to the other tau24.
+      // Only an explicit link, handled above, can authorize a different ID.
+      item.matches=[]
+      continue
+    }
+    if(item.matches.length===1)continue // Ordinary unique confirmed match.
+    item.matches=[row]
+    item.id=confirmed.id
   }
   const resolved=[], review=[]
   for (const item of pending) {

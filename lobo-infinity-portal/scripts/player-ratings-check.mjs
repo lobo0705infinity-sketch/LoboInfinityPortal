@@ -226,3 +226,30 @@ console.log('PASS private code access, expiration, duplicates, exact identity co
   assert.equal(JSON.stringify(links),before)
   console.log('PASS form-confirmed tacos rating: unique fallback, no private ownership changes.')
 }
+
+// Explicitly confirmed duplicate public Meta display name: do not grant an
+// identity or select any other profile, even if the published directory changes.
+{
+  const player={player:'tau24'}
+  const correct={name:'tau24',person_id:'pin:0213610d-0fa1-5beb-85d7-f34f57aa6ca8',rating:1728.2959926,provisional:false}
+  const other={name:'tau24',person_id:'pin:e96fdffd-046b-5a35-a7b7-4fe616047c19',rating:1668.368826,provisional:false}
+  const expected={player:'tau24',rating:1728,provisional:false}
+  const all={rows:[correct,other]}
+  assert.deepEqual(matchProfiles([player],all).resolved,[expected])
+  assert.deepEqual(matchProfiles([player],{rows:[other,correct]}).resolved,[expected])
+  assert.deepEqual(matchProfiles([player],{rows:[correct]}).resolved,[expected])
+  assert.deepEqual(matchProfiles([player],{rows:[other]}).resolved,[])
+  assert.deepEqual(matchProfiles([player],{rows:[{...correct,name:'renamed'},other]}).resolved,[])
+  assert.deepEqual(matchProfiles([player],{rows:[correct,{...correct},other]}).resolved,[])
+  assert.deepEqual(matchProfiles([player,{player:'TAU24'}],all).resolved,[])
+  assert.deepEqual(matchProfiles([{player:'Other',displayName:'tau24'}],all).resolved,[])
+  assert.deepEqual(matchProfiles([player,{player:'Other',displayName:'tau24'}],all).resolved,[])
+  assert.deepEqual(matchProfiles([player],all,{other:{metaId:correct.person_id}}).resolved,[])
+  assert.deepEqual(matchProfiles([player],all,{tau24:{metaId:other.person_id}}).resolved,[{player:'tau24',rating:1668,provisional:false}])
+  assert.deepEqual(matchProfiles([player],all,{tau24:{metaId:'missing'}}).resolved,[])
+  assert.deepEqual(matchProfiles([{...player,displayName:'Different'}],{rows:[...all.rows,{name:'Different',person_id:'another',rating:1900}]}).resolved,[])
+  assert.equal(matchRatingMembers([member('10000000000000001','tau24'),member('10000000000000002','tau24')],[player]).matches.size,0)
+  assert.deepEqual(calculatePortalElo([]).leaderboard,[],'Meta-only profile has no Portal ELO')
+  assert.deepEqual(Object.keys(matchProfiles([player],all).resolved[0]),['player','rating','provisional'])
+  console.log('PASS confirmed duplicate Meta display name: exact ID only, collision guards, directory drift, no Discord or Portal Elo grant.')
+}
