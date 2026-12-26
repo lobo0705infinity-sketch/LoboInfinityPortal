@@ -1,0 +1,56 @@
+{
+  "oldManifest": {
+    "commit": "aff7af1cbda69b65c76a900ccc6a56f5df927f32",
+    "directory": "army-spawner-20261226-r50-zoc-markers",
+    "revision": 2026122601,
+    "sizes": [
+      6821326,
+      6821326,
+      6821326,
+      6821326
+    ],
+    "utf16Sizes": [
+      6778366,
+      6790703,
+      6821326,
+      6808348
+    ],
+    "sha256": [
+      "6a5129e5edc8d9a7065c9e9df3c393658dd82991c175291098d22ed136d60261",
+      "8a6911d7258d3a55d6ca8639dbd927105077bfb4a58dcb96847d7267e6cf0c47",
+      "c8526e02ab24a5cb2c3e80154a96c1c4f35906d1ab48b23a62c467b3fd7ebfe5",
+      "d2ba4f01b7129ee9a41e6992c6958b74e54b1749d334337031b017cc97c81b62"
+    ],
+    "payloadSha256": "059bcf8cfcf73a2f1314ee001294b29ed0b7aad18a601c5973cdf814e0bb23d7"
+  },
+  "offlineCandidate": {
+    "commit": "0000000000000000000000000000000000000000",
+    "directory": "army-spawner-20261226-r51-independent-movement",
+    "revision": 2026122603,
+    "sizes": [
+      6822823,
+      6822823,
+      6822823,
+      6822823
+    ],
+    "utf16Sizes": [
+      6779847,
+      6792216,
+      6822823,
+      6809845
+    ],
+    "sha256": [
+      "de899c184919a557468298e5928830f3b2dabf7291f346857c72b916bc5aeee6",
+      "0c28cc254fd130affb0af70e46da472b026797db40c87affe1ee2f4d2072fd3e",
+      "0a41beddb11bcb0ac8fefc283858515bf760ac99f884c4af52412de169682bd0",
+      "91c0d2fe7c7e942033b292ffff59889b11241cb875800a763b843a35695240ed"
+    ],
+    "payloadSha256": "a34064b28b32dabcd834ddd9971c5cc0b3dd33e676ac41ee0c78c2851a654a5f"
+  },
+  "branch": "assets/army-spawner-r51-independent-movement-20261226",
+  "baseScriptSHA256": "3fdd865c3797e7878a74c1d45749482072d44af37bd28e5dc6fa35ce2406bd3b",
+  "approvedTestScriptSHA256": "991edc80a1876dd70cf7fe93751092c337db8797e155e11984b9cedf07deb7c6",
+  "releaseScriptSHA256": "40ed66238ae36ae876ab18a510ab676938aa4c1badb47149c6ca29132c4c604d",
+  "helperSHA256": "8c62e92a5c7b2cbd3566340ca8c45e733bc2977835e3d2d949bd6e7d14d30544",
+  "recoveryRevision": 2026122604
+}
