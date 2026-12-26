@@ -1,3 +1,4 @@
+import './rules-berserk-jump-check.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -9,7 +10,8 @@ import './rules-em-shock-check.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const index = await loadRulesBenchmark({ force: true })
-assert.equal(index.canonicalCases, 1433)
+// The unchanged production benchmark currently contains 1,434 approved cases.
+assert.equal(index.canonicalCases, 1434)
 
 for (const question of [
   "an active model declares “move” & “bs attack” as its skills. The bs attack is made with a direct template weapon, what happens if the template is placed such that it touches where the model was at the beginning of the order",

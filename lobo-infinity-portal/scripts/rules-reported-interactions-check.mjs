@@ -1,3 +1,4 @@
+import './rules-berserk-jump-check.mjs'
 import { createRulesAnswerCache } from '../bot/rules-answer-cache.mjs'
 import { OPENAI_RULES_MODEL, RULES_AI_POLICY_VERSION } from '../bot/deepseek-rules.mjs'
 import { join } from 'node:path'
