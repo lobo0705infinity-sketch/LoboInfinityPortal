@@ -1,0 +1,131 @@
+name: Stage reviewed R45 maps (one-off, NO production publication)
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_spec_sha256:
+        description: Exact reviewed map checksums file SHA-256
+        required: true
+        type: string
+      stage_only:
+        description: Explicitly authorize exact reviewed public payload staging only
+        required: true
+        default: false
+        type: boolean
+  pull_request:
+    paths:
+      - tools/map-release/build_reviewed_r45.py
+      - tools/map-release/reviewed-r45-*
+      - tools/map-release/release.py
+      - tools/army-release/**
+      - .github/workflows/stage-reviewed-r45-maps.yml
+permissions:
+  contents: read
+jobs:
+  reviewed-candidate-build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/map-release
+            tools/army-release
+      - uses: actions/checkout@v4
+        with:
+          ref: lobo-maps-production
+          path: maps
+          persist-credentials: false
+          sparse-checkout: |
+            r40/catalog.json
+            r40/approved.json
+          sparse-checkout-cone-mode: false
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Exact reviewed local payload builds; no upload, no refs, no manifest changes
+        run: |
+          python3 tools/army-release/reviewed-r50/test_detached.py
+          python3 tools/army-release/reviewed-r50/build_reviewed.py --output "${RUNNER_TEMP}/reviewed-r50"
+          python3 tools/map-release/test_launcher_transition.py
+          python3 tools/map-release/build_reviewed_r45.py --catalog-dir maps/r40 --out "${RUNNER_TEMP}/reviewed-maps" --verify-aliases
+
+  stage:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.stage_only == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency: map-r45-performance-stage-20261226
+    permissions:
+      contents: write
+    env:
+      BASE: 77fbca38e070827f05f41314e320b1c298a198d3
+      TARGET: lobo-maps-r45-performance-assets-20261226
+      GH_TOKEN: ${{ github.token }}
+      REVIEWED_SPEC_SHA: ${{ inputs.reviewed_spec_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/map-release
+            tools/army-release
+            tools/asset-release
+      - uses: actions/checkout@v4
+        with:
+          ref: lobo-maps-production
+          path: maps
+          persist-credentials: false
+          sparse-checkout: |
+            r40/catalog.json
+            r40/approved.json
+            lobo-infinity-portal/vercel.json
+          sparse-checkout-cone-mode: false
+      - name: Verify current production lease and reconstruct every exact reviewed payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$REVIEWED_SPEC_SHA" = "448da8c2042015c88ed19262c1dffae30d2bbb79610d895fa4fdc37de4b5e22d"
+          test "$(sha256sum tools/map-release/reviewed-r45-spec.json | cut -d ' ' -f1)" = "$REVIEWED_SPEC_SHA"
+          test "$(git -C maps rev-parse HEAD)" = "$BASE"
+          test "$(git -C maps ls-remote --exit-code origin refs/heads/lobo-maps-production | cut -f1)" = "$BASE"
+          python tools/map-release/test_launcher_transition.py
+          python tools/map-release/build_reviewed_r45.py --catalog-dir maps/r40 --out candidate --verify-aliases
+      - name: Build detached asset-only commit, prepare exact new-branch guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C candidate init -q
+          git -C candidate config user.name 'github-actions[bot]'
+          git -C candidate config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C candidate add -- r40
+          tree="$(git -C candidate write-tree)"
+          detached="$(git -C candidate commit-tree "$tree" -m 'Reviewed R45 map test payloads [skip ci]')"
+          (cd candidate && python "$GITHUB_WORKSPACE/tools/asset-release/stage_new_asset_ref.py" "$detached" "$TARGET" --prepare-local) > stage-guard.json
+          jq -e --arg branch "$TARGET" '.published==false and .asset_count==146 and .branch==$branch' stage-guard.json
+          guarded="$(jq -r .commit stage-guard.json)"
+          test "$(git -C candidate ls-tree -r "$guarded" | wc -l)" = 147
+          git -C candidate show "$guarded:lobo-infinity-portal/vercel.json" | jq -e --arg branch "$TARGET" '.git.deploymentEnabled[$branch]==false and .ignoreCommand=="exit 0"'
+          echo "GUARDED=$guarded" >> "$GITHUB_ENV"
+      - name: Create only the guarded new staging ref, without force or production changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git -C candidate remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          test "$(git -C candidate ls-remote --exit-code origin refs/heads/lobo-maps-production | cut -f1)" = "$BASE"
+          existing="$(git -C candidate ls-remote --heads origin "refs/heads/$TARGET")"
+          test -z "$existing"
+          git -C candidate push origin "$GUARDED:refs/heads/$TARGET"
+          test "$(git -C candidate ls-remote --exit-code origin "refs/heads/$TARGET" | cut -f1)" = "$GUARDED"
+          test "$(git -C candidate ls-remote --exit-code origin refs/heads/lobo-maps-production | cut -f1)" = "$BASE"
+          echo "Immutable staging commit: $GUARDED; branch: $TARGET; production catalog unchanged." >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify immutable public staging guard and representative payload hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$GUARDED"
+          curl -fsSL --retry 3 "$raw/lobo-infinity-portal/vercel.json" | jq -e --arg branch "$TARGET" '.git.deploymentEnabled[$branch]==false and .ignoreCommand=="exit 0"'
+          curl -fsSL --retry 3 "$raw/r40/eac001.json" -o /tmp/azure.json
+          test "$(sha256sum /tmp/azure.json | cut -d ' ' -f1)" = "$(jq -r .eac001 tools/map-release/reviewed-r45-spec.json)"
+          echo 'Staging is complete; no production publisher was dispatched.' >> "$GITHUB_STEP_SUMMARY"

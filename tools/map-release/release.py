@@ -47,6 +47,14 @@ def walk(x):
         for a in x.values(): yield from walk(a)
     elif isinstance(x,list):
         for a in x: yield from walk(a)
+def launcher_sources(allow_legacy=False):
+    current=(HERE.parent/'army-release/launcher.lua').read_text().strip()
+    allowed={current}
+    if allow_legacy:
+        # Old catalog-pinned R44 maps and rollback must remain readable after
+        # canonical R45 activation. Never allow legacy in inspect_candidate().
+        allowed.add((HERE.parent/'army-release/launcher-r44.lua').read_text().strip())
+    return allowed
 def inspect(k,b):
     need(0<len(b)<=16000000,k+' size')
     o=read(b)
@@ -62,12 +70,16 @@ def inspect(k,b):
         need(token in s,k+' missing '+token)
     embeds=re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s)
     need(sorted(a for a,_ in embeds)==['blue','panel','red'],k+' tool count')
+    launcher_versions=set()
     for side,src in embeds:
         t=read(src)
         tag='LoboInfinityOrderPanel' if side=='panel' else 'LoboArmyLauncher'+side.title()
         need(tag in t['Tags'] and t['LuaScript'],k+' '+tag)
         if side!='panel':
-            need((t['Transform']['posX']>0)==(side=='blue') and t['LuaScript'].strip()==(HERE.parent/'army-release/launcher.lua').read_text().strip(),k+' launcher drift')
+            source=t['LuaScript'].strip()
+            need((t['Transform']['posX']>0)==(side=='blue') and source in launcher_sources(True),k+' launcher drift')
+            launcher_versions.add(source)
+    need(len(launcher_versions)==1,k+' mixed launcher revisions')
     return o
 def reconcile_source():
     launcher=(HERE.parent/'army-release/launcher.lua').read_text()
@@ -82,6 +94,8 @@ def inspect_candidate(k,b):
     need('if deployed() then ensureTableTools() end' in s,k+' missing periodic reconciliation')
     entries=dict(re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s))
     need(read(entries['panel'])==read((HERE/'order-panel-r9.json').read_bytes()),k+' stale order panel')
+    for side in ('blue','red'):
+        need(read(entries[side])['LuaScript'].strip() in launcher_sources(),k+' noncanonical candidate launcher '+side)
     for x in walk(o):
         need(not set(x.get('Tags',[])) & {'LoboInfinityOrderPanel','LoboArmyLauncherBlue','LoboArmyLauncherRed','LoboArmyLauncher'},k+' duplicate direct map tools')
     return o

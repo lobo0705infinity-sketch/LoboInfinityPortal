@@ -1,0 +1,37 @@
+name: Stage reviewed Army R50 detached payload
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha256:
+        description: Exact reviewed R50 combined payload SHA-256 (not a commit or branch)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: guarded-army-r50-detached-build
+  cancel-in-progress: false
+jobs:
+  build-detached:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+          persist-credentials: false
+      - run: sudo apt-get install -y liblua5.4-0
+      - run: python3 tools/army-release/reviewed-r50/test_detached.py
+      - name: Rebuild and verify exact reviewed payload; upload detached commit only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha256 }}
+        run: |
+          python3 tools/army-release/reviewed-r50/build_reviewed.py --output "${RUNNER_TEMP}/reviewed-r50" --reviewed-sha256 "$REVIEWED_SHA" --upload-detached
+      # No ref creation or pointer edit here; use the existing Guarded TTS asset
+      # branch publisher and ordinary Army spawner release to activate separately.
