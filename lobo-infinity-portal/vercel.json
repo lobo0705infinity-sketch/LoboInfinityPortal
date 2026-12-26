@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/joan-hair-r52-20261226": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
