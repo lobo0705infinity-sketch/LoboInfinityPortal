@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/army-spawner-r50-zoc-markers-20261226": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
