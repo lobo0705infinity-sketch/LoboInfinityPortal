@@ -27,7 +27,7 @@ def run():
       objects[id]=o;return o
     end
     function add(id,tag,rev,state)return obj(id,tag,rev,state)end
-    local specs={p={'LoboInfinityOrderPanel',9},b={'LoboArmyLauncherBlue',CURRENT_REV},r={'LoboArmyLauncherRed',CURRENT_REV}}
+    local specs={p={'LoboInfinityOrderPanel',10},b={'LoboArmyLauncherBlue',CURRENT_REV},r={'LoboArmyLauncherRed',CURRENT_REV}}
     JSON={decode=function(s)return {source=s} end}
     function spawnObjectData(p)
       if fail then fail=false;return nil end
@@ -51,8 +51,8 @@ def run():
        local b=activate('map2');step(b);step(a);exact();assert(spawns==3)
        -- Existing save with older and current copies of every role, HUD owner wins.
        objects,vars,tables={}, {}, {}
-       local p=add('p1',specs.p[1],9);add('p0',specs.p[1],9);vars.loboInfinityOrdersOwnerV1='p1'
-       local oldp=add('p8',specs.p[1],8)
+       local p=add('p1',specs.p[1],10);add('p0',specs.p[1],10);vars.loboInfinityOrdersOwnerV1='p1'
+       local oldp=add('p9',specs.p[1],9)
        local blue=add('blueCURRENT_REV',specs.b[1],CURRENT_REV);local bluePREVIOUS_REV=add('bluePREVIOUS_REV',specs.b[1],PREVIOUS_REV)
        local red=add('redCURRENT_REV',specs.r[1],CURRENT_REV);local redPREVIOUS_REV=add('redPREVIOUS_REV',specs.r[1],PREVIOUS_REV)
        local player=add('army','LoboArmySpawnerRed',2026122305)
@@ -67,7 +67,7 @@ def run():
        add('blue',specs.b[1],PREVIOUS_REV,'blue-state');add('red',specs.r[1],PREVIOUS_REV,'red-state')
        fail=true;local d=activate('map4');step(d);assert(not stale.dead)
        step(d);assert(not stale.dead);step(d);exact();assert(stale.dead)
-       for _,o in pairs(objects)do if o.tag==specs.p[1]then assert(o.state=='panel-state' and o.rev==9)end end
+       for _,o in pairs(objects)do if o.tag==specs.p[1]then assert(o.state=='panel-state' and o.rev==10)end end
     end
     """.replace("CURRENT_REV",str(revision)).replace("PREVIOUS_REV",str(revision-1)))
     lua.globals().CODE=reconcile_source()

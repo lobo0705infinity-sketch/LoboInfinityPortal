@@ -71,8 +71,19 @@ jobs:
           sudo apt-get install -y liblua5.4-0
           python -m pip install lupa
           python tools/map-release/test_reconcile.py
+          python tools/map-release/test_order_panel.py
           python tools/map-release/test_launcher_transition.py
           python tools/army-release/release.py verify
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: 18832c663286ee3288ae99b1c887bf644e8446ce
+          path: reviewed-r46
+          persist-credentials: false
+          sparse-checkout: r40
+      - name: Check all 146 reviewed R46 bags against shared controls
+        if: github.event_name == 'pull_request'
+        run: python tts-map-controls-standard/validate_release.py reviewed-r46/r40 --checksums tools/map-release/reviewed-r46-spec.json
       - if: github.event_name == 'push'
         run: cd maps && python ../tools/map-release/release.py audit
       - if: github.event_name == 'workflow_dispatch'

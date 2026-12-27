@@ -3,7 +3,7 @@ from release import *
 ROLES={'LoboInfinityOrderPanel','LoboArmyLauncherBlue','LoboArmyLauncherRed','LoboArmyLauncher'}
 BOOTSTRAP = re.compile(r'(?m)^ local toolsPlaced=false\n.*?^ local function place\(tag.*?^  toolsPlaced=panelReady and blueReady and redReady\n end\n',re.S)
 EMBED=re.compile(r'(?m)^ local (panel|blue|red)=\[==\[(.*)\]==\]$')
-def expected_panel(): return read((HERE/'order-panel-r9.json').read_bytes())
+def expected_panel(): return read((HERE/'order-panel-r10.json').read_bytes())
 def canonical_tail(): return reconcile_source()
 def role(o): return bool(set(o.get('Tags',[])) & ROLES)
 def normalize(k,b):
@@ -29,17 +29,33 @@ def normalize(k,b):
     owners=[x for x in walk(o) if 'LOBO_STANDARD_VERSION=1' in x.get('LuaScript','')]
     owner,=owners
     s=owner['LuaScript']
-    m=BOOTSTRAP.search(s)
+    # Both the historical place() bootstrap and the R45 reconciliation block
+    # end before map-specific controls, including Neon Shogunate's traffic menu.
+    m=BOOTSTRAP.search(s) or re.search(
+        r'(?ms)^ local toolsPlaced=false\n.*?^ -- LOBO_MAP_TOOL_RECONCILIATION=1\n.*?^  toolsPlaced=panelReady and blueReady and redReady\n end\n',s)
     need(m is not None,k+' unknown old bootstrap')
     entries=dict(EMBED.findall(m[0]))
     need(set(entries)=={'panel','blue','red'},k+' embedded tools')
     entries['panel']=json.dumps(expected_panel(),ensure_ascii=True,separators=(',',':'))
+    for n in ('blue','red'):
+        data=read(entries[n])
+        need(data['LuaScript'].strip() in launcher_sources(True),k+' unknown launcher')
+        data['LuaScript']=(HERE.parent/'army-release/launcher.lua').read_text()
+        entries[n]=json.dumps(data,ensure_ascii=True,separators=(',',':'))
     prefix=' local toolsPlaced=false\n local nextToolCheck=0\n'
     replacement=prefix+''.join(' local '+n+'=[==['+entries[n]+']==]\n' for n in ('panel','blue','red'))+canonical_tail()
     s=s[:m.start()]+replacement+s[m.end():]
     old_check='if not toolsPlaced and deployed() then ensureTableTools() end'
-    need(s.count(old_check)==1,k+' unexpected tool check')
-    owner['LuaScript']=s.replace(old_check,'if deployed() then ensureTableTools() end')
+    if old_check not in s:old_check='if deployed() then ensureTableTools() end'
+    mount=(HERE/'mount-r46.lua').read_text()
+    if mount not in s:
+        start=' local function mount()\n  if not deployed()or not loboLifeToken'
+        end='  local children={}'
+        need(s.count(start)==1 and s.count(old_check)==1,k+' unexpected tool check')
+        pos=s.index(start)
+        s=s[:pos]+mount+s[s.index(end,pos):]
+        s=s.replace(old_check,'mount()').replace('  Wait.time(mount,1,-1)\n','')
+    owner['LuaScript']=s
     # First Ruin's existing broker lacks the exact drag revision its owner requires.
     # Restore the checked-in standard, only for this proven compatibility mismatch.
     if k=='fc2b01':

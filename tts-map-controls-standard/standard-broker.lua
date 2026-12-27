@@ -32,7 +32,7 @@ local function validOwner(state)
 end
 local function prune()
  for guid,state in pairs(owners) do
-  if not objectAlive(guid) or (state.wasPlaced and not validOwner(state)) then releaseEnvironment(guid);owners[guid]=nil;dirty=true end
+  if (state.wasPlaced and not validOwner(state)) or (not state.wasPlaced and not objectAlive(guid)) then releaseEnvironment(guid);owners[guid]=nil;dirty=true end
  end
 end
 local function view()
@@ -445,7 +445,14 @@ local function updateMounted(nextUI)
  return true
 end
 
+-- R46. Respond to dirty frames at the original rate. Check clean owners once per second.
+local quietTicks46=0
 function loboUIFlush()
+ if not dirty then
+  quietTicks46=quietTicks46+1
+  if quietTicks46<10 then return end
+ end
+ quietTicks46=0
  prune()
  if not dirty or UI.loading then return end
  local nodes=drawerRender(view())
@@ -464,7 +471,7 @@ function onObjectDestroy(object)
  for owner,state in pairs(owners) do
   if guid==owner or guid==state.anchor then releaseEnvironment(owner);hide(state);state.retired=true;state.roots={};owners[owner]=nil;dirty=true end
  end
- loboUIFlush()
+ if dirty then loboUIFlush() end
 end
 function onLoad()
  Global.setVar('LoboMapUIBrokerV4',self.getGUID())

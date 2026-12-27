@@ -1,19 +1,33 @@
  -- LOBO_MAP_TOOL_RECONCILIATION=1
  local orderEpoch=nil
- local function reconcileTool(tag,source,revisionKey,minimum)
+ -- Private map R46. Read the room once, then reconcile each role independently.
+ local winners46={}
+ local function classify46()
+  local p,b,r="LoboInfinityOrderPanel","LoboArmyLauncherBlue","LoboArmyLauncherRed"
+  local buckets={[p]={},[b]={},[r]={}}
+  for _,o in ipairs(getObjects() or {}) do
+   if not o.isDestroyed() then
+    if o.hasTag(p) or ((o.getName() or ""):find("Lobo Infinity Order Panel R",1,true)==1
+        and (tonumber(o.getVar("LOBO_ORDER_PANEL_REVISION")) or 0)>0) then
+     table.insert(buckets[p],o)
+    end
+    local redRole=o.hasTag(r)
+    if redRole then table.insert(buckets[r],o) end
+    if o.hasTag(b) or (not redRole and o.hasTag("LoboArmyLauncher")) then
+     table.insert(buckets[b],o)
+    end
+   end
+  end
+  return buckets
+ end
+ local function reconcileTool(tag,source,revisionKey,minimum,buckets)
+  winners46[tag]=nil
   local objects={}
   local panelRole=tag=="LoboInfinityOrderPanel"
   local hudOwner=panelRole and Global.getVar("loboInfinityOrdersOwnerV1") or nil
   local lease=Global.getTable("LoboArmyDownloadR6") or {}
-  for _,o in ipairs(getObjects() or {}) do
-   local name=o.getName() or ""
-   -- Only the dedicated panel and launcher roles, never an actual Army Spawner.
-   local matches=o.hasTag(tag)
-   if panelRole and name:find("Lobo Infinity Order Panel R",1,true)==1
-      and tonumber(o.getVar(revisionKey) or 0)>0 then matches=true end
-   if tag=="LoboArmyLauncherBlue" and o.hasTag("LoboArmyLauncher")
-      and not o.hasTag("LoboArmyLauncherRed") then matches=true end
-   if matches and not o.isDestroyed() then
+  for _,o in ipairs(buckets[tag]) do
+   if not o.isDestroyed() then
     if not panelRole and lease.owner==o.getGUID() and (lease.expires or 0)>os.time() then return false end
     if o.held_by_color and o.held_by_color~="" then return false end
     objects[#objects+1]={object=o,revision=tonumber(o.getVar(revisionKey) or 0) or 0}
@@ -53,12 +67,21 @@
    local o=objects[i].object
    if not o.isDestroyed() then o.destruct() end
   end
+  winners46[tag]=best.object
   return true
  end
 
  local function ensureTableTools()
-  if os.time()<nextToolCheck then return end
-  nextToolCheck=os.time()+5
+  local now=os.time()
+  if now<nextToolCheck then
+   if not toolsPlaced then return end
+   local missing=false
+   for _,o in pairs(winners46) do
+    if o.isDestroyed() then missing=true;break end
+   end
+   if not missing then return end
+  end
+  nextToolCheck=now+5
   if not orderEpoch then
    orderEpoch=(tonumber(Global.getVar("LoboOrderMapSequenceV5") or 0) or 0)+1
    Global.setVar("LoboOrderMapSequenceV5",orderEpoch)
@@ -66,8 +89,9 @@
   end
   local active=Global.getTable("LoboActiveOrderMapV5") or {}
   if active.owner~=self.getGUID() then return end
-  local panelReady=reconcileTool("LoboInfinityOrderPanel",panel,"LOBO_ORDER_PANEL_REVISION",9)
-  local blueReady=reconcileTool("LoboArmyLauncherBlue",blue,"LOBO_ARMY_LAUNCHER_REVISION",__LAUNCHER_REVISION__)
-  local redReady=reconcileTool("LoboArmyLauncherRed",red,"LOBO_ARMY_LAUNCHER_REVISION",__LAUNCHER_REVISION__)
+  local buckets=classify46()
+  local panelReady=reconcileTool("LoboInfinityOrderPanel",panel,"LOBO_ORDER_PANEL_REVISION",10,buckets)
+  local blueReady=reconcileTool("LoboArmyLauncherBlue",blue,"LOBO_ARMY_LAUNCHER_REVISION",__LAUNCHER_REVISION__,buckets)
+  local redReady=reconcileTool("LoboArmyLauncherRed",red,"LOBO_ARMY_LAUNCHER_REVISION",__LAUNCHER_REVISION__,buckets)
   toolsPlaced=panelReady and blueReady and redReady
  end
