@@ -50,7 +50,7 @@ def check_display(m,obj):
     expected = display_name(m['directory'],m['revision'])
     require(obj.get('Nickname') == expected, 'incorrect TTS display name, expected '+expected)
 
-def validate(m,parts,*,existing=False):
+def validate(m,parts):
     paths(m['commit'],m['directory'])
     rev=m['revision']
     require(type(rev)==int and 2026122305<=rev<=9999999999 and len(encode(m))<=4096,'invalid revision or manifest')
@@ -61,9 +61,7 @@ def validate(m,parts,*,existing=False):
     marker='LOBO_ARMY_DATA_REVISION = '+str(rev)
     require(data.endswith(b'"LoboArmySpawner"]}') and data.count(marker.encode()+b'\\n')==1 and
             re.findall(r'(?m)^LOBO_ARMY_DATA_REVISION = (\d+)$',obj['LuaScript'])==[str(rev)],'spawner revision or tags')
-    # Permit only the exact already-published pre-migration bytes as a rollback source.
-    if not (existing and rev==2026122701 and m['payloadSha256']=='166f7802eba5417599d542cd01c32a6441784f7a4ad2afcaac6289950ffd89b4'):
-        check_display(m,obj)
+    check_display(m,obj)
     lua(obj['LuaScript'],False)
     with tempfile.TemporaryDirectory() as td:
         d=Path(td)
@@ -109,7 +107,7 @@ def verify_pointer(m):
     print('Verified remote manifest',head,m['revision'],flush=True)
 def verify_live(m):
     verify_pointer(m)
-    validate(m,download(m),existing=True)
+    validate(m,download(m))
     for alias in ['main','refs/heads/main']:
         try:
             actual=json.loads(retrieve(alias+'/'+str(LIVE)+'?check='+str(time.time_ns())))
@@ -143,7 +141,7 @@ def promote(commit,directory,expected):
     require(LIVE.read_bytes()==APPROVED.read_bytes(),'manifest differs from validated release')
     old=json.loads(LIVE.read_bytes())
     parts=download(old)
-    validate(old,parts,existing=True)
+    validate(old,parts)
     new=candidate(commit,directory)
     require(new["payloadSha256"]==expected,"candidate differs from source SHA-256")
     require(old['revision']<new['revision']<9999999999,'revision must increase with room for recovery')
