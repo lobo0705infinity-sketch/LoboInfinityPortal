@@ -304,14 +304,19 @@ function createSchedulingRequest(e) {
       }
     });
 
+  let fixture = null;
+  if (context.eventId === "event-league-season-2") {
+    try { fixture=season2ValidateFixtureRequest_({eventId:context.eventId,drawVersion:params.drawVersion,fixtureId:params.fixtureId,player:context.participantKey,opponent:opponent,proposedDate:proposedDate},context.participantKey,"","arrange"); }
+    catch (err) { return jsonOutput({success:false,error:String(err.message||err)}); }
+  }
   const record = {
     id:
-      "schedule-" +
+      fixture ? season2ScheduleId_(fixture,Utilities.getUuid()) : "schedule-" +
       Utilities.getUuid(),
     fromPlayer:
       context.participantKey,
     toPlayer:
-      opponent,
+      fixture ? fixture.opponent : opponent,
     proposedDate:
       proposedDate,
     proposedTime:
@@ -332,7 +337,12 @@ function createSchedulingRequest(e) {
       context.eventId
   };
 
-  saveSchedulingRequestRecord(record);
+  if (fixture) {
+    try { withGamePipelineLock_(function(){
+      season2ValidateFixtureRequest_({eventId:context.eventId,drawVersion:fixture.drawVersion,fixtureId:fixture.fixtureId,player:context.participantKey,opponent:record.toPlayer,proposedDate:proposedDate},context.participantKey,"","arrange");
+      saveSchedulingRequestRecord(record);
+    }); } catch(err) { return jsonOutput({success:false,error:String(err.message||err)}); }
+  } else saveSchedulingRequestRecord(record);
 
   const refreshedRequest =
     getSchedulingRequestsForPlayer(context.participantKey, record.eventId)
@@ -449,7 +459,7 @@ function getSchedulingCalendarExport(e) {
         return item.id === requestId;
       })[0] || null;
 
-  if (!request)
+  if (!request || ((request.eventId === "event-league-season-2" || context.eventId === "event-league-season-2") && !season2SchedulingRequestValid_(request,context)))
     return jsonOutput({
       success: false,
       error: "Scheduling request was not found."
@@ -623,6 +633,14 @@ function buildEventSchedulingContext(e, auth) {
       participantKey: ""
     };
 
+  if (eventId === "event-league-season-2") {
+    try {
+      if(!auth.authenticated)throw new Error("Authentication is required.");
+      season2ResolvePlayer_(season2ReadApprovedDraw_(null,true),participantKey);
+    } catch(err) {
+      return {auth:auth,canSchedule:false,error:String(err.message||err),event:event,eventId:eventId,eventType:eventType,participantKey:""};
+    }
+  }
   if (eventType !== "League") {
     const registration =
       getEventRegistrationForPlayer(
@@ -654,6 +672,7 @@ function buildEventSchedulingContext(e, auth) {
 }
 
 function buildEventSchedulingPayload(context) {
+  if (context.eventId === "event-league-season-2") return season2BuildSchedulingPayload_(context);
 
   switch (context.eventType) {
     case "Team Tournament":
@@ -2014,7 +2033,7 @@ function getSchedulingRequests(eventId) {
         id: getSchedulingString(row[0]),
         fromPlayer: getSchedulingString(row[1]),
         toPlayer: getSchedulingString(row[2]),
-        proposedDate: getSchedulingString(row[3]),
+        proposedDate: getSchedulingString(row[11]) === "event-league-season-2" ? season2NormalizeDate_(row[3]) : getSchedulingString(row[3]),
         proposedTime: getSchedulingString(row[4]),
         location: getSchedulingString(row[5]),
         message: getSchedulingString(row[6]),
@@ -2084,6 +2103,9 @@ function updateSchedulingRequestStatus(e, requestId, context, status, responseMe
     const toPlayer =
       getSchedulingString(values[index][2]);
 
+    const requestEventId=getSchedulingString(values[index][11])||EVENT_ENGINE_DEFAULT_EVENT_ID;
+    if ((requestEventId === "event-league-season-2" || context.eventId === "event-league-season-2") && !season2SchedulingRequestValid_({id:String(values[index][0]),eventId:requestEventId,fromPlayer:fromPlayer,toPlayer:toPlayer,proposedDate:season2NormalizeDate_(values[index][3])},context))
+      return {success:false,error:"This request does not belong to your open Season 2 fixture."};
     const isParticipant =
       getSchedulingKey(context.participantKey) === getSchedulingKey(fromPlayer) ||
       getSchedulingKey(context.participantKey) === getSchedulingKey(toPlayer);

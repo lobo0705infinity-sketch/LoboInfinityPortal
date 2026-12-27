@@ -98,7 +98,8 @@ function canonicalValidatePortalLeagueGame_(command) {
   const auth = command.auth || null;
   const commissionerContext = command.commissionerContext || {};
   const eventId = resolveEventId(params.eventId || EVENT_ENGINE_DEFAULT_EVENT_ID);
-  const event = getEventByIdSnapshot(eventId) || getCurrentLeagueEventSnapshot();
+  const season2 = eventId === "event-league-season-2";
+  const event = getEventByIdSnapshot(eventId) || (season2 ? null : getCurrentLeagueEventSnapshot());
 
   if (!event)
     return canonicalValidationFailure_("Event was not found.");
@@ -129,18 +130,29 @@ function canonicalValidatePortalLeagueGame_(command) {
       !isResultSubmissionRegisteredPlayer(registrations, opponent))
     return canonicalValidationFailure_("Opponent is not registered for this event.");
 
-  if (!commissionerContext.override &&
+  if (!season2 && !commissionerContext.override &&
       hasExistingLeagueResult(eventId, player, opponent))
     return canonicalValidationFailure_("This match has already been reported.");
 
+  let season2Fixture = null;
+  if (season2) {
+    try { season2Fixture = season2PreparePortalFixture_(command); }
+    catch (err) { return canonicalValidationFailure_(String(err.message || err)); }
+  }
   const scores = canonicalReadPortalScores_(params);
-  if (!scores.valid)
+  if (!scores.valid || (season2 && [scores.playerTp,scores.opponentTp,scores.playerOp,scores.opponentOp,scores.playerVp,scores.opponentVp].some(n=>!Number.isInteger(n))))
     return canonicalValidationFailure_("Scores must be non-negative numbers.");
 
   if (scores.playerTp + scores.opponentTp > 10)
     return canonicalValidationFailure_("Tournament Points cannot total more than 10.");
 
-  const winner = getResultSubmissionString(params.winner);
+  let winner = getResultSubmissionString(params.winner);
+  if (season2) {
+    const result=normalizeResultSubmissionValue(winner);
+    if (result==="player") winner=player; else if (result==="opponent") winner=opponent;
+    if (!["draw",normalizeResultSubmissionValue(player),normalizeResultSubmissionValue(opponent)].includes(normalizeResultSubmissionValue(winner))) return canonicalValidationFailure_("Valid game result required.");
+    try { season2CanonicalFirstTurn_(params.firstTurn,player,opponent); } catch(err){return canonicalValidationFailure_(String(err.message||err));}
+  }
   const playerFaction = canonicalizeArmyName(params.playerFaction);
   const opponentFaction = canonicalizeArmyName(params.opponentFaction);
 
@@ -165,7 +177,7 @@ function canonicalValidatePortalLeagueGame_(command) {
   if (!opponentArmyList.valid)
     return canonicalValidationFailure_(opponentArmyList.error);
 
-  return canonicalValidationSuccess_(canonicalBuildPortalValidationValue_(
+  const value = canonicalBuildPortalValidationValue_(
     eventId,
     player,
     opponent,
@@ -175,7 +187,9 @@ function canonicalValidatePortalLeagueGame_(command) {
     opponentFaction,
     playerArmyList,
     opponentArmyList
-  ));
+  );
+  if (season2Fixture) value.season2Fixture = season2Fixture;
+  return canonicalValidationSuccess_(value);
 }
 
 function canonicalValidatePortalCasualGame_(command) {

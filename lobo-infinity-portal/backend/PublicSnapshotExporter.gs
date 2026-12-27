@@ -364,6 +364,12 @@ function buildPublicSnapshotV1_() {
       eventState,
       frozen.teamTournamentProjection
     );
+    if (frozen.season2Projection) {
+      const league = events.find(event=>event.id==="event-league-season-2");
+      season2Assert_(league,"Season 2 event missing from snapshot.");
+      league.season2Draw = frozen.season2Projection.draw;
+      league.season2Standings = frozen.season2Projection.standings;
+    }
     const projectedEventState = {};
     events.forEach(function(event) { projectedEventState[event.id] = event; });
     enrichPublicSnapshotMissionGeistEventState_(projectedEventState, missionCatalog);
@@ -551,6 +557,8 @@ function buildPublicSnapshotTop40Registrations_(source, generatedAt) {
 function capturePublicSnapshotSource_(snapshotId) {
   const spreadsheet = lifGetTargetSpreadsheet_();
   const gamesTable = readPublicSnapshotSheet_(spreadsheet, CONFIG.SHEETS.FORM);
+  const season2Draw = typeof season2ReadApprovedDraw_ === "function" ? season2ReadApprovedDraw_(spreadsheet,false) : null;
+  const season2Projection = season2Draw ? season2ProjectDraw_(season2Draw,gamesTable.rows) : null;
   const playersTable = readPublicSnapshotSheet_(spreadsheet, CONFIG.SHEETS.PLAYERS);
   const eventsTable = readPublicSnapshotSheet_(spreadsheet, CONFIG.SHEETS.EVENTS);
   const armyLists = readPublicSnapshotPersistedArmyLists_();
@@ -573,6 +581,7 @@ function capturePublicSnapshotSource_(snapshotId) {
   const top40RegistrationSource = readPublicSnapshotTop40RegistrationNames_();
   return {
     snapshotId: snapshotId,
+    season2Projection: season2Projection,
     sourceCutoff: new Date().toISOString(),
     gamesTable: freezePublicSnapshotTable_(gamesTable),
     playersTable: freezePublicSnapshotTable_(playersTable),
