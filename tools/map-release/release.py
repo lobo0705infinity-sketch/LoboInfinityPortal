@@ -91,9 +91,11 @@ def inspect_candidate(k,b):
     scripts=[x['LuaScript'] for x in walk(o) if 'LOBO_STANDARD_VERSION=1' in x.get('LuaScript','')]
     s,=scripts
     need(s.count(reconcile_source())==1,k+' tool reconciliation drift')
-    need('if deployed() then ensureTableTools() end' in s,k+' missing periodic reconciliation')
+    need(s.count((HERE/'mount-r46.lua').read_text())==1,k+' noncanonical shared mount')
+    need(s.count(" local function checkTools()\n   mount()\n  end\n  Wait.time(checkTools,1,-1)")==1 and
+         'Wait.time(mount,1,-1)' not in s,k+' missing shared reconciliation watchdog')
     entries=dict(re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s))
-    need(read(entries['panel'])==read((HERE/'order-panel-r9.json').read_bytes()),k+' stale order panel')
+    need(read(entries['panel'])==read((HERE/'order-panel-r10.json').read_bytes()),k+' stale order panel')
     for side in ('blue','red'):
         need(read(entries[side])['LuaScript'].strip() in launcher_sources(),k+' noncanonical candidate launcher '+side)
     for x in walk(o):

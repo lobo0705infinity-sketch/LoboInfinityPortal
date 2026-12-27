@@ -20,7 +20,7 @@ length against the catalog's UTF-8 byte count; TTS MoonSharp counts UTF-16 units
 ASCII-only transport makes both counts identical without altering decoded text.
 The candidate gate rejects non-ASCII transport, noncanonical panel/launcher
 scripts, missing periodic reconciliation, and direct duplicate map tools. Old
-pinned files remain readable for recovery until migration. The checked-in R9
+pinned files remain readable for recovery until migration. The checked-in R10
 panel and the current canonical Army launcher are the approved shared tools.
 Map-scoped launchers and panels must not be packed as additional objects.
 
@@ -41,3 +41,22 @@ spawn retries. After guarded staging, verify actual TTS host and guest from
 fresh and disposable existing-table saves, including the latest pinned map
 revision (not an original fallback) and exactly one panel plus one launcher per
 seat. Do not overwrite the live Workshop or an active save as part of testing.
+
+
+## R46 control checks
+
+For the full R46 collection, supply the directory of 146 raw Bag files and
+their trusted SHA-256 mapping. The existing save and ZIP checks continue to
+use the historical format.
+
+    python tts-map-controls-standard/validate_release.py r40 --checksums checksums.json
+    python tools/map-release/test_order_panel.py
+    python tools/map-release/test_reconcile.py
+    python tools/map-release/test_launcher_transition.py
+
+The collection check pins the upgraded broker for each map, verifies the
+canonical R10 order panel, both current Army launchers and the shared
+reconciliation and mounting logic, and compiles the Lua. Existing accented
+names must stay on their exact reviewed object lines. A change to a broker
+or those labels needs a corresponding review. The Workshop release workflow
+still runs the actual button tests for all selected maps before publication.

@@ -36,16 +36,30 @@ jobs:
             tools/army-release
       - uses: actions/checkout@v4
         with:
-          ref: lobo-maps-production
+          # The historical R45 delta was reviewed against this exact R44 catalog.
+          ref: 77fbca38e070827f05f41314e320b1c298a198d3
           path: maps
           persist-credentials: false
           sparse-checkout: |
             r40/catalog.json
             r40/approved.json
           sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          # Rebuild historical R45/R50 with their original validator contracts.
+          # Active release tools are checked separately against the current inventory.
+          ref: e71c911fb962c408e86b0efe65de0b521cf69814
+          path: historical
+          persist-credentials: false
+          sparse-checkout: |
+            tools/map-release
+            tools/army-release
       - run: sudo apt-get install -y liblua5.4-0
       - name: Exact reviewed local payload builds; no upload, no refs, no manifest changes
         run: |
+          python3 tools/map-release/test_launcher_transition.py
+          cp historical/tools/army-release/release.py tools/army-release/release.py
+          cp historical/tools/map-release/{release.py,reconcile-tools.lua} tools/map-release/
           python3 tools/army-release/reviewed-r50/test_detached.py
           python3 tools/army-release/reviewed-r50/build_reviewed.py --output "${RUNNER_TEMP}/reviewed-r50"
           python3 tools/map-release/test_launcher_transition.py
