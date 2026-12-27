@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       checksums:
-        description: JSON object mapping each selected map GUID to its source SHA-256
+        description: Map GUID to SHA-256 JSON or sha256:digest of the reviewed full catalog checksums
         required: true
         type: string
   pull_request:
@@ -70,6 +70,7 @@ jobs:
       - run: |
           sudo apt-get install -y liblua5.4-0
           python -m pip install lupa
+          python tools/map-release/test_spec.py
           python tools/map-release/test_reconcile.py
           python tools/map-release/test_order_panel.py
           python tools/map-release/test_launcher_transition.py
