@@ -133,4 +133,30 @@ test('actual PublicSnapshotExporter capture/projection splice uses frozen raw ga
  const unactivated=vm.runInContext("(function(frozen,events){"+attach+"; return events;})(mockFrozen,mockEvents)",context);
  assert.ok(unactivated.every(e=>!Object.hasOwn(e,"season2Draw")));
 });
+
+test('first report from held original Form alone with direct codes; explicit identity review, durable single acceptance and duplicate retry',()=>{
+ const fresh=draw.fixtures.find(f=>f.kind==="match"&&f.parent!==match.parent);
+ const rr=draw.rounds.find(r=>r.id===fresh.roundId);
+ const p=draw.players.find(x=>x.id===fresh.playerA),q=draw.players.find(x=>x.id===fresh.playerB);
+ const beforeRows=games.rows.length,beforeAutomation=state.automation,beforeExchange=state.exchange;
+ const values={"Timestamp":new Date("2027-03-31T12:00:00Z"),"Played Date":new Date(rr.start+"T12:00:00Z"),"Player":p.name,"Opponent":q.name,"Email Address":"unverified-entered@example.invalid","Player Faction":"Faction A","Opponent Faction":"Faction B","Player Army Code":"freshArmyA","Opponent Army Code":"freshArmyB","Mission":rr.missions[0].name,"Workshop Map":context.season2FormMapLabel_(rr.maps[0],rr),"Player TP":"5","Opponent TP":"1","Player OP":"7","Opponent OP":"3","Player VP":"170","Opponent VP":"100","First Turn":"Opponent","Game Result":"Player Victory","LLH Game Code":""};
+ responseSheet.rows=[Object.keys(values),...Array.from({length:5},()=>Object.values(values))];
+ const named=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,[String(v)]]));
+ const e={range:responseSheet.getRange(6,1),namedValues:named,values:responseSheet.rows[5]};
+ context.handleLoboFormSubmit(e);context.handleLoboFormSubmit(e);
+ assert.equal(log.rows.filter(r=>r[0]==="777:6"&&r[4]==="Season 2 Review Required").length,1);assert.equal(games.rows.length,beforeRows);assert.equal(state.exchange,beforeExchange);
+ const receipt={responseKey:"777:6",playedDate:rr.start,identityVerified:true,reason:"synthetic verified participant identity using separate trusted review"};
+ props.set("LIF_SEASON2_FORM_REVIEW",JSON.stringify({...receipt,identityVerified:false}));
+ assert.throws(()=>context.reviewSeason2HeldLeagueForm(),/identity.*required/);
+ assert.equal(games.rows.length,beforeRows);
+ props.set("LIF_SEASON2_FORM_REVIEW",JSON.stringify(receipt));
+ const accepted=context.reviewSeason2HeldLeagueForm();
+ assert.equal(accepted.success,true);assert.equal(accepted.status,"Imported");assert.equal(games.rows.length,beforeRows+1);assert.equal(state.automation,beforeAutomation+1);assert.equal(state.exchange,beforeExchange);
+ const saved=games.rows.at(-1);assert.equal(saved[26],context.season2SubmissionKey_(draw,fresh));assert.equal(saved[FORM.DATE],rr.start);assert.equal(saved[FORM.WORKSHOP_MAP_SLUG],context.season2MapSlug_(rr.maps[0]));assert.equal(saved[FORM.PLAYER1_ARMY_CODE],"freshArmyA");assert.equal(saved[FORM.PLAYER2_ARMY_CODE],"freshArmyB");
+ assert.equal(log.rows.at(-1)[4],"Season 2 Verified Review");assert.equal(props.has("LIF_SEASON2_FORM_REVIEW"),false);
+ const projected=context.season2ProjectDraw_(draw,games.rows.slice(1));
+ assert.equal(projected.draw.fixtures.find(f=>f.id===fresh.id).status,"completed");assert.equal(projected.standings.find(x=>x.id===p.id).games,1);assert.equal(projected.standings.find(x=>x.id===p.id).tp,5);assert.equal(projected.standings.find(x=>x.id===q.id).games,1);assert.equal(projected.standings.find(x=>x.id===q.id).tp,1);
+ props.set("LIF_SEASON2_FORM_REVIEW",JSON.stringify(receipt));assert.equal(context.reviewSeason2HeldLeagueForm().status,"Already Imported");assert.equal(games.rows.length,beforeRows+1);assert.equal(state.automation,beforeAutomation+1);assert.equal(props.has("LIF_SEASON2_FORM_REVIEW"),false);
+});
+
 console.log('Season 2 production boundary checks: '+count+' passed; no actual external requests or writes.');
