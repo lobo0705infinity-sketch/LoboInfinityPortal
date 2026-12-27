@@ -131,3 +131,69 @@
 .s2-progress strong{color:var(--s2-text)}
 .s2-badge a{padding-left:4px}
 @media(max-width:620px){.s2-league{padding:17px 13px 8px;gap:12px}.s2-view-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.s2-view-nav a{font-size:13px;justify-content:center;padding:8px}.s2-progress{font-size:12px;gap:6px}.s2-heading .s2-action{justify-content:center}}
+
+
+/* Live Season 2 hub: quiet navigation, one contextual filter row, content first.
+   Scoped so the isolated Season 2 preview and other Portal screens are unchanged. */
+.s2-live-hub {gap:12px}
+.s2-live-hub .s2-hero {align-items:center;gap:16px}
+.s2-live-hub .s2-summary strong {color:var(--s2-text);font-weight:750}
+.s2-live-hub .s2-hero h1 {margin:3px 0 4px}
+.s2-live-hub .s2-summary {font-size:14px}
+.s2-live-hub .s2-league-info {position:relative;flex:none;align-self:center;min-width:0}
+.s2-live-hub summary {cursor:pointer;font-weight:700;color:var(--s2-cyan)}
+.s2-live-hub summary:focus-visible {outline:3px solid var(--s2-cyan);outline-offset:3px;border-radius:4px}
+.s2-live-hub .s2-league-info>summary {display:flex;align-items:center;gap:7px;list-style:none;min-height:44px;padding:8px 10px;white-space:nowrap}
+.s2-live-hub .s2-league-info>summary::-webkit-details-marker {display:none}
+.s2-live-hub .s2-league-info[open]>summary span {transform:rotate(180deg)}
+.s2-live-hub .s2-info-content {position:absolute;right:0;top:100%;z-index:6;width:min(320px,85vw);display:grid;gap:11px;background:#112535;border:1px solid var(--s2-edge);border-radius:9px;padding:15px;box-shadow:0 12px 30px #0008}
+.s2-live-hub .s2-info-content p {color:var(--s2-muted);font-size:13px}
+.s2-live-hub .s2-info-content>a {display:flex;align-items:center;min-height:36px;font-weight:700}
+.s2-live-hub .s2-view-nav {display:flex;flex-wrap:nowrap;gap:24px;padding:0;border-bottom:1px solid var(--s2-edge);align-items:stretch}
+.s2-live-hub .s2-view-nav a {background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;color:var(--s2-muted)!important;text-decoration:none;min-height:44px;padding:11px 1px 9px;border-bottom:2px solid transparent!important;font-weight:650;white-space:nowrap}
+.s2-live-hub .s2-view-nav a:hover {color:var(--s2-text)!important}
+.s2-live-hub .s2-view-nav a[aria-current=page] {color:var(--s2-cyan)!important;border-bottom-color:var(--s2-cyan)!important}
+.s2-live-hub .s2-section-nav {align-items:end;gap:12px;padding:0 0 12px}
+.s2-live-hub .s2-controls {display:flex;gap:10px;min-width:0;flex-wrap:wrap}
+.s2-live-hub .s2-controls label {max-width:100%;flex:0 1 auto}
+.s2-live-hub .s2-account-strip {display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;color:var(--s2-muted);min-height:44px;font-size:13px}
+.s2-live-hub .s2-account-strip strong {color:var(--s2-text);margin-right:5px}
+.s2-live-hub .s2-account-strip button.s2-primary {min-height:40px;font-size:13px;white-space:nowrap}
+.s2-live-hub .s2-inline-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.s2-live-hub .s2-text-button {background:transparent!important;border-color:transparent!important;text-decoration:underline;text-underline-offset:4px;color:var(--s2-cyan);padding:8px;font-size:14px;font-weight:650}
+.s2-live-hub .s2-text-button:hover {color:var(--s2-text)}
+.s2-live-hub .s2-inline-link {display:inline-flex;align-items:center;min-height:44px;padding:8px;font-weight:650}
+.s2-live-hub .s2-my-match {padding:13px 16px}
+.s2-live-hub .s2-actions {margin-top:7px;align-items:center}
+.s2-live-hub .s2-heading {margin-top:1px}
+.s2-live-hub .s2-match-list li {min-height:48px;padding:9px 12px}
+.s2-live-hub .s2-standing-details {border:1px solid var(--s2-edge);border-radius:8px;background:var(--s2-panel);min-width:0}
+.s2-live-hub .s2-standing-details>summary {min-height:44px;padding:12px 14px;color:var(--s2-text)}
+.s2-live-hub .s2-standing-details>summary span {font-weight:500;color:var(--s2-muted);font-size:13px}
+.s2-live-hub .s2-disclosure-body {padding:0 12px 12px;display:grid;gap:10px;min-width:0}
+.s2-live-hub .s2-disclosure-body>p {font-size:14px;color:var(--s2-muted)}
+.s2-live-hub .s2-disclosure-body .s2-panel {padding:12px}
+@media(max-width:860px) {
+ .s2-live-hub .s2-section-nav {flex-direction:row;flex-wrap:wrap;align-items:end}
+ .s2-live-hub .s2-account-strip {justify-content:flex-start}
+}
+@media(max-width:620px) {
+ .s2-live-hub {gap:10px}
+ .s2-live-hub .s2-hero {align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:1px 8px}
+ .s2-live-hub .s2-hero h1 {font-size:29px}
+ .s2-live-hub .s2-hero>div {min-width:0}
+ .s2-live-hub .s2-league-info {align-self:flex-start}
+ .s2-live-hub .s2-league-info>summary {padding-left:0;min-height:40px}
+ .s2-live-hub .s2-info-content {left:0;right:auto}
+ .s2-live-hub .s2-view-nav {justify-content:space-between;gap:8px}
+ .s2-live-hub .s2-view-nav a {font-size:13px;justify-content:center;padding:8px 1px}
+ .s2-live-hub .s2-section-nav {gap:7px;padding-bottom:9px}
+ .s2-live-hub .s2-controls {flex:1;gap:7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .s2-live-hub .s2-controls label {width:100%}
+ .s2-live-hub .s2-account-strip {width:100%;justify-content:space-between}
+ .s2-live-hub .s2-my-match {padding:11px 12px}
+ .s2-live-hub .s2-match-list li {padding:9px 10px}
+}
+@media(max-width:460px) {
+ .s2-live-hub .s2-controls {grid-template-columns:minmax(0,1fr)}
+}
