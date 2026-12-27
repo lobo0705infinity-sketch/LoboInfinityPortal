@@ -1,11 +1,54 @@
 name: Lobo map controls standard
 on:
   pull_request:
-    paths: ['tts-map-controls-standard/**', 'lobo-infinity-portal/public/assets/maps/**', 'lobo-infinity-portal/shared/lobo-workshop-current.json']
+    paths: ['.github/workflows/lobo-map-controls-standard.yml', 'tts-map-controls-standard/**', 'tools/map-release/**', 'lobo-infinity-portal/public/assets/maps/**', 'lobo-infinity-portal/shared/lobo-workshop-current.json']
   push:
-    paths: ['tts-map-controls-standard/**', 'lobo-infinity-portal/public/assets/maps/**', 'lobo-infinity-portal/shared/lobo-workshop-current.json']
+    paths: ['.github/workflows/lobo-map-controls-standard.yml', 'tts-map-controls-standard/**', 'tools/map-release/**', 'lobo-infinity-portal/public/assets/maps/**', 'lobo-infinity-portal/shared/lobo-workshop-current.json']
+permissions:
+  contents: read
 jobs:
   validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      exports: ${{ steps.scope.outputs.exports }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            tts-map-controls-standard
+            tools/map-release
+            tools/army-release
+      - name: Identify changes to the separate static installer and exports
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then BASE=$(git rev-parse HEAD^); fi
+          if ! git cat-file -e "$BASE^{commit}"; then git fetch --depth=1 --no-tags --filter=blob:none origin "$BASE"; fi
+          git diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/release-files"
+          if grep -Eq '^(lobo-infinity-portal/(public/assets/maps/|shared/lobo-workshop-current.json)|tts-map-controls-standard/(check_current_release|check_army_release|test_workshop_startup|test_table_tools|army_sideboards|test_army_sideboards)\.py)' "$RUNNER_TEMP/release-files"; then
+            echo 'exports=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: 18832c663286ee3288ae99b1c887bf644e8446ce
+          path: reviewed-r46
+          persist-credentials: false
+          sparse-checkout: r40
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install lupa==2.8
+      - name: Verify canonical tools, geometry references, mission links and reviewed catalog bytes
+        run: python tts-map-controls-standard/validate_release.py reviewed-r46/r40 --checksums tools/map-release/reviewed-r46-spec.json
+      - name: Exercise all 146 maps, persistence and lifted deck rotation using the catalog renderer
+        run: python tools/map-release/run_controls_suite.py reviewed-r46/r40
+  static-exports:
+    needs: validate
+    if: needs.validate.outputs.exports == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
