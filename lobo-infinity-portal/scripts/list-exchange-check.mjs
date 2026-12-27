@@ -410,19 +410,41 @@ context.lifWriteImportLog_ = () => {}
 context.canonicalSubmissionEnqueueGameAutomation_ = () => {}
 context.coordinateCanonicalRebuild = () => {}
 context.canonicalSubmissionSuccess_ = () => ({ success: true })
+// Historical/non-Season2 reporting retains the original optional exchange policy.
+const historicalLeagueId = 'event-current-league'
 for(const [index, blank] of ['', '   '].entries()) {
-  assert.equal(context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'season2-manual-'+index,submission:{...formSubmission,eventId:'event-league-season-2',listExchangeCode:blank,playerArmyCode:'a',opponentArmyCode:'b'}},'league').success,true)
+  assert.equal(context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'league-manual-'+index,submission:{...formSubmission,eventId:historicalLeagueId,listExchangeCode:blank,playerArmyCode:'a',opponentArmyCode:'b'}},'league').success,true)
   assert.equal(validated.playerArmyCode,'a'); assert.equal(validated.opponentArmyCode,'b'); assert.equal(validated.listExchangeCode,'')
   assert.equal(sheet.rows.at(-1)[28],undefined,'manual report must not attach an exchange')
 }
-assert.throws(()=>context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'season2-invalid',submission:{...formSubmission,eventId:'event-league-season-2',listExchangeCode:'LLH-BAD',playerArmyCode:'a',opponentArmyCode:'b'}},'league'),/valid LLH/)
+assert.throws(()=>context.canonicalSubmitGoogleFormGame_({importLog:{},responseKey:'league-invalid',submission:{...formSubmission,eventId:historicalLeagueId,listExchangeCode:'LLH-BAD',playerArmyCode:'a',opponentArmyCode:'b'}},'league'),/valid LLH/)
 const anotherCode = 'LLH-FEDCBA9876543210'
 assert.equal(context.canonicalSubmitGoogleFormGame_({ importLog: {}, responseKey: 'form:2', submission: { ...formSubmission, listExchangeCode: anotherCode } }, 'casual').success, true)
 assert.equal(validated.playerArmyCode, 'committed-A'); assert.equal(validated.opponentArmyCode, 'committed-B')
 assert.equal(sheet.rows.at(-1)[28], anotherCode); assert.equal(sheet.rows.at(-1)[29], submittedAt.getTime())
 console.log('PASS Google Forms: idempotent optional field installation preserves existing IDs and requirements; actual importer resolves, validates and atomically records locked codes with the native report timestamp.')
 const season2Id = 'event-league-season-2'
-context.validateCanonicalGame = () => ({valid:true,value:{eventId:season2Id}})
+// Load the actual Season2 guard. Anonymous responses with either direct codes or a
+// locked exchange must be held exactly once, before validation, exchange access or a game append.
+vm.runInContext(await readFile('backend/Season2Draw.gs', 'utf8'), context)
+context.LIF_FORMS.IMPORT_LOG_HEADERS = ['Response Key','Type','Timestamp','Target Row','Status','Message']
+const heldRows = []
+const heldLog = {getLastRow:()=>heldRows.length+1,getRange:()=>({getDisplayValues:()=>heldRows})}
+context.lifWriteImportLog_ = (log,key,type,target,status,message) => {
+  assert.equal(log,heldLog); heldRows.push([key,type,'',target,status,message])
+}
+const beforeHeld = sheet.rows.length, beforeExchange = fetched, beforeValidation = validated
+for (const [index, listExchangeCode] of ['',anotherCode].entries()) {
+  const command = {importLog:heldLog,responseKey:'season2-held-'+index,submission:{...formSubmission,eventId:season2Id,listExchangeCode,playerArmyCode:'a',opponentArmyCode:'b'}}
+  for (let retry=0;retry<2;retry++) {
+    const result = context.canonicalSubmitGoogleFormGame_(command,'league')
+    assert.equal(result.success,true); assert.equal(result.status,'Season 2 Review Required')
+  }
+}
+assert.equal(heldRows.length,2)
+assert.equal(sheet.rows.length,beforeHeld); assert.equal(fetched,beforeExchange); assert.equal(validated,beforeValidation)
+context.lifWriteImportLog_ = () => {}
+context.validateCanonicalGame = () => ({valid:true,value:{eventId:historicalLeagueId}})
 // Stub only persistence after the existing validator, not the game-code policy.
 context.canonicalSubmissionBuildPortalGameCommand_ = input => input
 context.lifGetTargetSpreadsheet_ = () => ({ getSheetByName: () => sheet })
@@ -430,7 +452,7 @@ context.CONFIG = { SHEETS: { FORM: 'Form' } }
 context.ensureResultSubmissionArmyListHeaders = () => {}
 context.canonicalSubmissionRecordPortalAudit_ = () => {}
 context.invalidateResultSubmissionCaches = () => {}
-const withoutLock = context.canonicalSubmitPortalGame_({params:{eventId:season2Id,player1ArmyCode:'one',player2ArmyCode:'two'}},'league')
+const withoutLock = context.canonicalSubmitPortalGame_({params:{eventId:historicalLeagueId,player1ArmyCode:'one',player2ArmyCode:'two'}},'league')
 assert.equal(withoutLock.success,true)
 assert.equal(sheet.rows.at(-1)[28],undefined)
 // The real form validator still requires both manual list codes.
@@ -443,4 +465,4 @@ for (const key of ['playerArmyCode','opponentArmyCode']) {
 }
 const rules = await readFile('src/content/rulebooks/leagueSeason2.ts','utf8')
 for(const marker of ['List Submission Rules','/list game create','/list game join','/list game status','before rolling for Initiative','including makeups','LLH private list exchange is optional']) assert.ok(rules.includes(marker))
-console.log('PASS January 2027 permits manual entries and preserves optional private exchanges')
+console.log('PASS historical league manual and locked exchange policy; Season2 anonymous direct and locked reports hold before access; actual Season2 validator requires both manual codes.')
