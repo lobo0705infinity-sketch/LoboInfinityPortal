@@ -7,10 +7,31 @@ const season2: Rulebook = {
   title: 'Lobo Infinity League — Season 2',
   description: 'January–March 2027 league rules',
   sections: league.sections.map(section => {
+    if (section.id === 'league-structure') return {
+      ...section,
+      body: [
+        { type: 'paragraph', text: 'Season 2 is one combined league with four parent divisions of ten players: Main Men, Proving Grounds A, Proving Grounds B, and Proving Grounds C. Placements use InfinityTheMeta ratings with the League Organizer’s approved adjustments, including earned promotions from Season 1.' },
+      ],
+    }
+    if (section.id === 'main-man') return {
+      ...section,
+      title: '2. The Main Men Division',
+      body: [
+        { type: 'paragraph', text: 'Main Men is the highest division and contains ten players, split into two randomly drawn five-player subdivisions.' },
+      ],
+    }
+    if (section.id === 'proving-grounds') return {
+      ...section,
+      body: [
+        { type: 'paragraph', text: 'The three Proving Grounds divisions are:' },
+        { type: 'unordered', items: ['Proving Grounds A', 'Proving Grounds B', 'Proving Grounds C'] },
+        { type: 'paragraph', text: 'Each contains ten players, split into two randomly drawn five-player subdivisions.' },
+      ],
+    }
     if (section.id === 'season-structure') return {
       ...section,
       body: [
-        { type: 'paragraph', text: 'Season 2 runs January 1 through March 31, 2027. Within each division, players are drawn randomly into five-player subdivisions. Play each of your four opponents once. Across five rounds, each player has four matches and one bye.' },
+        { type: 'paragraph', text: 'Season 2 runs January 1 through March 31, 2027. Within each parent division, players are drawn randomly into two five-player subdivisions. Play each of the other four players in your own subdivision once. Across five rounds, each player has four matches and one bye. Each subdivision has two matches and one bye per round. A bye is a scheduling slot, not a played game.' },
         { type: 'unordered', items: [
           'Round 1 · January 1–14',
           'Round 2 · January 15–28',
@@ -39,14 +60,27 @@ const season2: Rulebook = {
     if (section.id === 'mission-selection') return {
       ...section,
       body: [
-        { type: 'paragraph', text: 'Each of the five two-week rounds has two eligible missions and two eligible maps.' },
+        { type: 'paragraph', text: 'Each of the five two-week rounds has two eligible missions, with two compatible eligible maps for each mission. All four divisions use the same options. No mission or map repeats between rounds. No mission or map is fixed to an individual fixture before the players make their selections. Makeup games use the original round’s mission and map options.' },
         ...section.body.slice(3).map(block => block.type === 'ordered' ? {
           ...block,
-          items: block.items.map(item => item.startsWith('Players then select Classified Cards')
+          items: block.items.map(item => item === 'The player with the lower roll chooses which eligible map will be used.'
+            ? 'The player with the lower roll chooses one of the two eligible maps for the mission selected.'
+            : item.startsWith('Players then select Classified Cards')
             ? 'Select Classified Cards and choose your lists. If using LLH, complete the optional exchange in Section 6 before Initiative. Each player puts two copies of their miniatures in their Tabletop Simulator bags or boxes. Then roll for Initiative.'
             : item),
         } : block),
       ],
+    }
+    if (section.id === 'promotion-relegation') return {
+      ...section,
+      body: section.body.map(block => block.type === 'subsection' ? {
+        ...block,
+        title: block.title.replace('Main Man Division', 'Main Men Division'),
+        children: block.children.map(child => child.type === 'ordered' || child.type === 'unordered' ? {
+          ...child,
+          items: child.items.map(item => item.replace('Main Man Division', 'Main Men Division')),
+        } : child),
+      } : block),
     }
     return section
   }),

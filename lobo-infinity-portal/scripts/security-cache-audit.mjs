@@ -134,6 +134,7 @@ const endpointPolicy = {
   joinPortalCommunity: { authRequired: true, userScoped: true },
   requestPreparedProjectionRecovery: { authRequired: true, userScoped: false },
   getPreparedProjectionReliabilityStatus: { authRequired: true, userScoped: false },
+  getSeason2MyMatch: { authRequired: true, userScoped: true },
   provisionEvent: { authRequired: true, userScoped: false },
   refreshArmyIntelligence: { authRequired: true, userScoped: false },
   refreshPublicAnalyticsProjection: { authRequired: true, userScoped: false },

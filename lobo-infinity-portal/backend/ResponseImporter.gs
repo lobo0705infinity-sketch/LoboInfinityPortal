@@ -1,7 +1,6 @@
 
 function handleLoboFormSubmit(e) {
   if (!e || !e.range || !e.namedValues) throw new Error("A spreadsheet form-submit event is required.");
-  if (typeof isTop40PortalRegistrationSheet_ === "function" && isTop40PortalRegistrationSheet_(e.range.getSheet())) return handleTop40RegistrationFormSubmit(e);
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -26,6 +25,10 @@ function handleLoboFormSubmit(e) {
       : e.values && e.values[0];
     if (formType === LIF_FORMS.TYPES.TOP40) {
       importTop40FormSubmission_(namedValues, responseTimestamp, responseKey, log, target, e.range.getRow());
+      return;
+    }
+    if (formType === LIF_FORMS.TYPES.LEAGUE && season2IsCurrentLeagueForm_(target,namedValues)) {
+      season2HoldLeagueForm_(log,responseKey);
       return;
     }
     const command = createSubmissionCommand({
@@ -72,9 +75,6 @@ function lifImportCommunityPlayer_(e, log, responseKey) {
   const handle = String(
     (values[LIF_FORMS.FIELDS.PLAYER_HANDLE] || [""])[0] || ""
   ).trim();
-  const code = String((values[LIF_FORMS.FIELDS.CB_CODE] || [""])[0] || "").trim();
-  if (!code) throw new Error("A Corvus Belli player code is required.");
-  // Keep private values in the restricted response sheet, never the player export or import log.
   const result = createCanonicalPlayer(handle);
 
   lifWriteImportLog_(
@@ -134,12 +134,14 @@ function lifCollapseCasualResponseColumns_(headers, values) {
   return namedValues;
 }
 
-function lifReadSubmission_(named, formType, timestamp, targetSpreadsheet) {
+function lifReadSubmission_(named, formType, timestamp, targetSpreadsheet, season2Reviewed) {
   const f = LIF_FORMS.FIELDS;
   const get = function(title) { return String((named[title] || [""])[0] || "").trim(); };
   const selectedPlayer = get(f.PLAYER);
+  const reviewedDraw = season2Reviewed === true ? season2ReadApprovedDraw_(targetSpreadsheet,true) : null;
+  const reviewedPlayer = reviewedDraw ? season2ResolvePlayer_(reviewedDraw,selectedPlayer) : null;
   const leagueContext = formType === LIF_FORMS.TYPES.LEAGUE
-    ? lifResolveLeagueImportContext_(targetSpreadsheet, selectedPlayer)
+    ? reviewedPlayer ? {eventId:"event-league-season-2",player:reviewedPlayer.name,division:SEASON2_DIVISION_NAMES_[reviewedPlayer.parent]} : lifResolveLeagueImportContext_(targetSpreadsheet, selectedPlayer)
     : null;
   const teamTournamentContext = formType === LIF_FORMS.TYPES.TEAM
     ? lifResolveTeamTournamentImportContext_(targetSpreadsheet, selectedPlayer)
@@ -159,7 +161,7 @@ function lifReadSubmission_(named, formType, timestamp, targetSpreadsheet) {
     playerVp: get(f.PLAYER_VP), opponentVp: get(f.OPPONENT_VP),
     gameResult: get(f.GAME_RESULT), firstTurn: get(f.FIRST_TURN),
     bestMoment: get(f.BEST_MOMENT), notes: get(f.NOTES),
-    mapSlug: get(f.WORKSHOP_MAP) ? lifWorkshopMapSlug_(formType, get(f.WORKSHOP_MAP)) : "",
+    mapSlug: get(f.WORKSHOP_MAP) ? reviewedDraw ? season2MapByReportLabel_(reviewedDraw,get(f.WORKSHOP_MAP)) : lifWorkshopMapSlug_(formType,get(f.WORKSHOP_MAP)) : "",
     mapRating: get(f.MAP_RATING)
   };
 }

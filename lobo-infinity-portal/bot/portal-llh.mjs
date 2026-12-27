@@ -1,5 +1,6 @@
 import {timingSafeEqual,createHash} from 'node:crypto'
 import {webRuling} from './rules-desk.mjs'
+import {AURORA_DISCORD_GUILD_ID} from '../shared/aurora-registration.mjs'
 
 const limits=new Map(), alerts=new Map(), busy=new Set()
 function take(key,max){
@@ -41,6 +42,18 @@ export async function serveLLH(req,res,session,client,guild){
   if(!input||typeof input!=='object'||Array.isArray(input))return fail(400,'Invalid request.')
   const {action}=input
   const account=session(req), id=account?.id
+  // Own canonical public identity only, never the account ID or another player.
+  // Do not use isVerifiedPlayer's commissioner/owner shortcut here.
+  if(action==='season2-my-identity'){
+    if(!id)return send(200,{signedIn:false,verified:false})
+    if(!take('season2-my-identity:'+id,12))return slow()
+    try{
+      const confirmed=await client.playerRatings.confirmedExchangePlayers(AURORA_DISCORD_GUILD_ID)
+      const matches=confirmed.filter(player=>player.userId===id)
+      if(matches.length!==1||typeof matches[0].playerName!=='string'||!matches[0].playerName.trim())return send(200,{signedIn:true,verified:false})
+      return send(200,{signedIn:true,verified:true,player:matches[0].playerName})
+    }catch{return fail(503,'Match sign-in is temporarily unavailable.')}
+  }
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
   const enrolled=verified||!!id&&!!(await client.playerRatings.hasCommunityEnrollment?.(id))
   if(action==='status')return send(200,{verified,enrolled,signedIn:!!id})

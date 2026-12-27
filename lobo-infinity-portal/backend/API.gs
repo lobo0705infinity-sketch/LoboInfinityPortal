@@ -954,6 +954,9 @@ function handleApiGet(e, action) {
     case "submitArmyList":
       return legacyStandaloneArmyListWorkflowDisabled();
 
+    case "getSeason2MyMatch":
+      return getSeason2MyMatch(e);
+
     case "submitLeagueResult":
       return submitLeagueResult(e);
 

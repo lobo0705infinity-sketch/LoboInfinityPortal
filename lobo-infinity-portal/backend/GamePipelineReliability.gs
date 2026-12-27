@@ -82,8 +82,11 @@ function appendCanonicalGameDurably_(sheet, row, submissionId, listExchangeCode,
     const key = String(submissionId || Utilities.getUuid());
     const values = sheet.getDataRange().getValues();
     for (let index = 1; index < values.length; index++) {
-      if (String(values[index][26]) === key)
+      if (String(values[index][26]) === key) {
+        if (key.indexOf("league-fixture:event-league-season-2:") === 0 && !season2RowsEquivalent_(values[index],row,values[index][28],exchange))
+          throw new Error("A different result for this fixture is already recorded; commissioner review required.");
         return { targetRow: index + 1, gameId: canonicalGameId_(values[index], index), duplicate: true };
+      }
     }
     if (exchange && values.slice(1).some(function(existing) { return existing[28] === exchange; }))
       throw new Error("This LLH game code already belongs to a reported game. Use a new exchange for a new game.");

@@ -37,6 +37,15 @@ function canonicalSubmitGoogleFormGame_(command, workflow) {
     command.timestamp,
     command.targetSpreadsheet
   );
+  let season2Fixture = null;
+  if (submission.eventId === "event-league-season-2" || command.season2Review) {
+    if (!command.season2Review) return season2HoldLeagueForm_(log,responseKey);
+    season2Fixture = season2PrepareReviewedFormSubmission_(submission,command.season2Review);
+    submission.player = season2Fixture.player; submission.opponent = season2Fixture.opponent;
+    submission.eventId = "event-league-season-2"; submission.division = season2Fixture.division;
+    submission.mission = season2Fixture.mission; submission.mapSlug = season2Fixture.mapSlug;
+    submission.playedDate = season2Fixture.playedDate;
+  }
   // A blank game code leaves the manually entered Army Codes intact.
   submission.listExchangeCode = String(submission.listExchangeCode || "").trim();
   if (submission.listExchangeCode) {
@@ -68,14 +77,15 @@ function canonicalSubmitGoogleFormGame_(command, workflow) {
   const row = buildCanonicalGameRow(
     canonicalSubmissionBuildGoogleFormGameCommand_(submission)
   );
-  const rebuildObligation = typeof markCanonicalRebuildRequired_ === "function"
+  const rebuildObligation = !(season2Fixture && season2Fixture.alreadyReported) && typeof markCanonicalRebuildRequired_ === "function"
     ? markCanonicalRebuildRequired_({ reason: "canonical-game-append", workflow: workflow })
     : null;
-  const persisted = appendCanonicalGameDurably_(sheet, row, "google-form:" + responseKey, submission.listExchangeCode, new Date(submission.timestamp).getTime());
+  const persisted = appendCanonicalGameDurably_(sheet, row, season2Fixture ? season2Fixture.submissionKey : "google-form:" + responseKey, submission.listExchangeCode, new Date(submission.timestamp).getTime());
   const targetRow = persisted.targetRow;
 
-  lifWriteImportLog_(log, responseKey, workflow, targetRow, "Imported", "");
+  lifWriteImportLog_(log, responseKey, workflow, targetRow, persisted.duplicate && season2Fixture ? "Duplicate" : "Imported", "");
   SpreadsheetApp.flush();
+  if (season2Fixture && persisted.duplicate) return canonicalSubmissionSuccess_("Already Imported",row,targetRow,validation,{workflow:workflow,gameId:persisted.gameId});
   canonicalSubmissionEnqueueGameAutomation_(targetRow, {
     eventId: submission.eventId,
     gameType: canonicalSubmissionGameType_(workflow)
@@ -105,6 +115,14 @@ function canonicalSubmitGoogleFormGame_(command, workflow) {
 }
 
 function canonicalSubmitPortalGame_(command, workflow) {
+  const isSeason2 = workflow === "league" && command.params && String(command.params.eventId || "").trim() === "event-league-season-2";
+  if (workflow === "league" && command.params && !isSeason2 && (command.params.fixtureId || command.params.drawVersion)) return canonicalSubmissionFailure_("Season 2 fixture requires exact event identity.",null);
+  if (isSeason2) {
+    try {
+      const fixture=season2PreparePortalFixture_(command);
+      command.params=Object.assign({},command.params,{eventId:"event-league-season-2",player:fixture.player,opponent:fixture.opponent});
+    } catch (err) { return canonicalSubmissionFailure_(String(err.message || err),null); }
+  }
   if (command.params && command.params.listExchangeCode) resolveListExchangeSubmission_(command);
   const validation = validateCanonicalGame({
     source: "portal",
@@ -126,15 +144,16 @@ function canonicalSubmitPortalGame_(command, workflow) {
     return canonicalSubmissionFailure_("Result datastore was not found.", validation);
 
   ensureResultSubmissionArmyListHeaders(sheet);
-  const rebuildObligation = typeof markCanonicalRebuildRequired_ === "function"
+  const rebuildObligation = !(validation.value.season2Fixture && validation.value.season2Fixture.alreadyReported) && typeof markCanonicalRebuildRequired_ === "function"
     ? markCanonicalRebuildRequired_({ reason: "canonical-game-append", workflow: workflow })
     : null;
   // One durable identity per bracket match, including retries after an append timeout.
   const submissionKey = workflow === "top-40"
     ? top40MatchSubmissionKey_(command.params.eventId, command.params.matchId)
-    : null;
+    : validation.value.season2Fixture ? validation.value.season2Fixture.submissionKey : null;
   const persisted = appendCanonicalGameDurably_(sheet, row, submissionKey, command.params && command.params.listExchangeCode, command.params && command.params.listExchangeSubmittedAt);
   const targetRow = persisted.targetRow;
+  if (validation.value.season2Fixture && persisted.duplicate) return canonicalSubmissionSuccess_("Already Submitted",row,targetRow,validation,{workflow:workflow,eventId:validation.value.eventId,player:validation.value.player,opponent:validation.value.opponent,gameId:persisted.gameId});
 
   // Complete the bracket before audit, notifications, analytics or publication.
   // The saved submission key lets the independent recovery job resume any crash.
@@ -367,6 +386,9 @@ function canonicalSubmissionBuildGoogleFormGameCommand_(submission) {
   if (casual) {
     command.timestamp = submission.timestamp;
     command.date = new Date();
+  } else if (submission.eventId === "event-league-season-2") {
+    command.timestamp = submission.timestamp;
+    command.date = submission.playedDate;
   }
 
   return command;
@@ -375,7 +397,7 @@ function canonicalSubmissionBuildGoogleFormGameCommand_(submission) {
 function canonicalSubmissionBuildPortalGameCommand_(command, workflow, validated) {
   const params = command.params || {};
   const submissionTimestamp = getResultSubmissionTimestamp();
-  const submissionDate = getResultSubmissionDate();
+  const submissionDate = validated.season2Fixture ? validated.season2Fixture.playedDate : getResultSubmissionDate();
   const playerArmyCode = getResultSubmissionArmyCode(
     params.playerArmyCode || params.player1ArmyCode ||
     (validated.playerArmyList.list && validated.playerArmyList.list.armyCode)
@@ -388,8 +410,8 @@ function canonicalSubmissionBuildPortalGameCommand_(command, workflow, validated
   return {
     timestamp: submissionTimestamp,
     date: submissionDate,
-    division: workflow === "casual" ? "Casual" : workflow === "top-40" ? "Top 40" : getResultSubmissionString(params.division),
-    mission: getResultSubmissionString(params.mission),
+    division: validated.season2Fixture ? validated.season2Fixture.division : workflow === "casual" ? "Casual" : workflow === "top-40" ? "Top 40" : getResultSubmissionString(params.division),
+    mission: validated.season2Fixture ? validated.season2Fixture.mission : getResultSubmissionString(params.mission),
     player: validated.player,
     opponent: validated.opponent,
     playerTp: validated.playerTp,
@@ -398,11 +420,11 @@ function canonicalSubmissionBuildPortalGameCommand_(command, workflow, validated
     opponentOp: validated.opponentOp,
     playerVp: validated.playerVp,
     opponentVp: validated.opponentVp,
-    firstTurn: getResultSubmissionString(params.firstTurn),
+    firstTurn: validated.season2Fixture ? season2CanonicalFirstTurn_(params.firstTurn,validated.player,validated.opponent) : getResultSubmissionString(params.firstTurn),
     playerFaction: validated.playerFaction,
     opponentFaction: validated.opponentFaction,
     bestMoment: getResultSubmissionString(params.bestMoment),
-    mapSlug: "", mapRating: "",
+    mapSlug: validated.season2Fixture ? validated.season2Fixture.mapSlug : "", mapRating: "",
     eventId: validated.eventId,
     gameType: workflow === "top-40" ? "tournament" : workflow,
     outcome: validated.resultIsDraw

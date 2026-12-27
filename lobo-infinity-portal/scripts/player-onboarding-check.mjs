@@ -13,7 +13,7 @@ const mobileNavigation = read('src/pages/MobileMenu.tsx')
 const sidebarNavigation = read('src/components/sidebarNavigation.ts')
 
 const checks = [
-  ['Join form requires handle and private code', form.includes('LIF_FORMS.FIELDS.CB_CODE,true') && importer.includes('LIF_FORMS.FIELDS.CB_CODE') && form.includes('LIF_FORMS.FIELDS.PLAYER_HANDLE') && form.includes('setCollectEmail(false)') && !form.includes('Discord Name') && !form.includes('Real Name')],
+  ['Existing Join form schema requires handle and private code', form.includes('LIF_FORMS.FIELDS.CB_CODE,true') && form.includes('LIF_FORMS.FIELDS.PLAYER_HANDLE') && form.includes('setCollectEmail(false)') && !form.includes('Discord Name') && !form.includes('Real Name')],
   ['Join submissions route through the existing Forms trigger', importer.includes('LIF_FORMS.TYPES.JOIN') && importer.includes('lifImportCommunityPlayer_')],
   ['Canonical Players schema is used', registry.includes('function createCanonicalPlayer') && registry.includes('row[columns.player] = handle') && registry.includes('row[columns.active] = true')],
   ['Duplicate Handles use canonical case-insensitive semantics', registry.includes('handle.toLowerCase()') && registry.includes('duplicate: true')],
@@ -23,6 +23,29 @@ const checks = [
   ['Installer is additive and idempotent', installer.includes('function installJoinCommunityForm()') && installer.includes('RESPONSE_SPREADSHEET_ID')],
   ['Public navigation opens Discord-first onboarding', sidebarNavigation.includes('Join the Lobo Game Network') && sidebarNavigation.includes("to: '/join'") && sidebar.includes('getJoinCommunityNavigationItem') && mobileNavigation.includes('getJoinCommunityNavigationItem') && !players.includes('Join Community')],
 ]
+
+// Reconcile the test with the already deployed v442 importer: the legacy
+// form's private question remains, but importer never accesses or persists it.
+let privateReads = 0
+let createArgs = []
+let importLogArgs = []
+const privateSentinel = 'SYNTHETIC_PRIVATE_CODE_MUST_NOT_LEAVE_RESPONSE'
+const protectedValues = new Proxy({Handle: ['SyntheticPlayer'], Code: [privateSentinel]}, {
+  get(target, key) {
+    if (key === 'Code') { privateReads++; throw new Error('Private CB code must not be read') }
+    return target[key]
+  },
+})
+const importerSandbox = {
+  LIF_FORMS: {FIELDS: {PLAYER_HANDLE: 'Handle', get CB_CODE() { privateReads++; throw new Error('Private CB code field must not be accessed') }}, TYPES: {JOIN: 'join'}},
+  lifWasImported_: () => false,
+  createCanonicalPlayer: (...args) => { createArgs = args; return {row: 2, duplicate: false} },
+  lifWriteImportLog_: (...args) => { importLogArgs = args },
+}
+vm.createContext(importerSandbox)
+vm.runInContext(extractFunction(importer, 'lifImportCommunityPlayer_'), importerSandbox)
+importerSandbox.lifImportCommunityPlayer_({namedValues: protectedValues}, {}, 'synthetic-response')
+checks.push(['Existing deployed Join importer never reads or persists private CB code', privateReads === 0 && createArgs.length === 1 && createArgs[0] === 'SyntheticPlayer' && importLogArgs.length > 0 && !JSON.stringify(importLogArgs).includes(privateSentinel)])
 
 const joinFormFunctions = [
   'lifGetJoinCommunityFormForInstallation_',
