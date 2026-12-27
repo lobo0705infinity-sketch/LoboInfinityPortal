@@ -179,12 +179,12 @@
 }
 @media(max-width:620px) {
  .s2-live-hub {gap:10px}
- .s2-live-hub .s2-hero {align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:1px 8px}
+ .s2-live-hub .s2-hero {position:relative;align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:1px 8px}
  .s2-live-hub .s2-hero h1 {font-size:29px}
  .s2-live-hub .s2-hero>div {min-width:0}
- .s2-live-hub .s2-league-info {align-self:flex-start}
+ .s2-live-hub .s2-league-info {position:static;align-self:flex-start}
  .s2-live-hub .s2-league-info>summary {padding-left:0;min-height:40px}
- .s2-live-hub .s2-info-content {left:0;right:auto}
+ .s2-live-hub .s2-info-content {left:auto;right:0;top:100%;width:min(320px,100%)}
  .s2-live-hub .s2-view-nav {justify-content:space-between;gap:8px}
  .s2-live-hub .s2-view-nav a {font-size:13px;justify-content:center;padding:8px 1px}
  .s2-live-hub .s2-section-nav {gap:7px;padding-bottom:9px}
