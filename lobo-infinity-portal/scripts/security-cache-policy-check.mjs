@@ -7,6 +7,7 @@ const registry = readFileSync('backend/PlayerRegistry.gs', 'utf8')
 const scoreCorrection = readFileSync('backend/GameScoreCorrectionApi.gs', 'utf8')
 const teamTournament = readFileSync('backend/TeamTournamentApi.gs', 'utf8')
 const operations = readFileSync('backend/OperationsApi.gs', 'utf8')
+const season2 = readFileSync('backend/Season2Draw.gs', 'utf8')
 const failures = []
 
 for (const [action, authRequired, userScoped] of [
@@ -15,6 +16,7 @@ for (const [action, authRequired, userScoped] of [
   ['setCanonicalPlayerDisplayName', true, false],
   ['teamTournamentDiagnostic', true, false],
   ['version', false, false],
+  ['getSeason2MyMatch', true, true],
 ]) {
   const expected = new RegExp(
     `${action}: \\{ authRequired: ${authRequired}, userScoped: ${userScoped} \\}`,
@@ -53,6 +55,12 @@ assert(
       operations,
     ),
   'Version must remain a public read-only deployment metadata endpoint.',
+)
+
+assert(
+  /case "getSeason2MyMatch":\s*return getSeason2MyMatch\(e\)/.test(api) &&
+    /function getSeason2MyMatch\(e\)[\s\S]*?getRequestUser\(e\)[\s\S]*?auth\.authenticated[\s\S]*?getCanonicalPlayerFromUser\(auth\.user\)/.test(season2),
+  'Own Season 2 match data must remain authenticated, canonical and outside shared caching.',
 )
 
 if (failures.length > 0) {
