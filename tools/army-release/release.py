@@ -40,7 +40,17 @@ def lua(src,execute=True):
         if lib.luaL_loadstring(L,src.encode()) or (execute and lib.lua_pcallk(L,0,0,0,0,None)):
             raise RuntimeError(lib.lua_tolstring(L,-1,None).decode())
     finally: lib.lua_close(L)
-def validate(m,parts):
+# Derive the TTS hover label from the pinned release path and the Lua revision.
+def display_name(directory, revision):
+    match = re.fullmatch(r'army-spawner-([0-9]{8})-r([1-9][0-9]*)(?:-[a-zA-Z0-9-]+)?', directory)
+    require(match and match[1] == str(revision)[:8], 'expected army-spawner-YYYYMMDD-rNN matching revision date')
+    return f'Infinity Army Spawner | R{match[2]} | {revision}'
+
+def check_display(m,obj):
+    expected = display_name(m['directory'],m['revision'])
+    require(obj.get('Nickname') == expected, 'incorrect TTS display name, expected '+expected)
+
+def validate(m,parts,*,existing=False):
     paths(m['commit'],m['directory'])
     rev=m['revision']
     require(type(rev)==int and 2026122305<=rev<=9999999999 and len(encode(m))<=4096,'invalid revision or manifest')
@@ -51,6 +61,9 @@ def validate(m,parts):
     marker='LOBO_ARMY_DATA_REVISION = '+str(rev)
     require(data.endswith(b'"LoboArmySpawner"]}') and data.count(marker.encode()+b'\\n')==1 and
             re.findall(r'(?m)^LOBO_ARMY_DATA_REVISION = (\d+)$',obj['LuaScript'])==[str(rev)],'spawner revision or tags')
+    # Permit only the exact already-published pre-migration bytes as a rollback source.
+    if not (existing and rev==2026122701 and m['payloadSha256']=='166f7802eba5417599d542cd01c32a6441784f7a4ad2afcaac6289950ffd89b4'):
+        check_display(m,obj)
     lua(obj['LuaScript'],False)
     with tempfile.TemporaryDirectory() as td:
         d=Path(td)
@@ -96,7 +109,7 @@ def verify_pointer(m):
     print('Verified remote manifest',head,m['revision'],flush=True)
 def verify_live(m):
     verify_pointer(m)
-    validate(m,download(m))
+    validate(m,download(m),existing=True)
     for alias in ['main','refs/heads/main']:
         try:
             actual=json.loads(retrieve(alias+'/'+str(LIVE)+'?check='+str(time.time_ns())))
@@ -107,21 +120,30 @@ def verify_live(m):
                 print('Public manifest verified',alias,m['revision'],flush=True)
         except Exception as e:
             print('::warning::Public manifest check unavailable for',alias,str(e),flush=True)
+def recovery_directory(old,revision):
+    display_name(old['directory'],old['revision'])
+    number=old['directory'].split('-')[3][1:]
+    return f'army-spawner-{str(revision)[:8]}-r{number}-recovery-{revision}'
+
 def recovery(old,parts,revision):
     before=('LOBO_ARMY_DATA_REVISION = '+str(old['revision'])).encode()
     after=('LOBO_ARMY_DATA_REVISION = '+str(revision)).encode()
     raw=b''.join(parts)
     require(raw.count(before)==1 and len(before)==len(after),'cannot safely relabel recovery')
-    data=raw.replace(before,after)
+    previous=json.dumps(json.loads(raw)['Nickname']).encode()
+    label=json.dumps(display_name(recovery_directory(old,revision),revision)).encode()
+    require(raw.count(previous)==1,'ambiguous recovery name')
+    data=raw.replace(before,after).replace(previous,label)
     offsets=[0]
     for p in parts: offsets.append(offsets[-1]+len(p))
+    offsets[-1]=len(data)
     updated=[data[l:r] for l,r in zip(offsets,offsets[1:])]
     return updated
 def promote(commit,directory,expected):
     require(LIVE.read_bytes()==APPROVED.read_bytes(),'manifest differs from validated release')
     old=json.loads(LIVE.read_bytes())
     parts=download(old)
-    validate(old,parts)
+    validate(old,parts,existing=True)
     new=candidate(commit,directory)
     require(new["payloadSha256"]==expected,"candidate differs from source SHA-256")
     require(old['revision']<new['revision']<9999999999,'revision must increase with room for recovery')
@@ -129,7 +151,7 @@ def promote(commit,directory,expected):
     # Prepare and verify a recovery before exposing the candidate. No active pointer change yet.
     rev=new['revision']+1
     backup=recovery(old,parts,rev)
-    folder=f'army-spawner-recovery-{rev}-{commit[:10]}'
+    folder=recovery_directory(old,rev)+'-'+commit[:10]
     files={ROOT/folder/f'army-spawner-{i}.txt':b for i,b in enumerate(backup,1)}
     require(not any(p.exists() for p in files),'recovery folder already exists')
     pinned=save(files,'Stage verified Army recovery '+str(rev))
