@@ -19,6 +19,17 @@ def unique(items):
     need(len(d)==len(items),'duplicate JSON key')
     return d
 def read(b): return json.loads(b,object_pairs_hook=unique,parse_constant=lambda x:need(False,x))
+def read_spec(value):
+    if not value.startswith('sha256:'):
+        return read(value)
+    # For large dispatches, verify the exact reviewed file at the workflow's
+    # commit. Never treat input as a path, URL, or ref.
+    raw=(HERE/'reviewed-r46-spec.json').read_bytes()
+    need(value=='sha256:'+digest(raw),'reviewed checksum file mismatch')
+    spec=read(raw)
+    need(type(spec)==dict and sorted(spec)==(HERE/'keys.txt').read_text().split(),
+         'incomplete reviewed catalog')
+    return spec
 def sha(s): return isinstance(s,str) and re.fullmatch('[0-9a-f]{40}',s)
 def guard():
     v=read(Path('lobo-infinity-portal/vercel.json').read_bytes())
@@ -171,5 +182,5 @@ if __name__=='__main__':
         c=current()
         verify(git('rev-parse','HEAD'),c,c)
         propagation(c)
-    elif sys.argv[1]=='publish':promote(sys.argv[2],read(sys.argv[3]))
+    elif sys.argv[1]=='publish':promote(sys.argv[2],read_spec(sys.argv[3]))
     else:raise SystemExit(2)

@@ -47,4 +47,4 @@ def run(c,commit,spec):
     new,_=plan(c,commit,spec)
     for k in sorted(spec):test(k,get(k,new[k]),get(k,c[k]))
 if __name__=='__main__':
-    run(current(),sys.argv[1],read(sys.argv[2]))
+    run(current(),sys.argv[1],read_spec(sys.argv[2]))
