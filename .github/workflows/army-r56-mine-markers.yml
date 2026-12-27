@@ -1,0 +1,55 @@
+name: Publish reviewed Army R56 mine CAMO markers
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r56-mine-markers.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+jobs:
+  reviewed-r56:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Rebuild the exact R55-derived payload and run Lua regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/army-r56"
+          mkdir -p "$work/tools/army-release"
+          cp tools/army-release/{release.py,test.lua,launcher.lua,launcher-r44.lua,dual-seat-test.lua} "$work/tools/army-release/"
+          cp tools/army-release/reviewed-r56/{baseline.json,expected.json,mine56.lua,build.py,test_mines.py} "$work/"
+          cd "$work"
+          python3 - <<'PY'
+          import pathlib, json, sys
+          sys.path.insert(0,'tools/army-release')
+          import release
+          baseline=json.loads(pathlib.Path('baseline.json').read_bytes())
+          parts=release.download(baseline)
+          assert release.lengths(parts)=={k:baseline[k] for k in ['sizes','utf16Sizes','sha256','payloadSha256']}
+          for i,p in enumerate(parts,1):pathlib.Path(f'part{i}').write_bytes(p)
+          PY
+          python3 build.py
+          python3 test_mines.py
+          cmp candidate/release.json expected.json
+      - name: Guard first asset ref and use normal Army Spawner publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 tools/army-release/reviewed-r56/stage_publish.py "$RUNNER_TEMP/army-r56/candidate"
