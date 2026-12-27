@@ -197,3 +197,7 @@
 @media(max-width:460px) {
  .s2-live-hub .s2-controls {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Group assignment is a quiet label, not a navigation destination. */
+.s2-live-hub .s2-roster li {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.s2-live-hub .s2-roster-group {color:var(--s2-muted);font-size:12px;font-weight:700;flex:none}
