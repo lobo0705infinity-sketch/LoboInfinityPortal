@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "assets/workshop-r46-performance-20261227": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
