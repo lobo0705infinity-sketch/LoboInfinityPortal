@@ -1,7 +1,6 @@
 
 function handleLoboFormSubmit(e) {
   if (!e || !e.range || !e.namedValues) throw new Error("A spreadsheet form-submit event is required.");
-  if (typeof isTop40PortalRegistrationSheet_ === "function" && isTop40PortalRegistrationSheet_(e.range.getSheet())) return handleTop40RegistrationFormSubmit(e);
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -76,9 +75,6 @@ function lifImportCommunityPlayer_(e, log, responseKey) {
   const handle = String(
     (values[LIF_FORMS.FIELDS.PLAYER_HANDLE] || [""])[0] || ""
   ).trim();
-  const code = String((values[LIF_FORMS.FIELDS.CB_CODE] || [""])[0] || "").trim();
-  if (!code) throw new Error("A Corvus Belli player code is required.");
-  // Keep private values in the restricted response sheet, never the player export or import log.
   const result = createCanonicalPlayer(handle);
 
   lifWriteImportLog_(
