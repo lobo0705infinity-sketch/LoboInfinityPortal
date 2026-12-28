@@ -123,7 +123,7 @@ export async function workspaceAction({input,id,verified,client,guild},{matchmak
    if(account&&!userId(account))throw new WorkspaceError('Enter a valid Discord account ID.')
    const target=account?await getUser(account).catch(()=>null):null
    if(account&&(!target||target.bot||target.id!==account))throw new WorkspaceError('Choose a valid human Discord account.')
-   const fields={player:text(input.player,100),meta_id:text(input.meta_id,100)}
+   const fields={player:text(input.player,100),meta_id:text(input.meta_id,100),repair_aurora_mention:input.repair_aurora_mention===true}
    if(subcommand==='link'&&(!fields.player||input.confirm!==true))throw new WorkspaceError('Confirm the exact player and account before linking.')
    return runInteraction(client.playerRatings.handler,{client,guild,member,commandName:'ratings',subcommand,fields,users:target?{account:target}:{}})
   }

@@ -253,3 +253,29 @@ console.log('PASS private code access, expiration, duplicates, exact identity co
   assert.deepEqual(Object.keys(matchProfiles([player],all).resolved[0]),['player','rating','provisional'])
   console.log('PASS confirmed duplicate Meta display name: exact ID only, collision guards, directory drift, no Discord or Portal Elo grant.')
 }
+
+{
+  const owner='123456789012345678', account='223456789012345678'
+  const originalOwner=process.env.LLR_COMMISSIONER_ID
+  process.env.LLR_COMMISSIONER_ID=owner
+  let reg={name:`<@${account}>`,userId:account,faction:'pano',roleStatus:'assigned',registrationSource:'aurora'}
+  let state={version:1,links:{'canonical player':{metaId:'preserved-pin'}},deliveries:{}}, writes=0, repairs=0, reply
+  const service=createPlayerRatings({
+    store:{read:async()=>structuredClone(state),write:async next=>{state=structuredClone(next);writes++}},
+    loadSnapshot:async()=>({snapshotId:'fixture',sourceCutoff:'2026-01-01',games:[],players:[{player:'Canonical Player'}]}),
+    loadMeta:async()=>({rows:[]}),linkedPlayers:async()=>[structuredClone(reg)],
+    repairAuroraMention:async plan=>{assert.deepEqual(plan,{userId:account,expectedName:reg.name,name:'Canonical Player'});reg={...reg,name:plan.name};repairs++},
+    logger:{info(){},error(){}}
+  })
+  const submit=(id,repair)=>service.handler({isChatInputCommand:()=>true,commandName:'ratings',guildId:AURORA_DISCORD_GUILD_ID,user:{id},memberPermissions:{has:()=>true},
+    options:{getSubcommand:()=> 'link',getUser:()=>({id:account,bot:false}),getString:k=>k==='player'?'Canonical Player':'',getBoolean:k=>k==='repair_aurora_mention'&&repair},
+    deferReply:async()=>{},editReply:async value=>{reply=value}})
+  try{
+    await submit(account,true);assert.equal(repairs,0);assert.equal(writes,0)
+    await submit(owner,false);assert.equal(repairs,0);assert.equal(writes,0);assert.match(reply,/conflicts/)
+    await submit(owner,true);assert.equal(repairs,1);assert.equal(writes,1)
+    assert.equal(reg.name,'Canonical Player');assert.equal(reg.faction,'pano');assert.equal(reg.roleStatus,'assigned')
+    assert.equal(state.links['canonical player'].userId,account);assert.equal(state.links['canonical player'].metaId,'preserved-pin')
+  }finally{service.stop();if(originalOwner===undefined)delete process.env.LLR_COMMISSIONER_ID;else process.env.LLR_COMMISSIONER_ID=originalOwner}
+  console.log('PASS actual Commissioner link handler: no unauthorized or unconfirmed repair, explicit exact-self-mention repair, unchanged faction and Meta pin.')
+}

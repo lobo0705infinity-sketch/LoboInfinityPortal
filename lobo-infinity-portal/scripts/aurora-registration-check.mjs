@@ -10,6 +10,21 @@ import { readRegistration } from '../api/aurora-registration.mjs'
 const directory = await mkdtemp(join(tmpdir(), 'aurora-registration-'))
 try {
   const path = join(directory, 'players.json'), store = createRegistrationStore(path)
+  const repairPath=join(directory,'mention-repair.json'), repairStore=createRegistrationStore(repairPath)
+  const repairId='123456789012345678', otherId='223456789012345678', mention=`<@${repairId}>`
+  await repairStore.register({userId:repairId,name:mention,faction:'pano'})
+  await repairStore.assigned(repairId)
+  await repairStore.register({userId:otherId,name:'Other Player',faction:'pano'})
+  const original=JSON.parse(await readFile(repairPath,'utf8'))
+  await assert.rejects(repairStore.repairMentionName({userId:repairId,expectedName:`<@${otherId}>`,name:'Canonical Player'}))
+  await assert.rejects(repairStore.repairMentionName({userId:repairId,expectedName:mention,name:'Other Player'}))
+  assert.deepEqual(JSON.parse(await readFile(repairPath,'utf8')),original)
+  await repairStore.repairMentionName({userId:repairId,expectedName:mention,name:'Canonical Player'})
+  const expectedRepair=structuredClone(original);expectedRepair.players.find(p=>p.userId===repairId).name='Canonical Player'
+  assert.deepEqual(JSON.parse(await readFile(repairPath,'utf8')),expectedRepair)
+  await assert.rejects(repairStore.repairMentionName({userId:repairId,expectedName:mention,name:'Other Alias'}))
+  assert.deepEqual(JSON.parse(await readFile(repairPath,'utf8')),expectedRepair)
+  console.log('PASS serialized exact self-mention name repair, preserving every other registration field and cap.')
   let sequence = 10000000000000000n
   const player = faction => { const id = String(sequence++); return { userId: id, name: `Player ${id}`, faction } }
   const contenders = Array.from({ length: 15 }, () => player('pano'))

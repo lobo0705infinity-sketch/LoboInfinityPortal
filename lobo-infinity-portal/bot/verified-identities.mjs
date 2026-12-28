@@ -138,3 +138,22 @@ export function explainProfileConflict(players,explicitLinks,registrationLinks,p
   }
   return details.length>12?['Conflict component contains more than 12 unique details. Manual recovery required.']:details.length?details:['No specific conflicting link was found in the current inputs. Recheck before recovery.']
 }
+
+export function planAuroraMentionRepair(players,proposedExplicitLinks,registrationLinks,pair){
+  if(!validId(pair?.account)||typeof pair?.player!=='string')return null
+  const key=keyOf(pair.player),id=pair.account
+  const canonical=players.filter(p=>keyOf(p?.player)===key)
+  if(canonical.length!==1||canonical[0].player!==pair.player)return null
+  const before=verifiedPortalIdentities(players,proposedExplicitLinks,registrationLinks)
+  if(before.explicit[ratingKey(pair.player)]?.userId===id)return null
+  const matching=registrationLinks.filter(r=>String(r?.userId)===id)
+  if(matching.length!==1)return null
+  const old=matching[0]
+  if(old.registrationSource!=='aurora'||old.playerName||![`<@${id}>`,`<@!${id}>`].includes(old.name))return null
+  const fixed=registrationLinks.map(r=>r===old?{...r,name:pair.player}:r)
+  const after=verifiedPortalIdentities(players,proposedExplicitLinks,fixed)
+  if(after.explicit[ratingKey(pair.player)]?.userId!==id)return null
+  const other=entries=>JSON.stringify(entries.filter(p=>p.userId!==id&&keyOf(p.playerName)!==key).sort((a,b)=>a.userId.localeCompare(b.userId)))
+  if(other(before.confirmed)!==other(after.confirmed))return null
+  return {userId:id,expectedName:old.name,name:pair.player}
+}

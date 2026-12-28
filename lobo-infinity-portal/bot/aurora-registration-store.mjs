@@ -58,6 +58,16 @@ export function createRegistrationStore(path) {
       advanceRegistrationCap(state); await write(state)
       return player
     }),
+    repairMentionName: ({userId,expectedName,name}) => serialized(async () => {
+      if(!/^\d{17,20}$/.test(userId)||![`<@${userId}>`,`<@!${userId}>`].includes(expectedName))throw Error('Only an exact self-mention registration can be repaired.')
+      if(typeof name!=='string'||name!==name.normalize('NFKC').trim()||!name||name.length>80||/[\u0000-\u001f\u007f]/.test(name)||/^<@!?\d+>$/.test(name))throw Error('Choose a canonical player name.')
+      const state=await read(),player=state.players.find(p=>p.userId===userId)
+      if(!player||player.name!==expectedName)throw Error('The exact registration changed. Re-run the audit.')
+      if(state.players.some(p=>p.userId!==userId&&p.name.normalize('NFKC').trim().toLocaleLowerCase('en-US')===name.toLocaleLowerCase('en-US')))throw Error('That campaign name belongs to another registration.')
+      player.name=name
+      await write(state)
+      return player
+    }),
     assigned: userId => serialized(async () => {
       const state = await read(); const player = state.players.find(player => player.userId === userId)
       if (player) { player.roleStatus = 'assigned'; await write(state) }

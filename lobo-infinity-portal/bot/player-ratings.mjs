@@ -1,6 +1,6 @@
 import {communityKey,validateCommunitySignup,requestCommunityRegistration,communityConflict,communityEnrollment,enrollCommunityAccount} from './community-registration.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
-import { verifiedPortalIdentities, auditVerifiedPortalIdentities, explainProfileConflict } from './verified-identities.mjs'
+import { verifiedPortalIdentities, auditVerifiedPortalIdentities, explainProfileConflict, planAuroraMentionRepair } from './verified-identities.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
@@ -151,7 +151,7 @@ export function eloCommandReply({ projection, portalPlayer, metaPlayer, name }) 
 }
 
 export function createPlayerRatings({ validationReport, store = createTop40Store(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','player-ratings.json')),
-  linkedPlayers = async () => [], campaignGames = async () => [], loadSnapshot = loadRatingSnapshot, loadMeta = loadMetaRatings, now = () => new Date(), logger = console } = {}) {
+  linkedPlayers = async () => [], repairAuroraMention = null, campaignGames = async () => [], loadSnapshot = loadRatingSnapshot, loadMeta = loadMetaRatings, now = () => new Date(), logger = console } = {}) {
   const profiles=privateProfiles(join(process.env.RAILWAY_VOLUME_MOUNT_PATH || '/data','private-player-codes.json'))
   const owner=()=>process.env.LLR_COMMISSIONER_ID || guild?.ownerId
   let directory=[], lastMeta
@@ -375,7 +375,16 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
           const priorMetaId=state.links[ratingKey(p.player)]?.metaId
           const selectedMetaId=metaId||priorMetaId
           const proposed={...state.links,[ratingKey(p.player)]:{userId:account.id,playerName:p.player,...(selectedMetaId?{metaId:selectedMetaId}:{}),confirmedAt:new Date().toISOString()}}
-          const identities=verifiedPortalIdentities(snapshot.players,proposed,await linkedPlayers())
+          let registrations=await linkedPlayers()
+          let identities=verifiedPortalIdentities(snapshot.players,proposed,registrations)
+          if(identities.explicit[ratingKey(p.player)]?.userId!==account.id&&interaction.options.getBoolean?.('repair_aurora_mention')===true&&repairAuroraMention){
+            const plan=planAuroraMentionRepair(snapshot.players,proposed,registrations,{player:p.player,account:account.id})
+            if(plan){
+              await repairAuroraMention(plan)
+              registrations=await linkedPlayers()
+              identities=verifiedPortalIdentities(snapshot.players,proposed,registrations)
+            }
+          }
           if(identities.explicit[ratingKey(p.player)]?.userId!==account.id)throw Error('This conflicts with an existing confirmed registration or Portal link. Resolve the conflicting links first.')
           state.links=proposed
           if(state.communityReviews)delete state.communityReviews[account.id]
