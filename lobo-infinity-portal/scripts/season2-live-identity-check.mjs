@@ -48,3 +48,33 @@ const state=url.searchParams.get('state'),callback=await oauth('callback',{cooki
 assert.equal(callback.headers.location,PORTAL_ORIGIN+returnPath+'?signup=verified')
 assert(!callback.text.includes(one)&&!callback.text.includes('fake-token'))
 console.log('PASS worker identity auth, own player only, forged caller fields ignored, owner shortcut disabled, unlinked and collision denied; Season2 identify-only OAuth exact return without join/registration.')
+
+import proxy from '../api/aurora-signup.mjs'
+const originalFetch=globalThis.fetch
+async function proxyCallback(upstream){
+ const headers={},res={statusCode:200,setHeader(key,value){headers[key]=value},status(code){this.statusCode=code;return this},send(body){this.body=body;return this},json(body){this.body=body;return this}}
+ globalThis.fetch=async (url,options)=>{
+  assert.equal(new URL(url).pathname,'/aurora-vii/portal')
+  assert.equal(options.redirect,'manual')
+  return {status:upstream.status,headers:{getSetCookie:()=>[upstream.headers['set-cookie']].flat().filter(Boolean),get:key=>upstream.headers[key]??null},text:async()=>upstream.text}
+ }
+ try {await proxy({method:'GET',url:'/api/aurora-signup?action=callback',headers:{}},res)}
+ finally {globalThis.fetch=originalFetch}
+ return {status:res.statusCode,headers,body:res.body}
+}
+const redirected=await proxyCallback(callback)
+assert.equal(redirected.status,callback.status)
+assert.equal(redirected.headers.location,PORTAL_ORIGIN+returnPath+'?signup=verified')
+assert.deepEqual(redirected.headers['set-cookie'],[callback.headers['set-cookie']].flat())
+const cancelledStart=await oauth('login',{method:'POST',body:{returnPath}})
+const cancelledState=new URL(JSON.parse(cancelledStart.text).authorizeUrl).searchParams.get('state')
+const cancelled=await oauth('callback',{cookie:'aurora_state='+cancelledState,query:'&state='+cancelledState+'&error=access_denied'})
+const cancelledProxy=await proxyCallback(cancelled)
+assert.equal(cancelledProxy.status,cancelled.status)
+assert.equal(cancelledProxy.headers.location,PORTAL_ORIGIN+returnPath+'?signup=cancelled')
+for(const location of ['https://example.invalid/event/event-league-season-2',PORTAL_ORIGIN+'/event/event-league-season-2-other',PORTAL_ORIGIN+'/event/event-league-season-2/admin']){
+ const rejected=await proxyCallback({...callback,headers:{...callback.headers,location}})
+ assert.equal(rejected.status,503)
+ assert.equal(rejected.headers.location,undefined)
+}
+console.log('PASS real worker callback through Vercel proxy: verified and cancelled Season2 redirect; cookies preserved, external and non-allowlisted destinations rejected.')
