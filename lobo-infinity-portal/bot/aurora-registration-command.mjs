@@ -176,6 +176,7 @@ export function createAuroraRegistrationService({ store = createRegistrationStor
   return {
     handler,
     registeredPlayers: () => store.players(),
+    repairMentionName: plan => serialize(()=>store.repairMentionName(plan)),
     summary: async () => ({ ...await store.summary(), available, issue, channelsReady, channelCount, ariadnaBriefing: briefings.ariadna, briefings }),
     async start(client, { port = Number(process.env.PORT || 8080), serve = true } = {}) {
       // The private list-exchange service reads confirmed live games only.

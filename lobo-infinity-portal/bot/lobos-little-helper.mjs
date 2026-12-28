@@ -126,6 +126,7 @@ export function createLobosLittleHelper() {
   client.playerRatings = createPlayerRatings({
     validationReport: () => client.listExchange.validationReport(),
     linkedPlayers: async () => [...(await client.top40Notifications.linkedPlayers(AURORA_DISCORD_GUILD_ID)).map(link=>({...link,registrationSource:'top40'})), ...(await auroraRegistration.registeredPlayers()).map(link=>({...link,registrationSource:'aurora'}))],
+    repairAuroraMention: plan => auroraRegistration.repairMentionName(plan),
     campaignGames: () => auroraRegistration.ratingGames(),
   })
   client.on(Events.InteractionCreate, client.playerRatings.handler)

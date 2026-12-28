@@ -2,7 +2,7 @@ import {Readable} from 'node:stream'
 import assert from 'node:assert/strict'
 import {serveLLH} from '../bot/portal-llh.mjs'
 import {createPortalRegistration,PORTAL_ORIGIN} from '../bot/aurora-portal-registration.mjs'
-import {verifiedPortalIdentities,auditVerifiedPortalIdentities,explainProfileConflict} from '../bot/verified-identities.mjs'
+import {verifiedPortalIdentities,auditVerifiedPortalIdentities,explainProfileConflict,planAuroraMentionRepair} from '../bot/verified-identities.mjs'
 import {AURORA_DISCORD_GUILD_ID} from '../shared/aurora-registration.mjs'
 process.env.ARMY_INTELLIGENCE_WORKER_TOKEN='test-only-worker-token'
 const one='123456789012345678',two='223456789012345678'
@@ -141,3 +141,22 @@ assert.match(diagnostic.data.results[0].content,/Aurora registration/)
 for(const account of [one,two,three])assert(!JSON.stringify(diagnostic).includes(account))
 assert(!JSON.stringify(diagnostic).includes('Unrelated'))
 console.log('PASS owner-only diagnostic rendering; no account IDs or unrelated profiles in response.')
+
+const repairRoster=[{player:'Synthetic C'},{player:'Unrelated'}]
+const proposedLinks={'synthetic c':{userId:three,playerName:'Synthetic C'},unrelated:{userId:two,playerName:'Unrelated'}}
+const rawMention={userId:three,name:'<@'+three+'>',registrationSource:'aurora',faction:'pano'}
+const repairPair={player:'Synthetic C',account:three}
+const plan=planAuroraMentionRepair(repairRoster,proposedLinks,[rawMention],repairPair)
+assert.deepEqual(plan,{userId:three,expectedName:rawMention.name,name:'Synthetic C'})
+assert.equal(rawMention.name,'<@'+three+'>')
+for(const bad of [
+ {...rawMention,name:'<@'+one+'>'},
+ {...rawMention,registrationSource:'top40'},
+ {...rawMention,name:'Other actual claimant'},
+ {...rawMention,playerName:'Other identity'}
+])assert.equal(planAuroraMentionRepair(repairRoster,proposedLinks,[bad],repairPair),null)
+assert.equal(planAuroraMentionRepair(repairRoster,proposedLinks,[rawMention,{name:'Synthetic C',userId:one,registrationSource:'top40'}],repairPair),null)
+assert.equal(planAuroraMentionRepair(repairRoster,proposedLinks,[rawMention,{name:'Unrelated',userId:three,registrationSource:'top40'}],repairPair),null)
+assert.equal(planAuroraMentionRepair([...repairRoster,{player:'Synthetic C'}],proposedLinks,[rawMention],repairPair),null)
+assert.equal(planAuroraMentionRepair(repairRoster,proposedLinks,[rawMention],{...repairPair,player:'synthetic c'}),null)
+console.log('PASS exact self-mention repair planning, denial of real claimants, duplicates, other registration types and unrelated ownership changes.')
