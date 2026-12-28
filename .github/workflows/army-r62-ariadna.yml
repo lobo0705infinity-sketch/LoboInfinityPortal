@@ -1,0 +1,128 @@
+name: Publish reviewed Army R62 Ariadna and shared Meshy sculpts
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r62-ariadna.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Verify both exact guards and publish the immutable R62 asset refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, json, subprocess, hashlib, os
+          sys.path[:0]=['tools/asset-release','tools/army-release']
+          import stage_new_asset_ref as stage, release
+          expected = [
+              ('0d8e21bcff514e3d34b6c34d88d60d4d9458853a', 'assets/army-r62-ariadna-models-2026122811', 644, '06957841e9d7e703da42cf3a7e58620868b9515b', 'cc3dd809b99770182d62215c4387c898f098821ebdd226a6a248697e4f7523a1'),
+              ('fcdba31c8be340175381d72ef318f3c5e07921d7', 'assets/army-r62-ariadna-2026122811', 4, 'c15c422bb4aa2ad278d757d44edb61417619a47d', '639e3c34623b3dd8ced141c985f927c6a15a822cf506e4ed989677dc162bd1d9'),
+          ]
+          require=release.require
+          base=json.loads(release.LIVE.read_bytes())
+          require(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Unapproved current release')
+          active=(base['revision']==2026122811 and base['directory']=='army-spawner-20261228-r62-ariadna' and
+                  base['commit']=='fcdba31c8be340175381d72ef318f3c5e07921d7' and base['payloadSha256']=='1bb36e59e1869381130bf1ba01073d6ddeee8d522d4b797c45dcde11bd7d0fe2')
+          require(active or release.sha(release.LIVE.read_bytes())=='7d91b3a220ac6d0bddc1148aa443eeb4b0add5e6770a5bb35ab0216cff84a78b','Approved R61 baseline changed')
+          require(release.git('ls-remote','--exit-code','origin','refs/heads/main').split()[0]==release.git('rev-parse','HEAD'),'Main moved before preflight')
+          release.verify_pointer(base)
+          def lookup(branch):
+              out=release.git('ls-remote','origin','refs/heads/'+branch)
+              return out.split()[0] if out else None
+          # Verify both exact deployment guards, immutable trees and the approved release before creating any branch.
+          root='repos/'+stage.REPO+'/git/'
+          for commit,branch,count,tree,digest in expected:
+              current=lookup(branch)
+              require(current in (None,commit),'Existing ref mismatch')
+              require(not active or current==commit,'Published asset ref missing')
+              if current is None:
+                  plan=stage.stage(commit,branch)
+                  require(plan['guard_already_exact'] and plan['asset_count']==count and plan['source']==commit and plan['branch']==branch,'Wrong guard or tree')
+              require(stage.github('GET',root+'commits/'+commit)['tree']['sha']==tree,'Unexpected tree')
+              result=stage.github('GET',root+'trees/'+tree+'?recursive=1')
+              hashes=stage.validate_tree(result)
+              import base64
+              cfg=stage.github('GET',root+'blobs/'+hashes[stage.GUARD])
+              require(json.loads(base64.b64decode(cfg['content']))==stage.guard(branch),'Wrong deployment guard')
+              rows=sorted([o['path'],o['sha'],o['size']] for o in result['tree'] if o['type']=='blob' and o['path']!=stage.GUARD)
+              require(len(rows)==count and hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()==digest,'Asset inventory mismatch')
+              if branch=='assets/army-r62-ariadna-models-2026122811':
+                  (release.Path(os.environ['RUNNER_TEMP'])/'r62-files.json').write_text(json.dumps(rows))
+              print('Preflight OK',branch,count,tree,flush=True)
+          for commit,branch,count,tree,digest in expected:
+              if lookup(branch) is None:
+                  require(not active,'Published asset ref disappeared')
+                  receipt=stage.stage(commit,branch,publish=True)
+                  require(receipt['published'] and receipt['commit']==commit,'Ref receipt mismatch')
+              require(lookup(branch)==commit,'Remote asset ref mismatch')
+              print('Verified',branch,commit,flush=True)
+          if active:
+              (release.Path(os.environ['RUNNER_TEMP'])/'r62-active').touch()
+          PY
+      - name: Check all 644 public assets against the tested bytes
+        timeout-minutes: 27
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf,hashlib,json,os,pathlib,time,urllib.request
+          rows=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'r62-files.json').read_bytes())
+          prefix='https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/0d8e21bcff514e3d34b6c34d88d60d4d9458853a/'
+          def verify(row):
+              path,git_hash,size=row
+              for wait in (0,4,12,30,60):
+                  time.sleep(wait)
+                  try:
+                      with urllib.request.urlopen(prefix+path,timeout=50) as r:
+                          content=r.read(size+1)
+                          if r.status!=200 or len(content)!=size: raise ValueError('Length mismatch')
+                      if hashlib.sha1(('blob %d\0'%size).encode()+content).hexdigest()!=git_hash: raise ValueError('Blob mismatch')
+                      return [path,hashlib.sha256(content).hexdigest()]
+                  except Exception:
+                      if wait==60: raise RuntimeError('Cannot verify '+path)
+          with cf.ThreadPoolExecutor(6) as pool:
+              verified=[]
+              for i,entry in enumerate(pool.map(verify,rows),1):
+                  verified.append(entry)
+                  if i%30==0: print('Verified',i,flush=True)
+          if len(verified)!=644 or hashlib.sha256(json.dumps(sorted(verified),separators=(',',':')).encode()).hexdigest()!='cb6c28b18ea687e15aa90ca9eb03f729806ec8b9fee12a0223e8b0ecb390ceea':
+              raise ValueError('Reviewed SHA-256 inventory mismatch')
+          print('All 644 R62 asset URLs passed SHA-256 verification.')
+          PY
+      - name: Publish the four verified parts with both seats and forward recovery
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote origin refs/heads/assets/army-r62-ariadna-models-2026122811 | cut -f1)" = '0d8e21bcff514e3d34b6c34d88d60d4d9458853a'
+          test "$(git ls-remote origin refs/heads/assets/army-r62-ariadna-2026122811 | cut -f1)" = 'fcdba31c8be340175381d72ef318f3c5e07921d7'
+          if test -f "$RUNNER_TEMP/r62-active"; then
+            python3 tools/army-release/release.py verify
+          else
+            python3 tools/army-release/release.py publish fcdba31c8be340175381d72ef318f3c5e07921d7 army-spawner-20261228-r62-ariadna 1bb36e59e1869381130bf1ba01073d6ddeee8d522d4b797c45dcde11bd7d0fe2
+          fi
