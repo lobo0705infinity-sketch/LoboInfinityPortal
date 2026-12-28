@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/army-r60-meshy-first-2026122805": false
+      "assets/army-r60-firebat-2026122807": false
     }
   },
   "ignoreCommand": "exit 0"
