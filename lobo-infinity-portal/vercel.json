@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/paint-r57-models-2026122707": false
+      "assets/repairs-r58-models-2026122801": false
     }
   },
   "ignoreCommand": "exit 0"
