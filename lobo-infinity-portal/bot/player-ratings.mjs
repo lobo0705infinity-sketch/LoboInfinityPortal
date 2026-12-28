@@ -1,6 +1,6 @@
 import {communityKey,validateCommunitySignup,requestCommunityRegistration,communityConflict,communityEnrollment,enrollCommunityAccount} from './community-registration.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
-import { verifiedPortalIdentities } from './verified-identities.mjs'
+import { verifiedPortalIdentities, auditVerifiedPortalIdentities } from './verified-identities.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
@@ -286,9 +286,17 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
       const state=await store.read()
       return Object.entries(state.communityReviews||{}).map(([account,r])=>({account,player:r.player,requestedAt:r.requestedAt}))
     },
-    async confirmedExchangePlayers(guildId){
+    async confirmedExchangePlayers(guildId,{requireReady=false}={}){
       if(guildId!==AURORA_DISCORD_GUILD_ID)return []
-      return (await confirmedIdentities())?.confirmed||[]
+      const identities=await confirmedIdentities()
+      if(requireReady&&!identities)throw Error('Profile verification unavailable.')
+      return identities?.confirmed||[]
+    },
+    async auditProfileLinks(id,expected){
+      if(id!==owner())throw Error('Commissioner account required.')
+      const identities=await confirmedIdentities()
+      if(!identities)throw Error('Profile verification unavailable.')
+      return {snapshotId:projection?.snapshotId,results:auditVerifiedPortalIdentities(directory,identities,expected)}
     },
     async isVerifiedPlayer(id) {
       if (!guild || !validId(id)) return false
@@ -359,7 +367,10 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
           const state = await store.read()
           if (Object.entries(state.links).some(([key, link]) => key !== ratingKey(p.player) && link.userId === account.id)) throw Error('That Discord account is linked to another Portal player.')
           if(state.links[ratingKey(p.player)]?.userId&&state.links[ratingKey(p.player)].userId!==account.id)throw Error('This player is already linked to another Discord account. Do not transfer ownership without separate recovery proof.')
-          const proposed={...state.links,[ratingKey(p.player)]:{userId:account.id,playerName:p.player,...(metaId?{metaId}:{}),confirmedAt:new Date().toISOString()}}
+          // Linking an account without a new Meta selection must preserve the existing rating pin.
+          const priorMetaId=state.links[ratingKey(p.player)]?.metaId
+          const selectedMetaId=metaId||priorMetaId
+          const proposed={...state.links,[ratingKey(p.player)]:{userId:account.id,playerName:p.player,...(selectedMetaId?{metaId:selectedMetaId}:{}),confirmedAt:new Date().toISOString()}}
           const identities=verifiedPortalIdentities(snapshot.players,proposed,await linkedPlayers())
           if(identities.explicit[ratingKey(p.player)]?.userId!==account.id)throw Error('This conflicts with an existing confirmed registration or Portal link. Resolve the conflicting links first.')
           state.links=proposed

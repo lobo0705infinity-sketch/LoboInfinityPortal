@@ -48,11 +48,23 @@ export async function serveLLH(req,res,session,client,guild){
     if(!id)return send(200,{signedIn:false,verified:false})
     if(!take('season2-my-identity:'+id,12))return slow()
     try{
-      const confirmed=await client.playerRatings.confirmedExchangePlayers(AURORA_DISCORD_GUILD_ID)
+      const confirmed=await client.playerRatings.confirmedExchangePlayers(AURORA_DISCORD_GUILD_ID,{requireReady:true})
       const matches=confirmed.filter(player=>player.userId===id)
       if(matches.length!==1||typeof matches[0].playerName!=='string'||!matches[0].playerName.trim())return send(200,{signedIn:true,verified:false})
       return send(200,{signedIn:true,verified:true,player:matches[0].playerName})
     }catch{return fail(503,'Match sign-in is temporarily unavailable.')}
+  }
+  // Compare expected roster identities without granting access, changing links,
+  // exposing other accounts, or relying on rating-role membership.
+  if(action==='workspace-admin-profile-audit'){
+    if(!id||id!==(process.env.LLR_COMMISSIONER_ID||guild.ownerId)||guild.id!==AURORA_DISCORD_GUILD_ID)return fail(403,'Commissioner account required.')
+    if(!take('workspace-admin-profile-audit:'+id,4))return slow()
+    try{
+      const audit=await client.playerRatings.auditProfileLinks(id,input.players)
+      const verified=audit.results.filter(p=>p.status==='verified').length
+      return send(200,{summary:`${verified}/${audit.results.length} exact player/account links verified. Snapshot: ${audit.snapshotId||'unknown'}. No links changed.`,
+        results:audit.results.map(p=>({content:`${p.player}: ${p.status}`}))})
+    }catch(e){return e instanceof TypeError?fail(400,'Check the roster format and remove duplicate players/accounts.'):fail(503,'Profile verification is temporarily unavailable. No links changed.')}
   }
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
   const enrolled=verified||!!id&&!!(await client.playerRatings.hasCommunityEnrollment?.(id))
