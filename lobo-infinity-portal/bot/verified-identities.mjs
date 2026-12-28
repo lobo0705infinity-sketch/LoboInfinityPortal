@@ -89,3 +89,52 @@ export function auditVerifiedPortalIdentities(players,identities,expected){
   }
   return results
 }
+
+// Commissioner-only caller supplies a single already validated audit pair. This
+// inspects only the connected ownership component; no private codes, actual
+// account IDs, unrelated identities, or automatic recovery actions are returned.
+export function explainProfileConflict(players,explicitLinks,registrationLinks,pair){
+  const rows=[], names=new Map(), duplicates=new Set()
+  const safeName=value=>String(value||'').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\d{17,20}/g,'[account]').trim().slice(0,80)||'(missing player)'
+  for(const p of players||[]){
+    const key=keyOf(p?.player)
+    if(!key)continue
+    if(names.has(key))duplicates.add(key)
+    else names.set(key,safeName(p.player))
+  }
+  const add=(name,id,source,mismatch=false)=>{
+    if(!validId(id))return
+    const key=keyOf(name)
+    rows.push({key,name:names.get(key)||safeName(name),id:String(id),source,missing:!names.has(key),mismatch})
+  }
+  for(const [name,link] of Object.entries(explicitLinks||{})){
+    const mismatch=!!link?.playerName&&keyOf(link.playerName)!==keyOf(name)
+    add(name,link?.userId,'Commissioner ratings link',mismatch)
+    if(mismatch)add(link.playerName,link.userId,'Commissioner ratings link',true)
+  }
+  for(const link of registrationLinks||[]){
+    const source=link?.registrationSource==='top40'?'Top 40 notification link':link?.registrationSource==='aurora'?'Aurora registration':'Registration link'
+    add(link?.playerName||link?.name,link?.userId,source)
+  }
+  const keys=new Set([keyOf(pair.player)]),ids=new Set([pair.account])
+  let changed=true
+  while(changed){
+    changed=false
+    for(const r of rows)if(keys.has(r.key)||ids.has(r.id)){
+      if(!keys.has(r.key)){keys.add(r.key);changed=true}
+      if(!ids.has(r.id)){ids.add(r.id);changed=true}
+    }
+  }
+  const matching=rows.filter(r=>keys.has(r.key)||ids.has(r.id))
+  const details=[]
+  for(const key of keys)if(duplicates.has(key))details.push('Duplicate canonical player: '+names.get(key))
+  // Assign opaque identifiers only within this response. Never expose IDs,
+  // even partial ones, or imply a conflicting claimant is the rightful owner.
+  const groups=new Map([[pair.account,'expected Discord account']])
+  for(const r of matching)if(!groups.has(r.id))groups.set(r.id,'other account '+groups.size)
+  for(const r of matching){
+    const description=r.source+': '+r.name+' ('+groups.get(r.id)+(r.missing?'; not in canonical directory':'')+(r.mismatch?'; stored name/key mismatch':'')+')'
+    if(!details.includes(description))details.push(description)
+  }
+  return details.length>12?['Conflict component contains more than 12 unique details. Manual recovery required.']:details.length?details:['No specific conflicting link was found in the current inputs. Recheck before recovery.']
+}

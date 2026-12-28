@@ -1,6 +1,6 @@
 import {communityKey,validateCommunitySignup,requestCommunityRegistration,communityConflict,communityEnrollment,enrollCommunityAccount} from './community-registration.mjs'
 import { matchProfiles, privateProfiles } from './profile-directory.mjs'
-import { verifiedPortalIdentities, auditVerifiedPortalIdentities } from './verified-identities.mjs'
+import { verifiedPortalIdentities, auditVerifiedPortalIdentities, explainProfileConflict } from './verified-identities.mjs'
 import {snapshotMonitor} from './llr/refresh.mjs'
 import { join } from 'node:path'
 import { ApplicationCommandOptionType as Type, PermissionFlagsBits } from 'discord.js'
@@ -294,9 +294,13 @@ export function createPlayerRatings({ validationReport, store = createTop40Store
     },
     async auditProfileLinks(id,expected){
       if(id!==owner())throw Error('Commissioner account required.')
-      const identities=await confirmedIdentities()
-      if(!identities)throw Error('Profile verification unavailable.')
-      return {snapshotId:projection?.snapshotId,results:auditVerifiedPortalIdentities(directory,identities,expected)}
+      if(linking||dataIssue||!directory.length)throw Error('Profile verification unavailable.')
+      const players=directory, snapshotId=projection?.snapshotId, explicit=(await store.read()).links, registrations=await linkedPlayers()
+      if(linking||dataIssue||directory!==players||projection?.snapshotId!==snapshotId)throw Error('Profile verification unavailable.')
+      const identities=verifiedPortalIdentities(players,explicit,registrations)
+      const results=auditVerifiedPortalIdentities(players,identities,expected)
+      if(results.length===1&&results[0].status==='conflict')results[0].details=explainProfileConflict(players,explicit,registrations,expected[0])
+      return {snapshotId,results}
     },
     async isVerifiedPlayer(id) {
       if (!guild || !validId(id)) return false

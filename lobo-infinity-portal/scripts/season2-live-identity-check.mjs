@@ -2,7 +2,7 @@ import {Readable} from 'node:stream'
 import assert from 'node:assert/strict'
 import {serveLLH} from '../bot/portal-llh.mjs'
 import {createPortalRegistration,PORTAL_ORIGIN} from '../bot/aurora-portal-registration.mjs'
-import {verifiedPortalIdentities,auditVerifiedPortalIdentities} from '../bot/verified-identities.mjs'
+import {verifiedPortalIdentities,auditVerifiedPortalIdentities,explainProfileConflict} from '../bot/verified-identities.mjs'
 import {AURORA_DISCORD_GUILD_ID} from '../shared/aurora-registration.mjs'
 process.env.ARMY_INTELLIGENCE_WORKER_TOKEN='test-only-worker-token'
 const one='123456789012345678',two='223456789012345678'
@@ -109,3 +109,35 @@ assert.equal((await req(one,auditRequest)).status,503)
 client.playerRatings.confirmedExchangePlayers=async()=>{throw Error('unavailable')}
 assert.equal((await req(one)).status,503)
 console.log('PASS owner-only exact profile coverage, missing and conflict classification, no IDs returned, no false unlinked status on source failure.')
+
+// Read-only diagnostic distinguishes actual registry origins and never emits IDs.
+const diagRoster=[{player:'Synthetic A'},{player:'Synthetic C'},{player:'Unrelated'}]
+const diagExplicit={'Synthetic A':{userId:one},'Unrelated':{userId:two}}
+const diagRegs=[{name:'Synthetic C',userId:one,registrationSource:'top40'},{name:'Synthetic C',userId:three,registrationSource:'aurora'},{name:'Unrelated',userId:two,registrationSource:'aurora'}]
+const diagPair={player:'Synthetic C',account:three}
+assert.equal(auditVerifiedPortalIdentities(diagRoster,verifiedPortalIdentities(diagRoster,diagExplicit,diagRegs),[diagPair])[0].status,'conflict')
+const details=explainProfileConflict(diagRoster,diagExplicit,diagRegs,diagPair)
+assert.deepEqual(details,['Commissioner ratings link: Synthetic A (other account 1)','Top 40 notification link: Synthetic C (other account 1)','Aurora registration: Synthetic C (expected Discord account)'])
+for(const id of [one,two,three])assert(!JSON.stringify(details).includes(id))
+assert(!JSON.stringify(details).includes('Unrelated'))
+const missing=explainProfileConflict(diagRoster,{},[{name:'Retired alias',userId:three,registrationSource:'top40'}],diagPair)
+assert.deepEqual(missing,['Top 40 notification link: Retired alias (expected Discord account; not in canonical directory)'])
+assert(explainProfileConflict([{player:'Synthetic C'},{player:'Synthetic C'}],{},[],diagPair)[0].includes('Duplicate canonical'))
+const mismatch=explainProfileConflict(diagRoster,{'Synthetic C':{userId:three,playerName:'Synthetic A'}},[],diagPair)
+assert.equal(mismatch.length,2)
+assert(mismatch.every(line=>line.includes('stored name/key mismatch')))
+console.log('PASS single-pair conflict diagnosis: source classification, connected component only, no IDs or unrelated profiles, mismatch and canonical duplicate checks.')
+
+client.playerRatings.auditProfileLinks=async(id,expected)=>{
+  assert.equal(id,one);assert.deepEqual(expected,[diagPair])
+  return {snapshotId:'synthetic',results:[{player:diagPair.player,status:'conflict',details}]}
+}
+const singleAudit={action:'workspace-admin-profile-audit',players:[diagPair]}
+assert.equal((await req(two,singleAudit)).status,403)
+const diagnostic=await req(one,singleAudit)
+assert.equal(diagnostic.status,200)
+assert.match(diagnostic.data.results[0].content,/Top 40 notification link/)
+assert.match(diagnostic.data.results[0].content,/Aurora registration/)
+for(const account of [one,two,three])assert(!JSON.stringify(diagnostic).includes(account))
+assert(!JSON.stringify(diagnostic).includes('Unrelated'))
+console.log('PASS owner-only diagnostic rendering; no account IDs or unrelated profiles in response.')
