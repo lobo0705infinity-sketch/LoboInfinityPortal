@@ -1,5 +1,5 @@
 import { randomBytes, createHmac, timingSafeEqual } from 'node:crypto'
-import { AURORA_REGISTRATION_FACTIONS } from '../shared/aurora-registration.mjs'
+import { AURORA_REGISTRATION_FACTIONS, normalizeAuroraRegistrationName } from '../shared/aurora-registration.mjs'
 
 export const PORTAL_ORIGIN = 'https://lobo-infinity-portal.vercel.app'
 export const PORTAL_CALLBACK = `${PORTAL_ORIGIN}/api/aurora-signup?action=callback`
@@ -36,8 +36,7 @@ export function createPortalRegistration({ clientId, secret = process.env.DISCOR
   }
   function validate(input) {
     if (!AURORA_REGISTRATION_FACTIONS.some(faction => faction.id === input.faction)) throw Error('Choose an eligible campaign faction.')
-    const name = String(input.name || '').normalize('NFKC').trim()
-    if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name)) throw Error('Enter a player name between 1 and 80 characters.')
+    const name = normalizeAuroraRegistrationName(input.name)
     return { faction: input.faction, name }
   }
   const handle = async function handle(request, response) {
