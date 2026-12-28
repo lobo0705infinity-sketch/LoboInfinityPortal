@@ -272,7 +272,7 @@ console.log('PASS private code access, expiration, duplicates, exact identity co
     deferReply:async()=>{},editReply:async value=>{reply=value}})
   try{
     await submit(account,true);assert.equal(repairs,0);assert.equal(writes,0)
-    await submit(owner,false);assert.equal(repairs,0);assert.equal(writes,0);assert.match(reply,/conflicts/)
+    await submit(owner,false);assert.equal(repairs,0);assert.equal(writes,0);assert.match(typeof reply==='string'?reply:reply?.content||'',/conflicts/)
     await submit(owner,true);assert.equal(repairs,1);assert.equal(writes,1)
     assert.equal(reg.name,'Canonical Player');assert.equal(reg.faction,'pano');assert.equal(reg.roleStatus,'assigned')
     assert.equal(state.links['canonical player'].userId,account);assert.equal(state.links['canonical player'].metaId,'preserved-pin')
