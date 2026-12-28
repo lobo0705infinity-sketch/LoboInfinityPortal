@@ -13,7 +13,7 @@ export const AURORA_COMMAND_DEFINITION = {
   options: [
     { name: 'register', description: 'Join a faction and receive its campaign Discord role', type: Type.Subcommand, options: [
       { name: 'faction', description: 'Choose your campaign faction', type: Type.String, required: true, choices: AURORA_REGISTRATION_FACTIONS.map(faction => ({ name: faction.name, value: faction.id })) },
-      { name: 'player', description: 'Your Lobo Portal player name', type: Type.String, required: true, minLength: 1, maxLength: 80 },
+      { name: 'player', description: 'Your Lobo Portal or ITS player name (not a Discord mention or account ID)', type: Type.String, required: true, minLength: 1, maxLength: 80 },
     ] },
     { name: 'status', description: 'See your registration and available faction places', type: Type.Subcommand },
     { name: 'change-faction', description: 'Commissioner only: move a registered player to another faction', type: Type.Subcommand, options: [

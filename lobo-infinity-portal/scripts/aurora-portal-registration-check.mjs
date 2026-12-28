@@ -19,6 +19,11 @@ async function request(action, { method = 'GET', body, cookie = '', origin = POR
   await handler(req, res); return result
 }
 const input = { faction: 'ariadna', name: 'Player', userId: '999999999999999999' }
+for(const name of [`<@${id}>`,`<@!${id}>`,`Player <@${id}>`,`<@&${id}>`,`<#${id}>`,id,'@everyone','@here',`＜＠${id}＞`]){
+  const denied=await request('start',{method:'POST',body:{...input,name}})
+  assert.equal(denied.code,400);assert.match(JSON.parse(denied.text).error,/not a Discord mention or account ID/);assert(!denied.headers['set-cookie']);assert.equal(calls,0);assert.equal(joined,0)
+}
+console.log('PASS malformed names rejected before OAuth, registration or faction join.')
 assert.equal((await request('start', { method: 'POST', body: input, origin: 'https://evil.example' })).code, 403)
 assert.equal((await request('register', { method: 'POST', body: input })).code, 401)
 assert.equal((await request('start', { method: 'POST', body: { ...input, faction: 'invalid-faction' } })).code, 400)
@@ -38,6 +43,8 @@ assert(!complete.text.includes('private-token'))
 const cookie = complete.headers['set-cookie'][1].split(';')[0]
 assert.match(cookie, /aurora_session_v2=/)
 const status = await request('status', { cookie })
+const badSigned=await request('register',{method:'POST',cookie,body:{...input,name:`<@${id}>`}})
+assert.equal(badSigned.code,400);assert.match(JSON.parse(badSigned.text).error,/not a Discord mention or account ID/);assert.equal(calls,1);assert.equal(joined,1)
 assert.equal(JSON.parse(status.text).registration.faction, 'ariadna'); assert(!status.text.includes(id))
 assert.equal(JSON.parse((await request('status', { cookie: `${cookie}tamper` })).text).account, null)
 assert.match((await request('callback', { query, cookie: `aurora_state=${state}` })).headers.location, /expired/)

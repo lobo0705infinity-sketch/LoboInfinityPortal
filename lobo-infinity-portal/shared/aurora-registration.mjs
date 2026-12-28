@@ -36,3 +36,13 @@ export function publicRegistration(state, { available = true, issue = '' } = {})
     factions: registrationCounts(state).map(faction => ({ ...faction, locked: faction.count >= state.cap })),
   }
 }
+
+/** Validate new player-name inputs, not historical ledger rows. Older malformed
+ * registrations remain readable and can be fixed with the approved repair. */
+export function normalizeAuroraRegistrationName(value) {
+  if(typeof value!=='string')throw Error('Enter a player name between 1 and 80 characters.')
+  const name=value.normalize('NFKC').trim()
+  if(!name||name.length>80||/[\u0000-\u001f\u007f]/.test(name))throw Error('Enter a player name between 1 and 80 characters.')
+  if(/<@!?\d+>|<@&\d+>|<#\d+>/.test(name)||/^\d{17,20}$/.test(name)||/^@(everyone|here)$/i.test(name))throw Error('Enter a player name, not a Discord mention or account ID. Use your Lobo Portal or ITS player name.')
+  return name
+}

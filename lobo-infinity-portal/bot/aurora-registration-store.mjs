@@ -1,7 +1,7 @@
 import { mkdir, readFile, open, rename } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { advanceRegistrationCap, publicRegistration, validateRegistrationState, AURORA_REGISTRATION_FACTIONS } from '../shared/aurora-registration.mjs'
+import { advanceRegistrationCap, publicRegistration, validateRegistrationState, normalizeAuroraRegistrationName, AURORA_REGISTRATION_FACTIONS } from '../shared/aurora-registration.mjs'
 
 // One Railway replica owns this volume. Serialize every read/modify/write and
 // persist by atomic rename; never reset an unreadable existing ledger.
@@ -32,6 +32,7 @@ export function createRegistrationStore(path) {
     pending: () => serialized(async () => (await read()).players.filter(player => player.roleStatus === 'pending')),
     player: userId => serialized(async () => (await read()).players.find(player => player.userId === userId)),
     register: input => serialized(async () => {
+      const name = normalizeAuroraRegistrationName(input.name)
       const state = advanceRegistrationCap(await read())
       const previous = state.players.find(player => player.userId === input.userId)
       if (previous) {
@@ -39,8 +40,6 @@ export function createRegistrationStore(path) {
         return previous
       }
       if (!/^\d{17,20}$/.test(input.userId) || !AURORA_REGISTRATION_FACTIONS.some(faction => faction.id === input.faction)) throw Error('Choose an eligible campaign faction.')
-      const name = String(input.name || '').normalize('NFKC').trim()
-      if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name)) throw Error('Enter a player name between 1 and 80 characters.')
       if (state.players.some(player => player.name.toLocaleLowerCase('en-US') === name.toLocaleLowerCase('en-US'))) throw Error('That player name is already registered. Contact Lobo if it belongs to you.')
       if (state.players.filter(player => player.faction === input.faction).length >= state.cap) throw Error(`That faction has reached ${state.cap} players. It reopens when every faction reaches ${state.cap}.`)
       const player = { userId: input.userId, name, faction: input.faction, registeredAt: new Date().toISOString(), roleStatus: 'pending' }
@@ -60,7 +59,7 @@ export function createRegistrationStore(path) {
     }),
     repairMentionName: ({userId,expectedName,name}) => serialized(async () => {
       if(!/^\d{17,20}$/.test(userId)||![`<@${userId}>`,`<@!${userId}>`].includes(expectedName))throw Error('Only an exact self-mention registration can be repaired.')
-      if(typeof name!=='string'||name!==name.normalize('NFKC').trim()||!name||name.length>80||/[\u0000-\u001f\u007f]/.test(name)||/^<@!?\d+>$/.test(name))throw Error('Choose a canonical player name.')
+      if(normalizeAuroraRegistrationName(name)!==name)throw Error('Choose a canonical player name.')
       const state=await read(),player=state.players.find(p=>p.userId===userId)
       if(!player||player.name!==expectedName)throw Error('The exact registration changed. Re-run the audit.')
       if(state.players.some(p=>p.userId!==userId&&p.name.normalize('NFKC').trim().toLocaleLowerCase('en-US')===name.toLocaleLowerCase('en-US')))throw Error('That campaign name belongs to another registration.')

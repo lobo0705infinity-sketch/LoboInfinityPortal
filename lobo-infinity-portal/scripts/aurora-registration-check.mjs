@@ -12,8 +12,10 @@ try {
   const path = join(directory, 'players.json'), store = createRegistrationStore(path)
   const repairPath=join(directory,'mention-repair.json'), repairStore=createRegistrationStore(repairPath)
   const repairId='123456789012345678', otherId='223456789012345678', mention=`<@${repairId}>`
-  await repairStore.register({userId:repairId,name:mention,faction:'pano'})
-  await repairStore.assigned(repairId)
+  // Historical malformed rows were accepted by the previous version. Seed the
+  // disposable legacy fixture directly; new registrations must reject them.
+  await assert.rejects(repairStore.register({userId:repairId,name:mention,faction:'pano'}),/not a Discord mention or account ID/)
+  await writeFile(repairPath,JSON.stringify({version:1,cap:5,players:[{userId:repairId,name:mention,faction:'pano',registeredAt:'2026-01-01T00:00:00Z',roleStatus:'assigned'}]}))
   await repairStore.register({userId:otherId,name:'Other Player',faction:'pano'})
   const original=JSON.parse(await readFile(repairPath,'utf8'))
   await assert.rejects(repairStore.repairMentionName({userId:repairId,expectedName:`<@${otherId}>`,name:'Canonical Player'}))
@@ -27,6 +29,10 @@ try {
   console.log('PASS serialized exact self-mention name repair, preserving every other registration field and cap.')
   let sequence = 10000000000000000n
   const player = faction => { const id = String(sequence++); return { userId: id, name: `Player ${id}`, faction } }
+  for(const bad of [mention,`<@!${repairId}>`,`Name ${mention}`,`<@&${repairId}>`,`<#${repairId}>`,repairId,'@everyone','@here',`＜＠${repairId}＞`]){
+    await assert.rejects(store.register({...player('pano'),name:bad}),/not a Discord mention or account ID/)
+  }
+  assert.equal((await store.summary()).total,0)
   const contenders = Array.from({ length: 15 }, () => player('pano'))
   const results = await Promise.allSettled(contenders.map(input => store.register(input)))
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 5)
@@ -93,6 +99,13 @@ try {
       options: { getSubcommand: () => command, getString: name => name === 'faction' ? user.faction : user.name },
       deferReply: async options => assert.equal(options.flags, 64), editReply: async response => replies.push(response), replies }
   }
+  const malformed = interaction('register')
+  malformed.options.getString = key => key==='faction'?user.faction:`<@${user.userId}>`
+  const priorAssignments=assignments.length
+  await service.handler(malformed)
+  assert.match(malformed.replies[0].content,/not a Discord mention or account ID/)
+  assert.equal((await service.summary()).total,0);assert.equal(assignments.length,priorAssignments)
+  console.log('PASS actual Discord register refuses malformed names before reserving faction or assigning roles.')
   denyAssignment = true
   const first = interaction('register'); await service.handler(first)
   assert.match(first.replies[0].content, /reserved/)
