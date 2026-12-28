@@ -1,0 +1,114 @@
+name: Publish reviewed Army R57 miniatures
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r57-paint.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Verify both exact guards and publish the immutable R57 asset refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, json, subprocess, hashlib, os
+          sys.path[:0]=['tools/asset-release','tools/army-release']
+          import stage_new_asset_ref as stage, release
+          expected = [
+              ('154ed44f737927a49f05f9516a4016db3e795e2d', 'assets/paint-r57-models-2026122707', 601, '4893a8438f8f341a4ebadb208441f621ccf8dfc8', '3d2a087360f83c73860599191b0cf93bda6364f5f8f70372a7bcc6fc23c6132a'),
+              ('32a62672765dc879965fd2efa2ba84c4dcad843e', 'assets/army-r57-paint-2026122707', 4, '49bfb82bf4c60239707674d449ce07acec53ee37', 'bb24adcd823b500be8943fa8e22f5c932e33611a93646748e410ab6ae63f8e48'),
+          ]
+          require=release.require
+          base=json.loads(release.LIVE.read_bytes())
+          require(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Unapproved current release')
+          require(base['revision']==2026122706 and base['commit']=='c96a91e3a2508269c9918f26f03d5b8e328e1269' and base['payloadSha256']=='6ac196dae227cda3d884a4196e5a609da01fdd460680cc060699c2ff24f08b7a','R56 changed')
+          release.verify_pointer(base)
+          def lookup(branch):
+              out=release.git('ls-remote','origin','refs/heads/'+branch)
+              return out.split()[0] if out else None
+          # No new branch until both trees, exact Vercel exclusions and R56 have passed.
+          root='repos/'+stage.REPO+'/git/'
+          for commit,branch,count,tree,digest in expected:
+              current=lookup(branch)
+              require(current in (None,commit),'Existing ref mismatch')
+              if current is None:
+                  plan=stage.stage(commit,branch)
+                  require(plan['guard_already_exact'] and plan['asset_count']==count and plan['source']==commit and plan['branch']==branch,'Wrong guard or tree')
+              require(stage.github('GET',root+'commits/'+commit)['tree']['sha']==tree,'Unexpected tree')
+              result=stage.github('GET',root+'trees/'+tree+'?recursive=1')
+              hashes=stage.validate_tree(result)
+              import base64
+              cfg=stage.github('GET',root+'blobs/'+hashes[stage.GUARD])
+              require(json.loads(base64.b64decode(cfg['content']))==stage.guard(branch),'Wrong deployment guard')
+              rows=sorted([o['path'],o['sha'],o['size']] for o in result['tree'] if o['type']=='blob' and o['path']!=stage.GUARD)
+              require(len(rows)==count and hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()==digest,'Asset inventory mismatch')
+              if count==601:
+                  (release.Path(os.environ['RUNNER_TEMP'])/'r57-files.json').write_text(json.dumps(rows))
+              print('Preflight OK',branch,count,tree,flush=True)
+          for commit,branch,count,tree,digest in expected:
+              if lookup(branch) is None:
+                  receipt=stage.stage(commit,branch,publish=True)
+                  require(receipt['published'] and receipt['commit']==commit,'Ref receipt mismatch')
+              require(lookup(branch)==commit,'Remote asset ref mismatch')
+              print('Verified',branch,commit,flush=True)
+          PY
+      - name: Check all 601 public assets against the tested bytes
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf,hashlib,json,os,pathlib,time,urllib.request
+          rows=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'r57-files.json').read_bytes())
+          prefix='https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/154ed44f737927a49f05f9516a4016db3e795e2d/'
+          def verify(row):
+              path,git_hash,size=row
+              for wait in (0,4,12,30,60):
+                  time.sleep(wait)
+                  try:
+                      with urllib.request.urlopen(prefix+path,timeout=50) as r:
+                          content=r.read(size+1)
+                          if r.status!=200 or len(content)!=size: raise ValueError('Length mismatch')
+                      if hashlib.sha1(('blob %d\0'%size).encode()+content).hexdigest()!=git_hash: raise ValueError('Blob mismatch')
+                      return [path,hashlib.sha256(content).hexdigest()]
+                  except Exception:
+                      if wait==60: raise
+          with cf.ThreadPoolExecutor(6) as pool:
+              verified=[]
+              for i,entry in enumerate(pool.map(verify,rows),1):
+                  verified.append(entry)
+                  if i%50==0: print('Verified',i,flush=True)
+          if len(verified)!=601 or hashlib.sha256(json.dumps(sorted(verified),separators=(',',':')).encode()).hexdigest()!='e5c2c67ef95f6e0f9d22f851c3e66de0513cd76e3e2c1f9c7aecf46fe884392f':
+              raise ValueError('Reviewed SHA-256 inventory mismatch')
+          print('All 601 R57 asset URLs passed SHA-256 verification.')
+          PY
+      - name: Publish the four verified parts with both seats and forward recovery
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 tools/army-release/release.py publish 32a62672765dc879965fd2efa2ba84c4dcad843e army-spawner-20261227-r57-paint e3249978cd791f9f2d29846d7228c17fb03f562ef3ada74fc7685b6c69a13cac
