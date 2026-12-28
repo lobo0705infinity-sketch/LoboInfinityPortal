@@ -2,7 +2,7 @@ import {Readable} from 'node:stream'
 import assert from 'node:assert/strict'
 import {serveLLH} from '../bot/portal-llh.mjs'
 import {createPortalRegistration,PORTAL_ORIGIN} from '../bot/aurora-portal-registration.mjs'
-import {verifiedPortalIdentities} from '../bot/verified-identities.mjs'
+import {verifiedPortalIdentities,auditVerifiedPortalIdentities} from '../bot/verified-identities.mjs'
 import {AURORA_DISCORD_GUILD_ID} from '../shared/aurora-registration.mjs'
 process.env.ARMY_INTELLIGENCE_WORKER_TOKEN='test-only-worker-token'
 const one='123456789012345678',two='223456789012345678'
@@ -10,7 +10,7 @@ const roster=[{player:'Synthetic A'},{player:'Synthetic B'}]
 let links=[{userId:one,playerName:'Synthetic A'},{userId:two,playerName:'Synthetic B'}]
 let resolveCalls=0
 const client={playerRatings:{
- async confirmedExchangePlayers(guild){assert.equal(guild,AURORA_DISCORD_GUILD_ID);resolveCalls++;return verifiedPortalIdentities(roster,{},links).confirmed},
+ async confirmedExchangePlayers(guild,options){assert.equal(guild,AURORA_DISCORD_GUILD_ID);assert.equal(options.requireReady,true);resolveCalls++;return verifiedPortalIdentities(roster,{},links).confirmed},
  async isVerifiedPlayer(){throw Error('Owner shortcut must not be used for own canonical identity')}
 }}
 async function req(id,body={action:'season2-my-identity',player:'Synthetic B',userId:two},token='test-only-worker-token'){
@@ -18,7 +18,7 @@ async function req(id,body={action:'season2-my-identity',player:'Synthetic B',us
  request.method='POST';request.headers={authorization:'Bearer '+token,'x-helper-client':'test-ip'}
  let status,text
  const res={writeHead(s){status=s},end(t){text=t}}
- await serveLLH(request,res,()=>id?{id}:null,client,{ownerId:one})
+ await serveLLH(request,res,()=>id?{id}:null,client,{ownerId:one,id:AURORA_DISCORD_GUILD_ID})
  return {status,data:JSON.parse(text)}
 }
 assert.deepEqual(await req(null),{status:200,data:{signedIn:false,verified:false}})
@@ -78,3 +78,34 @@ for(const location of ['https://example.invalid/event/event-league-season-2',POR
  assert.equal(rejected.headers.location,undefined)
 }
 console.log('PASS real worker callback through Vercel proxy: verified and cancelled Season2 redirect; cookies preserved, external and non-allowlisted destinations rejected.')
+
+// Audit is read-only and owner-only. It checks exact expected account IDs, not
+// roles, names alone or a generic verified-LLH enrollment.
+const three='323456789012345678',four='423456789012345678'
+const auditRoster=[...roster,{player:'Synthetic C'},{player:'Synthetic D'}]
+const auditLinks=verifiedPortalIdentities(auditRoster,{'Synthetic A':{userId:one},'Synthetic C':{userId:three}},[{name:'Synthetic C',userId:four}])
+const checkInput=[{player:'Synthetic A',account:one},{player:'Synthetic B',account:two},{player:'Synthetic C',account:three}]
+assert.deepEqual(auditVerifiedPortalIdentities(auditRoster,auditLinks,checkInput),[
+ {player:'Synthetic A',status:'verified'},{player:'Synthetic B',status:'unlinked'},{player:'Synthetic C',status:'conflict'}])
+assert.equal(auditVerifiedPortalIdentities(auditRoster,auditLinks,[{player:'Synthetic A',account:two}])[0].status,'different-link')
+assert.equal(auditVerifiedPortalIdentities(auditRoster,auditLinks,[{player:'Synthetic D',account:one}])[0].status,'different-link')
+assert.equal(auditVerifiedPortalIdentities(auditRoster,auditLinks,[{player:'Not in directory',account:two}])[0].status,'not-in-directory')
+assert.throws(()=>auditVerifiedPortalIdentities(auditRoster,auditLinks,[checkInput[0],checkInput[0]]),TypeError)
+assert.throws(()=>auditVerifiedPortalIdentities(auditRoster,auditLinks,[{player:'Synthetic A',account:123}]),TypeError)
+assert.throws(()=>auditVerifiedPortalIdentities(auditRoster,null,checkInput))
+let auditCalls=0
+client.playerRatings.auditProfileLinks=async(id,expected)=>{assert.equal(id,one);auditCalls++;return {snapshotId:'synthetic',results:auditVerifiedPortalIdentities(auditRoster,auditLinks,expected)}}
+const auditRequest={action:'workspace-admin-profile-audit',players:checkInput,userId:one}
+assert.equal((await req(null,auditRequest)).status,403)
+assert.equal((await req(two,auditRequest)).status,403)
+assert.equal(auditCalls,0)
+const audited=await req(one,auditRequest)
+assert.equal(audited.status,200)
+assert.match(audited.data.summary,/1\/3 exact/)
+assert.equal(audited.data.results.length,3)
+assert(!JSON.stringify(audited).includes(one)&&!JSON.stringify(audited).includes(two)&&!JSON.stringify(audited).includes(three))
+client.playerRatings.auditProfileLinks=async()=>{throw Error('unavailable')}
+assert.equal((await req(one,auditRequest)).status,503)
+client.playerRatings.confirmedExchangePlayers=async()=>{throw Error('unavailable')}
+assert.equal((await req(one)).status,503)
+console.log('PASS owner-only exact profile coverage, missing and conflict classification, no IDs returned, no false unlinked status on source failure.')

@@ -59,3 +59,33 @@ export function verifiedPortalIdentities(players, explicitLinks={}, registration
   }
   return {links,explicit,confirmed,conflictKeys:new Set([...conflicts].map(k=>roster.get(k)?.key||k)),conflictIds:blockedIds}
 }
+
+// Read-only comparison against a Commissioner-supplied, independently checked
+// roster. Never return the actual account IDs or suggest a replacement owner.
+export function auditVerifiedPortalIdentities(players,identities,expected){
+  if(!Array.isArray(expected)||expected.length<1||expected.length>50)throw TypeError('Provide 1–50 player/account pairs.')
+  if(!identities)throw Error('Profile verification unavailable.')
+  const names=new Map(),seenNames=new Set(),seenIds=new Set()
+  for(const p of players||[]){
+    const name=String(p?.player||'').normalize('NFKC').trim()
+    if(!name)continue
+    const key=keyOf(name)
+    names.set(key,name)
+  }
+  const results=[]
+  for(const pair of expected){
+    if(typeof pair?.player!=='string'||typeof pair?.account!=='string'||!validId(pair.account)||pair.player.length>80||/[\u0000-\u001f\u007f]/.test(pair.player))throw TypeError('Every pair needs an exact player name and Discord account ID.')
+    const player=pair.player.normalize('NFKC').trim(),key=keyOf(player),id=pair.account
+    if(!key||seenNames.has(key)||seenIds.has(id))throw TypeError('Duplicate player or account in the audit input.')
+    seenNames.add(key);seenIds.add(id)
+    const canonical=names.get(key),rating=canonical&&ratingKey(canonical)
+    const linked=rating&&identities.links[rating]
+    const owner=identities.confirmed.find(p=>p.userId===id)
+    const status=!canonical?'not-in-directory':
+      identities.conflictKeys.has(rating)||identities.conflictIds.has(id)?'conflict':
+      linked?.userId===id?'verified':
+      linked||owner?'different-link':'unlinked'
+    results.push({player:canonical||player,status})
+  }
+  return results
+}

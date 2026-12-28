@@ -121,8 +121,8 @@ function Season2Hub({event,draw,rows,routeSection}:{event:PublicEvent;draw:Seaso
    {(section==='pairings'||section==='missions')&&<label>Round<select aria-label="Round" value={round.number} onChange={e=>select('round',e.target.value)}>{draw.rounds.map(r=><option key={r.id} value={r.number}>Round {r.number} · {days(r)}</option>)}</select></label>}
   </div>
   {section==='pairings'&&(!identity?.verified||error)&&<section className="s2-account-strip" aria-label="My Match">
-   <span><strong>My match</strong> {error?<span role="status">{error} Public pairings remain available.</span>:!identity?<span role="status">Checking account…</span>:identity.signedIn?<span>Link your Portal profile to access your match.</span>:<span>Sign in to see your match.</span>}</span>
-   {!error&&identity&&!identity.verified&&<div className="s2-inline-actions">{identity.signedIn?<><Link to="/join">Link profile →</Link><button className="s2-text-button" type="button" disabled={busy} onClick={()=>void signIn()}>Switch account</button></>:<button type="button" className="s2-primary" disabled={busy} onClick={()=>void signIn()}>Sign in with Discord</button>}</div>}
+   <span><strong>My match</strong> {error?<span role="status">{error} Public pairings remain available.</span>:!identity?<span role="status">Checking account…</span>:identity.signedIn?<span>Discord is connected, but this account is not yet verified for your Portal player. If you already have a player profile, ask the Commissioner to confirm your existing link; do not register a duplicate.</span>:<span>Sign in to see your match.</span>}</span>
+   {!error&&identity&&!identity.verified&&<div className="s2-inline-actions">{identity.signedIn?<><Link to="/join">Check profile →</Link><button className="s2-text-button" type="button" disabled={busy} onClick={()=>void signIn()}>Switch account</button></>:<button type="button" className="s2-primary" disabled={busy} onClick={()=>void signIn()}>Sign in with Discord</button>}</div>}
   </section>}
   </div>
 
