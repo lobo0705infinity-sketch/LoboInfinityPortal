@@ -63,7 +63,7 @@ export async function serveLLH(req,res,session,client,guild){
       const audit=await client.playerRatings.auditProfileLinks(id,input.players)
       const verified=audit.results.filter(p=>p.status==='verified').length
       return send(200,{summary:`${verified}/${audit.results.length} exact player/account links verified. Snapshot: ${audit.snapshotId||'unknown'}. No links changed.`,
-        results:audit.results.map(p=>({content:`${p.player}: ${p.status}`}))})
+        results:audit.results.map(p=>({content:[`${p.player}: ${p.status}`,...(Array.isArray(p.details)?p.details:[])].join('\n')}))})
     }catch(e){return e instanceof TypeError?fail(400,'Check the roster format and remove duplicate players/accounts.'):fail(503,'Profile verification is temporarily unavailable. No links changed.')}
   }
   const verified=!!id&&await client.playerRatings.isVerifiedPlayer(id)
