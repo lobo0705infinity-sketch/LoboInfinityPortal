@@ -1,0 +1,114 @@
+name: Publish reviewed Army R59 Jaguar 98
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r59-jaguar98.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Verify both exact guards and publish the immutable R59 asset refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, json, subprocess, hashlib, os
+          sys.path[:0]=['tools/asset-release','tools/army-release']
+          import stage_new_asset_ref as stage, release
+          expected = [
+              ('8bf6e1fda8efa16e910026ce53f25b10cce824b6', 'assets/army-r59-jaguar98-models-2026122803', 331, '70628b06455fcfc9cd31d8b43ff515674babc37b', '89f539fc99159f622b096ef1c0d2973f1427befa61113f5a1fb2adeea0487f88'),
+              ('b43b8ae375db3db10ba1112c245ee8be3c09da9a', 'assets/army-r59-jaguar98-2026122803', 4, '7c812ff6ac9f9012ad296acc375e254a99004d33', '4eb1da26eed56dfeb9fe79a311f40644d93b9612a69f503598f2d5981ddc6e2a'),
+          ]
+          require=release.require
+          base=json.loads(release.LIVE.read_bytes())
+          require(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Unapproved current release')
+          require(base['revision']==2026122801 and base['commit']=='acf83dad10f7e5c8328e509f2a1e024b311654b9' and base['payloadSha256']=='802e6f95cce76f74f5c319e5475160783e44b12eea32fc0427905de8ce2e6b3d','R58 changed')
+          release.verify_pointer(base)
+          def lookup(branch):
+              out=release.git('ls-remote','origin','refs/heads/'+branch)
+              return out.split()[0] if out else None
+          # No new branch until both trees, exact Vercel exclusions and R58 have passed.
+          root='repos/'+stage.REPO+'/git/'
+          for commit,branch,count,tree,digest in expected:
+              current=lookup(branch)
+              require(current in (None,commit),'Existing ref mismatch')
+              if current is None:
+                  plan=stage.stage(commit,branch)
+                  require(plan['guard_already_exact'] and plan['asset_count']==count and plan['source']==commit and plan['branch']==branch,'Wrong guard or tree')
+              require(stage.github('GET',root+'commits/'+commit)['tree']['sha']==tree,'Unexpected tree')
+              result=stage.github('GET',root+'trees/'+tree+'?recursive=1')
+              hashes=stage.validate_tree(result)
+              import base64
+              cfg=stage.github('GET',root+'blobs/'+hashes[stage.GUARD])
+              require(json.loads(base64.b64decode(cfg['content']))==stage.guard(branch),'Wrong deployment guard')
+              rows=sorted([o['path'],o['sha'],o['size']] for o in result['tree'] if o['type']=='blob' and o['path']!=stage.GUARD)
+              require(len(rows)==count and hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()==digest,'Asset inventory mismatch')
+              if count==331:
+                  (release.Path(os.environ['RUNNER_TEMP'])/'r59-files.json').write_text(json.dumps(rows))
+              print('Preflight OK',branch,count,tree,flush=True)
+          for commit,branch,count,tree,digest in expected:
+              if lookup(branch) is None:
+                  receipt=stage.stage(commit,branch,publish=True)
+                  require(receipt['published'] and receipt['commit']==commit,'Ref receipt mismatch')
+              require(lookup(branch)==commit,'Remote asset ref mismatch')
+              print('Verified',branch,commit,flush=True)
+          PY
+      - name: Check all 331 public assets against the tested bytes
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf,hashlib,json,os,pathlib,time,urllib.request
+          rows=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'r59-files.json').read_bytes())
+          prefix='https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/8bf6e1fda8efa16e910026ce53f25b10cce824b6/'
+          def verify(row):
+              path,git_hash,size=row
+              for wait in (0,4,12,30,60):
+                  time.sleep(wait)
+                  try:
+                      with urllib.request.urlopen(prefix+path,timeout=50) as r:
+                          content=r.read(size+1)
+                          if r.status!=200 or len(content)!=size: raise ValueError('Length mismatch')
+                      if hashlib.sha1(('blob %d\0'%size).encode()+content).hexdigest()!=git_hash: raise ValueError('Blob mismatch')
+                      return [path,hashlib.sha256(content).hexdigest()]
+                  except Exception:
+                      if wait==60: raise
+          with cf.ThreadPoolExecutor(6) as pool:
+              verified=[]
+              for i,entry in enumerate(pool.map(verify,rows),1):
+                  verified.append(entry)
+                  if i%30==0: print('Verified',i,flush=True)
+          if len(verified)!=331 or hashlib.sha256(json.dumps(sorted(verified),separators=(',',':')).encode()).hexdigest()!='9b0408f0ac94b3417c96ae6289cd7809361c66ff393156ab888c983bb91ee9e2':
+              raise ValueError('Reviewed SHA-256 inventory mismatch')
+          print('All 331 R59 asset URLs passed SHA-256 verification.')
+          PY
+      - name: Publish the four verified parts with both seats and forward recovery
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          python3 tools/army-release/release.py publish b43b8ae375db3db10ba1112c245ee8be3c09da9a army-spawner-20261228-r59-jaguar98 6c050007c4c2abd9e88d8f5864501a1a5ec1cc45b594af13d00f78518771ea15
