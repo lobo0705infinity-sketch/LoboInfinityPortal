@@ -1,0 +1,128 @@
+name: Publish reviewed Army R63 Carmen for four factions
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r63-carmen.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Verify both exact guards and publish the immutable R63 asset refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, json, subprocess, hashlib, os
+          sys.path[:0]=['tools/asset-release','tools/army-release']
+          import stage_new_asset_ref as stage, release
+          expected = [
+              ('0d57b1428a5d46644385f294dfea3f44559a7546', 'assets/army-r63-carmen-models-2026122813', 22, '92d0d7bcedd869f8414cc8a2a4764186420337a8', '54abc754fdf8407e5bced8fdf3534be04571ed5e3d58830e73bd894fb979278a'),
+              ('edc890bd1ed1a06bb4cab0fb0a3248f0bc25d1d0', 'assets/army-r63-carmen-2026122813', 4, 'd99891c3d832bf0d8b079aa73c1578ab523864f2', '733154799ac3bf03d2d279f1c33648d1616e4999077ad039ca611744681d2028'),
+          ]
+          require=release.require
+          base=json.loads(release.LIVE.read_bytes())
+          require(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Unapproved current release')
+          active=(base['revision']==2026122813 and base['directory']=='army-spawner-20261228-r63-carmen' and
+                  base['commit']=='edc890bd1ed1a06bb4cab0fb0a3248f0bc25d1d0' and base['payloadSha256']=='8e7276d53bd9665d85ace6ad36b400d2e93fc9acdf1228a3e704244e29d1539b')
+          require(active or release.sha(release.LIVE.read_bytes())=='7707f94719554023e99a6b01d7e9870c48d8e2eefaff586fb1a64ffbdf1d47a1','Approved R62 baseline changed')
+          require(release.git('ls-remote','--exit-code','origin','refs/heads/main').split()[0]==release.git('rev-parse','HEAD'),'Main moved before preflight')
+          release.verify_pointer(base)
+          def lookup(branch):
+              out=release.git('ls-remote','origin','refs/heads/'+branch)
+              return out.split()[0] if out else None
+          # Verify both exact deployment guards, immutable trees and the approved release before creating any branch.
+          root='repos/'+stage.REPO+'/git/'
+          for commit,branch,count,tree,digest in expected:
+              current=lookup(branch)
+              require(current in (None,commit),'Existing ref mismatch')
+              require(not active or current==commit,'Published asset ref missing')
+              if current is None:
+                  plan=stage.stage(commit,branch)
+                  require(plan['guard_already_exact'] and plan['asset_count']==count and plan['source']==commit and plan['branch']==branch,'Wrong guard or tree')
+              require(stage.github('GET',root+'commits/'+commit)['tree']['sha']==tree,'Unexpected tree')
+              result=stage.github('GET',root+'trees/'+tree+'?recursive=1')
+              hashes=stage.validate_tree(result)
+              import base64
+              cfg=stage.github('GET',root+'blobs/'+hashes[stage.GUARD])
+              require(json.loads(base64.b64decode(cfg['content']))==stage.guard(branch),'Wrong deployment guard')
+              rows=sorted([o['path'],o['sha'],o['size']] for o in result['tree'] if o['type']=='blob' and o['path']!=stage.GUARD)
+              require(len(rows)==count and hashlib.sha256(json.dumps(rows,separators=(',',':')).encode()).hexdigest()==digest,'Asset inventory mismatch')
+              if branch=='assets/army-r63-carmen-models-2026122813':
+                  (release.Path(os.environ['RUNNER_TEMP'])/'r63-files.json').write_text(json.dumps(rows))
+              print('Preflight OK',branch,count,tree,flush=True)
+          for commit,branch,count,tree,digest in expected:
+              if lookup(branch) is None:
+                  require(not active,'Published asset ref disappeared')
+                  receipt=stage.stage(commit,branch,publish=True)
+                  require(receipt['published'] and receipt['commit']==commit,'Ref receipt mismatch')
+              require(lookup(branch)==commit,'Remote asset ref mismatch')
+              print('Verified',branch,commit,flush=True)
+          if active:
+              (release.Path(os.environ['RUNNER_TEMP'])/'r63-active').touch()
+          PY
+      - name: Check all 22 public assets against the tested bytes
+        timeout-minutes: 27
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf,hashlib,json,os,pathlib,time,urllib.request
+          rows=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'r63-files.json').read_bytes())
+          prefix='https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/0d57b1428a5d46644385f294dfea3f44559a7546/'
+          def verify(row):
+              path,git_hash,size=row
+              for wait in (0,4,12,30,60):
+                  time.sleep(wait)
+                  try:
+                      with urllib.request.urlopen(prefix+path,timeout=50) as r:
+                          content=r.read(size+1)
+                          if r.status!=200 or len(content)!=size: raise ValueError('Length mismatch')
+                      if hashlib.sha1(('blob %d\0'%size).encode()+content).hexdigest()!=git_hash: raise ValueError('Blob mismatch')
+                      return [path,hashlib.sha256(content).hexdigest()]
+                  except Exception:
+                      if wait==60: raise RuntimeError('Cannot verify '+path)
+          with cf.ThreadPoolExecutor(6) as pool:
+              verified=[]
+              for i,entry in enumerate(pool.map(verify,rows),1):
+                  verified.append(entry)
+                  if i%30==0: print('Verified',i,flush=True)
+          if len(verified)!=22 or hashlib.sha256(json.dumps(sorted(verified),separators=(',',':')).encode()).hexdigest()!='812b113605441c4411b2003299f3842e2b22946cd248be885acea355b31d79f1':
+              raise ValueError('Reviewed SHA-256 inventory mismatch')
+          print('All 22 R63 asset URLs passed SHA-256 verification.')
+          PY
+      - name: Publish the four verified parts with both seats and forward recovery
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote origin refs/heads/assets/army-r63-carmen-models-2026122813 | cut -f1)" = '0d57b1428a5d46644385f294dfea3f44559a7546'
+          test "$(git ls-remote origin refs/heads/assets/army-r63-carmen-2026122813 | cut -f1)" = 'edc890bd1ed1a06bb4cab0fb0a3248f0bc25d1d0'
+          if test -f "$RUNNER_TEMP/r63-active"; then
+            python3 tools/army-release/release.py verify
+          else
+            python3 tools/army-release/release.py publish edc890bd1ed1a06bb4cab0fb0a3248f0bc25d1d0 army-spawner-20261228-r63-carmen 8e7276d53bd9665d85ace6ad36b400d2e93fc9acdf1228a3e704244e29d1539b
+          fi
