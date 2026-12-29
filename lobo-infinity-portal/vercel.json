@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/ember-red-mesa-desert-fleet-20261229": false
+      "assets/geothermal-rift-r2-four-maps-20261229": false
     }
   },
   "ignoreCommand": "exit 0"
