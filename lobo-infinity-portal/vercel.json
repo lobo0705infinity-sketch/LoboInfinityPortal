@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/azure-coast-tidal-r4-coastal-r15-20261229": false
+      "lobo-workshop-menu": false
     }
   },
   "ignoreCommand": "exit 0"
