@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "lobo-maps-t681-markers-20261229": false
+      "lobo-maps-t683-lines-20261229": false
     }
   },
   "ignoreCommand": "exit 0"
