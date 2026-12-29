@@ -66,6 +66,19 @@ def launcher_sources(allow_legacy=False):
         # canonical R45 activation. Never allow legacy in inspect_candidate().
         allowed.add((HERE.parent/'army-release/launcher-r44.lua').read_text().strip())
     return allowed
+REPLAY81=HERE/'replay-t81'
+def replay_controller(k,s):
+    # Replay uses a single panel and two intentionally seat-specific R45
+    # adapters. Validate the complete serialized tools as one exact set.
+    if 'LOBO_RECORD_MAP_ID81' not in s:return False
+    need(re.findall(r'(?m)^LOBO_RECORD_MAP_ID81="([0-9a-f]{6})"$',s)==[k],k+' replay map key')
+    need(s.count((REPLAY81/'reconcile.lua').read_text())==1,k+' replay reconciliation drift')
+    entries=re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s)
+    need(sorted(t for t,_ in entries)==['blue','panel','red'],k+' replay tool roles')
+    for side,payload in entries:
+        need(read(payload)==read((REPLAY81/(side+'.json')).read_bytes()),k+' replay tool drift '+side)
+    need('M.start(savedMarkerState)' not in s and 'local M={data=' not in s,k+' duplicate marker listeners')
+    return True
 def inspect(k,b):
     need(0<len(b)<=16000000,k+' size')
     o=read(b)
@@ -81,6 +94,7 @@ def inspect(k,b):
         need(token in s,k+' missing '+token)
     embeds=re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s)
     need(sorted(a for a,_ in embeds)==['blue','panel','red'],k+' tool count')
+    replay=replay_controller(k,s)
     launcher_versions=set()
     for side,src in embeds:
         t=read(src)
@@ -88,8 +102,13 @@ def inspect(k,b):
         need(tag in t['Tags'] and t['LuaScript'],k+' '+tag)
         if side!='panel':
             source=t['LuaScript'].strip()
-            need((t['Transform']['posX']>0)==(side=='blue') and source in launcher_sources(True),k+' launcher drift')
-            launcher_versions.add(source)
+            need((t['Transform']['posX']>0)==(side=='blue'),k+' launcher seat')
+            if replay:
+                need('LOBO_REC_SEAT_T81="'+side.title()+'"' in source,k+' replay side')
+                launcher_versions.add('replay-t81')
+            else:
+                need(source in launcher_sources(True),k+' launcher drift')
+                launcher_versions.add(source)
     need(len(launcher_versions)==1,k+' mixed launcher revisions')
     return o
 def reconcile_source():
@@ -101,14 +120,17 @@ def inspect_candidate(k,b):
     need(b.isascii(),k+' transport must be ASCII-safe for existing MoonSharp wrappers')
     scripts=[x['LuaScript'] for x in walk(o) if 'LOBO_STANDARD_VERSION=1' in x.get('LuaScript','')]
     s,=scripts
-    need(s.count(reconcile_source())==1,k+' tool reconciliation drift')
+    replay=replay_controller(k,s)
+    if not replay:
+        need(s.count(reconcile_source())==1,k+' tool reconciliation drift')
     need(s.count((HERE/'mount-r46.lua').read_text())==1,k+' noncanonical shared mount')
     need(s.count(" local function checkTools()\n   mount()\n  end\n  Wait.time(checkTools,1,-1)")==1 and
          'Wait.time(mount,1,-1)' not in s,k+' missing shared reconciliation watchdog')
     entries=dict(re.findall(r'local (panel|blue|red)=\[==\[(.*)\]==\]',s))
-    need(read(entries['panel'])==read((HERE/'order-panel-r10.json').read_bytes()),k+' stale order panel')
-    for side in ('blue','red'):
-        need(read(entries[side])['LuaScript'].strip() in launcher_sources(),k+' noncanonical candidate launcher '+side)
+    if not replay:
+        need(read(entries['panel'])==read((HERE/'order-panel-r10.json').read_bytes()),k+' stale order panel')
+        for side in ('blue','red'):
+            need(read(entries[side])['LuaScript'].strip() in launcher_sources(),k+' noncanonical candidate launcher '+side)
     for x in walk(o):
         need(not set(x.get('Tags',[])) & {'LoboInfinityOrderPanel','LoboArmyLauncherBlue','LoboArmyLauncherRed','LoboArmyLauncher'},k+' duplicate direct map tools')
     return o
@@ -130,7 +152,9 @@ def plan(old,commit,spec):
         inspect_candidate(k,b)
         entry=metadata(k,b,commit,old[k]['revision']+1)
         need(entry['name']==old[k]['name'],k+' unexpected mission or map rename')
-        get(k,old[k])
+        previous=get(k,old[k])
+        if b'LOBO_RECORD_MAP_ID81' in previous:
+            need(b'LOBO_RECORD_MAP_ID81' in b,k+' recording support would be removed')
         return entry
     changes=parallel(sorted(spec),prepare)
     new={**old,**changes}

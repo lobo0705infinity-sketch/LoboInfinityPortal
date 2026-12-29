@@ -118,7 +118,7 @@ class World:
                 for k,v in zip(['posX','posY','posZ'],coordinates(p)):t[k]=v
             def setrot(p,*a):
                 for k,v in zip(['rotX','rotY','rotZ'],coordinates(p)):t[k]=v
-            fns={'getGUID':lambda:guid,'getName':lambda:d.get('Nickname',''),'getDescription':lambda:d.get('Description',''),
+            fns={'getGMNotes':lambda:d.get('GMNotes',''),'getGUID':lambda:guid,'getName':lambda:d.get('Nickname',''),'getDescription':lambda:d.get('Description',''),
                 'isDestroyed':lambda:guid in self.dead,'getPosition':lambda:vector(t['posX'],t['posY'],t['posZ']),
                 'getRotation':lambda:vector(t.get('rotX',0),t.get('rotY',0),t.get('rotZ',0)),
                 'getScale':lambda:vector(t.get('scaleX',1),t.get('scaleY',1),t.get('scaleZ',1)),

@@ -67,3 +67,24 @@ reconciliation and mounting logic, and compiles the Lua. Existing accented
 names must stay on their exact reviewed object lines. A change to a broker
 or those labels needs a corresponding review. The Workshop release workflow
 still runs the actual button tests for all selected maps before publication.
+
+## T81 recording support
+
+The shared map controls and broker retain the R46 contract. Replay-enabled
+bags also carry the exact T81 order panel, Blue and Red R45 adapters and
+tool reconciliation code under `replay-t81/`. The launcher verifies the
+current Army release first, then adds seat-specific recording hooks to
+the in-memory payload. Both seats must use the same release. Each map
+controller provides its exact six-character bag ID for save and resume.
+
+The candidate check accepts only complete, matching sets. Older tooling
+remains readable for recovery and archived variants. The publisher refuses
+to replace a recording map with a non-recording bag during promotion.
+The HUD and recording panel handle markers and Fireteams together. Keep
+the duplicate mat listeners out of recording bags.
+
+Run `python tools/map-release/test_reconcile.py` for both sets, including
+failed replacements, existing recordings, seat mismatches and lease checks.
+After deployment the host can use `!rec start` and `!rec stop`, then save
+to a new slot and open the host JSON in T80. Keep that file private because
+it can contain both players' hidden information.

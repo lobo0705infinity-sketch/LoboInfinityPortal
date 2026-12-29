@@ -74,3 +74,27 @@ def run():
     lua.globals().test()
 if __name__=='__main__':
     run();print('Tool reconciliation clean/load/reload/duplicates/lease/retry PASS')
+
+def test_replay_tools():
+    import json
+    from release import REPLAY81, replay_controller
+    lua = LuaRuntime(register_eval=False,register_builtins=False)
+    lua.globals().JSON = lua.table(decode=lambda s:lua.table_from(json.loads(s), recursive=True))
+    lua.execute((REPLAY81/'test-room.lua').read_text())
+    tools = ''.join(' local '+side+'=[==['+json.dumps(json.loads((REPLAY81/(side+'.json')).read_bytes()), ensure_ascii=True, separators=(',',':'))+']==]\n' for side in ('panel','blue','red'))
+    src = tools+(REPLAY81/'reconcile.lua').read_text()
+    lua.globals().CODE = src
+    assert lua.globals().test()
+    valid = 'LOBO_RECORD_MAP_ID81="8100c6"\n'+src
+    assert replay_controller('8100c6',valid)
+    for old,new in [('8100c6','aabbcc'),('LOBO_REC_PANEL_T81=true','LOBO_REC_PANEL_T81=false'),
+                    ('local red=', 'local blue='),('local winners46={}', 'local winners46=nil'),
+                    ('LOBO_REC_SEAT_T81=', 'LOBO_REC_SEAT_UNKNOWN=')]:
+        assert old in valid
+        try: replay_controller('8100c6', valid.replace(old,new,1))
+        except ValueError: continue
+        raise AssertionError('Unexpected acceptance of '+old)
+
+if __name__=='__main__':
+    test_replay_tools()
+    print('T81 recording panel, seat pairing, saved state and drift checks PASS')
