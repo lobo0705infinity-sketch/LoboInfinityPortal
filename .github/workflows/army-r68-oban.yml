@@ -1,0 +1,89 @@
+name: Publish reviewed Army R68 Oban (guarded)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r68-oban.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Recheck exact baseline, asset guard, all 126 public assets, and candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, json, hashlib, time, os, urllib.request, concurrent.futures as cf
+          from pathlib import Path
+          sys.path.insert(0, 'tools/army-release')
+          import release
+          R=release.require
+          commit='1b5aeaed528a282011a9d98896ca4519551093d3'
+          branch='assets/army-r68-oban-models-2026123008'
+          directory='army-spawner-20261230-r68-oban-models'
+          expected='c810f0106b47e89fc5810f6b407d11e3eb54d88af9bd22506fdc505850f95386'
+          R(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Unapproved current release')
+          base=json.loads(release.LIVE.read_bytes())
+          active=(base['revision']==2026123008 and base['commit']==commit and base['directory']==directory and base['payloadSha256']==expected)
+          R(active or (base['revision']==2026123005 and base['commit']=='49ed37a3fc6c96819e9982237ab42253dc74a447' and base['payloadSha256']=='3d97feac799bb0f565a4853a032082c65bba96a2ec9297604ce04520a30c7d9d'),'Exact approved R67 baseline changed')
+          R(release.git('ls-remote','--exit-code','origin','refs/heads/main').split()[0]==release.git('rev-parse','HEAD'),'Main moved before preflight')
+          release.verify_pointer(base)
+          R(release.git('ls-remote','--exit-code','origin','refs/heads/'+branch).split()[0]==commit,'Immutable asset branch ref changed')
+          guard=json.loads(release.retrieve(commit+'/lobo-infinity-portal/vercel.json'))
+          R(guard.get('git',{}).get('deploymentEnabled',{}).get(branch) is False and guard.get('ignoreCommand')=='exit 0','Asset branch not excluded from Vercel')
+          groups=json.loads(r'''{"https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/00ca255c716a44c90ccfc0681b83b1df9d379347/lobo-infinity-portal/public/assets/maps/army-spawner-20261229-r64-jsa-models/":{"fc29a3b400b4c638b215fd6cafb995a21b80a7afa48415d93f02b4fc5d2e7f45.png":84,"34e957f81d9b47d6998a0a7b100e185faf0f28c4bd3c74cba75ca9918c96919d.obj":6023,"b09d8c5b2272b90b87bf8e20887bc3ed9239b8a05fd98f437482c3b0a40926c5.obj":6023,"57550cc5d0b27e02701d427819210423556d08731d07341ae19ce461aa52ce4c.obj":6023,"37524fce0db0ab191123e90659dd52f53854c3bb08dcedb777c24157efe537b9.obj":59041,"af4b3ab756698c98d76d7d0c15332294b5091a2e08f7f76c95978933fdc3c126.obj":64225,"264941d1d57e21dae2b3968ad510961860a1e00c6cac05a3e4b1b04f60dd7103.obj":64225,"c85b9b222a8e9db0691dd76a18120b2041b9152246869df57db69e71b6dd20eb.png":3608144,"a821412b8846eb63a403632188e80b2c5fcbae4df51fa4c46753686374e6b7fb.obj":19729,"ef3ad354c083154088b7ce8747f8aa3521f4c05f78e532da5fb432e2ace5162e.obj":19728,"f10c8b0bdbfd019c45f65e0b2290ed0eda675200ac017c6739219951523da9a5.obj":19727},"https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/89f3880f1ae052a5ef7f5868b277617cc51d7c4d/lobo-infinity-portal/public/assets/maps/army-spawner-20261230-r68-oban-models/":{"03cd92a143d292e778289d170a9682f4140e2f97bd8595ab2de141a4ecfd0c7a.png":6689684,"09a780eb311d5cafa45e2214c8e260cc5d57bb0f443830e74af9b65f9a489790.png":6964518,"1479ded3bb2afa11084181d96027b36d3a5c8ad1006392936510b0fed1fd442d.png":6170394,"1afb1d7438344da7278189c77c9830c8f7c12759440760d4ecf9f4667540bdd9.png":6935080,"22c45765cd2d0ae82b0e03f241035d38bddb2eba9eea99779e0cadb46dc537bb.png":6510027,"2679566f795df6414d11a85133a36fc543d4b849bcf40c9e5aad9d8aa7f602c4.png":7054149,"2fbccd2a8295a44546a7010106dfa52740b591c21a5049e100464ad11a3447b9.png":6017936,"339d9a90b2cd1fe36e12eaf07223220c88e846ca93e887eccff6a152c59c9cb4.png":6152385,"46608876d401242764f64497c8d346a733f34fe9ceb0b1dd6bce9823f2081abf.png":6121952,"53ff896b9f0a5b8e1d2ea918cccd29bc5f75f84d92e0edad0944fa7bba572cb6.png":6610539,"5c74da152601019ed9c2019283077e093506844b97d6704a680c77e155dcc91b.png":6567449,"70e9aa0ab855f973dbda9b20426c2b62face5b03f8197606cd5051fab88c1009.png":6359377,"7cc1e12b68574b75d900dc603e6cee4df0344d79623a8fddf1f85429998fec38.png":6723414,"7d397fa2903255ba152fb0bab825cdab30bf92207eddde5305710f92306b172d.png":7237056,"a2f0268e625adbaa21adff887f8c2549e26eaf7576e90b80e501358d92b03262.png":6096085,"a393a5db128fd870104a281d594ee2402d169308ce36b81b8ce0c3cf0f9d6a26.png":6307628,"a48bd4c9e9749d936fae8d08f95d3e34e9e0e0f5fcde88541461838498163930.png":6460922,"ab98aef04a2c33b09fe56aa04dbaf24ae78fc8edb58a8b558188a2a1803f157d.png":6989956,"b39f5810bdacf4bde90da142f44b6819a0fdf194f770f79d34852eff106596c8.png":5696700,"b6744958b898391fa2f865cb1a8b0dd857d08a5db4664e522da8bfe33b483e27.png":6517798,"bf9911d1c2998f5793ac3d53b4441cae02bc4a469bc5f822c71d7e3dea127e4c.png":6613922,"c1e5bba487395ad6be88e6f600eec1f46f656b280a036f6ad4e70e89c4ecf856.png":8167583,"c37a552a09fd19dc2b1cc15696132d1dd0d3ab42b3013c115ade9bdf0d811c15.png":6744971,"cda2cc3bf016dd2845d93df90a88bd9fd5722cfa69180daa0e7a4dec5b7e6c7b.png":6542068,"d64ad73f1801a859d9ca327cf4c768e63b95224619d68f0594cb2fe49a54aa40.png":6787970,"d7a05053469e98d2ccfb4cb86a53cb15169e1eaae3f5196e80653ca20a80d4eb.png":6251978,"f9bb4074e20f5d5a973639df3e547eddde06ea726297aeaae8b257de95ab14c0.png":6655712,"c2d42e1ba5eb3aa5e74773d2444f72607064448b29300c4d6e555ee5c88bae10.png":6690716,"679b2de44a84e96c485c172520d21ad852f418297cddac65c8ab787eed76dc41.obj":657927,"c4d9d40e34198760585f9a01d6716c8416ff1a4062e431e0ae1584fb659551ec.obj":673548,"5d100cf7a0f4032eed1260c42bc38742f034a3929b23b7034cf9e9a5fd29b390.obj":673730,"e8d497ea7d98a111927227249cc29f1e12401eef6bae28ebbe1241db80f9ce4b.png":7136235,"61f23916c01f8d79eb6cc133733ff2c0e934b7259a1933addf3cc7ca63bc94cc.obj":632500,"f9e5ce9b4cb625f883197b95ad50ab51be1dfd1b316d2b393b2852afea10ddbe.obj":647066,"d5928c072012025afb09e61e9b0d6252506dda5b26eff41aa65fd26153d78bcf.obj":650866,"23d2f74e3792364fb824e1d81ff0a618b5c1ba2ec5fcb8d6aa198e83a06b41d3.png":7155095,"d2959b4697ce13f190af768668d6bbc09ff67dcbf3559b9c59029df7bae055e3.obj":654967,"78d3694397eab6dfc6a0ac88b5a56befa47ecbdda06d1e9b38d697a847523d7c.obj":658246,"c14506a6410551f3cacf50f29d678e0a1efd2a2e422e629d87fc96b46fd1fc09.obj":654595,"e3ad74dcbb9d8201ed4ea0e23b164284483e97b2a5ddd5da0b80ea4b3918bc19.png":6771243,"976478f3929d4a02036c2626320b70aa3118db7f9dd67825360299f92618975c.obj":672919,"0122b63fc3a0ef6ca357a11afa5361e6b8b8fee6e78e1de17d54a9e7729e3008.obj":653024,"624c87db562aa26f18a1a3442602901517d4f2f5d5f32c3b03ab709a46b5326e.obj":641136,"3bb3c39fda737f5805cbd8d1bdff3b4da7ed573c85d63e5819697b7eec7dbe57.png":6455043,"7549097376e2f0b63f79bac5a648296eb9af1ea7a26aa3594b7f1e011f202bc8.obj":376380,"acae1ab3f33ba14060edc047e5c492bdcc8c015a11e8af6647b7705d50b1ef48.obj":380207,"b3e81e62c36c54c368d6591fdacacc1620ddc84eb8b0e11e1d003cd84bc35784.obj":377256,"a6bbf8b107c82fd322571931cea30c5d861b352e0ce700867c2752fd9f706e7f.png":6221485,"0c1835f4e1a057c17e1bf28e0109fedad9237105c6b8f5de30754c1be2618fab.obj":636103,"9e3ce2e00406a6593e170b80402cb20a2c39e5cc0c613b6f3a974fff2b3b381d.obj":651914,"c34c15ef0937e3d8b0853376d941b2ea5bc4e6b35d92d08168e88dee909e3651.obj":658365,"09cedb43c346611d91a4e0765c24604e0f50e2ca0e622e2df23804b1cbbd43e5.png":7013810,"a527914b40949c5790798752afdf96aaf127e199d23196d0889ab268f1dd0f33.obj":651044,"9f41b5b1e911bbeffa66fe72211ce4dff6a4b1a961a43827785361ef23eea1e5.obj":646668,"cb32471ab917d1d6e6ec49999b62907b9094187e8d057c8af594648aada2075d.obj":655998,"1d4cce649e363d0b9b2d4b879f26190a51c9423d87e02955413fcfd595a57fae.png":7003817,"bc803a883457b4644614e863fadbc5620ab5f9066d197739209ad6df0c227f11.obj":643387,"e4fe9686352ce478591925cc47ad23d69c96831596ac171ad09ac4c4b6a98595.obj":641934,"e3aa19d0e71e42028e08c72914927b77fe3b927ae0637be5a723753c9087d884.png":7217162,"d3e90a8d427b1f147b46f8563500021d18ea88bdbb8fece04e5c18659ef4c58a.obj":637583,"f1c386768e02744a5815506ec373ca670b717dd33cd5595c04d244580018768c.obj":654153,"e384168c09ba992884b7d9f59b58f04b0d83e70224aa63fc034108cd95607bd8.obj":644472,"22db6dc7a62b83344cfc72d79a1f208830b1ba6b6936887fcbabfdb874ca3908.png":6461079,"604ae7b8973902457162e1b8a4dfe5640bf5f307100bc3774d72491fff87e1cc.obj":378166,"983cef7b7b3d463aa4ecd50bfa048d2bf33f6d27aba90ec9b1154b810fae9c88.obj":397526,"60ac2683d2ebd6438f9fbb165e38f371fd7e8f3dace4d97d718f48b9a39261fb.obj":389228,"15a1314782c04f007e8263aec7d2662272c7e36377ebbc95a07b01539a0e0dfc.png":6417906,"5b90d6b9048a917e5ef4dbb8808f98b36f326b15c891d9cb7907f33d0dd9114a.obj":609396,"ad36d9a39fa6f1b506a70b845a5402c934991f955dc081b86556ecb4eea77295.obj":619945,"1a6553b4736526d36af9ffab5b1474b9889a8d22143124c554e8332d8382f9fc.obj":604946,"c49da536d77c93a73076f66fa834fe359fed9fb9bb94d80742005f6810e9c268.png":7075203,"734ac690c77aec21ee3776cfc89c88cb4464ab4be951b04b9ef12e1a60ebe109.obj":586756,"bc2c4c19596e19f5dd65667f519f2308249639f2ecc1a7a0605e9c7480512e1f.obj":586818,"072afad9fb334fbb8971a88cc0aa23e77cd691c66d42a6c3099f3d0e149c5e9f.png":7123287,"6847cbdbba731e9c9d027740d5fb8e51fbe74367d9200bbbaa72a8ce6c4b6aad.obj":703497,"4eef62c3f864577d46fccfac02e8ec503c72c31cee6abd645582df9da7773745.obj":706931,"0ce39391522d8cc5f11f53c8f2552a23f6d97bd6151e36ef0bba29f97950670e.obj":684470,"2ef0cc7697507d27f2d7ecade89799f11883007f99af324abfa762973a67bb87.png":6459756,"f192672ed4a6aa88830559a95c23137e9eedc4e1761317c62757b51aeffbf0d1.obj":665469,"4c312f340f3c94ab518db9142e15311a949523232b09254cbb1ee029bbee56d8.obj":671983,"2f1f90cbdf40e5778282d7baf2d080e37f1deec49237d296d2c73b89c4e26cad.obj":672812,"9c0f65f2d9a2c0abc8d40538775a43725b5585608ab09888a1eda86052b29490.png":6387038,"26a0d9b6d4c76d3211ac8ae36f5002776a1a2a4e4cb2f0f8b1e0e1c382edf9f0.obj":399882,"351176e9d9fcefb00e1a2938673511dc0b2429fba2e32e429726e66d94cf6b85.obj":405251,"bc5cbc3e0b4176d2109917c7a68f908f51cfbf3652aea72fb0c6b6d12d725093.obj":397868,"34260254a5b0eff80ebb0c7f3cc65eea7e80991d1b759a62c006d4159ce246d3.png":7030986,"4cb9162c828e866bbf8bec42a4e9cd91b4fb850d7bcd44e8d5334157435def0f.obj":647177,"35c6b4f01d0fe7f71eeb8a1c39f4d4ca5d85754fb72f06a13863293516879366.obj":638959,"d9d466a519c1fcd2ad3995dcd9369b0900b2a7c37c193fe5a6d880ed58a0e9c9.obj":655499,"c38ba283d214288582938dd63ca9790d30c1defd27b2e464a8071f74fcfe042d.obj":639372,"5112fd281ff6d6f00517011f33000631f9251cf9ca81468a8bbaf678a1c9ac78.png":6918505,"17d82ab92c7f360b2f29bb2b008c0207fcd377f23a4dcb963eef843adcfc9d3a.obj":662819,"881499ca6822b57e36560be19f5c856f34add3707dd93cc94f994b9f6cbbc8a9.obj":660085,"032141ef0a5d7624f336c85038be1622ce39160b68e88b33e7804acedd6e9f78.png":7041734,"29ef07139f7ec369ff60277e15d826c840f3f9c58a53d0a75f5f77f6ca88a4d3.obj":647334,"b310a267fe7a21539cda1c415fbf3474533c0746f7ca19344721fd1368908c29.obj":661712,"2d61f25c1199a17bc48d7eea7040e7f968b751c6b9d855b7299c61cb4703fe84.obj":647209,"37e60c9580fc827579d9a7f7d1c8c13713bbd61c3604a68eaba5030753135189.png":6297258,"6c41cbcbb67261872883c92fb460be4422840c2d351666c7dfe3a76cf9dee748.obj":641560,"5793d8cef4ed67988af1b970430e610dc6882d32eb09d8bc4078e47a49d73a74.obj":663494,"6ed6d561f8bac508c1191264e164a51611b610f145a8db0df5a98bcf8abcd1b3.obj":663193,"5271603bed238e06091c2e7174de4a6018a73359e00b15344e8c3cd2e8519522.png":6501568,"1715aa83021ba93effb403ca5509ad6d03b2cfc2986969838c8599f10cd9f450.obj":627384,"2517fbdc21ebd28911ba94b1bc0da62f2c0380407dd7b9512d1380e88ebbab31.obj":637959,"292e4e1dad839872cd2a4ae11bfd9c81723ddbc7864ed1e737a7893931137c6a.obj":637475,"fe792c1e5c4fa19a97a5f0e29eb9887085befb30af17674d1b325b3151747899.png":6543820,"04de2f5cdc70d41be26d3bee68a17e739becdcc4a31203140ca9798dfe7c0587.obj":406110,"5a479fdebc28d24983fff40df5ab69beb198d239d1adba331607c42234e914fd.obj":408127,"98aaaeb19b2410bd646a56634867cea3adcdba1424f9cb94c2936b6d6e7ab7c6.obj":405614,"26e235ff58f9af564be29a65eab26e84a3b30c80e19176085ece720d9a26205a.png":7410273,"987bda2486f16e7269a47005e27aa3abf5cdd1111f77761d7e9ebe8255fe5fda.obj":654375,"acbb9bbfc54c92da3326a92a0bfec37f5ab13ceaeb902ae027638ee62983d169.obj":661852,"a59033b3f478fc45cafa7971d43f835ac2d532dd275aa8c7b5b38b00defcb0b5.obj":661664,"1344323d84235198634cc741fe95df745bc51e2348f5c61883f6562e05ed16d7.png":6177118,"777bb1fbc07cd144de0775c735cc9f908b3cf9d6e51fde22c96a98b074fbaf19.obj":1006629}}''')
+          rows=[(prefix+name,name.split('.')[0],size) for prefix,items in groups.items() for name,size in items.items()]
+          R(len(rows)==126 and len({x[0] for x in rows})==126,'Reviewed URL inventory count differs')
+          def verify(row):
+              url,digest,size=row
+              for wait in (0,3,10,25):
+                  time.sleep(wait)
+                  try:
+                      with urllib.request.urlopen(url,timeout=60) as r:
+                          content=r.read(size+1)
+                          R(r.status==200 and len(content)==size,'Asset byte length mismatch')
+                      R(hashlib.sha256(content).hexdigest()==digest,'Asset SHA-256 mismatch')
+                      return url
+                  except Exception:
+                      if wait==25: raise
+          with cf.ThreadPoolExecutor(7) as pool:
+              for i,url in enumerate(pool.map(verify,rows),1):
+                  if i%20==0: print('Verified exact public model assets',i,flush=True)
+          print('All 126 approved public model assets verified',flush=True)
+          candidate=release.candidate(commit,directory)
+          R(candidate['payloadSha256']==expected and candidate['revision']==2026123008,'Candidate checksum/revision mismatch')
+          if active:
+              (Path(os.environ['RUNNER_TEMP'])/'r68-active').touch()
+          PY
+      - name: Run canonical Army release publisher and forward recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote origin refs/heads/assets/army-r68-oban-models-2026123008 | cut -f1)" = '1b5aeaed528a282011a9d98896ca4519551093d3'
+          if test -f "$RUNNER_TEMP/r68-active"; then
+            python3 tools/army-release/release.py verify
+          else
+            python3 tools/army-release/release.py publish 1b5aeaed528a282011a9d98896ca4519551093d3 army-spawner-20261230-r68-oban-models c810f0106b47e89fc5810f6b407d11e3eb54d88af9bd22506fdc505850f95386
+          fi
