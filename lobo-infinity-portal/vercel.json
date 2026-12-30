@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/map-guide-r67-20261230": false
+      "assets/data-harvest-r2-art-20261230": false
     }
   },
   "ignoreCommand": "exit 0"
