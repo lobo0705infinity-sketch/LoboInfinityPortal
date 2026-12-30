@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/greenwood-river-crossing-r2-art-20261230": false
+      "assets/greenwood-river-crossing-r2-maps-20261230": false
     }
   },
   "ignoreCommand": "exit 0"
