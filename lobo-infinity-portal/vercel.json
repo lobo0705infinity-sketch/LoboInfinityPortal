@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/greenwood-station-jungle-outpost-r1-art-20261230": false
+      "assets/greenwood-station-jungle-outpost-r1-maps-20261230": false
     }
   },
   "ignoreCommand": "exit 0"
