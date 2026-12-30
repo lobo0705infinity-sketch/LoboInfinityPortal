@@ -1,9 +1,1 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": {
-    "deploymentEnabled": {
-      "lobo-workshop-menu": false
-    }
-  },
-  "ignoreCommand": "exit 0"
-}
+{"git":{"deploymentEnabled":{"lobo-rwt-metroplex-r6":false}},"ignoreCommand":"exit 0"}
