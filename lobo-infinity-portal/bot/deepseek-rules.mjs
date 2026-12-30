@@ -11,11 +11,40 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v5'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v6'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
 const MAX_EVIDENCE_CHARACTERS = 60000
+
+// Bind pronouns and counterfactuals to the event being tested, without
+// supplying an answer or changing the text used for evidence retrieval.
+export function scenarioScope(question) {
+  const notes=[]
+  const reaction=/\b(?:aros?|reactive|reacting|react|reaction)\b/i.test(question)
+  const prior=/\b(?:was|were) going to\b|\bwould have\b|\b(?:intended|proposed|original) (?:spot|point|position|target|location|path|landing)\b/i.test(question)
+  const failed=/\b(?:fail(?:s|ed|ure)?|miss(?:es|ed)?|cancel(?:s|led|ed)?|unsuccessful)\b/i.test(question)
+  if (reaction) notes.push('Distinguish the active skill user from the reactive opponent. In an ARO question the reacting figure is a different trooper from the one performing the triggering action. Bind "the user", "the Trooper" and self-exemptions in a skill description to that skill owner. Do not apply a self-exemption to a bystander. Check separate reactions, including any relevant modifiers.')
+  if (prior && failed && !/\b(?:what if|both cases|compare|alternatively|or if)\b/i.test(question)) {
+    notes.push('The question describes a failed action and a prospective event. The precise question to answer is: Does the ORIGINAL prospective event BY ITSELF suffice for the requested outcome after the failure? Evaluate that event only. Whether a different event at the new position independently triggers the same outcome is outside the question. Do not put that in materialAmbiguities. State the ruling on the original event in the first sentence, then explain the actual sequence and any independent triggers. Use a binary conclusion if the original event alone can be evaluated.')
+  }
+  return notes.length?'Scenario scope for this question: '+notes.join(' '):''
+}
+
+// Keep the raw question for retrieval, history and cache keys. Clarify
+// the referents of prospective vs actual coverage in the provider request.
+export function scopedQuestion(question) {
+  const prospective=/\b(?:was|were) going to (?:hit|affect|cover)|\bwould have (?:hit|affected|covered)/i
+  const failed=/\b(?:fails?|failed|failure|missed|cancelled)\b/i
+  if (!/\b(?:templates?|blast|area of effect)\b/i.test(question)) return question
+  if (prospective.test(question) && failed.test(question) && !/\b(?:still hits|also hits|actually hit|both|or if|final position)\b/i.test(question)) {
+    return question+'\nPrecise scope: Evaluate only the proposed coverage before the failed roll. Can the reacting opponent claim this reaction SOLELY from being inside the projected area at the originally intended point? Do not assume coverage at a different point. Explain whether an actual template existed there when reactions were checked. If the final area differs, discuss it separately.'
+  }
+  if (/\bmy (?:trooper|model|unit) is (?:under|inside|covered by)\b/i.test(question) &&
+      /\bcan i (?:declare )?dodge\b/i.test(question) && !/\b(?:my own|my attack|self|attacking|active turn)\b/i.test(question))
+    return question+'\nEvaluate my model as the opposing defender under the actual template, a separate model from the attacker. State this scope explicitly. Does the affected defender have the reaction?'
+  return question
+}
 
 export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvidenceCharacters = MAX_EVIDENCE_CHARACTERS, modelResolution = null } = {}) {
   if (!corpus?.manifest?.sources?.length || !corpus?.chunks?.length) throw new Error('The complete rules corpus is unavailable.')
@@ -259,7 +288,9 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'NFB suppression lasts until the overriding effect is canceled or voluntarily deactivated. Cybermask suppresses Mimetism while IMP-2 applies. For Discover + BS Attack against Cybermask IMP-2, do not apply Mimetism to Discover; a successful Discover cancels IMP-2 and Cybermask, so Mimetism applies to the subsequent shot in that Order. Apply Impersonation cancellation timing across the whole Order; do not invent a next-Order delay. IMP-1 is a different case.',
     'Before answering, silently translate informal player wording into the practical rules question. For example, "breaks Stealth" means the declaration causes the Trooper to lose Stealth protection and permits an otherwise-suppressed ARO; it does not mean permanently removing the Skill.',
     'A player may voluntarily cancel a whole Fireteam in either the Active or Reactive Turn at no Order or Command Token cost, but must announce it before either player spends the Order. Do not omit this explicit permission when listing automatic cancellation causes. Do not treat cancelling the whole Fireteam as permission for a single member to leave voluntarily or for cancellation after an Order has been spent.',
-    'Do not silently assume an omitted game state, Turn, active/reactive role, target, declared Skill, range, equipment, or other fact when changing that fact could change the answer. Identify every material ambiguity and evaluate all of its alternatives.',
+    'Scope the ruling to the precise trigger the player asks about. Counterfactual wording ("was going to", "would have", "intended", "originally") describes a proposed event. Answer whether THAT proposal alone grants the requested result, even when a different event could independently grant it. Keep the same actor, target, time and location in questionMeaning, practicalResult and the first sentence. Do not substitute the eventual target or location for the proposed one.',
+    'Check the earliest legal trigger against the actual sequence. If failure changes a position or state BEFORE eligibility is checked, evaluate the proposed position or state alone first. If eligibility was already established, apply the rules on persistence or cancellation. Cite the relevant transition and explain what actually happens. A possible independent trigger is a caveat AFTER the direct answer, never a reason to reverse it or list a material ambiguity. If the question explicitly asks about the final position or actual effect, evaluate that instead.',
+    'Do not silently assume an omitted game state, Turn, active/reactive role, target, declared Skill, range, equipment, or other fact when changing that fact could change the answer. A fact is material only if it changes the result for the SAME trigger. Identify every such ambiguity and evaluate all of its alternatives.',
     'If any material ambiguity has alternatives with different outcomes, conclusion must be DEPENDS, requestedOutcomeApplies must be null, and answer must begin "It depends." Explain each outcome concisely.',
     'Specific interpretation example: "Does Dodge break Stealth?" is ambiguous unless the acting Trooper and Turn are clear. An Active Trooper declaring Dodge does not meet Stealth’s protected-declaration requirements and can permit an otherwise-suppressed ARO; a Reactive Trooper’s Dodge does not use Stealth because Stealth functions during its user’s Active Turn. The unqualified question therefore requires DEPENDS and both cases.',
     'Silently identify every requirement, test whether it is satisfied, determine the practical game result, and then verify that the YES/NO wording agrees with that result. Never state correct premises and then reverse their consequence.',
@@ -267,6 +298,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'For a BINARY question, requestedOutcomeApplies must be true or false, conclusion must be YES when true and NO when false, and answer must begin with the same Yes or No. For an EXPLANATORY question, requestedOutcomeApplies must be null.',
     'Use EXPLICIT RULES ANSWER when the corpus directly states the answer, even if supporting context spans several entries. Use EVIDENCE-BOUNDED INTERPRETATION when the exact result must be inferred. Use UNRESOLVED when the corpus cannot answer.',
     'Always provide at least one requirement check. Cite the exact supplied IDs in citationIds. For ambiguity use EXPLANATORY, DEPENDS, null, and start with It depends. Never invent citations.',
+    'Final check: answer the exact proposed scenario first. If your Yes requires replacing what was going to happen with something that actually happens later, correct the scope and conclusion. If essential facts for that same scenario really are missing, use DEPENDS with alternatives. Keep the conclusion, answer opening, and requestedOutcomeApplies consistent.',
     'Cite only entry IDs that directly support the answer. Never mention entry IDs in the prose answer.',
     JSON.stringify({ sources, entries }),
   ].filter(Boolean).join('\n')
@@ -422,6 +454,7 @@ export function validateDirectAnswer(parsed, corpus, permittedEvidenceIds = null
     if (parsed.conclusion !== 'DEPENDS' || parsed.requestedOutcomeApplies !== null) return { ok: false, reason: 'ambiguous question must conclude DEPENDS' }
     if (!/^it depends\b/i.test(parsed.answer.trim())) return { ok: false, reason: 'ambiguous answer must explain that it depends' }
   }
+  if (!parsed.materialAmbiguities.length && parsed.conclusion === 'DEPENDS') return {ok:false,reason:'missing ambiguity alternatives'}
   if (parsed.questionType === 'BINARY') {
     if (parsed.materialAmbiguities.length > 0) return { ok: true }
     if (typeof parsed.requestedOutcomeApplies !== 'boolean') return { ok: false, reason: 'binary answer is missing its outcome' }
@@ -515,7 +548,7 @@ export function openAIRules(request, fetchImpl = fetch) {
   return task
 }
 
-async function openAICompletion({question, corpus, modelResolution}, fetchImpl) {
+async function openAICompletion({question, corpus, modelResolution}, fetchImpl, correction = "") {
   const versions = buildVersions(corpus)
   const fail = reason => unavailable(question, versions, reason)
   const key = process.env.OPENAI_API_KEY?.trim()
@@ -530,7 +563,9 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl) 
     const usage=await readUsage(path,{warn(){throw Error('ledger')}})
     const records=usage.records.filter(r=>now-r.timestamp<32*86400000)
     const cost=(input,output)=>(input*0.75+output*4.50)/1e6
-    const reserve=cost(Buffer.byteLength(evidence.text+question)+256,MAX_OUTPUT_TOKENS)
+    const instruction=evidence.text+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
+    const userQuestion=scopedQuestion(question)
+    const reserve=cost(Buffer.byteLength(instruction+userQuestion)+256,MAX_OUTPUT_TOKENS)
     const spend=filter=>records.filter(filter).reduce((total,r)=>total+Number(r.cost),0)
     const hourly=Number(process.env.OPENAI_HOURLY_LIMIT_USD||process.env.DEEPSEEK_HOURLY_LIMIT_USD||1)
     const monthly=Number(process.env.OPENAI_MONTHLY_LIMIT_USD||process.env.DEEPSEEK_MONTHLY_LIMIT_USD||10)
@@ -544,7 +579,7 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl) 
       method:'POST',signal:AbortSignal.timeout(55000),
       headers:{authorization:'Bearer '+key,'content-type':'application/json'},
       body:JSON.stringify({model,store:false,reasoning_effort:'low',max_completion_tokens:MAX_OUTPUT_TOKENS,
-        response_format:{type:'json_object'},messages:[{role:'system',content:evidence.text+'\nReturn JSON only.'},{role:'user',content:question}]})
+        response_format:{type:'json_object'},messages:[{role:'system',content:instruction},{role:'user',content:userQuestion}]})
     })
     if (!response.ok) {
       if(response.status>=400&&response.status<500) {records.pop();await writeUsage(path,{records})}
@@ -587,7 +622,16 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl) 
     try { answer=JSON.parse(choice.message.content) } catch { return reject('invalid JSON') }
     if(answer?.conclusion==='UNRESOLVED')return reject('unresolved')
     const validation=validateDirectAnswer(answer,corpus,evidence.evidenceIds)
-    if(!validation.ok)return reject(validation.reason)
+    if(!validation.ok){
+      // Re-enter inside the current queue slot, with a fresh budget check.
+      // Only fixed validator labels are passed back, never generated prose.
+      if(!correction && /ambiguous|contradict|unsupported assumption|binary answer|explanatory answer|missing ambiguity/.test(validation.reason)){
+        return openAICompletion({question,corpus,modelResolution},fetchImpl,
+          '\nRe-evaluate the original question from the supplied evidence. The previous response failed validation: '+validation.reason+
+          '. Distinguish the requested trigger from an independent exception. If the same trigger still has multiple outcomes, use EXPLANATORY, DEPENDS, null and begin It depends. Otherwise give the direct ruling with no materialAmbiguities. Recheck all citations.')
+      }
+      return reject(validation.reason)
+    }
     return {question,versions,status:'OPENAI RULES ANSWER',answerSource:'PENDING_OPENAI',
       spanish:corpus.deskLanguage==='es',modelContext:publicRulesModelResolution(modelResolution),
       deepSeek:{answer:answer.answer.trim(),conclusion:answer.conclusion,certainty:answer.certainty,
