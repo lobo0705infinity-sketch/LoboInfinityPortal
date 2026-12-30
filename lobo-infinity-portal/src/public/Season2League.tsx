@@ -110,7 +110,10 @@ function Season2Hub({event,draw,rows,routeSection}:{event:PublicEvent;draw:Seaso
  return <main className="portal-shell s2-league s2-live-hub">
   <header className="s2-hero"><div><p className="s2-kicker">January – March 2027</p><h1>Lobo League Season 2</h1><p className="s2-summary">{draw.players.length} players · <strong>{completed} / {total}</strong> matches complete · Jan 1 – Mar 31</p></div>
    <details className="s2-league-info"><summary>League info <span aria-hidden="true">⌄</span></summary><div className="s2-info-content">
-    <p>4 divisions · 4 games per player · one bye over five rounds.</p><p>{draw.players.length} placed · {event.registeredCount??draw.players.length} registered<br/>Rounds Jan 1 – Mar 11; makeups Mar 12 – 31.</p>
+    <p>{draw.players.length===42
+      ? <>Main Men and Proving Grounds A and B play four matches with one bye. Proving Grounds C plays five matches with no byes.</>
+      : <>All four divisions play four matches with one bye.</>}</p>
+    <p>{draw.players.length} placed · {event.registeredCount??draw.players.length} registered<br/>Rounds Jan 1 – Mar 11 · Makeups Mar 12 – 31</p>
     <Link to="/rules?eventId=event-league-season-2">League rules →</Link>
     {registrationOpen&&registrationUrl&&<><a href={registrationUrl} target="_blank" rel="noopener noreferrer">Registration ↗</a><p className="s2-note">The published draw is frozen. New registrants are not automatically added to fixtures and require Commissioner review.</p></>}
    </div></details>

@@ -1,6 +1,6 @@
 /* Season 2: frozen event-scoped draw, no production data embedded. */
 const SEASON2_CORE_ = (function() {
-/** Test-only candidate. No spreadsheet, network, session or notification dependency. */
+/** Pure Season 2 draw and fixture logic. No network or persistence dependency. */
 const EVENT_ID = 'event-league-season-2';
 const PARENTS = ['main','pga','pgb','pgc'];
 const WINDOWS = [
@@ -61,18 +61,50 @@ function makeDraw(namesByParent, seed, options={}) {
   validateDraw(draw,{requireOptions:!!options.requireOptions});
   return draw;
 }
+const C12_VERSION='season2-c12-v2';
+const C12_ADDITIONS=[
+  {id:'pgc-11',name:'Viper 6',parent:'pgc',subdivision:'A'},
+  {id:'pgc-12',name:'Disbensable',parent:'pgc',subdivision:'B'}
+];
+/** Upgrade a validated preseason draw by filling its ten C bye slots in place.
+ * Keep the old draw immutable. Do not call makeDraw: a reshuffle breaks fixture IDs.
+ */
+function expandSeason2C(source) {
+  validateDraw(source,{requireOptions:true});
+  assert(source.drawVersion==='season2-preview-v1' && source.players.length===40,'Expected the original 40-player Season 2 draw.');
+  assert(source.fixtures.every(f=>f.status!=='completed'&&f.resultId==null),'Expansion requires a draw with no results.');
+  const draw=JSON.parse(JSON.stringify(source));
+  draw.drawVersion=C12_VERSION;
+  for (const p of C12_ADDITIONS) draw.players.push({...p});
+  const roundNumber=new Map(draw.rounds.map(r=>[r.id,r.number]));
+  for (const f of draw.fixtures) {
+    if (f.kind!=='bye'||f.parent!=='pgc') continue;
+    f.playerB=C12_ADDITIONS.find(p=>p.subdivision===f.subdivision).id;
+    f.kind='match';
+    f.status='scheduled';
+    f.id=fixtureId(roundNumber.get(f.roundId),f.parent,f.subdivision,f.playerA,f.playerB);
+  }
+  validateDraw(draw,{requireOptions:true});
+  return draw;
+}
 function validateDraw(draw, {requireOptions=false}={}) {
   assert(draw && draw.schemaVersion===1 && draw.eventId===EVENT_ID && isText(draw.drawVersion) && isText(draw.seed) && isText(draw.label),'Invalid event/draw identity.');
-  assert(Array.isArray(draw.players) && draw.players.length===40,'Expected 40 eligible players.');
+  const expanded=draw.drawVersion===C12_VERSION;
+  const size=parent=>expanded && parent==='pgc'?6:5;
+  assert(Array.isArray(draw.players)&&draw.players.length===(expanded?42:40),'Unexpected Season 2 roster size.');
   assert(Array.isArray(draw.rounds) && draw.rounds.length===5,'Expected five rounds.');
-  assert(Array.isArray(draw.fixtures) && draw.fixtures.length===120,'Expected 80 matches and 40 bye slots.');
+  assert(Array.isArray(draw.fixtures) && draw.fixtures.length===120,'Expected 120 fixture slots.');
   const people=new Map(), names=new Set();
   for(const p of draw.players) {
-    assert(p && /^[a-z0-9_-]+$/i.test(p.id) && isText(p.name) && PARENTS.includes(p.parent) && ['A','B'].includes(p.subdivision),'Invalid placement.');
+    assert(p && isText(p.id) && /^[a-z0-9_-]+$/i.test(p.id) && isText(p.name) && PARENTS.includes(p.parent) && ['A','B'].includes(p.subdivision),'Invalid placement.');
     assert(!people.has(p.id) && !names.has(norm(p.name)),'Duplicate player identity.');
     people.set(p.id,p); names.add(norm(p.name));
   }
-  for(const parent of PARENTS) for(const sub of ['A','B']) assert(draw.players.filter(p=>p.parent===parent&&p.subdivision===sub).length===5,'Expected five players in every subdivision.');
+  if (expanded) for (const expected of C12_ADDITIONS) {
+    const p=people.get(expected.id);
+    assert(p&&p.name===expected.name&&p.parent===expected.parent&&p.subdivision===expected.subdivision,'Unexpected Proving Grounds C addition.');
+  }
+  for(const parent of PARENTS) for(const sub of ['A','B']) assert(draw.players.filter(p=>p.parent===parent&&p.subdivision===sub).length===size(parent),'Unexpected subdivision size.');
   const rounds=new Map(),missionIds=new Set(),mapIds=new Set();
   for (const r of draw.rounds) {
     assert(r && Number.isInteger(r.number) && r.number>=1 && r.number<=5 && r.id===roundId(r.number)&& !rounds.has(r.id),'Invalid or duplicated round.');
@@ -108,9 +140,9 @@ function validateDraw(draw, {requireOptions=false}={}) {
     const visitA=f.roundId+'|'+a.id;
     assert(!visits.has(visitA),'Player appears twice in one round.'); visits.add(visitA);
     const g=f.roundId+'|'+f.parent+'|'+f.subdivision;
-    const gs=groupStats.get(g)||{matches:0,byes:0}; groupStats.set(g,gs);
+    const gs=groupStats.get(g)||{size:size(f.parent),matches:0,byes:0}; groupStats.set(g,gs);
     if(f.kind==='bye') {
-      assert(f.playerB===null&&f.status==='bye','Bye must have no opponent and cannot be scored.');
+      assert(gs.size===5&&f.playerB===null&&f.status==='bye'&&f.resultId==null,'Bye must be in a five-player subdivision and cannot be scored.');
       byesCount++; totals.get(a.id).byes++; roundStats.get(f.roundId).byes++; gs.byes++;
     } else {
       assert(b&&a.id!==b.id&&a.parent===b.parent&&a.subdivision===b.subdivision&&['scheduled','completed'].includes(f.status),'Match must be within a subdivision and have two distinct players.');
@@ -123,11 +155,15 @@ function validateDraw(draw, {requireOptions=false}={}) {
       matchesCount++; totals.get(a.id).matches++; totals.get(b.id).matches++; roundStats.get(f.roundId).matches++; gs.matches++;
     }
   }
-  assert(matchesCount===80&&byesCount===40,'Expected exactly 80 matches and 40 byes.');
-  assert([...totals.values()].every(t=>t.matches===4&&t.byes===1),'Every player must have four distinct opponents and one bye.');
-  assert([...roundStats.values()].every(t=>t.matches===16&&t.byes===8),'Every round must have 16 matches and eight byes.');
-  assert(groupStats.size===40&&[...groupStats.values()].every(g=>g.matches===2&&g.byes===1),'Each subdivision must have two matches and one bye per round.');
-  return {players:40,subdivisions:8,rounds:5,matches:80,byes:40};
+  const perRound=expanded?18:16, byesPerRound=expanded?6:8;
+  assert(matchesCount===5*perRound&&byesCount===5*byesPerRound,'Unexpected match or bye total.');
+  for(const p of draw.players) {
+    const t=totals.get(p.id), n=size(p.parent);
+    assert(t.matches===n-1&&t.byes===n%2,'Every player must play each subdivision opponent once.');
+  }
+  assert([...roundStats.values()].every(t=>t.matches===perRound&&t.byes===byesPerRound),'Unexpected round counts.');
+  assert(groupStats.size===40&&[...groupStats.values()].every(g=>g.matches===Math.floor(g.size/2)&&g.byes===g.size%2),'Unexpected subdivision round counts.');
+  return {players:draw.players.length,subdivisions:8,rounds:5,matches:matchesCount,byes:byesCount};
 }
 /** Frozen server-side draw only; callers must resolve canonical identities via their existing auth/import layer. */
 function resolveFixture(draw, request, mode, context={}) {
@@ -178,7 +214,7 @@ function validateImportedDraw(draw, catalog, {requireOptions=true}={}) {
   };
   check(draw,['schemaVersion','eventId','drawVersion','seed','label','players','rounds','fixtures']);
   assert(Array.isArray(draw.players)&&Array.isArray(draw.rounds)&&Array.isArray(draw.fixtures),'Malformed imported arrays.');
-  assert(draw.players.length===40&&draw.rounds.length===5&&draw.fixtures.length===120,'Malformed import size.');
+  assert(draw.players.length===(draw.drawVersion===C12_VERSION?42:40)&&draw.rounds.length===5&&draw.fixtures.length===120,'Malformed import size.');
   assert([draw.drawVersion,draw.seed,draw.label].every(x=>isText(x)&&x.length<=160&&!/[\u0000-\u001F\u007F]/.test(x)),'Invalid draft presentation metadata.');
   for(const p of draw.players) {
     check(p,['id','name','parent','subdivision']);
@@ -208,7 +244,7 @@ function validateImportedDraw(draw, catalog, {requireOptions=true}={}) {
 }
 
 
-return {EVENT_ID,PARENTS,WINDOWS,MAKEUP,seededRandom,shuffle,makeDraw,validateDraw,resolveFixture,validateImportedDraw};
+return {EVENT_ID,PARENTS,WINDOWS,MAKEUP,seededRandom,shuffle,makeDraw,expandSeason2C,validateDraw,resolveFixture,validateImportedDraw};
 })();
 const SEASON2_CATALOG_ = {
   "missions": [
@@ -673,15 +709,8 @@ function stageSeason2ApprovedDraw(drawJson,expectedSha256){
       season2ReadDrawRows_(spreadsheet,draw.drawVersion,sha);
       return {success:true,version:draw.drawVersion,sha256:sha,alreadyStaged:true,activated:false};
     }
-    // Base JSON chunks are raw text, not spreadsheet formula expressions.
-    // Store each chunk prefixed as text; getDisplayValues returns exact string.
-    const chunks=[];for(let i=0;i<drawJson.length;){let end=Math.min(i+16000,drawJson.length);if(end<drawJson.length&&/[\uD800-\uDBFF]/.test(drawJson[end-1]))end--;chunks.push("json:"+drawJson.slice(i,end));i=end;}
-    const rows=chunks.map((c,i)=>[SEASON2_EVENT_ID_,draw.drawVersion,sha,i+1,chunks.length,c]);
-    const range=sheet.getRange(sheet.getLastRow()+1,1,rows.length,6);
-    range.setNumberFormat("@");range.setValues(rows);
-    SpreadsheetApp.flush();
-    season2ReadDrawRows_(spreadsheet,draw.drawVersion,sha);
-    return {success:true,version:draw.drawVersion,sha256:sha,players:40,matches:80,byes:40,activated:false};
+    season2AppendDrawRows_(spreadsheet,sheet,draw,drawJson,sha);
+    return {success:true,version:draw.drawVersion,sha256:sha,players:draw.players.length,matches:draw.fixtures.filter(f=>f.kind==="match").length,byes:draw.fixtures.filter(f=>f.kind==="bye").length,activated:false};
   });
 }
 function activateSeason2ApprovedDraw(version,sha256){
@@ -697,7 +726,7 @@ function activateSeason2ApprovedDraw(version,sha256){
     if(!pointer)PropertiesService.getScriptProperties().setProperty(SEASON2_POINTER_,JSON.stringify({version:version,sha256:sha256,activatedAt:new Date().toISOString()}));
     const confirmed=season2ReadPointer_();
     season2Assert_(confirmed.version===version&&confirmed.sha256===sha256,"Season 2 activation pointer mismatch.");
-    return {success:true,version:version,sha256:sha256,players:40,matches:80,byes:40,activated:true};
+    return {success:true,version:version,sha256:sha256,players:draw.players.length,matches:draw.fixtures.filter(f=>f.kind==="match").length,byes:draw.fixtures.filter(f=>f.kind==="bye").length,activated:true};
   });
 }
 function season2ReadGameRows_(spreadsheet){
@@ -815,7 +844,7 @@ function preflightSeason2StagedDraw(){
   const expected=season2ExpectedDraw_(),ss=lifGetTargetSpreadsheet_(),draw=season2ReadDrawRows_(ss,expected.version,expected.sha256);
   season2CheckRoster_(ss,draw);const results=season2BuildResultIndex_(draw,season2ReadGameRows_(ss));
   const pointer=season2ReadPointer_();season2Assert_(pointer||Object.keys(results).length===0,"Unexpected Season 2 results before activation.");season2Assert_(!pointer||(pointer.version===expected.version&&pointer.sha256===expected.sha256),"Different approved draw already exists.");
-  const output={success:true,version:expected.version,sha256:expected.sha256,players:40,fixtures:80,byes:40,missions:10,maps:20,activated:!!pointer};
+  const output={success:true,version:expected.version,sha256:expected.sha256,players:draw.players.length,fixtures:draw.fixtures.filter(f=>f.kind==="match").length,byes:draw.fixtures.filter(f=>f.kind==="bye").length,missions:10,maps:20,activated:!!pointer};
   Logger.log(JSON.stringify(output));return output;
 }
 function activateSeason2StagedDraw(){
@@ -936,7 +965,8 @@ function season2BuildSchedulingPayload_(context){
   });
   base.currentSeason="Lobo League Season 2";base.player={player:p.name,displayName:p.name,division:SEASON2_DIVISION_NAMES_[p.parent],rank:s.rank,games:s.games,wins:s.wins,draws:s.draws,losses:s.losses,tp:s.tp,op:s.op,vp:s.vp};
   base.opponents=opponents;base.completedOpponents=opponents.filter(o=>o.status==="Already Played");base.remainingOpponents=opponents.filter(o=>o.status!=="Already Played");
-  base.progress={gamesRequired:4,gamesCompleted:s.games,gamesRemaining:4-s.games,opponentsCompleted:s.games,opponentsRemaining:4-s.games,midseasonProgress:Math.min(100,s.games*50),seasonProgress:s.games*25,completionPercentage:s.games*25};
+  const required=fixtures.length,remaining=required-s.games,percent=s.games*100/required;
+  base.progress={gamesRequired:required,gamesCompleted:s.games,gamesRemaining:remaining,opponentsCompleted:s.games,opponentsRemaining:remaining,midseasonProgress:Math.min(100,percent*2),seasonProgress:percent,completionPercentage:percent};
   base.recommendations=[]; // Do not use legacy nine-opponent recommendation engine.
   const requests=getSchedulingRequestsForPlayer(p.name,SEASON2_EVENT_ID_).filter(x=>season2SchedulingRequestValid_(x,context));
   base.requests=buildSchedulingRequestGroups(requests,p.name);base.activity=buildSchedulingActivity(requests,SEASON2_EVENT_ID_);
@@ -989,5 +1019,93 @@ function deactivateSeason2StagedDrawBeforeResults(){
     season2Assert_(!season2ReadPointer_(),"Season 2 pointer rollback failed.");
     const outcome={success:true,activated:false,version:expected.version,stagedBytesPreserved:true,requiresSnapshotRefresh:true};
     Logger.log(JSON.stringify(outcome));return outcome;
+  });
+}
+
+function season2AppendDrawRows_(spreadsheet,sheet,draw,drawJson,sha){
+    // Base JSON chunks are raw text, not spreadsheet formula expressions.
+    // Store each chunk prefixed as text; getDisplayValues returns exact string.
+    const chunks=[];for(let i=0;i<drawJson.length;){let end=Math.min(i+16000,drawJson.length);if(end<drawJson.length&&/[\uD800-\uDBFF]/.test(drawJson[end-1]))end--;chunks.push("json:"+drawJson.slice(i,end));i=end;}
+    const rows=chunks.map((c,i)=>[SEASON2_EVENT_ID_,draw.drawVersion,sha,i+1,chunks.length,c]);
+    const range=sheet.getRange(sheet.getLastRow()+1,1,rows.length,6);
+    range.setNumberFormat("@");range.setValues(rows);
+    SpreadsheetApp.flush();
+    season2ReadDrawRows_(spreadsheet,draw.drawVersion,sha);
+}
+
+// Owner editor only. This is a one-time, digest-pinned transition. The ordinary
+// staging and activation APIs continue to reject all replacement draws.
+function preflightSeason2C12() { return season2C12Transition_(false); }
+function activateSeason2C12() { return season2C12Transition_(true); }
+
+function season2C12Transition_(commit) {
+  return withGamePipelineLock_(function(){
+    const from={version:"season2-preview-v1",sha256:"41b9d9fc8efc0fd85a00ceaf6cbb57f3b565d86267ca882ced2c8947bbe21330"};
+    const to={version:"season2-c12-v2",sha256:"3ee597ce2118d0786376d32523adb34bdcc4d535b0e7259a5cacba0a4fe826db"};
+    const same=(a,b)=>!!a&&a.version===b.version&&a.sha256===b.sha256;
+    const ss=lifGetTargetSpreadsheet_(), current=season2ReadPointer_();
+    const live=same(current,to);
+    season2Assert_(live||same(current,from),"Approved Season 2 draw changed. Stop and review.");
+    const original=season2ReadDrawRows_(ss,from.version,from.sha256);
+    season2CheckRoster_(ss,original);
+    const draw=SEASON2_CORE_.expandSeason2C(original);
+    SEASON2_CORE_.validateImportedDraw(draw,SEASON2_CATALOG_);
+    const raw=JSON.stringify(draw,null,2);
+    season2Assert_(draw.drawVersion===to.version&&season2Sha_(raw)===to.sha256,"Unexpected expanded draw digest.");
+    const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    season2Assert_(equal(draw.rounds,original.rounds)&&equal(original.players,draw.players.slice(0,40)),"Round options or original placements changed.");
+    let kept=0,byes=0,filled=0;
+    original.fixtures.forEach((old,i)=>{
+      const f=draw.fixtures[i];
+      if(old.kind==="match"||old.parent!=="pgc"){
+        season2Assert_(equal(old,f),"An existing fixture changed.");
+        if(old.kind==="match")kept++;else byes++;
+      }else{
+        season2Assert_(f.kind==="match"&&f.parent===old.parent&&f.subdivision===old.subdivision&&f.roundId===old.roundId&&f.playerA===old.playerA&&
+          f.playerB===(old.subdivision==="A"?"pgc-11":"pgc-12"),"Invalid bye replacement.");
+        filled++;
+      }
+    });
+    season2Assert_(kept===80&&byes===30&&filled===10,"Unexpected transition counts.");
+    const receipt={version:to.version,sha256:to.sha256,players:42,originalMatches:kept,newMatches:filled,byes:byes,activated:live};
+    if(live){
+      season2CheckRoster_(ss,season2ReadApprovedDraw_(ss,true));
+      Logger.log(JSON.stringify(receipt));return receipt;
+    }
+    const noGames=()=>{
+      const rows=season2ReadGameRows_(ss);
+      season2Assert_(!rows.some(r=>season2String_(r[FORM.EVENT_ID])===SEASON2_EVENT_ID_),"Season 2 results already exist.");
+      const sheet=ss.getSheetByName(CONFIG.SHEETS.SCHEDULING_REQUESTS);
+      season2Assert_(sheet&&sheet.getRange(1,12).getDisplayValues()[0][0]==="Event ID","Cannot confirm schedule bindings.");
+      if(sheet.getLastRow()>1)season2Assert_(!sheet.getRange(2,12,sheet.getLastRow()-1,1).getDisplayValues().some(r=>season2String_(r[0])===SEASON2_EVENT_ID_),"Season 2 scheduling requests require review.");
+    };
+    noGames();
+    const people=lifReadSheetObjects_(ss,"Players"),reg=lifReadSheetObjects_(ss,"Event Participants");
+    const missing=draw.players.slice(40).filter(p=>{
+      const matches=people.filter(x=>season2Key_(x.Player)===season2Key_(p.name));
+      season2Assert_(matches.length===1&&matches[0].Player===p.name&&["true","yes","active"].includes(season2Key_(matches[0].Active)),"Expected one active Portal profile per addition.");
+      const entries=reg.filter(x=>x["Event ID"]===SEASON2_EVENT_ID_&&season2Key_(x.Player)===season2Key_(p.name));
+      season2Assert_(!entries.length||(entries.length===1&&entries[0].Player===p.name&&season2Key_(entries[0].Status)==="registered"),"Registration conflict.");
+      return !entries.length;
+    });
+    const storage=ss.getSheetByName(SEASON2_DRAW_SHEET_);
+    const stored=storage.getDataRange().getDisplayValues().some(r=>r[0]===SEASON2_EVENT_ID_&&r[1]===to.version);
+    if(stored)season2ReadDrawRows_(ss,to.version,to.sha256);
+    receipt.registrationsNeeded=missing.length;
+    if(!commit){Logger.log(JSON.stringify(receipt));return receipt;}
+    if(!stored)season2AppendDrawRows_(ss,storage,draw,raw,to.sha256);
+    missing.forEach(p=>upsertEventRegistrationRow(SEASON2_EVENT_ID_,{leaguePlayer:p.name,playerDisplayName:p.name},{},"Registered"));
+    if(missing.length)invalidateEventRegistrationCaches();
+    SpreadsheetApp.flush();
+    season2CheckRoster_(ss,season2ReadDrawRows_(ss,to.version,to.sha256));
+    noGames();
+    season2Assert_(same(season2ReadPointer_(),from),"Approved draw changed during activation.");
+    const values={};
+    values["LIF_SEASON2_STAGED_DRAW_EXPECTED"]=JSON.stringify(to);
+    values[SEASON2_POINTER_]=JSON.stringify({...to,activatedAt:new Date().toISOString()});
+    PropertiesService.getScriptProperties().setProperties(values,false);
+    season2Assert_(same(season2ReadPointer_(),to)&&same(season2ExpectedDraw_(),to),"Activation readback failed.");
+    receipt.activated=true;
+    Logger.log(JSON.stringify(receipt));return receipt;
   });
 }

@@ -21,21 +21,28 @@ export function season2OptionUrl(option:Season2Option, kind:'Mission'|'Map'): st
 }
 export function validateSeason2Projection(draw:Season2Draw, rows:Season2Standing[]|undefined):boolean {
  try {
- if(draw.schemaVersion!==1||draw.eventId!=='event-league-season-2'||!draw.drawVersion||!Array.isArray(draw.players)||!Array.isArray(draw.rounds)||!Array.isArray(draw.fixtures)||draw.players.length!==40||draw.rounds.length!==5||draw.fixtures.length!==120)return false
- if(!Array.isArray(rows)||rows.length!==40)return false
+ // Each of the eight subdivisions still has three slots per round. In the
+ // expanded draw the ten C bye slots are now matches, five in each group.
+ const expanded=draw.drawVersion==='season2-c12-v2'
+ const playerCount=expanded?42:40, matchCount=expanded?90:80
+ const groupSize=(parent:Season2ParentId)=>expanded&&parent==='pgc'?6:5
+ if(draw.schemaVersion!==1||draw.eventId!=='event-league-season-2'||!draw.drawVersion||!Array.isArray(draw.players)||!Array.isArray(draw.rounds)||!Array.isArray(draw.fixtures)||draw.players.length!==playerCount||draw.rounds.length!==5||draw.fixtures.length!==120)return false
+ if(!Array.isArray(rows)||rows.length!==playerCount)return false
  const windows=[['2027-01-01','2027-01-14'],['2027-01-15','2027-01-28'],['2027-01-29','2027-02-11'],['2027-02-12','2027-02-25'],['2027-02-26','2027-03-11']]
  if(new Set(draw.rounds.map(r=>r.id)).size!==5||new Set(draw.rounds.map(r=>r.number)).size!==5||draw.rounds.some(r=>!Number.isInteger(r.number)||r.number<1||r.number>5||r.start!==windows[r.number-1][0]||r.end!==windows[r.number-1][1]))return false
  const players=new Map(draw.players.map(p=>[p.id,p]))
  const ids=new Set(draw.fixtures.map(f=>f.id));if(ids.size!==120)return false
- const pairs=draw.fixtures.filter(f=>f.kind==='match').map(f=>[f.playerA,f.playerB].sort().join('|'));if(new Set(pairs).size!==80)return false
+ const pairs=draw.fixtures.filter(f=>f.kind==='match').map(f=>[f.playerA,f.playerB].sort().join('|'))
+ if(pairs.length!==matchCount||new Set(pairs).size!==matchCount||draw.fixtures.filter(f=>f.kind==='bye').length!==120-matchCount)return false
  const completedIds=draw.fixtures.filter(f=>f.kind==='match'&&f.status==='completed').map(f=>f.resultId);if(completedIds.some(id=>typeof id!=='string'||!/^\d+$/.test(id))||new Set(completedIds).size!==completedIds.length)return false
  for(const r of draw.rounds)for(const parent of season2Parents)for(const group of ['A','B']){
-  if(draw.players.filter(p=>p.parent===parent.id&&p.subdivision===group).length!==5)return false
-  const fixtures=draw.fixtures.filter(f=>f.roundId===r.id&&f.parent===parent.id&&f.subdivision===group);if(fixtures.filter(f=>f.kind==='match').length!==2||fixtures.filter(f=>f.kind==='bye').length!==1)return false
-  const people=fixtures.flatMap(f=>f.playerB?[f.playerA,f.playerB]:[f.playerA]);if(new Set(people).size!==5)return false
+  const size=groupSize(parent.id)
+  if(draw.players.filter(p=>p.parent===parent.id&&p.subdivision===group).length!==size)return false
+  const fixtures=draw.fixtures.filter(f=>f.roundId===r.id&&f.parent===parent.id&&f.subdivision===group)
+  if(fixtures.filter(f=>f.kind==='match').length!==Math.floor(size/2)||fixtures.filter(f=>f.kind==='bye').length!==size%2)return false
+  const people=fixtures.flatMap(f=>f.playerB?[f.playerA,f.playerB]:[f.playerA]);if(new Set(people).size!==size)return false
  }
- if(players.size!==40||new Set(rows.map(r=>r.id)).size!==40)return false
- if(draw.fixtures.filter(f=>f.kind==='match').length!==80||draw.fixtures.filter(f=>f.kind==='bye').length!==40)return false
+ if(players.size!==playerCount||new Set(rows.map(r=>r.id)).size!==playerCount)return false
  if(draw.rounds.some(r=>r.missions.length!==2||r.maps.length!==4||r.missions.some(m=>!season2OptionUrl(m,'Mission')||r.maps.filter(map=>map.assignedMissionId===m.id).length!==2)||r.maps.some(m=>!season2OptionUrl(m,'Map')||!m.assignedMissionId||!m.missionIds?.includes(m.assignedMissionId))))return false
  if(new Set(draw.rounds.flatMap(r=>r.missions.map(m=>m.id))).size!==10||new Set(draw.rounds.flatMap(r=>r.maps.map(m=>m.id))).size!==20)return false
  for(const f of draw.fixtures){
@@ -45,7 +52,9 @@ export function validateSeason2Projection(draw:Season2Draw, rows:Season2Standing
   if(f.kind==='bye'&&(f.playerB!==null||f.status!=='bye'))return false
  }
  for(const p of draw.players){
-  const appearances=draw.fixtures.filter(f=>[f.playerA,f.playerB].includes(p.id));if(appearances.filter(f=>f.kind==='match').length!==4||appearances.filter(f=>f.kind==='bye').length!==1||new Set(appearances.map(f=>f.roundId)).size!==5)return false
+  const size=groupSize(p.parent)
+  const appearances=draw.fixtures.filter(f=>[f.playerA,f.playerB].includes(p.id))
+  if(appearances.filter(f=>f.kind==='match').length!==size-1||appearances.filter(f=>f.kind==='bye').length!==size%2||new Set(appearances.map(f=>f.roundId)).size!==5)return false
   if(!season2Parents.some(parent=>parent.id===p.parent)||!['A','B'].includes(p.subdivision))return false
   const row=rows.find(r=>r.id===p.id)
   const completed=draw.fixtures.filter(f=>f.kind==='match'&&f.status==='completed'&&[f.playerA,f.playerB].includes(p.id)).length

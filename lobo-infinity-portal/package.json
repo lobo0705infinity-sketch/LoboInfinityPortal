@@ -72,7 +72,7 @@
     "test:responsive-shell": "node scripts/responsive-shell-breakpoint-check.mjs",
     "test:mobile-navigation": "node scripts/mobile-navigation-check.mjs",
     "test:portal-audit-fixes": "node --experimental-strip-types scripts/january-player-directory-check.mts && node --experimental-strip-types scripts/portal-audit-fixes-check.mts && node scripts/build-artifact-cache-check.mjs && node scripts/mission-map-navigation-check.mjs && node scripts/sitemap-check.mjs",
-    "test:season2-production": "node scripts/season2-production-check.mjs && node --experimental-strip-types scripts/season2-public-projection-ui-check.mts && node scripts/season2-live-identity-check.mjs",
+    "test:season2-production": "node scripts/season2-c12-check.mjs && node scripts/season2-production-check.mjs && node --experimental-strip-types scripts/season2-public-projection-ui-check.mts && node scripts/season2-live-identity-check.mjs",
     "test:portal-audit-fixes:browser": "node scripts/portal-audit-fixes-browser-check.mjs",
     "test:sitemap": "node scripts/sitemap-check.mjs",
     "test:public-search-pages": "node scripts/public-search-page-check.mjs",

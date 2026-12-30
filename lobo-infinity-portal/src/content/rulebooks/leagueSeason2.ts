@@ -10,7 +10,7 @@ const season2: Rulebook = {
     if (section.id === 'league-structure') return {
       ...section,
       body: [
-        { type: 'paragraph', text: 'Season 2 is one combined league with four parent divisions of ten players: Main Men, Proving Grounds A, Proving Grounds B, and Proving Grounds C. Placements use InfinityTheMeta ratings with the League Organizer’s approved adjustments, including earned promotions from Season 1.' },
+        { type: 'paragraph', text: 'Season 2 has 42 players across four divisions. Main Men, Proving Grounds A and Proving Grounds B each have ten players. Proving Grounds C has twelve. Placements use InfinityTheMeta ratings with the League Organizer’s approved adjustments, including earned promotions from Season 1.' },
       ],
     }
     if (section.id === 'main-man') return {
@@ -23,15 +23,18 @@ const season2: Rulebook = {
     if (section.id === 'proving-grounds') return {
       ...section,
       body: [
-        { type: 'paragraph', text: 'The three Proving Grounds divisions are:' },
-        { type: 'unordered', items: ['Proving Grounds A', 'Proving Grounds B', 'Proving Grounds C'] },
-        { type: 'paragraph', text: 'Each contains ten players, split into two randomly drawn five-player subdivisions.' },
+        { type: 'paragraph', text: 'Proving Grounds A and B each have two randomly drawn subdivisions of five players.' },
+        { type: 'paragraph', text: 'Proving Grounds C has two subdivisions of six. The original draw stands. Each subdivision added one player to face the opponent who originally had a bye in each round.' },
       ],
     }
     if (section.id === 'season-structure') return {
       ...section,
       body: [
-        { type: 'paragraph', text: 'Season 2 runs January 1 through March 31, 2027. Within each parent division, players are drawn randomly into two five-player subdivisions. Play each of the other four players in your own subdivision once. Across five rounds, each player has four matches and one bye. Each subdivision has two matches and one bye per round. A bye is a scheduling slot, not a played game.' },
+        { type: 'paragraph', text: 'Season 2 runs January 1 through March 31, 2027. Play everyone in your subdivision once over five rounds.' },
+        { type: 'unordered', items: [
+          'Main Men and Proving Grounds A and B each use five-player subdivisions. Each player has four matches and one bye. Each subdivision has two matches and one bye per round. A bye counts for zero games and zero points.',
+          'Proving Grounds C uses six-player subdivisions. Each player has five matches and no byes. Each subdivision has three matches per round.',
+        ] },
         { type: 'unordered', items: [
           'Round 1 · January 1–14',
           'Round 2 · January 15–28',

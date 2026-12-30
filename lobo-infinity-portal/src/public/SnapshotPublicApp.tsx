@@ -598,15 +598,15 @@ function JanuaryLeagueSignup({ overview, showSignup, hasStandings, hasResults }:
     <div className="snapshot-current-league-registration-panel">
       <p className="eyebrow">January 1 – March 31, 2027</p>
       <h2>Play in Season 2</h2>
-      <p>Face four opponents in your division. Returning and new players both need to sign up.</p>
+      <p>Play everyone in your subdivision once. Returning and new players both need to sign up.</p>
       {showSignup && <a className="snapshot-registration-form-cta" href="https://docs.google.com/forms/d/e/1FAIpQLSeXnlzg3auYe5K4eEeSteSjbGcemnpKREhMSSJjNE5wjqgt2w/viewform" target="_blank" rel="noopener noreferrer">Register for January</a>}
     </div>
     {overview && <Panel title="How the season works">
       <dl className="snapshot-overview-copy">
-        <dt><strong>Group draw</strong></dt><dd>Five players, drawn randomly within each division.</dd>
-        <dt><strong>Schedule</strong></dt><dd>Four matches and one bye across five rounds. Makeup games run March 12–31.</dd>
+        <dt><strong>Group draw</strong></dt><dd>Each division has two subdivisions of five players, or six in Proving Grounds C.</dd>
+        <dt><strong>Schedule</strong></dt><dd>Proving Grounds C plays five matches with no byes. All other divisions play four matches with one bye. Makeup games run March 12–31.</dd>
         <dt><strong>Returning players</strong></dt><dd>Your July division carries over after promotions and relegations.</dd>
-        <dt><strong>New players</strong></dt><dd>Portal Elo determines your division, including eligibility for Main Man.</dd>
+        <dt><strong>New players</strong></dt><dd>Placement uses InfinityTheMeta ratings and adjustments approved by the League Organizer.</dd>
       </dl>
     </Panel>}
     {overview && (!hasStandings || !hasResults) && <nav className="snapshot-event-secondary-links" aria-label="Season results">
@@ -622,7 +622,7 @@ function JanuarySchedule({event}:{event:PublicEvent}){
   return /^\d{4}-\d{2}-\d{2}$/.test(iso)?new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):''
  }
  return <Panel title="January – March 2027">
-  <p>Four matches and one bye across five rounds. Each group of five plays two matches per round.</p>
+  <p>Play everyone in your subdivision once over five rounds. Proving Grounds C plays five matches with no byes. All other divisions play four matches with one bye.</p>
   {event.rounds.map((round,index)=><article key={String(round.id??index)} className="snapshot-archived-round">
    <h3>{String(round.name||'Round '+(index+1))}</h3>
    <p>{[date(round.startDate),date(round.endDate)].filter(Boolean).join(' – ')||'Dates pending'}</p>
