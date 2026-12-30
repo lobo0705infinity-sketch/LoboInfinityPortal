@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v4'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v5'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -118,6 +118,19 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
       && (chunk.section === chunk.canonicalTerm.toUpperCase() || chunk.canonicalTerm === 'mimetism')).forEach(add)
   }
   // Select evidence for every confidently resolved concept and dependency.
+  // Reserve named rules and companion text from the same source, even
+  // when a canonical column extraction omits a requirement or exception.
+  const phrase = value => ' '+normalizeRuleText(value).replace(/[^a-z0-9]+/g,' ').trim()+' '
+  const queries = [question,terminology.correctedQuestion].filter(Boolean).map(phrase)
+  const named = corpus.chunks.filter(c => c.canonicalTerm && phrase(c.canonicalTerm).trim().length >= 3 &&
+    queries.some(q => q.includes(phrase(c.canonicalTerm))))
+    .sort((a,b)=>b.canonicalTerm.length-a.canonicalTerm.length)
+  for (const c of named) add(c)
+  const pages = new Set(named.map(c=>c.sourceId+':'+c.pdfPage))
+  for (const c of corpus.chunks) {
+    if (!c.canonicalTerm && pages.has(c.sourceId+':'+c.pdfPage) &&
+        /\b(?:after|before|when|unless|instead|except|requirements|fails?|successful|remember)\b/i.test(c.text)) add(c)
+  }
   selectTerminologyEvidence(corpus, terminology).forEach(add)
   // Select the restored permission for informal break/disband/link wording.
   if (/\b(?:fireteams?|link(?:ed)? teams?|links?)\b/i.test(question) && /\b(?:break|cancel\w*|disband\w*|dissolv\w*|voluntar\w*)\b/i.test(question)) {
@@ -205,7 +218,9 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     sourceId: chunk.sourceId,
     page: chunk.printedPage || `PDF ${chunk.pdfPage}`,
     section: chunk.section,
-    text: chunk.text,
+    text: chunk.canonicalTerm==='combat jump' && chunk.sourceId==='infinity-rules-n5.3' && chunk.text.includes('Combat Jump (Explosion)')
+      ? chunk.text+'\nOfficial wiki summary for missing column text (https://infinitythewiki.com/Combat_Jump): After the PH roll, center the Explosion direct template on the final base position, including after relocation on failure.'
+      : chunk.text,
     })
   }
   if (!entries.length) throw new Error('No relevant rules evidence was found.')
@@ -213,6 +228,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'You are the rules assistant for Corvus Belli Infinity. A deterministic search selected the official evidence below; the search did not answer or interpret the question.',
     'Derive every rules conclusion from the official rules evidence only. You may use the separately labeled official Army model context only as factual profile data about a named model. Apply FAQ precedence and ITS rules only in ITS contexts.',
     'For Engaged, distinguish declarations from Automatic Skill effects. Check specific restrictions and timing. Announcing use of No Wound Incapacitation or applying Alert! does not spend an Order or ARO. Answer both declaration and use if confused.',
+    'For every interaction, identify the specific rule, variant and exceptions for each participant. Apply applicable FAQ corrections and explicit overrides before general mechanics. Trace the actual sequence of declarations, eligibility checks, rolls, placement and effects in the order prescribed by those rules. On failure distinguish an already valid reaction from a trigger that never occurred. Cite the controlling timing clause. Give a definite answer when the supplied facts settle it. For genuinely missing facts identify exactly which fact changes the result. Never fill a truncated clause by guessing.',
     'Lead with the actionable ruling. State any assumption that changes it. Check FAQs, active and reactive timing, automatic skills, states, cancellation, and specific exceptions together. Distinguish who owns equipment from who uses it. Explain both branches of ambiguous questions. Cite the governing exception. If evidence is missing, say so and avoid a categorical guess.',
     corpus.deskLanguage==='es' ? 'Write answer prose in Spanish. Preserve all JSON keys, enums, and source IDs.' : 'Write answer prose in English.',
     formatTerminologyContext(terminology),

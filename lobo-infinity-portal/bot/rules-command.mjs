@@ -62,7 +62,7 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   // reach the full evidence path rather than an unrelated fuzzy match.
   const berserkJump = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
   const cautiousHidden = /\bcautious\s+mov(?:ement|e)\b/i.test(question) && /\bhidden[ -]deployment(?: state)?\b/i.test(question)
-  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert), modelSpecificOnly: modelResolution.models.length > 0 })
+  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
   if (!berserkJump && !cautiousHidden && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
     return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}
@@ -112,6 +112,14 @@ export function verifiedRulesInteraction(question, corpus) {
     .replace(/\bimmobili[sz]ed\b/g, 'immobilized')
     .replace(/\bimmobili[sz]ation\b/g, 'immobilized')
     .replace(/[()?.,]/g, '').replace(/\s+/g, ' ').trim()
+  // Only plain timing questions. Route additional skills, profiles,
+  // alternative triggers and multi-part questions to the evidence path.
+  const timing = templateReaction(words,corpus)
+  if (timing) return {question:String(question).trim(), versions:corpus.manifest.sources,
+    status:'VERIFIED RULES ANSWER',answerSource:'VERIFIED_RULES',
+    deepSeek:{conclusion:timing.conclusion,certainty:'EXPLICIT RULES ANSWER',interpretationRequired:false,
+      answer:timing.answer,sources:timing.pages.map((page,i)=>({id:'TR'+i,title:'Official Infinity N5 Wiki',
+        section:page.replaceAll('_',' '),url:'https://infinitythewiki.com/'+page}))}}
   // Keep this explicit general rule anchored to the full question. Do not
   // swallow profile names, special states, Fireteam/Coordinated Orders, or
   // compound questions that need their own evidence.
@@ -563,3 +571,13 @@ function scrubDiscordPayload(value, key = '') { if (Array.isArray(value)) return
 function truncate(value, max) { const text = String(value ?? ''); return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).replace(/\s+\S*$/, '').trim()}…` }
 function normalizeConclusion(value) { const normalized = String(value || '').trim().toUpperCase(); if (normalized === 'RULE') return 'INTERPRETATION'; return ['YES', 'NO', 'DEPENDS', 'UNRESOLVED', 'INTERPRETATION'].includes(normalized) ? normalized : 'UNRESOLVED' }
 function matches(command) { const option = command.options?.[0]; return command.description === RULES_COMMAND_DEFINITION.description && command.options?.length === 4 && RULES_COMMAND_DEFINITION.options.every((o,i)=>command.options[i]?.name===o.name&&command.options[i]?.type===o.type) && option?.name === RULES_OPTION && !option?.required && option?.type === ApplicationCommandOptionType.String && option?.maxLength === 1000 }
+
+function templateReaction(words,corpus){
+  if (!corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3')) return
+  const spec = /^(?:can|may|do|does) (?:you|i|a trooper|the target) (?:still )?(?:get to )?dodge (?:as an? aro )?(?:during|against|from) (?:a )?speculative attack (?:even )?if (?:their |the |that )?(?:attack|roll|it) (?:fails|misses)$/
+  const jump = /^if (?:a |the )?combat jump (?:troop(?:er)? with )?explosion fails(?: (?:its |the )?ph roll)?(?: to land(?: the combat jump)?)? (?:does|can|may) (?:the |an? )?(?:aro |reactive |enemy )?(?:troop(?:er)?|model|target) (?:still )?(?:get to )?dodge(?: if the template (?:was going to|would) hit them)?$/
+  if (spec.test(words)) return {conclusion:'YES',pages:['Speculative_Attack','Impact_Template_Weapons','Dodge'],
+    answer:'Yes. If the Speculative Attack template covers your trooper, you can declare Dodge as your ARO before the attack roll. A miss does not cancel that Dodge. If your Dodge succeeds, you can still move up to 2 inches by default.'}
+  if (jump.test(words)) return {conclusion:'NO',pages:['Combat_Jump','Dodge'],
+    answer:'No. The proposed landing spot alone gives you no Dodge ARO. The jumper rolls PH first. On a failed roll, place the jumper in their own Deployment Zone touching the table edge. The explosion is centered there. You can Dodge if that final template affects you or you have another valid ARO trigger.'}
+}
