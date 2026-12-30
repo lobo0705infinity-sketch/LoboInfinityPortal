@@ -1,4 +1,4 @@
-/** Test-only candidate. No spreadsheet, network, session or notification dependency. */
+/** Pure Season 2 draw and fixture logic. No network or persistence dependency. */
 const EVENT_ID = 'event-league-season-2';
 const PARENTS = ['main','pga','pgb','pgc'];
 const WINDOWS = [
@@ -59,18 +59,50 @@ function makeDraw(namesByParent, seed, options={}) {
   validateDraw(draw,{requireOptions:!!options.requireOptions});
   return draw;
 }
+const C12_VERSION='season2-c12-v2';
+const C12_ADDITIONS=[
+  {id:'pgc-11',name:'Viper 6',parent:'pgc',subdivision:'A'},
+  {id:'pgc-12',name:'Disbensable',parent:'pgc',subdivision:'B'}
+];
+/** Upgrade a validated preseason draw by filling its ten C bye slots in place.
+ * Keep the old draw immutable. Do not call makeDraw: a reshuffle breaks fixture IDs.
+ */
+function expandSeason2C(source) {
+  validateDraw(source,{requireOptions:true});
+  assert(source.drawVersion==='season2-preview-v1' && source.players.length===40,'Expected the original 40-player Season 2 draw.');
+  assert(source.fixtures.every(f=>f.status!=='completed'&&f.resultId==null),'Expansion requires a draw with no results.');
+  const draw=JSON.parse(JSON.stringify(source));
+  draw.drawVersion=C12_VERSION;
+  for (const p of C12_ADDITIONS) draw.players.push({...p});
+  const roundNumber=new Map(draw.rounds.map(r=>[r.id,r.number]));
+  for (const f of draw.fixtures) {
+    if (f.kind!=='bye'||f.parent!=='pgc') continue;
+    f.playerB=C12_ADDITIONS.find(p=>p.subdivision===f.subdivision).id;
+    f.kind='match';
+    f.status='scheduled';
+    f.id=fixtureId(roundNumber.get(f.roundId),f.parent,f.subdivision,f.playerA,f.playerB);
+  }
+  validateDraw(draw,{requireOptions:true});
+  return draw;
+}
 function validateDraw(draw, {requireOptions=false}={}) {
   assert(draw && draw.schemaVersion===1 && draw.eventId===EVENT_ID && isText(draw.drawVersion) && isText(draw.seed) && isText(draw.label),'Invalid event/draw identity.');
-  assert(Array.isArray(draw.players) && draw.players.length===40,'Expected 40 eligible players.');
+  const expanded=draw.drawVersion===C12_VERSION;
+  const size=parent=>expanded && parent==='pgc'?6:5;
+  assert(Array.isArray(draw.players)&&draw.players.length===(expanded?42:40),'Unexpected Season 2 roster size.');
   assert(Array.isArray(draw.rounds) && draw.rounds.length===5,'Expected five rounds.');
-  assert(Array.isArray(draw.fixtures) && draw.fixtures.length===120,'Expected 80 matches and 40 bye slots.');
+  assert(Array.isArray(draw.fixtures) && draw.fixtures.length===120,'Expected 120 fixture slots.');
   const people=new Map(), names=new Set();
   for(const p of draw.players) {
-    assert(p && /^[a-z0-9_-]+$/i.test(p.id) && isText(p.name) && PARENTS.includes(p.parent) && ['A','B'].includes(p.subdivision),'Invalid placement.');
+    assert(p && isText(p.id) && /^[a-z0-9_-]+$/i.test(p.id) && isText(p.name) && PARENTS.includes(p.parent) && ['A','B'].includes(p.subdivision),'Invalid placement.');
     assert(!people.has(p.id) && !names.has(norm(p.name)),'Duplicate player identity.');
     people.set(p.id,p); names.add(norm(p.name));
   }
-  for(const parent of PARENTS) for(const sub of ['A','B']) assert(draw.players.filter(p=>p.parent===parent&&p.subdivision===sub).length===5,'Expected five players in every subdivision.');
+  if (expanded) for (const expected of C12_ADDITIONS) {
+    const p=people.get(expected.id);
+    assert(p&&p.name===expected.name&&p.parent===expected.parent&&p.subdivision===expected.subdivision,'Unexpected Proving Grounds C addition.');
+  }
+  for(const parent of PARENTS) for(const sub of ['A','B']) assert(draw.players.filter(p=>p.parent===parent&&p.subdivision===sub).length===size(parent),'Unexpected subdivision size.');
   const rounds=new Map(),missionIds=new Set(),mapIds=new Set();
   for (const r of draw.rounds) {
     assert(r && Number.isInteger(r.number) && r.number>=1 && r.number<=5 && r.id===roundId(r.number)&& !rounds.has(r.id),'Invalid or duplicated round.');
@@ -106,9 +138,9 @@ function validateDraw(draw, {requireOptions=false}={}) {
     const visitA=f.roundId+'|'+a.id;
     assert(!visits.has(visitA),'Player appears twice in one round.'); visits.add(visitA);
     const g=f.roundId+'|'+f.parent+'|'+f.subdivision;
-    const gs=groupStats.get(g)||{matches:0,byes:0}; groupStats.set(g,gs);
+    const gs=groupStats.get(g)||{size:size(f.parent),matches:0,byes:0}; groupStats.set(g,gs);
     if(f.kind==='bye') {
-      assert(f.playerB===null&&f.status==='bye','Bye must have no opponent and cannot be scored.');
+      assert(gs.size===5&&f.playerB===null&&f.status==='bye'&&f.resultId==null,'Bye must be in a five-player subdivision and cannot be scored.');
       byesCount++; totals.get(a.id).byes++; roundStats.get(f.roundId).byes++; gs.byes++;
     } else {
       assert(b&&a.id!==b.id&&a.parent===b.parent&&a.subdivision===b.subdivision&&['scheduled','completed'].includes(f.status),'Match must be within a subdivision and have two distinct players.');
@@ -121,11 +153,15 @@ function validateDraw(draw, {requireOptions=false}={}) {
       matchesCount++; totals.get(a.id).matches++; totals.get(b.id).matches++; roundStats.get(f.roundId).matches++; gs.matches++;
     }
   }
-  assert(matchesCount===80&&byesCount===40,'Expected exactly 80 matches and 40 byes.');
-  assert([...totals.values()].every(t=>t.matches===4&&t.byes===1),'Every player must have four distinct opponents and one bye.');
-  assert([...roundStats.values()].every(t=>t.matches===16&&t.byes===8),'Every round must have 16 matches and eight byes.');
-  assert(groupStats.size===40&&[...groupStats.values()].every(g=>g.matches===2&&g.byes===1),'Each subdivision must have two matches and one bye per round.');
-  return {players:40,subdivisions:8,rounds:5,matches:80,byes:40};
+  const perRound=expanded?18:16, byesPerRound=expanded?6:8;
+  assert(matchesCount===5*perRound&&byesCount===5*byesPerRound,'Unexpected match or bye total.');
+  for(const p of draw.players) {
+    const t=totals.get(p.id), n=size(p.parent);
+    assert(t.matches===n-1&&t.byes===n%2,'Every player must play each subdivision opponent once.');
+  }
+  assert([...roundStats.values()].every(t=>t.matches===perRound&&t.byes===byesPerRound),'Unexpected round counts.');
+  assert(groupStats.size===40&&[...groupStats.values()].every(g=>g.matches===Math.floor(g.size/2)&&g.byes===g.size%2),'Unexpected subdivision round counts.');
+  return {players:draw.players.length,subdivisions:8,rounds:5,matches:matchesCount,byes:byesCount};
 }
 /** Frozen server-side draw only; callers must resolve canonical identities via their existing auth/import layer. */
 function resolveFixture(draw, request, mode, context={}) {
@@ -162,7 +198,7 @@ function simulateAction(draw, request, source, actorId) {
   assert(['portal','google-form','arrange'].includes(source),'Unknown action source.');
   return {...resolveFixture(draw,request,source==='arrange'?'arrange':'report',{authorizedContext:true,testOnly:true,actorId}),source,accepted:true,writePerformed:false};
 }
-export { EVENT_ID,PARENTS,WINDOWS,MAKEUP,seededRandom,shuffle,makeDraw,validateDraw,resolveFixture,simulateAction };
+export { EVENT_ID,PARENTS,WINDOWS,MAKEUP,seededRandom,shuffle,makeDraw,expandSeason2C,validateDraw,resolveFixture,simulateAction };
 
 /** Strict local file import boundary: reject unknown fields rather than retain
  * private identifiers or display untrusted URL strings from an uploaded file.
@@ -176,7 +212,7 @@ function validateImportedDraw(draw, catalog, {requireOptions=true}={}) {
   };
   check(draw,['schemaVersion','eventId','drawVersion','seed','label','players','rounds','fixtures']);
   assert(Array.isArray(draw.players)&&Array.isArray(draw.rounds)&&Array.isArray(draw.fixtures),'Malformed imported arrays.');
-  assert(draw.players.length===40&&draw.rounds.length===5&&draw.fixtures.length===120,'Malformed import size.');
+  assert(draw.players.length===(draw.drawVersion===C12_VERSION?42:40)&&draw.rounds.length===5&&draw.fixtures.length===120,'Malformed import size.');
   assert([draw.drawVersion,draw.seed,draw.label].every(x=>isText(x)&&x.length<=160&&!/[\u0000-\u001F\u007F]/.test(x)),'Invalid draft presentation metadata.');
   for(const p of draw.players) {
     check(p,['id','name','parent','subdivision']);
