@@ -13,6 +13,7 @@ for(const [question,expected] of [
 ]){
  for(const its of [true,false]){
   const r=await webRuling(retrieve,{question,its,guild:'timing-regression',ai:false,notify(){}})
+  assert.match(r.title,/Verified ruling/)
   console.log(r.title,r.answer)
   assert.ok(r.answer?.startsWith(expected))
  }
@@ -25,7 +26,7 @@ try {
   await handler({user:{id:'test-player'},guildId:'isolated-test-guild',
     commandName:'rules',isChatInputCommand:()=>true,options:{getString:key=>key==='question'?question:'en',getBoolean:key=>key==='its'},
     reply:async p=>{response=p},deferReply:async()=>{},editReply:async p=>{response=p}})
-  assert.match(response.embeds[0].title,/Explicit rule/)
+  assert.match(response.embeds[0].title,/Verified ruling/)
   console.log(response.embeds[0].description)
   assert.ok(response.embeds[0].description.includes(expected))
   assert.equal(response.allowedMentions.parse.length,0)

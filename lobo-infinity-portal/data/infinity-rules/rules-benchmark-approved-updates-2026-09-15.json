@@ -3708,6 +3708,84 @@
         }
       ],
       "exactOnly": true
+    },
+    {
+      "id": "speculative-attack-miss-dodge",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "Can you still dodge as a ARO during a speculative attack even if their attack fails?",
+      "reviewStatus": "APPROVED",
+      "exactOnly": true,
+      "approvedAnswer": "Yes. A trooper affected by the Speculative Attack template can declare Dodge as an ARO before the attack roll. A miss does not cancel that Dodge. A successful Dodge still allows up to 2 inches of movement by default.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "YES",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 48,
+          "section": "SPECULATIVE ATTACK",
+          "url": "https://infinitythewiki.com/Speculative_Attack"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 47,
+          "section": "IMPACT TEMPLATE WEAPONS",
+          "url": "https://infinitythewiki.com/Impact_Template_Weapons"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 79,
+          "section": "DODGE",
+          "url": "https://infinitythewiki.com/Dodge"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "speculative-attack-miss-dodge-q1",
+          "question": "Can you still dodge as an ARO during a speculative attack even if their attack fails?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "speculative-attack-miss-dodge-q2",
+          "question": "Does my declared Dodge still resolve if the Speculative Attack misses?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
+    },
+    {
+      "id": "combat-jump-explosion-intended-dodge",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "If a combat jump troop with explosion fails its PH roll to land the combat jump, does the ARO troop get to dodge if the template was going to hit them?",
+      "reviewStatus": "APPROVED",
+      "exactOnly": true,
+      "approvedAnswer": "No. The intended landing point alone grants no Dodge ARO. Roll PH first. On failure, place the jumper in their own Deployment Zone touching the table edge. Center the explosion on that final position. A reactive trooper can Dodge if the actual template affects them or another valid trigger allows it.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "NO",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 89,
+          "section": "COMBAT JUMP",
+          "url": "https://infinitythewiki.com/Combat_Jump"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "page": 79,
+          "section": "DODGE",
+          "url": "https://infinitythewiki.com/Dodge"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "combat-jump-explosion-intended-dodge-q1",
+          "question": "Can I Dodge solely because I was under the intended Combat Jump (Explosion) template if the jump fails?",
+          "style": "PLAYER_SHORTHAND"
+        },
+        {
+          "id": "combat-jump-explosion-intended-dodge-q2",
+          "question": "If Combat Jump (Explosion) fails, does the original landing spot grant a Dodge ARO?",
+          "style": "PLAYER_SHORTHAND"
+        }
+      ]
     }
   ]
 }
