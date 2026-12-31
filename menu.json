@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 2,
-  "total": 133,
+  "revision": 3,
+  "total": 134,
   "groups": [
     {
       "id": "missions",
@@ -945,6 +945,13 @@
       "key": "ab7102",
       "group": "realworld",
       "title": "RWT-01 | Metroplex",
+      "mission": "Annihilation",
+      "theme": "Real World Tables"
+    },
+    {
+      "key": "ab7108",
+      "group": "realworld",
+      "title": "RWT-02 | Galleria",
       "mission": "Annihilation",
       "theme": "Real World Tables"
     }
