@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/orbital-logistics-r1-20261231": false
+      "assets/nova-prospect-admin-r2-20261231": false
     }
   },
   "ignoreCommand": "exit 0"
