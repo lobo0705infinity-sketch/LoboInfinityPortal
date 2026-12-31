@@ -82,7 +82,12 @@ def normalize(k,b):
     return result
 if __name__=='__main__':
     inp,out=map(Path,sys.argv[1:3]);out.mkdir(parents=True,exist_ok=True)
+    active=set(active_keys())
+    retired=read((HERE/'retired-top40.json').read_bytes())
+    need(not any((out/(k+'.json')).exists() for k in retired),'use a clean output directory')
     for p in sorted(inp.glob('*.json')):
+        if p.stem in retired:continue
+        need(p.stem in active,'unknown map '+p.stem)
         b=normalize(p.stem,p.read_bytes())
         (out/p.name).write_bytes(b)
     print('Normalized',len(list(out.glob('*.json'))),'map files')

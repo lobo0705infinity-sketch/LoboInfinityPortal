@@ -1,11 +1,25 @@
 # Workshop map releases
 
+## Active inventory
+
+Build R40 changes from the current approved catalog and `keys.txt`. Both
+describe the same 132 active setups. The Workshop menu also lists separately
+managed additions. For a full Workshop update, include those via their own
+release process. Check the live menu and additions manifest for their IDs.
+
+The 14 IDs in `retired-top40.json` identify retired tournament copies. Keep
+them out of release plans, rebuilds, installer manifests and payload checks.
+Their regular counterparts remain active. The older R46 fixture still
+contains the original files. The controls suite selects active IDs before
+opening any bags. Archived files and old installer lists are not update
+inventories.
+
 Use the Workshop map releases action on main. The two inputs are an immutable public staging commit in this repository and a JSON object containing each approved GUID and the SHA-256 of its original staged bytes. Keep the staging commit reachable and retain public asset URLs. Never update the production catalog manually. A single run can update one or all existing GUIDs. New maps, renames and changes to the control standard require a separate review.
 
 For a full reviewed release, the checksums field also accepts `sha256:<digest>`
 of the exact bytes of `tools/map-release/reviewed-r46-spec.json` at the workflow
 commit. Compare the reviewed file with freshly computed source checksums before
-dispatch. This short input keeps all 146 maps in one publication. Both jobs
+dispatch. This short input keeps all 132 active maps in one publication. Both jobs
 verify the file digest and complete inventory before the same per-map checks.
 Keep using inline JSON for subsets and for other checksum files.
 
@@ -52,7 +66,7 @@ seat. Do not overwrite the live Workshop or an active save as part of testing.
 
 ## R46 control checks
 
-For the full R46 collection, supply the directory of 146 raw Bag files and
+For the full R46 collection, supply the directory of 132 active raw Bag files and
 their trusted SHA-256 mapping. The existing save and ZIP checks continue to
 use the historical format.
 

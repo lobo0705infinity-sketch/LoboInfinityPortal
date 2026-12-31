@@ -40,3 +40,13 @@ Use the Army spawner release workflow on main or the equivalent tools/army-relea
 # R40 Workshop map release protection
 
 Use the Workshop map releases workflow on main and follow tools/map-release/README.md for every existing map update. Run the standard controls validation and simulated button tests before release. Stage approved r40/GUID.json files at immutable public commits on guarded asset branches and compute trusted SHA-256 values from the source bytes. Always fetch the old bag from its catalog-pinned commit. Never hand-edit the active or approved catalog. Keep unrelated entries and the Vercel guard intact. Verify the published payloads and guard after publication.
+
+## Workshop inventory for map updates
+
+For “all maps” use the current Workshop menu in `lobo-workshop-menu/menu.json`.
+Include the active R40 catalog in `lobo-maps-production/r40/catalog.json`
+and separately managed listings in `lobo-workshop-menu/additions.json`.
+Verify that these match the menu. Use `tools/map-release/keys.txt` for R40
+updates. Exclude the retired Lobo's Top 40 SET copies identified in
+`tools/map-release/retired-top40.json` before downloading or processing maps,
+including test installers. Keep the regular mission variants.

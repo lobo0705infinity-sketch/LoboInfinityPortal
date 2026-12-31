@@ -1,7 +1,7 @@
 """Verify the complete reviewed R46 production collection. Never publish or run candidate Lua."""
 from pathlib import Path
 import argparse,json,re
-from release import HERE,need,encode,digest,inspect_candidate,read,walk
+from release import HERE,need,encode,digest,inspect_candidate,read,walk,collection_keys
 from runtime import BROKER_UPGRADES
 from mission_links import assignment
 from lupa.lua52 import LuaRuntime
@@ -43,9 +43,9 @@ LEGACY_LABEL_LINES = {
 }
 
 def validate(directory,spec):
-    keys=set((HERE/'keys.txt').read_text().split())
-    need(len(keys)==146 and set(spec)==keys and {p.stem for p in directory.glob('*.json')}==keys,'Unexpected collection inventory')
-    expected={k:BROKER_UPGRADES[h] for h,group in R45_BROKER_MAPS.items() for k in group.split()}
+    keys=set(collection_keys(directory))
+    need(set(spec)==keys,'Unexpected collection inventory')
+    expected={k:BROKER_UPGRADES[h] for h,group in R45_BROKER_MAPS.items() for k in group.split() if k in keys}
     need(expected.keys()==keys and set(BROKER_UPGRADES)==(set(R45_BROKER_MAPS)|set(R45_DIRECT.values())),'Incomplete broker inventory')
     standard=HERE.parents[1]/'tts-map-controls-standard'
     link=(standard/'mission-link.lua').read_text()
@@ -92,7 +92,7 @@ def validate(directory,spec):
         need((digest(encode(labels)) if labels else None)==LEGACY_LABEL_LINES.get(k),k+' unreviewed Unicode')
         need(brokers>0,k+' no map UI broker')
         total+=brokers
-    need(direct==R45_DIRECT.keys(),'Standalone broker inventory drift')
+    need(direct=={pair for pair in R45_DIRECT if pair[0] in keys},'Standalone broker inventory drift')
     return dict(maps=len(keys),launchers=2*len(keys),embedded=total,standalone=len(direct),
                 variants=len(BROKER_UPGRADES),unique_scripts=len(compiled))
 

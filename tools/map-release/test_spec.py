@@ -28,5 +28,25 @@ class ChecksumInputs(unittest.TestCase):
                 release.read_spec('sha256:' + release.digest(raw))
 
 
+    def test_active_only(self):
+        keys=release.active_keys()
+        retired=release.read((release.HERE/'retired-top40.json').read_bytes())
+        self.assertEqual(len(keys),132)
+        self.assertEqual(len(retired),14)
+        self.assertFalse(set(keys).intersection(retired))
+        with patch.object(release,'download',side_effect=AssertionError('unexpected payload fetch')):
+            for k in retired:
+                with self.assertRaises(ValueError):
+                    release.plan(dict.fromkeys(keys),'a'*40,{k:'b'*64})
+        with TemporaryDirectory() as tmp:
+            d=Path(tmp)
+            for k in keys+list(retired):
+                (d/(k+'.json')).touch()
+            self.assertEqual(release.collection_keys(d),keys)
+            (d/(keys[0]+'.json')).unlink()
+            with self.assertRaises(ValueError):
+                release.collection_keys(d)
+
+
 if __name__ == '__main__':
     unittest.main()

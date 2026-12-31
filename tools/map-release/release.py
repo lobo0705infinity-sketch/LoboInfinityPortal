@@ -19,6 +19,22 @@ def unique(items):
     need(len(d)==len(items),'duplicate JSON key')
     return d
 def read(b): return json.loads(b,object_pairs_hook=unique,parse_constant=lambda x:need(False,x))
+def active_keys():
+    keys=(HERE/'keys.txt').read_text().split()
+    need(len(keys)==132 and keys==sorted(set(keys)) and
+         all(re.fullmatch('[a-f0-9]{6}',k) for k in keys),'invalid active keys')
+    need(not read((HERE/'retired-top40.json').read_bytes()).keys() & set(keys),
+         'retired tournament map in active keys')
+    return keys
+
+def collection_keys(directory):
+    # The immutable R46 fixture includes 14 retired SETs. Do not open them.
+    keys=active_keys()
+    present={p.stem for p in directory.glob('*.json')}
+    retired=read((HERE/'retired-top40.json').read_bytes())
+    need(present-retired.keys()==set(keys),'Map inventory mismatch')
+    return keys
+
 def read_spec(value):
     if not value.startswith('sha256:'):
         return read(value)
@@ -29,6 +45,7 @@ def read_spec(value):
     spec=read(raw)
     need(type(spec)==dict and sorted(spec)==(HERE/'keys.txt').read_text().split(),
          'incomplete reviewed catalog')
+    need(sorted(spec)==active_keys(),'reviewed checksum inventory is not active')
     return spec
 def sha(s): return isinstance(s,str) and re.fullmatch('[0-9a-f]{40}',s)
 def guard():
@@ -36,8 +53,9 @@ def guard():
     need(v['git']['deploymentEnabled'].get(BRANCH) is False and v['ignoreCommand']=='exit 0','missing deployment guard')
 def catalog(raw):
     c=read(raw)
-    need(len(c)==146 and sorted(c)==(HERE/'keys.txt').read_text().split(),'unexpected map inventory')
+    need(type(c)==dict and sorted(c)==active_keys(),'unexpected map inventory')
     for k,m in c.items():
+        need(not m['name'].casefold().startswith("set_lobo's top 40 "),k+' retired map label')
         need(sha(m['commit']) and re.fullmatch('[a-f0-9]{64}',m['sha256']) and m['name'].startswith('SET_'),k+' reference')
         for n,mx in [('revision',9999999999),('count',4000),('size',16000000)]:
             need(type(m[n])==int and 1<=m[n]<=mx,k+' '+n)
@@ -145,6 +163,7 @@ def parallel(keys,fn):
     with ThreadPoolExecutor(5) as pool: return dict(zip(keys,pool.map(fn,keys)))
 def plan(old,commit,spec):
     need(sha(commit) and type(spec)==dict and spec and spec.keys()<=old.keys(),'invalid commit or requested maps')
+    need(spec.keys()<=set(active_keys()),'retired or unknown map')
     def prepare(k):
         need(re.fullmatch('[a-f0-9]{64}',spec[k]) and spec[k]!=old[k]['sha256'],k+' source checksum or unchanged payload')
         b=download(commit+'/r40/'+k+'.json')
