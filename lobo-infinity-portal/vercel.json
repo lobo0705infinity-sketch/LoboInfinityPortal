@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/new-al-medina-r2-cairnfall-r1-20261231": false
+      "assets/northern-survey-frontier-r3-20261231": false
     }
   },
   "ignoreCommand": "exit 0"
