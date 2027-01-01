@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/army-r70-pearl-input-2027010103": false
+      "assets/army-r70-pearl-2027010103-models": false
     }
   },
   "ignoreCommand": "exit 0"
