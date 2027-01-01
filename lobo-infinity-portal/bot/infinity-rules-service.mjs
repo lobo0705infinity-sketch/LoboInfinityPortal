@@ -27,7 +27,7 @@ const rulesSupplements = Object.freeze([
 {
   sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
   authority: 1, scope: 'core', pdfPage: 113, printedPage: '113',
-  exampleUrl: 'https://infinitythewiki.com/Fireteams_in_the_Active_Turn',
+  requiresGroupJump: true, exampleUrl: 'https://infinitythewiki.com/Fireteams_in_the_Active_Turn',
   section: 'Super-Jump and Multiple Troopers Example (wiki supplement to p. 113)', headings: ['Fireteams', 'Super-Jump', 'Jump'],
   structuredBlockTypes: ['EXAMPLE'],
   text: 'Official wiki example summary (https://infinitythewiki.com/Fireteams_in_the_Active_Turn): When a Fireteam, Coordinated Order or Peripheral group declares Jump first, each Super-Jump user can Jump as a Basic Short Skill. Each other trooper chooses a Long Skill Jump (no second Skill) or Idle (eligible for the second Skill). A normal Move cannot replace that first Jump. Those using the short Jump can also participate in the second Skill.',

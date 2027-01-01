@@ -12,6 +12,7 @@ export const RULES_OPTION = 'question'
 export const RULES_COMMAND_DEFINITION = Object.freeze({ name: RULES_COMMAND, description: 'Ask the current official Infinity rules', options: [{ name: RULES_OPTION, description: 'Infinity rules question', required: false, type: ApplicationCommandOptionType.String, max_length: 1000 },
   {name:'its',description:'Include ITS rules (default on)',type:ApplicationCommandOptionType.Boolean},
   {name:'language',description:'Answer language where available',type:ApplicationCommandOptionType.String,choices:[{name:'English',value:'en'},{name:'Español',value:'es'}]},
+  {name:'private',description:'Show the answer only to you (include the question option)',type:ApplicationCommandOptionType.Boolean},
   {name:'review',description:'Private Commissioner review queue',type:ApplicationCommandOptionType.Boolean}] })
 
 export async function ensureRulesCommand(client) {
@@ -570,7 +571,7 @@ function scrubInternalIds(value) { return String(value ?? '').replace(/\bC\d{4}\
 function scrubDiscordPayload(value, key = '') { if (Array.isArray(value)) return value.map((item) => scrubDiscordPayload(item)).filter((item) => item !== undefined); if (value && typeof value === 'object') { const out = {}; for (const [name, item] of Object.entries(value)) { const clean = scrubDiscordPayload(item, name); if (clean === undefined) continue; if (typeof clean === 'string' && !clean.trim() && ['name', 'value', 'url', 'text'].includes(name)) continue; out[name] = clean } return out } if (value === undefined || value === null) return undefined; return value }
 function truncate(value, max) { const text = String(value ?? ''); return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).replace(/\s+\S*$/, '').trim()}…` }
 function normalizeConclusion(value) { const normalized = String(value || '').trim().toUpperCase(); if (normalized === 'RULE') return 'INTERPRETATION'; return ['YES', 'NO', 'DEPENDS', 'UNRESOLVED', 'INTERPRETATION'].includes(normalized) ? normalized : 'UNRESOLVED' }
-function matches(command) { const option = command.options?.[0]; return command.description === RULES_COMMAND_DEFINITION.description && command.options?.length === 4 && RULES_COMMAND_DEFINITION.options.every((o,i)=>command.options[i]?.name===o.name&&command.options[i]?.type===o.type) && option?.name === RULES_OPTION && !option?.required && option?.type === ApplicationCommandOptionType.String && option?.maxLength === 1000 }
+function matches(command) { const option = command.options?.[0]; return command.description === RULES_COMMAND_DEFINITION.description && command.options?.length === RULES_COMMAND_DEFINITION.options.length && RULES_COMMAND_DEFINITION.options.every((o,i)=>command.options[i]?.name===o.name&&command.options[i]?.type===o.type) && option?.name === RULES_OPTION && !option?.required && option?.type === ApplicationCommandOptionType.String && option?.maxLength === 1000 }
 
 function templateReaction(words,corpus){
   if (!corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3')) return

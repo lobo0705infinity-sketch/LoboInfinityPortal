@@ -217,11 +217,14 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
       const lang=(command?i.options.getString('language'):match[2][1]==='1'?'es':'en')==='es'?'es':'en'
       if(command&&i.options.getBoolean?.('review')){await review(i);return true}
       const question=(command?i.options.getString('question'):i.fields.getTextInputValue('question'))?.trim()
+      const privately=command && i.options.getBoolean?.('private')===true
+      if(privately && !question)return await privateReply(i,'Include the question option for a private answer.')
       if(!question){
         if(!command)return await privateReply(i,'Enter a question.')
         await i.showModal(modal('ask',Number(its)+String(Number(lang==='es'))+'0'.repeat(30),'Ask a rules question',input('Infinity N5 question','question',1000)))
         return true
       }
+      if(privately)await i.deferReply({flags:64})
       const key=scope(i.guildId,its,question)
       let timer
       const task=(async()=>{
@@ -235,6 +238,7 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
         try{await storeContext(record)}catch{stored=false;logger.error?.('Rules history unavailable')}
         return panel(record,stored)
       })()
+      if(privately){await i.editReply(await task);return true}
       let payload
       try{payload=await Promise.race([task,new Promise(resolve=>{timer=setTimeout(resolve,quickReplyMs)})])}
       finally{clearTimeout(timer)}

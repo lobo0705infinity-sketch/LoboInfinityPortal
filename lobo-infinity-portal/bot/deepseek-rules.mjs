@@ -57,7 +57,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const key = (chunk) => `${chunk.sourceId}:${chunk.pdfPage}:${chunk.text}`
   const originals = new Map(corpus.chunks.map((chunk, index) => [key(chunk), { chunk, index }]))
   const selected = new Map()
-  const add = (candidate) => { const original = originals.get(key(candidate)); if (original) selected.set(original.index, original.chunk) }
+  const add = (candidate) => { const original = originals.get(key(candidate)); if (original && (!original.chunk.requiresGroupJump || groupJump)) selected.set(original.index, original.chunk) }
   // Reserve space before broad page expansion, including compact retries.
   // A heading or tagged example is a candidate, never proof of applicability.
   const terms = value => new Set(normalizeRuleText(value).split(/[^a-z0-9+]+/)
@@ -66,13 +66,18 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const examples = searchable.filter(c => c.structuredBlockTypes?.includes('EXAMPLE') ||
     /\b(?:examples?|ejemplos?)\b/i.test([c.section,...(c.headings || [])].join(' ')) ||
     /^\s*(?:example|ejemplo)\b/im.test(c.text))
-  examples.map(c => {
+  const groupJump = /\bjump(?:s|ing)?\b|\bsuperjump(?:s|ing)?\b/i.test(question) &&
+    /\b(?:fire[ -]?teams?|ft|links?|linked|coordinated|peripherals?|multiple troopers|controllers?)\b/i.test(question)
+  const priorityExamples = examples.filter(c => !c.requiresGroupJump || groupJump).map(c => {
     const heading = terms([c.section,...(c.headings || [])].join(' '))
-    const body = terms(c.text)
+    const body = terms(c.text.split(/^\s*(?:example|ejemplo)\b/im).at(-1))
     const hits = [...asked].filter(t => heading.has(t) || body.has(t))
     const score = hits.reduce((n,t) => n + (heading.has(t) ? 3 : 1), 0)
     return {c, score, matches: hits.length >= 2 || (hits.length === 1 && heading.has(hits[0]) && ranked.some(r => key(r) === key(c)))}
-  }).filter(x => x.matches).sort((a,b) => b.score-a.score).slice(0,2).forEach(x => add(x.c))
+  }).filter(x => x.matches).sort((a,b) => b.score-a.score).slice(0,2)
+  // Keep all required clauses in the compact window for compound questions.
+  const reserveClauses = /\bcautious mov|\bhidden[ -]deployment|\bberserk\b/i.test(question)
+  if (!reserveClauses) priorityExamples.forEach(x => add(x.c))
   // The restored Super-Jump rule was being lost to ordinary Jump and Aerial
   // matches. Reserve the governing clauses before all lexical/page expansion,
   // including on the compact retry path and compound/profile-specific cases.
@@ -104,6 +109,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
       if (chunk) add(chunk)
     }
   }
+  if (reserveClauses) priorityExamples.forEach(x => add(x.c))
   // Keep the main-target modifier and splash-critical exceptions together.
   // Model names and generic Dodge hits otherwise crowd out the impact rules.
   if (/\btemplate\b|\bsplash(?:es|ed)?\b|\bblast\b/i.test(question)) {

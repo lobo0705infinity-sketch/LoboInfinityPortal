@@ -86,7 +86,15 @@ export async function findApprovedRulesAnswer(question, { benchmarkIndex, exactO
   const exact = index.exact.get(normalized) || index.exact.get(corrected)
   if (modelSpecificOnly && !exact?.modelSpecific) return null
   if (exact) return result(exact, 1, corrected === normalized ? 'EXACT' : 'TYPO_CORRECTED_EXACT')
-  if (exactOnly) return null
+  // "Before using/requesting a Tacball" asks about a prerequisite.
+  // Keep exact-only protection for other sequencing and compound questions.
+  if (exactOnly) {
+    const prerequisite = question.replace(/\bbefore (?:using|requesting|i can (?:use|request)) (?:a |my )?tac ?ball[?.! ]*$/i, 'to use tacball')
+    if (prerequisite === question || /\b(?:after|during|when|while|if|unless|until|still|already|instead|except|before|timing|sequence|fails?|failed|success|failure|and then)\b/i.test(prerequisite)) return null
+    const family = tacballTeamOpsIntent(prerequisite)
+    const entry = family && index.entries.find(candidate => candidate.familyId === family)
+    return entry ? result(entry, 1, 'TACBALL_TEAM_OPS_INTENT') : null
+  }
 
   // A yes/no requirement question and a one-sided permission question share
   // nearly all their words, but need opposite conclusions. Route their intent
