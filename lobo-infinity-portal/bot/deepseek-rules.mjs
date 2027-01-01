@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v7'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v8'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -322,6 +322,8 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'Use EXPLICIT RULES ANSWER when the corpus directly states the answer, even if supporting context spans several entries. Use EVIDENCE-BOUNDED INTERPRETATION when the exact result must be inferred. Use UNRESOLVED when the corpus cannot answer.',
     'Always provide at least one requirement check. Cite the exact supplied IDs in citationIds. For ambiguity use EXPLANATORY, DEPENDS, null, and start with It depends. Never invent citations.',
     'Check official worked examples first. When facts, timing and conditions match, apply and cite the specific example ahead of any inference from a general rule. Explain the decisive condition. Never extend a partial match to different facts. Respect controlling errata, FAQ and explicit exceptions. Flag unresolved conflicts instead of guessing.',
+    'For every question, isolate the precise permission or outcome asked about, including informal phrasing. If it has one supported answer, use BINARY and start with Yes. or No. followed immediately by the applicable action, actor and timing. A choice among other legal actions, different capabilities of participants, or an exception at a later step does not justify DEPENDS when the requested action has the same answer. Test each alternative against that exact action at that exact step. If the verdict is unchanged, clear materialAmbiguities. Use DEPENDS only if a missing fact reverses that verdict, and state exactly when yes and when no. For open questions give the direct result first. Never force a verdict from insufficient evidence.',
+    'In the visible answer itself, explain the practical consequences of every relevant choice for each affected participant. For ordered actions say what each choice consumes, what remains possible or prohibited at the next step, and when. For effects state the resulting rolls, state changes or restrictions as relevant. Cover both success and failure when they matter. Include only consequences supported by cited evidence. Put the verdict and consequences in the first 650 characters, before background. Copy the consequence sentence(s) from answer into practicalResult.',
     'Final check: answer the exact proposed scenario first. If your Yes requires replacing what was going to happen with something that actually happens later, correct the scope and conclusion. If essential facts for that same scenario really are missing, use DEPENDS with alternatives. Keep the conclusion, answer opening, and requestedOutcomeApplies consistent.',
     'Cite only entry IDs that directly support the answer. Never mention entry IDs in the prose answer.',
     JSON.stringify({ sources, entries }),
@@ -479,6 +481,8 @@ export function validateDirectAnswer(parsed, corpus, permittedEvidenceIds = null
     if (!/^it depends\b/i.test(parsed.answer.trim())) return { ok: false, reason: 'ambiguous answer must explain that it depends' }
   }
   if (!parsed.materialAmbiguities.length && parsed.conclusion === 'DEPENDS') return {ok:false,reason:'missing ambiguity alternatives'}
+  if (/^(YES|NO)$/.test(parsed.conclusion) && parsed.questionType !== 'BINARY')
+    return {ok:false,reason:'binary answer requires a matching question type'}
   if (parsed.questionType === 'BINARY') {
     if (parsed.materialAmbiguities.length > 0) return { ok: true }
     if (typeof parsed.requestedOutcomeApplies !== 'boolean') return { ok: false, reason: 'binary answer is missing its outcome' }

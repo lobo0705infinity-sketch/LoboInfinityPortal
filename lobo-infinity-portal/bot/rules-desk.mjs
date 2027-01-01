@@ -112,6 +112,14 @@ function rulingIssue(r){
   if(/HTTP 429/.test(limit))return ['AI request limited','OpenAI declined the request. Limit type unavailable. Try again later or report the error if it continues.']
   if(/UNAVAILABLE/.test(r.status||''))return ['AI service unavailable','LLH could not complete the request. Try again later. If it continues, report the error.']
 }
+// Preserve reviewed text and translation hashes when displaying the verdict.
+function directAnswer(r, text){
+  if(!/^(?:YES|NO)$/.test(r.deepSeek?.conclusion) ||
+     !/^(?:can|could|does|do|is|are|may|must|will|would|should|has|have)\b/i.test(r.question?.trim()) ||
+     /^(?:yes|no|it depends|depends|only if|sometimes|usually|generally)\b/i.test(text.trim()) ||
+     r.answerSource==='COMMISSIONER' || r.spanish) return text
+  return (r.deepSeek.conclusion==='YES'?'Yes. ':'No. ')+text
+}
 function panel(record,stored){
   const {id,result:r,its,lang}=record
   const issue=!r.deepSeek?.answer && rulingIssue(r)
@@ -124,8 +132,8 @@ function panel(record,stored){
       components:stored?[row(button('report',id,'Report Error',4))]:[]}
   }
   const pair=comparison(r)
-  const display=lang==='es'&&pair ? pair.text : record.answer
-  const summary=display.length>420 ? (display.slice(0,410).replace(/[^.!?]*$/,'').trim() || clip(display,415)) : display
+  const display=lang==='es'&&pair ? pair.text : directAnswer(r,record.answer)
+  const summary=display.length>1200 ? (display.slice(0,1190).replace(/[^.!?]*$/,'').trim() || clip(display,1195)) : display
   const note=r.discrepancy?'EN / ES differ · See Full Explanation':pair?'EN / ES agree on this rule · N5.3': 'EN / ES comparison unavailable'
   const pages=[...new Set((r.deepSeek?.sources||[]).map(s=>s.page).filter(Boolean))].slice(0,5)
   const embed={title:badge(r),description:[ '**'+clip(r.question,1000)+'**',summary,summary!==display&&stored?'See Full Explanation for conditions and exceptions.':'',pages.length?'📖 '+pages.join(' · '):'',stored?'':'Controls unavailable.'].filter(Boolean).join('\n\n'),
