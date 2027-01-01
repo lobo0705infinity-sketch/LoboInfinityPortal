@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/army-r72-na2-2027010106": false
+      "assets/army-r73-2027010108": false
     }
   },
   "ignoreCommand": "exit 0"
