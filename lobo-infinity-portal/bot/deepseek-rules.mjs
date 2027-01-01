@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v8'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v9'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -19,8 +19,14 @@ const MAX_EVIDENCE_CHARACTERS = 60000
 
 // Bind pronouns and counterfactuals to the event being tested, without
 // supplying an answer or changing the text used for evidence retrieval.
+function groupPermission(question){
+  return /\b(?:fire[ -]?team|linked|coordinated|peripherals?|team members)\b/i.test(question) &&
+    /\b(?:the rest|others?|remaining|everyone|all members|whole team)\b/i.test(question) &&
+    /\b(?:can|may|do|does|gets? to|allowed)\b/i.test(question)
+}
 export function scenarioScope(question) {
   const notes=[]
+  if(groupPermission(question)) notes.push('Evaluate the group entitlement first. The question is whether the stated trigger BY ITSELF gives the other members the requested action at the stated step. Classify that as BINARY whenever decidable. Individual abilities or alternative actions must be explained separately and do not change what the trigger alone grants. Distinguish the named action from other ways to achieve a similar effect. For every legal choice explain which later steps remain available or are lost.')
   const reaction=/\b(?:aros?|reactive|reacting|react|reaction)\b/i.test(question)
   const prior=/\b(?:was|were) going to\b|\bwould have\b|\b(?:intended|proposed|original) (?:spot|point|position|target|location|path|landing)\b/i.test(question)
   const failed=/\b(?:fail(?:s|ed|ure)?|miss(?:es|ed)?|cancel(?:s|led|ed)?|unsuccessful)\b/i.test(question)
@@ -36,6 +42,11 @@ export function scenarioScope(question) {
 export function scopedQuestion(question) {
   const prospective=/\b(?:was|were) going to (?:hit|affect|cover)|\bwould have (?:hit|affected|covered)/i
   const failed=/\b(?:fails?|failed|failure|missed|cancelled)\b/i
+  if (groupPermission(question) && !/\b(?:templates?|blast|area of effect)\b/i.test(question)) {
+    const clarify = /\b(?:normal move|first move|move their first movement|move as (?:the|their) first)\b/i.test(question) && /\bfirst\b/i.test(question)
+      ? ' The requested action is a normal Move as the first Skill. Account for each alternative and state explicitly whether the member can take a second Skill after each one.' : ''
+    return question+'\nScope: Does that action alone entitle the remaining members to the requested action? Begin with Yes or No based on the evidence, then explain exceptions and consequences.'+clarify
+  }
   if (!/\b(?:templates?|blast|area of effect)\b/i.test(question)) return question
   if (prospective.test(question) && failed.test(question) && !/\b(?:still hits|also hits|actually hit|both|or if|final position)\b/i.test(question)) {
     return question+'\nPrecise scope: Evaluate only the proposed coverage before the failed roll. Can the reacting opponent claim this reaction SOLELY from being inside the projected area at the originally intended point? Do not assume coverage at a different point. Explain whether an actual template existed there when reactions were checked. If the final area differs, discuss it separately.'
@@ -649,6 +660,11 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
     let answer
     try { answer=JSON.parse(choice.message.content) } catch { return reject('invalid JSON') }
     if(answer?.conclusion==='UNRESOLVED')return reject('unresolved')
+    if (!correction && groupPermission(question) &&
+        (answer?.conclusion==='DEPENDS' || (/\bfirst\b/i.test(question) && /\bsecond skill\b/i.test(evidence.text) && !/\bsecond\b|2nd/i.test(answer?.answer || '')))) {
+      return openAICompletion({question,corpus,modelResolution},fetchImpl,
+        '\nCheck whether every member is granted the specified action by the trigger alone. A personal ability or a different action is separate. Give the binary ruling if supported. Explain the next step for EACH alternative in answer, explicitly including second Skill eligibility where relevant. Preserve genuine uncertainty.')
+    }
     const validation=validateDirectAnswer(answer,corpus,evidence.evidenceIds)
     if(!validation.ok){
       // Re-enter inside the current queue slot, with a fresh budget check.
