@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "assets/army-r69-indigo-2027010101-models": false
+      "assets/army-r69-indigo-2027010101": false
     }
   },
   "ignoreCommand": "exit 0"
