@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v9'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v10'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -602,7 +602,13 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
     const usage=await readUsage(path,{warn(){throw Error('ledger')}})
     const records=usage.records.filter(r=>now-r.timestamp<32*86400000)
     const cost=(input,output)=>(input*0.75+output*4.50)/1e6
-    const instruction=evidence.text+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
+    // Bring the actual retrieved example back into focus after the long context.
+    const groupExample = groupPermission(question) && /\bjump(?:s|ing)?\b/i.test(question)
+      ? corpus.chunks.find((c,i) => c.requiresGroupJump && evidence.evidenceIds.has('C'+String(i+1).padStart(4,'0')))
+      : null
+    const exampleCheck = groupExample ? '\nCheck the following selected evidence separately for each participant. '+groupExample.text+
+      '\nKeep the non-users separate from users. Explain the non-users first. Explicitly state second Skill eligibility for Idle in a separate sentence, then for a Long Skill Jump. Do not infer a lost second Skill from a lack of movement.' : ''
+    const instruction=evidence.text+exampleCheck+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
     const userQuestion=scopedQuestion(question)
     const reserve=cost(Buffer.byteLength(instruction+userQuestion)+256,MAX_OUTPUT_TOKENS)
     const spend=filter=>records.filter(filter).reduce((total,r)=>total+Number(r.cost),0)
@@ -660,8 +666,10 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
     let answer
     try { answer=JSON.parse(choice.message.content) } catch { return reject('invalid JSON') }
     if(answer?.conclusion==='UNRESOLVED')return reject('unresolved')
+    const idleConflict = groupExample && /\bidle\b[^.!?\n]{0,100}\b(?:cannot|can.t|does not|do not|no|loses?|forfeits?|without|not eligible for|may not)\s+(?:(?:get|take|declare|perform|use|have)\s+)?(?:(?:a|the|its|their)\s+)?(?:second|2nd)\s+skill/i.test(answer?.answer || '')
+    if (idleConflict && correction) return reject('contradiction with cited example')
     if (!correction && groupPermission(question) &&
-        (answer?.conclusion==='DEPENDS' || (/\bfirst\b/i.test(question) && /\bsecond skill\b/i.test(evidence.text) && !/\bsecond\b|2nd/i.test(answer?.answer || '')))) {
+        (idleConflict || answer?.conclusion==='DEPENDS' || (/\bfirst\b/i.test(question) && /\bsecond skill\b/i.test(evidence.text) && !/\bsecond\b|2nd/i.test(answer?.answer || '')))) {
       return openAICompletion({question,corpus,modelResolution},fetchImpl,
         '\nCheck whether every member is granted the specified action by the trigger alone. A personal ability or a different action is separate. Give the binary ruling if supported. Explain the next step for EACH alternative in answer, explicitly including second Skill eligibility where relevant. Preserve genuine uncertainty.')
     }
