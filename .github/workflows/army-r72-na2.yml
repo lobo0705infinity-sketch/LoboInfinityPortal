@@ -1,0 +1,141 @@
+name: Publish reviewed Army R72 NA2 (guarded)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r72-na2.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Recheck exact baseline, asset guard, all 1,488 assets and five on-demand modules, and candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 -u - <<'PY'
+          import sys, json, zlib, hashlib, subprocess, os, tempfile, time, urllib.request, concurrent.futures as cf
+          from pathlib import Path
+          sys.path[:0]=['tools/army-release','tools/asset-release']
+          import release, stage_new_asset_ref as guard
+          R=release.require
+          src='023c23093c98ecc71a0f39d7eb946d3584db46e9'
+          ref='assets/army-r72-na2-input-2027010106'
+          branch='assets/army-r72-na2-2027010106'
+          directory='army-spawner-20270101-r72'
+          prefix='lobo-infinity-portal/public/assets/maps/'+directory+'/'
+          def git(*args,data=None,env=None):
+           return subprocess.check_output(['git',*args],input=data,env=env).strip().decode()
+          R(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Manifest mismatch')
+          base=json.loads(release.LIVE.read_bytes())
+          R(base['payloadSha256']=='2bb70c0d7833f934bdfefedb43d51c2f8cc1c1b09a7bb467ae5ff932f45ac00a' and base['revision']==2027010104,'Baseline moved')
+          release.verify_pointer(base)
+          def existing(ref):
+           result=git('ls-remote','origin','refs/heads/'+ref)
+           return result.split()[0] if result else None
+          if existing(ref):
+           R(existing(ref)==src,'Input ref differs')
+          else:
+           R(guard.stage(src,ref)['guard_already_exact'],'Missing input guard')
+           R(guard.stage(src,ref,True)['published'],'Input ref publication failed')
+          git('fetch','--filter=blob:limit=40000000','--depth=1','--no-tags','origin','refs/heads/'+ref)
+          R(git('rev-parse','FETCH_HEAD')==src,'Input ref changed')
+          def read(name):
+           return subprocess.check_output(['git','show',src+':'+name])
+          index=read('inventory.json')
+          R(release.sha(index)=='0fb20be0f601bf6c5eb871c5a4278ca181459b797073c51692be57c0ec76b178','Inventory changed')
+          inv=json.loads(index)
+          def save(entries,parent,ref):
+           with tempfile.TemporaryDirectory() as tmp:
+            env=dict(os.environ,GIT_INDEX_FILE=tmp+'/idx')
+            entries[guard.GUARD]=git('hash-object','-w','--stdin',data=guard.guard_bytes(ref).encode())
+            git('update-index','--index-info',env=env,data=''.join('100644 '+v+'\t'+p+'\n' for p,v in entries.items()).encode())
+            tree=git('write-tree',env=env)
+            sha=git('commit-tree',tree,'-p',parent,'-m','Verified NA2 R72 assets [skip ci]')
+            R(guard.prepare_local(sha,ref)['commit']==sha,'Guard changed')
+            old=existing(ref)
+            if old:
+             git('fetch','--filter=blob:none','--depth=1','--no-tags','origin','refs/heads/'+ref)
+             R(git('rev-parse','FETCH_HEAD')==old and git('rev-parse',old+'^{tree}')==tree,'Existing asset mismatch')
+             return old
+            git('-c','pack.window=0','push','origin',sha+':refs/heads/'+ref)
+            return sha
+          entries={}
+          import struct
+          pending=bytearray()
+          chunks=iter(inv['chunks'].items())
+          def take(length):
+           while len(pending)<length:
+            path,oid=next(chunks)
+            R(git('rev-parse',src+':'+path)==oid,'chunk mismatch')
+            pending.extend(read(path))
+           b=bytes(pending[:length])
+           del pending[:length]
+           return b
+          for path,(size,h,digest,direct) in inv['assets'].items():
+           if direct:
+            data=read(path)
+           else:
+            data=take(struct.unpack('<I',take(4))[0])
+            if path.endswith(('.obj','.json')):data=zlib.decompress(data)
+           R(len(data)==size and release.sha(data)==digest,'Asset verification failed '+path)
+           oid=git('hash-object','-w','--stdin',data=data)
+           R(oid==h,'Asset mismatch '+path)
+           entries[path]=oid
+          R(not pending and not list(chunks) and len(entries)==1493,'Unexpected asset data')
+          asset=save(entries,src,branch+'-models')
+          print('Model commit',asset,flush=True)
+          def verify(name):
+           url='https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/'+asset+'/'+name
+           size=inv['assets'][name][0]
+           for wait in [0,4,12,30,60]:
+            time.sleep(wait)
+            try:
+             with urllib.request.urlopen(url,timeout=90) as response:
+              data=response.read(size+1)
+              R(len(data)==size and hashlib.sha256(data).hexdigest()==inv['assets'][name][2],'Public byte mismatch')
+              return
+            except Exception:
+             if wait==60:raise
+          with cf.ThreadPoolExecutor(6) as pool:
+           for i,_ in enumerate(pool.map(verify,inv['assets']),1):
+            if i%50==0:print('Verified',i,flush=True)
+          raw=zlib.decompress(read(inv['template']))
+          R(release.sha(raw)==inv['manifest']['payloadSha256'] and raw.count(b'a'*40)==1,'Spawner source mismatch')
+          raw=raw.replace(b'a'*40,asset.encode())
+          entries={}
+          parts=[]
+          for i,n in enumerate(inv['manifest']['sizes'],1):
+           data,raw=raw[:n],raw[n:]
+           parts.append(data)
+           entries[prefix+'army-spawner-'+str(i)+'.txt']=git('hash-object','-w','--stdin',data=data)
+          m=dict(inv['manifest'],**release.lengths(parts))
+          release.validate(m,parts)
+          commit=save(entries,asset,branch)
+          print('Payload',commit,m['payloadSha256'],flush=True)
+          R(git('ls-remote','origin','refs/heads/main').split()[0]==git('rev-parse','HEAD'),'Main moved')
+          release.promote(commit,directory,m['payloadSha256'])
+          PY
