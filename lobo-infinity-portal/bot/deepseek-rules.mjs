@@ -73,11 +73,12 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     const body = terms(c.text.split(/^\s*(?:example|ejemplo)\b/im).at(-1))
     const hits = [...asked].filter(t => heading.has(t) || body.has(t))
     const score = hits.reduce((n,t) => n + (heading.has(t) ? 3 : 1), 0)
-    return {c, score, matches: hits.length >= 2 || (hits.length === 1 && heading.has(hits[0]) && ranked.some(r => key(r) === key(c)))}
+    return {c, score, matches: (hits.length >= 2 && hits.some(t => heading.has(t)) && (c.structuredBlockTypes?.includes('EXAMPLE') || /example|ejemplo/i.test(c.section) || ranked.some(r => key(r) === key(c)))) || (hits.length === 1 && heading.has(hits[0]) && ranked.some(r => key(r) === key(c)))}
   }).filter(x => x.matches).sort((a,b) => b.score-a.score).slice(0,2)
   // Keep all required clauses in the compact window for compound questions.
-  const reserveClauses = /\bcautious mov|\bhidden[ -]deployment|\bberserk\b/i.test(question)
-  if (!reserveClauses) priorityExamples.forEach(x => add(x.c))
+  const reserveClauses = /\bt2\b|\bcautious mov|\bhidden[ -]deployment|\bberserk\b/i.test(question)
+  const titled = c => /\b(?:example|ejemplo)s?\b/i.test(c.section)
+  if (!reserveClauses) priorityExamples.filter(x => titled(x.c)).forEach(x => add(x.c))
   // The restored Super-Jump rule was being lost to ordinary Jump and Aerial
   // matches. Reserve the governing clauses before all lexical/page expansion,
   // including on the compact retry path and compound/profile-specific cases.
@@ -109,7 +110,6 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
       if (chunk) add(chunk)
     }
   }
-  if (reserveClauses) priorityExamples.forEach(x => add(x.c))
   // Keep the main-target modifier and splash-critical exceptions together.
   // Model names and generic Dodge hits otherwise crowd out the impact rules.
   if (/\btemplate\b|\bsplash(?:es|ed)?\b|\bblast\b/i.test(question)) {
@@ -125,6 +125,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   if (/\bt2\b/i.test(question)) {
     corpus.chunks.filter(chunk => chunk.canonicalTerm === 't2 ammunition').forEach(add)
   }
+  priorityExamples.forEach(x => add(x.c))
   // PDF text extraction dropped the main E/M effects clause. Keep its restored
   // excerpt and the relevant state/deployable clauses together for these questions.
   const emWeapon = /\b(?:e\s*[/-]?\s*m(?:itter|arat)?|electromagnetic|blitzen|zapper)\b/i.test(question)
@@ -240,8 +241,9 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   if (/white noise/i.test(question)) {
     ;['white noise', 'white noise zone', 'visibility conditions', 'visibility zones', 'multispectral visor', 'discover', 'bs attack'].forEach((term) => interactionTerms.add(term))
   }
-  corpus.chunks.filter((chunk) => interactionTerms.has(chunk.canonicalTerm)
-    || [...interactionTerms].some((term) => normalizeRuleText((chunk.headings || []).join(' ')).includes(term))).forEach(add)
+  // Reserve the governing clauses before broad heading matches consume the budget.
+  corpus.chunks.filter(chunk => interactionTerms.has(chunk.canonicalTerm)).forEach(add)
+  corpus.chunks.filter((chunk) => [...interactionTerms].some((term) => normalizeRuleText((chunk.headings || []).join(' ')).includes(term))).forEach(add)
   // Reserve evidence for the governing state and exceptions before generic lexical hits.
   const dependencies = [
     [/\b(unconscious|dogged|nwi|no wound incapacitation)\b/i,['unconscious state','unconscious','dogged','no wound incapacitation','automatic skills']],
