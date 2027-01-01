@@ -3,6 +3,29 @@
   "title": "Rules Benchmark — Automatic Skills and State Effects",
   "cases": [
     {
+      "id": "mixed-fireteam-super-jump",
+      "category": "NEW_MULTI_RULE_INTERACTIONS",
+      "canonicalQuestion": "In a fireteam, if a super jump troop super jumps, does the rest of the fireteam get to move their first movement",
+      "reviewStatus": "AUTO_VERIFIED_EXPLICIT",
+      "exactOnly": true,
+      "approvedAnswer": "No. Fireteam members without Super-Jump cannot declare Move as the first Skill. Each can either Jump as a Long Skill, using the entire Order, or Idle and take part in the second Skill. If the Fireteam declares Move second, those who Idled can move then.",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
+      "approvedConclusion": "NO",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Super-Jump and Multiple Troopers Example",
+          "url": "https://infinitythewiki.com/Fireteams_in_the_Active_Turn"
+        }
+      ],
+      "queryVariants": [
+        {
+          "id": "mixed-jump-move",
+          "question": "Can the rest of a Fireteam Move when the leader declares Super-Jump?"
+        }
+      ]
+    },
+    {
       "id": "unconscious-mimetism-off",
       "category": "NEW_MULTI_RULE_INTERACTIONS",
       "canonicalQuestion": "Does Mimetism turn off when a model becomes Unconscious?",

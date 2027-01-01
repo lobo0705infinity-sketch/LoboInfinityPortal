@@ -11,7 +11,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v6'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v7'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -58,6 +58,21 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const originals = new Map(corpus.chunks.map((chunk, index) => [key(chunk), { chunk, index }]))
   const selected = new Map()
   const add = (candidate) => { const original = originals.get(key(candidate)); if (original) selected.set(original.index, original.chunk) }
+  // Reserve space before broad page expansion, including compact retries.
+  // A heading or tagged example is a candidate, never proof of applicability.
+  const terms = value => new Set(normalizeRuleText(value).split(/[^a-z0-9+]+/)
+    .map(t => t.replace(/s$/, '')).filter(t => t.length >= 3 && !/^(the|and|can|doe|that|what|how|when|with|for|thi|from|trooper|skill|order|declare|example)$/.test(t)))
+  const asked = terms(terminology.correctedQuestion || question)
+  const examples = searchable.filter(c => c.structuredBlockTypes?.includes('EXAMPLE') ||
+    /\b(?:examples?|ejemplos?)\b/i.test([c.section,...(c.headings || [])].join(' ')) ||
+    /^\s*(?:example|ejemplo)\b/im.test(c.text))
+  examples.map(c => {
+    const heading = terms([c.section,...(c.headings || [])].join(' '))
+    const body = terms(c.text)
+    const hits = [...asked].filter(t => heading.has(t) || body.has(t))
+    const score = hits.reduce((n,t) => n + (heading.has(t) ? 3 : 1), 0)
+    return {c, score, matches: hits.length >= 2 || (hits.length === 1 && heading.has(hits[0]) && ranked.some(r => key(r) === key(c)))}
+  }).filter(x => x.matches).sort((a,b) => b.score-a.score).slice(0,2).forEach(x => add(x.c))
   // The restored Super-Jump rule was being lost to ordinary Jump and Aerial
   // matches. Reserve the governing clauses before all lexical/page expansion,
   // including on the compact retry path and compound/profile-specific cases.
@@ -245,7 +260,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     entries.push({
     id: `C${String(index + 1).padStart(4, '0')}`,
     sourceId: chunk.sourceId,
-    page: chunk.printedPage || `PDF ${chunk.pdfPage}`,
+    page: chunk.exampleUrl ? 'Wiki' : chunk.printedPage || `PDF ${chunk.pdfPage}`,
     section: chunk.section,
     text: chunk.canonicalTerm==='combat jump' && chunk.sourceId==='infinity-rules-n5.3' && chunk.text.includes('Combat Jump (Explosion)')
       ? chunk.text+'\nOfficial wiki summary for missing column text (https://infinitythewiki.com/Combat_Jump): After the PH roll, center the Explosion direct template on the final base position, including after relocation on failure.'
@@ -298,6 +313,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'For a BINARY question, requestedOutcomeApplies must be true or false, conclusion must be YES when true and NO when false, and answer must begin with the same Yes or No. For an EXPLANATORY question, requestedOutcomeApplies must be null.',
     'Use EXPLICIT RULES ANSWER when the corpus directly states the answer, even if supporting context spans several entries. Use EVIDENCE-BOUNDED INTERPRETATION when the exact result must be inferred. Use UNRESOLVED when the corpus cannot answer.',
     'Always provide at least one requirement check. Cite the exact supplied IDs in citationIds. For ambiguity use EXPLANATORY, DEPENDS, null, and start with It depends. Never invent citations.',
+    'Check official worked examples first. When facts, timing and conditions match, apply and cite the specific example ahead of any inference from a general rule. Explain the decisive condition. Never extend a partial match to different facts. Respect controlling errata, FAQ and explicit exceptions. Flag unresolved conflicts instead of guessing.',
     'Final check: answer the exact proposed scenario first. If your Yes requires replacing what was going to happen with something that actually happens later, correct the scope and conclusion. If essential facts for that same scenario really are missing, use DEPENDS with alternatives. Keep the conclusion, answer opening, and requestedOutcomeApplies consistent.',
     'Cite only entry IDs that directly support the answer. Never mention entry IDs in the prose answer.',
     JSON.stringify({ sources, entries }),
@@ -489,7 +505,7 @@ function mapCitations(ids, corpus) {
   return [...new Set(ids)].map((id) => {
     const chunk = corpus.chunks[Number(id.slice(1)) - 1]
     const source = corpus.manifest.sources.find((item) => item.id === chunk.sourceId)
-    return { id, title: source?.title || chunk.title, version: source?.version || chunk.version, page: chunk.printedPage || `PDF ${chunk.pdfPage}`, section: chunk.section, url: source?.officialUrl || chunk.sourceUrl }
+    return { id, title: source?.title || chunk.title, version: source?.version || chunk.version, page: chunk.exampleUrl ? 'Wiki' : chunk.printedPage || `PDF ${chunk.pdfPage}`, section: chunk.section, url: chunk.exampleUrl || source?.officialUrl || chunk.sourceUrl }
   })
 }
 function buildVersions(corpus) { return (corpus?.manifest?.sources || []).map((source) => ({ id: source.id, version: source.version, label: source.id === 'its-season-18' ? 'ITS Season 18' : `${source.title} ${source.version}` })) }

@@ -10,9 +10,26 @@ import './rules-em-shock-check.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const index = await loadRulesBenchmark({ force: true })
-// The unchanged production benchmark currently contains 1,434 approved cases.
-assert.equal(index.canonicalCases, 1434)
+// The unchanged production benchmark currently contains 1,437 approved cases.
+assert.equal(index.canonicalCases, 1437)
 
+{
+  const question = 'In a fireteam, if a super jump troop super jumps, does the rest of the fireteam get to move their first movement'
+  const result = await retrieveRulesReference({question, deepSeek: async () => assert.fail('Unexpected AI fallback')})
+  assert.equal(result.benchmark?.id, 'mixed-fireteam-super-jump')
+  assert.equal(result.deepSeek.conclusion, 'NO')
+  assert.match(result.deepSeek.answer, /Long Skill.*Idle.*second Skill/)
+  const corpus = await loadProductionRulesCorpus()
+  const fixture = {...corpus, chunks: [...corpus.chunks, {...corpus.chunks[0],
+    section: 'Smoke and Dodge Example', headings: ['Smoke', 'Dodge'], text: 'Example: Smoke and Dodge', normalized: 'smoke and dodge example'}]}
+  const other = buildRulesEvidencePrompt(fixture, 'How does Smoke interact with Dodge?')
+  assert.equal(JSON.parse(other.text.split('\n').at(-1)).entries[0].section, 'Smoke and Dodge Example')
+  for (const limit of [6,18]) {
+    const prompt = buildRulesEvidencePrompt(corpus, 'Can linked troops move during a Super-Jump in a Fireteam?', {limit})
+    const {entries} = JSON.parse(prompt.text.split('\n').at(-1))
+    assert.equal(entries[0].section, 'Super-Jump and Multiple Troopers Example (wiki supplement to p. 113)')
+  }
+}
 for (const question of [
   "an active model declares “move” & “bs attack” as its skills. The bs attack is made with a direct template weapon, what happens if the template is placed such that it touches where the model was at the beginning of the order",
   "Can I move and fire a Chain Rifle back across my starting position?",

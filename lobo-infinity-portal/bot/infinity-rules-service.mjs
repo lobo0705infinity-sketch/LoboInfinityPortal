@@ -27,6 +27,14 @@ const rulesSupplements = Object.freeze([
 {
   sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
   authority: 1, scope: 'core', pdfPage: 113, printedPage: '113',
+  exampleUrl: 'https://infinitythewiki.com/Fireteams_in_the_Active_Turn',
+  section: 'Super-Jump and Multiple Troopers Example (wiki supplement to p. 113)', headings: ['Fireteams', 'Super-Jump', 'Jump'],
+  structuredBlockTypes: ['EXAMPLE'],
+  text: 'Official wiki example summary (https://infinitythewiki.com/Fireteams_in_the_Active_Turn): When a Fireteam, Coordinated Order or Peripheral group declares Jump first, each Super-Jump user can Jump as a Basic Short Skill. Each other trooper chooses a Long Skill Jump (no second Skill) or Idle (eligible for the second Skill). A normal Move cannot replace that first Jump. Those using the short Jump can also participate in the second Skill.',
+},
+{
+  sourceId: 'infinity-rules-n5.3', title: 'Infinity Rules', version: '5.3',
+  authority: 1, scope: 'core', pdfPage: 113, printedPage: '113',
   section: 'SUPER-JUMP', headings: ['SUPER-JUMP', 'EFFECTS'],
   structuredBlockTypes: ['EFFECTS', 'REMEMBER'], canonicalTerm: 'super-jump',
   text: 'SUPER-JUMP\nAutomatic Skill, Movement, Optional.\nEFFECTS\nThe user can declare Jump as the first Basic Short Skill of the Order rather than a Long Skill, and combine it with another legal Basic Short Skill or Short Skill. Short Jump normally uses the first MOV value plus 2 inches; if the profile lists a bracketed Super-Jump distance, the bracketed distance replaces the 2 inches for Short Jump only. A Trooper may declare Jump as a Basic Short Skill once per Order; a second Move uses the second MOV value. If Jump is instead declared as a Long Skill with Super-Jump, the maximum is first MOV plus 4 inches. These distances are effects of declaring Jump. The user has no Partial Cover MODs along the jump route; Super-Jump can be used in the Impetuous Phase under the applicable restrictions. Announce the entire trajectory; Jump cancels Prone and the Trooper has 360-degree LoF along that trajectory.',
