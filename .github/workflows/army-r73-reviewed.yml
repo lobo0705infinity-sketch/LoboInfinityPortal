@@ -1,0 +1,63 @@
+name: Publish reviewed Army R73 (guarded)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/army-r73-reviewed.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: army-spawner-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    concurrency:
+      group: guarded-tts-asset-ref-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/army-release
+            tools/asset-release
+            lobo-infinity-portal/public/assets/maps/army-spawner-current
+      - run: sudo apt-get install -y liblua5.4-0
+      - name: Recheck exact baseline, asset guard, and candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 -u - <<'PY'
+          import sys, json, zlib, hashlib, subprocess, os, tempfile, time, urllib.request, concurrent.futures as cf
+          from pathlib import Path
+          sys.path[:0]=['tools/army-release','tools/asset-release']
+          import release, stage_new_asset_ref as guard
+          R=release.require
+          src='5ebdbd763f789765b736a0bb0575d2d60435634e'
+          branch='assets/army-r73-2027010108'
+          directory='army-spawner-20270101-r73'
+          expected='f4c3d2229a1829c4a9c0a6c88b0578063d1747e120192ceae465ab712c3ac76a'
+          R(release.LIVE.read_bytes()==release.APPROVED.read_bytes(),'Manifest mismatch')
+          base=json.loads(release.LIVE.read_bytes())
+          R(base['revision']==2027010106 and base['payloadSha256']=='d11a766b6472f6989b7d73cf63740f7699a3c970df4b78dd62130ec711a9606b','Baseline moved')
+          release.verify_pointer(base)
+          def git(*args):
+           return subprocess.check_output(['git',*args]).strip().decode()
+          ref='refs/heads/'+branch
+          if not git('ls-remote','origin',ref):
+           plan=guard.stage(src,branch)
+           R(plan['guard_already_exact'] and plan['asset_count']==4,'Unexpected staging tree')
+           R(guard.stage(src,branch,True)['published'],'Guarded publication failed')
+          R(git('ls-remote','origin',ref).split()[0]==src,'Staged payload changed')
+          R(git('ls-remote','origin','refs/heads/main').split()[0]==git('rev-parse','HEAD'),'Main moved')
+          release.promote(src,directory,expected)
+          PY
