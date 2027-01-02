@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -52,9 +53,23 @@ for(const map of loboWorkshopMaps){
  const bytes=readFileSync('public'+map.download)
  const bagSha256=createHash('sha256').update(bytes).digest('hex')
  if (map.slug === 'veyra-gate') assert.equal(bagSha256, 'c4f2ed2bf4350d1f52b1592c9b5e4827e2335da3ff93ab6d9d845a1a920f2ec7', 'Standalone Veyra Gate approved December 13')
- assert.equal(map.previewBagSha256,bagSha256,`${map.name}: previews match the current published bag`)
  const preview=JSON.parse(readFileSync('public'+map.previewManifest,'utf8'))
- assert.equal(preview.bagSha256,bagSha256)
+ // Gallery renders can follow the live Workshop ahead of the downloadable release.
+ // Check their pinned source bytes independently of the installer checks below.
+ let sourceHash=bagSha256
+ if (map.previewManifest.startsWith('/assets/maps/live-previews-20270102/')) {
+  assert.equal(preview.guid,map.guid)
+  assert.equal(preview.name,map.name)
+  const source=gunzipSync(readFileSync('scripts/preview-sources-20270102/'+map.guid+'.json.gz'))
+  assert.equal(JSON.parse(source).GUID,map.guid)
+  sourceHash=createHash('sha256').update(source).digest('hex')
+  for(const view of ['angledThumb','overheadThumb']) {
+   const thumb=readFileSync('public'+map[view])
+   assert.equal(thumb.toString('ascii',8,12),'WEBP')
+  }
+ }
+ assert.equal(map.previewBagSha256,sourceHash,map.name+' preview source')
+ assert.equal(preview.bagSha256,sourceHash)
  assert.equal(preview.slug,map.slug)
  assert.ok(map.overhead)
  for(const view of ['overhead','angled'].filter(view => map[view])) {
