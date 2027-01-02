@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "tts-assets/market-garden-r39-3-playtest": false
+      "tts-assets/market-garden-r39-4-playtest": false
     }
   },
   "ignoreCommand": "exit 0"
