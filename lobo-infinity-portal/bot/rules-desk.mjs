@@ -16,6 +16,54 @@ async function save(folder,id,value) {
 }
 const digest = s => createHash('sha256').update(s).digest('hex')
 const scope = (guild,its,question) => digest(JSON.stringify([guild,its,question.trim().replace(/\s+/g,' ')]))
+
+const indexes=new Map()
+function alias(guild,its,q){
+  return scope(guild,its,q.normalize('NFC').toLowerCase().trim().replace(/\s*[?.]+$/,''))
+}
+function remember(map,k,key){
+  map.set(k,map.has(k)&&map.get(k)!==key?null:key)
+}
+async function indexApprovals(){
+  const dir=root()
+  if(!indexes.has(dir))indexes.set(dir,(async()=>{
+    const map=new Map(), snapshot=[]
+    let unmatched=0,invalid=0
+    const files=await readdir(join(dir,'approved')).catch(e=>{if(e.code==='ENOENT')return [];throw e})
+    for(const name of files.sort()){
+      if(!name.endsWith('.json'))continue
+      const key=name.slice(0,-5)
+      try{
+        const record=await get('approved',key)
+        snapshot.push([key,record])
+        if(/^[a-f0-9]{64}$/.test(record.alias)){remember(map,record.alias,key);continue}
+        if(!/^[a-f0-9-]{32,36}$/.test(record.report)){unmatched++;continue}
+        const report=await get('reports',record.report)
+        const q=report?.result?.question
+        if(!q||scope(report.guild,report.its,q)!==key){unmatched++;continue}
+        remember(map,alias(report.guild,report.its,q),key)
+      }catch{invalid++}
+    }
+    if(snapshot.length){
+      const id=digest(JSON.stringify(snapshot))
+      try{
+        if(!await get('approved-snapshots',id))await save('approved-snapshots',id,snapshot)
+        if(digest(JSON.stringify(await get('approved-snapshots',id)))!==id)throw Error('snapshot')
+      }catch{console.warn('LLH_APPROVALS snapshot unavailable')}
+    }
+    console.log('LLH_APPROVALS '+JSON.stringify({files:files.filter(n=>n.endsWith('.json')).length,read:snapshot.length,unmatched,invalid,collisions:[...map.values()].filter(x=>x===null).length}))
+    return map
+  })().catch(e=>{indexes.delete(dir);throw e}))
+  return indexes.get(dir)
+}
+export async function auditApprovals(){await indexApprovals()}
+async function approvedFor(guild,its,question,key){
+  const direct=await get('approved',key)
+  if(direct)return direct
+  const other=(await indexApprovals()).get(alias(guild,its,question))
+  return other?get('approved',other):undefined
+}
+
 const clip = (s,n) => s.length>n ? s.slice(0,n-1)+'…' : s
 const quiet = {allowedMentions:{parse:[]}}
 const privateReply = (i,content,extra={})=>i.reply({content,...extra,flags:64,...quiet})
@@ -201,14 +249,19 @@ async function control(i,action,id){
   try{
     if((await get('reports',id)).closed)return privateReply(i,'Already resolved.')
     if(action!=='dismiss'){
-      const current=await get('approved',item.key)
+      const map=await indexApprovals()
+      const normalized=alias(item.guild,item.its,r.question)
+      const dest=map.get(normalized)||item.key
+      const current=await get('approved',dest)
       if(action==='approve'&&current?.at>=item.at&&current.version===item.version)
         return privateReply(i,'A newer ruling exists. Dismiss this item or correct it explicitly.')
       const answer=action==='save'?i.fields.getTextInputValue('answer').trim():r.deepSeek?.answer
       const reference=action==='save'?i.fields.getTextInputValue('reference').trim():details(r)
       if(!answer||!reference||(!r.deepSeek?.answer&&action==='approve'))return privateReply(i,'A ruling and source are required.')
       const discrepancy=action==='save'?i.fields.getTextInputValue('difference')?.trim():r.discrepancy
-      await save('approved',item.key,{answer,reference,discrepancy,version:item.version,at:Date.now(),report:id})
+      if(current)await save('approval-history',digest(JSON.stringify([dest,current])),{key:dest,record:current})
+      await save('approved',dest,{answer,reference,discrepancy,version:item.version,at:Date.now(),report:id,alias:normalized})
+      remember(map,normalized,dest)
     }
     await save('reports',id,{...item,closed:Date.now(),action})
     return i.update({...quiet,content:'Resolved. Run /rules review:True for the next report.',components:[],attachments:[]})
@@ -236,7 +289,7 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
       const key=scope(i.guildId,its,question)
       let timer
       const task=(async()=>{
-        const prior=await get('approved',key).catch(e=>{if(e.code==='EACCES'||e.code==='EROFS')return undefined;throw e})
+        const prior=await approvedFor(i.guildId,its,question,key).catch(e=>{if(e.code==='EACCES'||e.code==='EROFS')return undefined;throw e})
         const pending=(version,models,ask)=>pendingAnswer({key,version,models,lang,its,guild:i.guildId},ask)
         const result=await retrieve({question,its,lang,prior,pending,cacheScope:i.guildId})
         const answer=String(result.deepSeek?.answer||result.limitation||'No reliable answer available.').replace(/\bC\d{4}\b/g,'').trim()
@@ -264,7 +317,7 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
 
 export async function webRuling(retrieve,{question,its,guild,ai,notify}) {
   const key=scope(guild,its,question)
-  const prior=await get('approved',key)
+  const prior=await approvedFor(guild,its,question,key)
   const pending=async(version,models,ask)=>{
     notify()
     if(!ai)return {needsAI:true}

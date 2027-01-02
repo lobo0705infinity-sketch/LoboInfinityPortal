@@ -1,3 +1,4 @@
+import { liveRuling } from './rules-live.mjs'
 import {profiles} from './weapon-traits.mjs'
 import { rulesFileRevision } from './rules-answer-cache.mjs'
 import { readFile } from 'node:fs/promises'
@@ -76,7 +77,7 @@ export async function loadRulesBenchmark({ force = false } = {}) {
   const vocabulary = Object.freeze([...new Set(entries.flatMap((entry) => [...entry.tokens, ...rawTokenSet(entry.matchedQuestion)]))]
     .filter((token) => token.length >= 3)
     .sort())
-  cachedIndex = Object.freeze({ revision, contentRevision:createHash('sha256').update(JSON.stringify([documents,approvalDocument])).digest('hex'), interpretations, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
+  cachedIndex = Object.freeze({ live:liveRuling, revision, contentRevision:createHash('sha256').update(JSON.stringify([documents,approvalDocument])).digest('hex'), interpretations, entries, exact, vocabulary, canonicalCases: new Set(entries.map((entry) => entry.id)).size })
   return cachedIndex
 }
 

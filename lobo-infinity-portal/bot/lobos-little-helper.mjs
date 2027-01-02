@@ -22,6 +22,7 @@ import { createBuildListAutocompleteHandler, createBuildListInteractionHandler }
 import { createRandomListAutocompleteHandler, createRandomListInteractionHandler } from './random-list-command.mjs'
 import { createMissionInteractionHandler, ensureMissionCommand } from './mission-command.mjs'
 import { createInfIdInteractionHandler } from './inf-id-command.mjs'
+import { startLiveRules } from './rules-live-worker.mjs'
 import { createRulesInteractionHandler, ensureRulesCommand } from './rules-command.mjs'
 import { createAroCounterAutocompleteHandler, createAroVsInteractionHandler } from './aro-vs-command.mjs'
 import { createWorkbenchInteractionHandler } from './matchup-interactive.mjs'
@@ -286,6 +287,7 @@ export async function startLobosLittleHelper({ token = process.env[DISCORD_TOKEN
   const closeCombatCatalog = await loadCloseCombatCatalog()
   if (!closeCombatCatalog) throw new Error('The bundled close-combat benchmark catalog could not be loaded.')
   const client = createLobosLittleHelper()
+  await startLiveRules().catch(e=>console.error('LLH_LIVE startup failed',e.name))
   await client.login(token)
   startIglAnnouncements(client)
   void startAnnouncements(client)

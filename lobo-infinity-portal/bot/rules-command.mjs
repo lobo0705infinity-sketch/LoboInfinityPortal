@@ -33,6 +33,18 @@ const liveCache=createRulesAnswerCache({file:join(process.env.RAILWAY_VOLUME_MOU
 
 export const rulesCacheStats=()=>liveCache.stats()
 
+function currentApproval(prior,version,modelResolution){
+  if(!prior?.version)return false
+  if(prior.version===version)return true
+  try{
+    const old=JSON.parse(prior.version), now=JSON.parse(version)
+    // AI configuration and unrelated benchmark edits are not ruling dependencies.
+    // Keep the rules edition, ITS scope and relevant model catalog checks.
+    return Array.isArray(old)&&old.length===6&&old[0]===now[0]&&!!now[1]&&old[1]===now[1]&&
+      (old[3]==='live-ruling'||!modelResolution?.models?.length||old[3]===now[3])
+  }catch{return false}
+}
+
 export async function retrieveRulesReference({ question, deepSeek = defaultProvider, its=true, lang="en", prior, pending, cacheScope }) {
   const full = await loadProductionRulesCorpus()
   const corpus = its ? full : {...full,revision:full.revision+'-core',contentRevision:full.contentRevision+'-core',
@@ -44,10 +56,14 @@ export async function retrieveRulesReference({ question, deepSeek = defaultProvi
   // any Commissioner correction against its actual evidence.
   const localRuling=loboBerserkFireteamRuling(question,corpus)
   const benchmarkIndex=await loadRulesBenchmark()
-  const modelResolution=localRuling?null:await resolveRulesModelMentions(question)
-  const version=JSON.stringify(['rules-desk-v2',corpus.contentRevision,benchmarkIndex.contentRevision,modelResolution?.catalogRevision||'local-to-ruling',OPENAI_RULES_MODEL,RULES_AI_POLICY_VERSION])
-  if(prior?.version===version)return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
+  const candidate=benchmarkIndex.live?.(question,its)
+  const live=candidate?.citations.every(c=>corpus.manifest.sources.some(s=>s.id===c.sourceId))?candidate:null
+  const modelResolution=localRuling||live&&!prior?null:await resolveRulesModelMentions(question)
+  const version=JSON.stringify(['rules-desk-v2',corpus.contentRevision,benchmarkIndex.contentRevision,modelResolution?.catalogRevision||(live?'live-ruling':'local-to-ruling'),OPENAI_RULES_MODEL,RULES_AI_POLICY_VERSION])
+  if(currentApproval(prior,version,modelResolution))return {question,deskVersion:version,versions:corpus.manifest.sources,answerSource:'COMMISSIONER',reference:prior.reference,discrepancy:prior.discrepancy,deepSeek:{answer:prior.answer,sources:[]}}
   if(localRuling)return {...localRuling,deskVersion:version}
+  if(live)
+    return {...benchmarkResult(question,live,corpus),deskVersion:version}
   const result=await resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,version,modelResolution,benchmarkIndex,cacheScope})
   return {...result,deskVersion:version}
 }
