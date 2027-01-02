@@ -1,0 +1,65 @@
+﻿Date / Event,Side,Command,Unit,Arrival,Roads or landing,Timing
+17,Allied,101,326,Airborne,61/59,After round 1
+17,Allied,82,307,Airborne,37/32,After round 1
+17,German,ARN,AA 9,89 Arnhem NE,09,"Before German action 1 (free move via 09, 07, 08 to 11)"
+17,German,ARN,SPIND,89 Arnhem NE,09,Before German action 3
+18,Allied,101,2/327,Airborne,61/59,Dawn
+18,Allied,101,1/401,Airborne,61/59,Dawn
+18,Allied,1AB,10 PARA,Airborne,01,Dawn
+18,Allied,1AB,11 PARA,Airborne,01,Dawn
+18,Allied,1AB,156,Airborne,01,Dawn
+18,Allied,1AB,2 STAFF,If surviving,Restore full strength,Dawn
+18,German,ARN,AA 10,89 Arnhem NE,09,Dawn
+18,German,ARN,KNAUST,89 Arnhem NE,09,Dawn
+18,German,ARN,MIELKE,89 Arnhem NE,09,Dawn
+18,German,ARN,PI 9,89 Arnhem NE,09,Dawn
+18,German,TET,LIPPERT,88 Ede,01 or 03,Dawn
+18,German,TET,WACH 3,88 Ede,01 or 03,Dawn
+18,German,TET,MG 30,88 Ede,01 or 03,Dawn
+18,German,TET,I/26,88 Ede,01 or 03,Dawn
+18,German,TET,II/26,88 Ede,01 or 03,Dawn
+18,German,WAAL,EULING,90 Betuwe,15 or 22,Dawn
+18,German,WAAL,PI 10,90 Betuwe,15 or 22,Dawn
+18,German,WAAL,RNHLD,90 Betuwe,15 or 22,Dawn
+18,German,FELD,KLEVE,91 Reichswald,28 or 33,Dawn
+18,German,FELD,GOCH,91 Reichswald,28 or 33,Dawn
+18,German,FELD,GELD,91 Reichswald,28 or 33,Dawn
+18,German,59,1034,93 Tilburg,57 or 62,Dawn
+18,German,59,1036,93 Tilburg,57 or 62,Dawn
+19,Allied,101,1/327,Airborne,61/59,Dawn
+19,German,ARN,280,89 Arnhem NE,09,Dawn
+19,German,ARN,HUMMEL,89 Arnhem NE,09,Dawn
+19,German,TET,224,88 Ede,01 or 03,Dawn
+19,German,TET,Naval 10,88 Ede,01 or 03,Dawn
+19,German,107,PZ 2107,94 Venlo,68,Dawn
+19,German,107,PG 2107,94 Venlo,68,Dawn
+20,Allied,XXX,43 4 SLI,97 Belgium,84,Dawn
+20,Allied,XXX,43 4 WIL,97 Belgium,84,Dawn
+20,Allied,XXX,43 5 WIL,97 Belgium,84,Dawn
+20,Allied,XXX,43 4 DOR,97 Belgium,84,Dawn
+20,Allied,XXX,43 5 DOR,97 Belgium,84,Dawn
+20,Allied,XXX,43 7 HAM,97 Belgium,84,Dawn
+20,Allied,XXX,43 1 WOR,97 Belgium,84,Dawn
+20,Allied,XXX,43 5 DCLI,97 Belgium,84,Dawn
+20,Allied,XXX,43 7 SLI,97 Belgium,84,Dawn
+20,German,FELD,SCHM,91 Reichswald,28 or 33,Dawn
+20,German,FELD,BECKER,91 Reichswald,28 or 33,Dawn
+20,German,FELD,HERMANN,91 Reichswald,28 or 33,Dawn
+20,German,TET,HG Training,88 Ede,01 or 03,Dawn
+21,Allied,POL,2 BPS,Airborne,12,Dawn
+21,Allied,POL,3 BPS,Airborne,12,Dawn
+21,German,59,1035,93 Tilburg,57 or 62,Dawn
+22,German,59,JUNG,93 Tilburg,57 or 62,Dawn
+22,German,CHILL,1./559,92 ’s-Hertogenbosch,86,Dawn
+23,Allied,82,1/325,Airborne,37/38,Dawn
+23,Allied,82,2/325,Airborne,37/38,Dawn
+23,Allied,82,2/401,Airborne,37/38,Dawn
+23,Allied,POL,1 BPS,Airborne,44,Dawn
+23,Allied,POL,3 BPS,If surviving,Restore full strength,Dawn
+23,German,CHILL,FJR 6A,93 Tilburg,57 or 62,Dawn
+23,German,CHILL,FJR 6B,93 Tilburg,57 or 62,Dawn
+24,German,CHILL,DREYER,92 ’s-Hertogenbosch,86,Dawn
+24,German,CHILL,OHLER,96 North Bank,87,Dawn
+24,German,ARN,2./506,89 Arnhem NE,09,Dawn
+G09,German,TET,Airfield 2/3,88 Ede,01 or 03,Event from 20 Sep
+G22,German,TET,1409,88 Ede,01 or 03,Event from 20 Sep
