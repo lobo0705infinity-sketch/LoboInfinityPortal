@@ -1,4 +1,4 @@
-import { withWeaponEvidence } from './weapon-traits.mjs'
+import { withWeaponEvidence, reactiveTargetlessUse } from './weapon-traits.mjs'
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { normalizeRuleText, searchRules } from './infinity-rules-service.mjs'
@@ -12,7 +12,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v11-traits'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v12-traits'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -31,6 +31,8 @@ export function scenarioScope(question) {
   const reaction=/\b(?:aros?|reactive|reacting|react|reaction)\b/i.test(question)
   const prior=/\b(?:was|were) going to\b|\bwould have\b|\b(?:intended|proposed|original) (?:spot|point|position|target|location|path|landing)\b/i.test(question)
   const failed=/\b(?:fail(?:s|ed|ure)?|miss(?:es|ed)?|cancel(?:s|led|ed)?|unsuccessful)\b/i.test(question)
+  if (reaction) notes.push('For each proposed weapon make two independent checks: (1) is there an opportunity to react, (2) is that specific weapon legal in that reaction? Both must pass. Assume a valid opportunity when testing whether a weapon restriction independently prevents use. A trigger never by itself satisfies a weapon requirement. Keep facts in the question fixed. Check every clause of the final answer for contradiction with those requirements.')
+  if (reactiveTargetlessUse(question)) notes.push('Check Targetless in the supplied evidence. Identify whose sight to whom is missing. Test the proposed use against that restriction even if another reaction is available. If the stated facts settle legality, classify BINARY. Explain the effect of each relevant trait and distinguish the chosen point from the activating figure.')
   if (reaction) notes.push('Distinguish the active skill user from the reactive opponent. In an ARO question the reacting figure is a different trooper from the one performing the triggering action. Bind "the user", "the Trooper" and self-exemptions in a skill description to that skill owner. Do not apply a self-exemption to a bystander. Check separate reactions, including any relevant modifiers.')
   if (prior && failed && !/\b(?:what if|both cases|compare|alternatively|or if)\b/i.test(question)) {
     notes.push('The question describes a failed action and a prospective event. The precise question to answer is: Does the ORIGINAL prospective event BY ITSELF suffice for the requested outcome after the failure? Evaluate that event only. Whether a different event at the new position independently triggers the same outcome is outside the question. Do not put that in materialAmbiguities. State the ruling on the original event in the first sentence, then explain the actual sequence and any independent triggers. Use a binary conclusion if the original event alone can be evaluated.')
@@ -671,6 +673,11 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
     }
     let answer
     try { answer=JSON.parse(choice.message.content) } catch { return reject('invalid JSON') }
+    if(reactiveTargetlessUse(question) && (answer?.conclusion!=='NO' || !/targetless/i.test(answer?.answer||'') || !/^no\b/i.test(answer?.answer||''))){
+      if(correction)return reject('contradiction with reactive trait requirement')
+      return openAICompletion({question,corpus,modelResolution},fetchImpl,
+        '\nRecheck the Reactive Turn requirement of Targetless against the stated lack of sight. Do not change the scenario or conflate the right to react with satisfying this trait. Name the controlling trait in the answer.')
+    }
     if(answer?.conclusion==='UNRESOLVED')return reject('unresolved')
     const idleConflict = groupExample && /\bidle\b[^.!?\n]{0,100}\b(?:cannot|can.t|does not|do not|no|loses?|forfeits?|without|not eligible for|may not)\s+(?:(?:get|take|declare|perform|use|have)\s+)?(?:(?:a|the|its|their)\s+)?(?:second|2nd)\s+skill/i.test(answer?.answer || '')
     if (idleConflict && correction) return reject('contradiction with cited example')

@@ -235,3 +235,16 @@ export function withWeaponEvidence(corpus,question){
   }
   return {...corpus,weaponQuery:question,chunks:corpus.chunks.concat(extra)}
 }
+
+// Identify the permission being tested, independently of the answer bank.
+// Mixed profiles, reverse questions and sight to a location need separate analysis.
+export function reactiveTargetlessUse(q){
+  if(!/^\s*(?:can|may|could)\b/i.test(q)||!/\b(?:aro|reactive turn|react(?:ion)?)\b/i.test(q)||
+    !/\b(?:use|throw|declare|fire|shoot|launch|place)\b/i.test(q)||
+    !/\b(?:trooper|enemy|opponent|model|attacker|figure)\b/i.test(q)||
+    !/\b(?:without|no|lack(?:s|ing)?|does(?: not|n['’]t) have|outside|out of)\s+(?:a |any |my |its |their )?(?:lo[fs]|line of (?:fire|sight))\b|\b(?:cannot|can['’]t|does not) see\b/i.test(q)||
+    /\b(?:point|spot|destination|location|ground|template|instead|except|unless|ignore|prevent|stop|force|avoid|not use|not declare|sixth sense|compare)\b/i.test(q))return false
+  if(!/\b(?:against|respond to|react to|to|from)\s+(?:the |an? |that )?(?:active |enemy |activating )?(?:trooper|enemy|model|attacker|opponent|figure)\b/i.test(q) || /\b(?:friendly|allied|ally|another|even though i see|other|second|third|or|but|behind me|has sight|can see)\b/i.test(q))return false
+  const rows=profiles(q)
+  return rows.length>0 && rows.every(row=>row[2].split(', ').includes('Targetless'))
+}

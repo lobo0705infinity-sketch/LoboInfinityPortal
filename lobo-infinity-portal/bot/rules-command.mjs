@@ -606,7 +606,7 @@ if(typeof process!=='undefined' && typeof setTimeout==='function' && process.env
   setTimeout(async()=>{
     try {
       const {open}=await import('node:fs/promises')
-      const marker=await open(join(process.env.RAILWAY_VOLUME_MOUNT_PATH||'/data','.traits-check-jan02-v1'),'wx')
+      const marker=await open(join(process.env.RAILWAY_VOLUME_MOUNT_PATH||'/data','.traits-check-jan02-v2'),'wx')
       await marker.close()
       await checkPrivateTraits()
     } catch(e){console.warn('LLH_TRAITS_CHECK',e.code||e.name)}

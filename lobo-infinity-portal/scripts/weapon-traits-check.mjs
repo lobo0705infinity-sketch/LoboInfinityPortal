@@ -40,3 +40,11 @@ assert.equal(match?.conclusion,'NO')
 for (const variation of [question.replace('does not','does'),question.replace('Mirrorball','Eraser'),question.replace('in ARO','in the Active Turn')])
   assert.notEqual((await findApprovedRulesAnswer(variation))?.id,match.id)
 console.log('Full and compact evidence, benchmark and routing controls passed')
+
+import {reactiveTargetlessUse} from '../bot/weapon-traits.mjs'
+for(const item of ['Pitcher','Smoke Grenade','Eclipse Grenade Launcher','Mine Dispenser','PT:Mirrorball'])
+  assert.equal(reactiveTargetlessUse(question.replace('PT:Mirrorball',item)),true)
+for(const item of ['Jammer','Eraser','Drop Bears','Endgame','Mirrorball or Jammer'])
+  assert.equal(reactiveTargetlessUse(question.replace('PT:Mirrorball',item)),false)
+assert.equal(reactiveTargetlessUse('Can the trooper use Mirrorball in ARO without LoF to the target point?'),false)
+assert.equal(reactiveTargetlessUse(question.replace('does not','does')),false)
