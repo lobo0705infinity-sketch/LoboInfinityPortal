@@ -1,0 +1,458 @@
+.arena.s2-league {
+  --s2-cyan: #58e6ec;
+  --s2-panel: #101d2b;
+  --s2-edge: #293c4d;
+  --gold: #ffbf65;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-size: 14px;
+}
+.arena .narrow {
+  display: none;
+}
+.arena a {
+  text-decoration: none;
+  font-weight: 650;
+}
+.arena a:hover {
+  text-decoration: underline;
+}
+.arena h1,
+.arena h2,
+.arena h3,
+.arena .s2-heading h2 {
+  font:
+    700 32px/1.1 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin: 0;
+}
+.arena h3 {
+  font-size: 24px;
+}
+.arena em,
+.arena .arena-duel b span,
+.arena-stat b:first-child {
+  color: var(--gold);
+  font-style: inherit;
+}
+.arena .s2-hero {
+  position: relative;
+  border: 1px solid #334659;
+  border-radius: 12px;
+  min-height: 172px;
+  justify-content: center;
+  flex-direction: column;
+  align-items: start;
+  padding: 20px 32px;
+  background:
+    linear-gradient(90deg, #071322 44%, transparent 60%),
+    url(../assets/current-league-overview-hero.png) right 18%/97% auto no-repeat
+      #071322;
+}
+.arena[data-page='pairings'] .s2-hero {
+  background-image:
+    linear-gradient(90deg, #071322 62%, transparent 72%),
+    url(../assets/current-league-schedule-hero.png);
+  background-size:
+    auto,
+    150% auto;
+}
+.arena[data-page='missions'] .s2-hero {
+  background-image:
+    linear-gradient(90deg, #071322 49%, transparent 58%),
+    url(../assets/current-league-mission-map-hero.png);
+  background-size:
+    auto,
+    75% auto;
+  background-position: right 26%;
+}
+.arena[data-page='standings'] .s2-hero {
+  background-image:
+    linear-gradient(90deg, #071322 54%, transparent 70%),
+    url(../assets/current-league-standings-hero.png);
+  background-size:
+    auto,
+    115% auto;
+}
+.arena .s2-hero h1 {
+  font-size: clamp(36px, 5.4vw, 66px);
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.arena .s2-hero .s2-league-info {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  background: #06111ee6;
+  border-radius: 7px;
+  font-size: 12px;
+  z-index: 4;
+}
+.arena .s2-league-info > summary {
+  min-height: 34px;
+}
+.arena .s2-view-nav a {
+  font:
+    bold 12px/1 Inter,
+    system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.arena .s2-controls {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.arena .s2-controls label {
+  min-width: 0;
+}
+.arena .s2-controls select {
+  width: 100%;
+  font-size: 13px;
+}
+.arena-grid,
+.arena-pics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.arena-bar,
+.arena-duel,
+.arena-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.arena-duel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  font:
+    bold 23px/1.15 'Barlow Condensed',
+    sans-serif;
+  padding: 15px 0;
+}
+.arena-duel b {
+  font-size: 30px;
+  white-space: nowrap;
+}
+.arena-team {
+  justify-content: start;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.arena-team:first-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.arena-team span {
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #345a79, #15263a);
+  width: 38px;
+  height: 42px;
+  flex: none;
+  clip-path: polygon(50% 0, 100% 20%, 100% 79%, 50% 100%, 0 79%, 0 20%);
+}
+.arena .arena-me,
+.arena tr.arena-me:nth-child(n) {
+  box-shadow: inset 4px 0 var(--s2-cyan);
+  background: #143445;
+}
+.arena-grid .s2-panel p {
+  margin: 8px 0 0;
+}
+.arena progress {
+  accent-color: var(--s2-cyan);
+  width: 100%;
+  height: 8px;
+}
+.arena-stat {
+  display: grid;
+  grid-template-columns: 44px 1fr repeat(3, 38px);
+  text-align: right;
+  border-bottom: 1px solid var(--s2-edge);
+  padding: 7px 0;
+}
+.arena-stat > :nth-child(-n + 2) {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.arena-stat:nth-child(2),
+.arena small {
+  font-size: 12px;
+  color: var(--s2-muted);
+}
+.arena-round,
+.arena-option {
+  border: 1px solid var(--s2-edge);
+  border-radius: 10px;
+  background: var(--s2-panel);
+  overflow: hidden;
+}
+.arena-fixture {
+  display: grid;
+  grid-template-columns: 18% 1fr 18%;
+  align-items: center;
+  padding: 4px 18px;
+  border-bottom: 1px solid var(--s2-edge);
+}
+.arena-fixture small:last-child {
+  text-align: right;
+}
+.arena-option .arena-bar {
+  padding: 16px;
+}
+.arena-option a {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.arena-pics {
+  gap: 2px;
+}
+.arena-map {
+  display: block;
+  position: relative;
+}
+.arena-map img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.arena-map strong {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 35px 12px 10px;
+  left: 0;
+  color: white;
+  font: bold 21px 'Barlow Condensed';
+  white-space: normal;
+  background: linear-gradient(transparent, #030b14);
+}
+.arena .arena-option button {
+  border: none;
+  background: transparent;
+  width: 100%;
+  color: var(--s2-cyan);
+}
+.arena-option button:hover {
+  background: #183449;
+}
+.arena .s2-table-scroll tbody td:first-child {
+  color: var(--gold);
+  font-weight: 700;
+}
+.arena .s2-table-scroll tbody td:nth-child(8) {
+  color: var(--s2-cyan);
+  font-weight: bold;
+}
+.arena .s2-match-list .arena-duel {
+  display: grid;
+}
+@media (max-width: 760px) {
+  .arena.s2-league {
+    padding: 12px;
+    gap: 11px;
+    font-size: 13px;
+  }
+  .arena .s2-hero {
+    padding: 12px;
+    min-height: 126px;
+    background-position: right 23%;
+  }
+  .arena .s2-hero h1 {
+    max-width: 48vw;
+    font-size: clamp(28px, 8vw, 42px);
+    line-height: 0.96;
+  }
+  .arena .s2-hero h1 em {
+    display: block;
+  }
+  .arena .s2-hero .s2-summary,
+  .arena .s2-kicker {
+    font-size: 10px;
+  }
+  .arena .s2-hero .s2-league-info {
+    top: auto;
+    bottom: 3px;
+    right: 3px;
+    font-size: 10px;
+  }
+  .arena .s2-league-info > summary {
+    padding: 4px;
+    min-height: 30px;
+  }
+  .arena .wide {
+    display: none;
+  }
+  .arena .narrow {
+    display: block;
+  }
+  .arena .s2-view-nav {
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .arena .s2-view-nav a {
+    font-size: clamp(9px, 2.65vw, 12px);
+    letter-spacing: 0;
+  }
+  .arena-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  .arena .s2-heading h2 {
+    font-size: 25px;
+  }
+  .arena h3 {
+    font-size: 20px;
+  }
+  .arena-duel {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .arena-duel b {
+    font-size: 24px;
+  }
+  .arena .arena-team,
+  .arena .arena-team:first-child {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+  .arena-team span {
+    width: 30px;
+    height: 33px;
+    font-size: 14px;
+  }
+  .arena-fixture {
+    grid-template-columns: 1fr 1fr;
+    padding: 4px 12px 9px;
+  }
+  .arena-fixture .arena-duel {
+    grid-area: 1/1/2/3;
+    padding: 7px 0;
+  }
+  .arena .s2-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .arena .s2-controls label:only-child {
+    grid-column: 1/-1;
+  }
+  .arena .s2-controls select {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .arena .s2-table-scroll table {
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .arena .s2-table-scroll tr > :nth-child(n + 3):nth-child(-n + 7) {
+    display: none;
+  }
+  .arena .s2-table-scroll tr > * {
+    padding: 10px 5px;
+  }
+  .arena .s2-table-scroll th[scope='row'] {
+    overflow-wrap: anywhere;
+  }
+  .arena .s2-table-scroll small {
+    font-weight: 400;
+    font-size: 10px;
+  }
+  .arena-map strong {
+    font-size: 17px;
+    padding: 26px 7px 7px;
+  }
+  .arena .s2-disclosure-body .s2-match-list li {
+    display: block;
+  }
+}
+.arena-team:first-child {
+  justify-content: flex-start;
+}
+.arena .arena-duel .arena-team:first-child span {
+  background: linear-gradient(145deg, #956326, #3e2f23);
+  color: #ffe3ac;
+}
+.arena .s2-my-match .arena-duel + p,
+.arena .s2-my-match .arena-duel + p + p {
+  text-align: center;
+}
+.arena .arena-final {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--s2-edge);
+  color: var(--s2-cyan);
+}
+.arena .arena-final a {
+  background: var(--s2-cyan);
+  padding: 9px 13px;
+  color: #09202a;
+  border-radius: 5px;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.arena progress {
+  appearance: none;
+  border: 0;
+  background: #293c4d;
+  height: 5px;
+}
+.arena progress::-webkit-progress-bar {
+  background: #293c4d;
+}
+.arena progress::-webkit-progress-value {
+  background: var(--s2-cyan);
+}
+.arena .arena-option:has([aria-pressed='true']) img {
+  object-fit: contain;
+}
+.arena .arena-option:has([aria-pressed='true']) strong {
+  display: block;
+  position: static;
+  padding: 5px 10px;
+  background: none;
+}
+@media (max-width: 760px) {
+  .arena .s2-section-nav {
+    width: 100%;
+  }
+  .arena .s2-controls {
+    width: 100%;
+  }
+  .arena .s2-controls label:only-child {
+    max-width: 100%;
+  }
+  .arena .s2-match-list .arena-duel {
+    width: 100%;
+  }
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../assets/s2-font/barlow-condensed-latin-700-normal.woff2)
+    format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../assets/s2-font/barlow-condensed-latin-700-italic.woff2)
+    format('woff2');
+}
+@media(min-width:761px){.arena[data-page=standings] .s2-hero{background-position:right 31%}}
