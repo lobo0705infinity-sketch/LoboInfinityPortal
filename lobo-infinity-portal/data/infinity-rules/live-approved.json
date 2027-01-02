@@ -107,6 +107,49 @@
         }
       ],
       "previous": 2
+    },
+    {
+      "revision": 4,
+      "id": "live-tag-ancillary-fireteam-leader",
+      "action": "approve",
+      "rules": "5.3",
+      "scope": "CORE",
+      "questions": [
+        "A TAG fireteam declares move & then the leader declares place deployable to put its ancillary peripheral on the table, what happens next?",
+        "A TAG fireteam declares Move and then the leader declares Place Deployable to put its Ancillary Peripheral on the table, what happens next?",
+        "A TAG Fireteam declares Move, then the Leader declares Place Deployable to put its Peripheral (Ancillary) on the table. What happens next?",
+        "What happens when a TAG Fireteam Leader deploys its Ancillary?",
+        "What happens to the Fireteam when the TAG Leader deploys its Peripheral (Ancillary)?",
+        "If a TAG Fireteam Leader deploys its Ancillary, does the whole Fireteam break or just the TAG leave?",
+        "Does the Fireteam break when the TAG leader deploys its Ancillary Peripheral?",
+        "When does the Fireteam break if the TAG leader declares Place Deployable to deploy its Ancillary?",
+        "Can a TAG lead a Fireteam with an undeployed Ancillary and what happens when it deploys it?",
+        "My TAG is Fireteam Leader and declares Move + Place Deployable to deploy its Ancillary. What happens to the rest of the Fireteam?"
+      ],
+      "answer": "The entire Fireteam is cancelled at the Conclusion of the Order when the TAG deploys its Ancillary. The TAG can lead the Fireteam while its Ancillary is undeployed. All members Move. Only the Leader performs Place Deployable, while the others Idle. At Conclusion, place the Ancillary in Silhouette contact with the TAG, with no Roll. The TAG automatically leaves the Fireteam. Because it was the Leader, the whole Fireteam is cancelled. On subsequent Orders, the TAG and its Ancillary activate together.",
+      "conclusion": "EXPLANATORY",
+      "citations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Peripheral",
+          "url": "https://infinitythewiki.com/Peripheral"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Fireteams in the Active Turn",
+          "url": "https://infinitythewiki.com/Fireteams_in_the_Active_Turn"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Place Deployable",
+          "url": "https://infinitythewiki.com/Place_Deployable"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Fireteam Integrity",
+          "url": "https://infinitythewiki.com/Fireteam_Integrity"
+        }
+      ]
     }
   ]
 }
