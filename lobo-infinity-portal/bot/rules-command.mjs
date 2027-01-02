@@ -582,33 +582,3 @@ function templateReaction(words,corpus){
   if (jump.test(words)) return {conclusion:'NO',pages:['Combat_Jump','Dodge'],
     answer:'No. The proposed landing spot alone gives you no Dodge ARO. The jumper rolls PH first. On a failed roll, place the jumper in their own Deployment Zone touching the table edge. The explosion is centered there. You can Dodge if that final template affects you or you have another valid ARO trigger.'}
 }
-
-async function checkPrivateTraits(){
-  const question="Can a trooper use PT:Mirrorball in ARO to respond to a trooper it does not have line of sight to?"
-  let flags,source,citations
-  const handler=createRulesInteractionHandler({retrieve:async()=>{
-    const corpus=await loadProductionRulesCorpus()
-    const modelResolution=await resolveRulesModelMentions(question)
-    const result=await openAIRules({question,corpus,modelResolution})
-    source=result.answerSource||result.validationReason||result.status
-    citations=result.deepSeek?.sources?.map(s=>s.section)
-    return result
-  }})
-  await handler({isChatInputCommand:()=>true,commandName:'rules',guildId:'isolated-traits-check',
-    options:{getBoolean:k=>k==='private'||k==='its',getString:k=>k==='question'?question:'en'},
-    deferReply:async p=>{flags=p.flags},
-    editReply:async p=>console.log('LLH_TRAITS_CHECK',JSON.stringify({flags,source,citations,embed:p.embeds?.[0],error:p.content}))
-  })
-  const match=await findApprovedRulesAnswer(question,{exactOnly:true})
-  console.log('LLH_TRAITS_INDEX',match?.id,match?.matchType)
-}
-if(typeof process!=='undefined' && typeof setTimeout==='function' && process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8'){
-  setTimeout(async()=>{
-    try {
-      const {open}=await import('node:fs/promises')
-      const marker=await open(join(process.env.RAILWAY_VOLUME_MOUNT_PATH||'/data','.traits-check-jan02-v2'),'wx')
-      await marker.close()
-      await checkPrivateTraits()
-    } catch(e){console.warn('LLH_TRAITS_CHECK',e.code||e.name)}
-  },15000).unref()
-}
