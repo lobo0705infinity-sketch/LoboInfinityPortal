@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "tts-assets/market-garden-r2-map-key": false
+    }
+  },
+  "ignoreCommand": "exit 0"
+}
