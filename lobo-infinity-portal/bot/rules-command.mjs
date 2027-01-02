@@ -1,3 +1,4 @@
+import { profiles } from './weapon-traits.mjs'
 import { rulesDesk } from './rules-desk.mjs'
 import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
@@ -63,7 +64,7 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   // reach the full evidence path rather than an unrelated fuzzy match.
   const berserkJump = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
   const cautiousHidden = /\bcautious\s+mov(?:ement|e)\b/i.test(question) && /\bhidden[ -]deployment(?: state)?\b/i.test(question)
-  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
+  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(profiles(question).length || verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
   if (!berserkJump && !cautiousHidden && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
     return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}
@@ -581,4 +582,34 @@ function templateReaction(words,corpus){
     answer:'Yes. If the Speculative Attack template covers your trooper, you can declare Dodge as your ARO before the attack roll. A miss does not cancel that Dodge. If your Dodge succeeds, you can still move up to 2 inches by default.'}
   if (jump.test(words)) return {conclusion:'NO',pages:['Combat_Jump','Dodge'],
     answer:'No. The proposed landing spot alone gives you no Dodge ARO. The jumper rolls PH first. On a failed roll, place the jumper in their own Deployment Zone touching the table edge. The explosion is centered there. You can Dodge if that final template affects you or you have another valid ARO trigger.'}
+}
+
+async function checkPrivateTraits(){
+  const question="Can a trooper use PT:Mirrorball in ARO to respond to a trooper it does not have line of sight to?"
+  let flags,source,citations
+  const handler=createRulesInteractionHandler({retrieve:async()=>{
+    const corpus=await loadProductionRulesCorpus()
+    const modelResolution=await resolveRulesModelMentions(question)
+    const result=await openAIRules({question,corpus,modelResolution})
+    source=result.answerSource||result.validationReason||result.status
+    citations=result.deepSeek?.sources?.map(s=>s.section)
+    return result
+  }})
+  await handler({isChatInputCommand:()=>true,commandName:'rules',guildId:'isolated-traits-check',
+    options:{getBoolean:k=>k==='private'||k==='its',getString:k=>k==='question'?question:'en'},
+    deferReply:async p=>{flags=p.flags},
+    editReply:async p=>console.log('LLH_TRAITS_CHECK',JSON.stringify({flags,source,citations,embed:p.embeds?.[0],error:p.content}))
+  })
+  const match=await findApprovedRulesAnswer(question,{exactOnly:true})
+  console.log('LLH_TRAITS_INDEX',match?.id,match?.matchType)
+}
+if(process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8'){
+  setTimeout(async()=>{
+    try {
+      const {open}=await import('node:fs/promises')
+      const marker=await open(join(process.env.RAILWAY_VOLUME_MOUNT_PATH||'/data','.traits-check-jan02-v1'),'wx')
+      await marker.close()
+      await checkPrivateTraits()
+    } catch(e){console.warn('LLH_TRAITS_CHECK',e.code||e.name)}
+  },15000).unref()
 }

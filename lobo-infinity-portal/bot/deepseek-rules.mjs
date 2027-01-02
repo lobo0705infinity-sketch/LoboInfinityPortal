@@ -1,3 +1,4 @@
+import { withWeaponEvidence } from './weapon-traits.mjs'
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { normalizeRuleText, searchRules } from './infinity-rules-service.mjs'
@@ -11,7 +12,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v10'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v11-traits'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -59,6 +60,7 @@ export function scopedQuestion(question) {
 
 export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvidenceCharacters = MAX_EVIDENCE_CHARACTERS, modelResolution = null } = {}) {
   if (!corpus?.manifest?.sources?.length || !corpus?.chunks?.length) throw new Error('The complete rules corpus is unavailable.')
+  corpus = withWeaponEvidence(corpus,question)
   const sources = corpus.manifest.sources.map((source) => ({ id: source.id, title: source.title, version: source.version, officialUrl: source.officialUrl }))
   const searchable = corpus.chunks.map((chunk) => chunk.normalized ? chunk : { ...chunk, normalized: normalizeRuleText(`${chunk.section || ''} ${(chunk.headings || []).join(' ')} ${chunk.text || ''}`), headings: chunk.headings || [], authority: chunk.authority ?? 99, scope: chunk.scope || 'CORE' })
   const terminology = resolveRulesTerminology(corpus, question)
@@ -79,6 +81,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     /^\s*(?:example|ejemplo)\b/im.test(c.text))
   const groupJump = /\bjump(?:s|ing)?\b|\bsuperjump(?:s|ing)?\b/i.test(question) &&
     /\b(?:fire[ -]?teams?|ft|links?|linked|coordinated|peripherals?|multiple troopers|controllers?)\b/i.test(question)
+  corpus.chunks.filter(c=>c.weaponEvidence).forEach(add)
   const priorityExamples = examples.filter(c => !c.requiresGroupJump || groupJump).map(c => {
     const heading = terms([c.section,...(c.headings || [])].join(' '))
     const body = terms(c.text.split(/^\s*(?:example|ejemplo)\b/im).at(-1))
@@ -336,6 +339,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'For every question, isolate the precise permission or outcome asked about, including informal phrasing. If it has one supported answer, use BINARY and start with Yes. or No. followed immediately by the applicable action, actor and timing. A choice among other legal actions, different capabilities of participants, or an exception at a later step does not justify DEPENDS when the requested action has the same answer. Test each alternative against that exact action at that exact step. If the verdict is unchanged, clear materialAmbiguities. Use DEPENDS only if a missing fact reverses that verdict, and state exactly when yes and when no. For open questions give the direct result first. Never force a verdict from insufficient evidence.',
     'In the visible answer itself, explain the practical consequences of every relevant choice for each affected participant. For ordered actions say what each choice consumes, what remains possible or prohibited at the next step, and when. For effects state the resulting rolls, state changes or restrictions as relevant. Cover both success and failure when they matter. Include only consequences supported by cited evidence. Put the verdict and consequences in the first 650 characters, before background. Copy the consequence sentence(s) from answer into practicalResult.',
     'Final check: answer the exact proposed scenario first. If your Yes requires replacing what was going to happen with something that actually happens later, correct the scope and conclusion. If essential facts for that same scenario really are missing, use DEPENDS with alternatives. Keep the conclusion, answer opening, and requestedOutcomeApplies consistent.',
+    'For each weapon identify the exact mode and read its entire chart row. Apply all of its traits, labels, ammunition and skill requirements together. Never transfer traits between modes or weapons. Separate gaining an ARO from using it legally, and distinguish sight to the active trooper from sight to a chosen target or point. A waiver applies only to its own requirement. Check active versus reactive restrictions and explicit exceptions before deciding. Cite the profile and decisive rules. If modes differ explain each relevant outcome.',
     'Cite only entry IDs that directly support the answer. Never mention entry IDs in the prose answer.',
     JSON.stringify({ sources, entries }),
   ].filter(Boolean).join('\n')
@@ -347,6 +351,7 @@ export function createDeepSeekRulesAnswer({ fetchImpl = fetch, usagePath = proce
     const cleanQuestion = String(question || '').trim()
     if (!cleanQuestion) throw new Error('A rules question is required.')
     if (cleanQuestion.length > 1000) throw new Error('Rules question exceeds 1000 characters.')
+    corpus = withWeaponEvidence(corpus,cleanQuestion)
     const key = String(process.env.DEEPSEEK_API_KEY || '')
     const model = DEEPSEEK_RULES_MODEL
     const versions = buildVersions(corpus)
@@ -588,6 +593,7 @@ export function openAIRules(request, fetchImpl = fetch) {
 }
 
 async function openAICompletion({question, corpus, modelResolution}, fetchImpl, correction = "") {
+  corpus = withWeaponEvidence(corpus,question)
   const versions = buildVersions(corpus)
   const fail = reason => unavailable(question, versions, reason)
   const key = process.env.OPENAI_API_KEY?.trim()

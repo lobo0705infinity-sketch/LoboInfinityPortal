@@ -11,6 +11,7 @@ const BENCHMARK_FILES = Object.freeze([
   'data/infinity-rules/rules-adjudicator-new-topics-500.json',
   'data/infinity-rules/rules-benchmark-approved-updates-2026-09-15.json',
   'data/infinity-rules/rules-benchmark-state-effects-2026-12-10.json',
+  'data/infinity-rules/rules-benchmark-weapon-traits.json',
 ])
 const APPROVALS_FILE = 'data/infinity-rules/rules-benchmark-approvals.json'
 const STOP_WORDS = new Set(['a', 'an', 'and', 'at', 'can', 'could', 'do', 'does', 'for', 'how', 'i', 'if', 'in', 'is', 'it', 'of', 'on', 'or', 'should', 'the', 'this', 'to', 'under', 'what', 'when', 'while', 'with'])

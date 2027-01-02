@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "id": "weapon-traits-mirrorball-aro-lof",
+      "category": "Weapon Traits",
+      "canonicalQuestion": "Can a trooper use PT:Mirrorball in ARO to respond to a trooper it does not have line of sight to?",
+      "exactOnly": true,
+      "reviewStatus": "APPROVED",
+      "approvedAnswer": "No. Targetless requires Line of Fire to the active trooper in the Reactive Turn. Mirrorball’s No LoF label concerns the chosen target point. An activation within Zone of Control can grant an ARO, but without sight of that trooper you must choose another legal reaction.",
+      "approvedConclusion": "NO",
+      "approvedCertainty": "EXPLICIT",
+      "approvedCitations": [
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Weapon Chart",
+          "url": "https://infinitythewiki.com/Weapon_Chart"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Traits",
+          "url": "https://infinitythewiki.com/Traits"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Labels",
+          "url": "https://infinitythewiki.com/Labels"
+        },
+        {
+          "sourceId": "infinity-rules-n5.3",
+          "section": "Zone of Control",
+          "url": "https://infinitythewiki.com/Zone_of_Control"
+        }
+      ]
+    }
+  ]
+}
