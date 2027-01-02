@@ -42,5 +42,11 @@ export function missesAutomaticEffect(context,question,result){
   if(!/^no\b/i.test(text)||!/\b(?:declar\w+|aro)\b/i.test(text))return false
   // If a negative answer only addresses declaration, ask for an independent
   // effect check. A genuine skill-specific prohibition can still produce No.
-  return !/\b(?:can still|may still|still (?:may|can|appl\w+|work\w+)|can use|may use|can turn|may turn|remains? (?:available|active)|takes? effect|can benefit|applies automatically|cannot use|cannot benefit|does not apply|cancel\w*|disabled|loses?|requires? (?:an?|the)|fails? (?:its|the)|requirements? (?:are|is) not)\b/i.test(text)
+  return !/\b(?:can still|may still|may nevertheless|still (?:may|can|appl\w+|work\w+)|can use|may use|can turn|may turn|can be used|may be used|still usable|can apply|may apply|can choose|may choose|may rotate|can rotate|remains? (?:available|active)|takes? effect|can benefit|applies automatically|cannot use|cannot benefit|does not apply|cancel\w*|disabled|loses?|requires? (?:an?|the)|fails? (?:its|the)|requirements? (?:are|is) not)\b/i.test(text)
+}
+
+export function clarifyAutomatic(context,question,scoped){
+  if(!context||!/\b(?:declare|declaring|declared|declaration|engaged|automatic skills?)\b/i.test(question))return scoped
+  const terms=context.names.length?context.names.join(', '):'the automatic effect'
+  return scoped+'\nClarification of the player’s intent for '+terms+': evaluate USE of the automatic effect. If "declare" is being used loosely for an automatic skill, the primary question is: Can an otherwise eligible trooper still benefit from this effect in the stated circumstances? Classify the binary verdict by that practical outcome. Then distinguish the technical question of whether an Order or ARO is spent. If only the scope of a declaration restriction is at issue, keep all independent prerequisites satisfied and list them in the answer. If the question specifically asks about spending an Order or ARO, answer that separately. Include a requirement check identifying what the restriction actually governs, and a separate one for the effect. If an effect is unavailable, cite a specific condition blocking it.'
 }

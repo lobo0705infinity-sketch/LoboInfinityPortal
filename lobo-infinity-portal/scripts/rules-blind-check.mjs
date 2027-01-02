@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import {rulesDesk} from '../bot/rules-desk.mjs'
-import {withAutomaticRules,missesAutomaticEffect} from '../bot/rules-automatic.mjs'
+import {clarifyAutomatic,withAutomaticRules,missesAutomaticEffect} from '../bot/rules-automatic.mjs'
 import {loadProductionRulesCorpus} from '../bot/infinity-rules-service.mjs'
 import {buildRulesEvidencePrompt} from '../bot/deepseek-rules.mjs'
 const c=await loadProductionRulesCorpus()
 for(const term of ['Alert','Stealth','Mimetism','Courage','Sixth Sense']){
   const question='Can I declare '+term+' while Engaged?'
   const corpus=withAutomaticRules(c,question)
+  assert.match(clarifyAutomatic(corpus.automaticContext,question,question),/otherwise eligible/)
   assert.ok(corpus.automaticContext?.names.includes(term.toLowerCase()),term)
   assert.ok(missesAutomaticEffect(corpus.automaticContext,question,{answer:'No. The state limits declarations to the listed skills.'}))
   assert.ok(!missesAutomaticEffect(corpus.automaticContext,question,{answer:'No ARO is declared. The trooper may still use the effect if eligible.'}))
@@ -14,6 +15,8 @@ for(const term of ['Alert','Stealth','Mimetism','Courage','Sixth Sense']){
   assert.match(prompt.text,/Automatic Skills require neither/)
 }
 assert.equal(withAutomaticRules(c,'Can I declare Dodge?'),c)
+const access=buildRulesEvidencePrompt(c,'Can I dodge through a doorway?',{limit:6,maxEvidenceCharacters:12000})
+assert.match(access.text,/Narrow Gate/i)
 let called=0,flags,reply
 const handler=rulesDesk(async()=>{throw Error('ordinary route entered')},null,console,100,async({question})=>{
   called++

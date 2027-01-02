@@ -1,4 +1,4 @@
-import {withAutomaticRules,automaticPolicy,automaticScope,missesAutomaticEffect} from './rules-automatic.mjs'
+import {clarifyAutomatic,withAutomaticRules,automaticPolicy,automaticScope,missesAutomaticEffect} from './rules-automatic.mjs'
 import { withWeaponEvidence, reactiveTargetlessUse } from './weapon-traits.mjs'
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -13,7 +13,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v13-automatic'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v14-effect-scope'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -84,6 +84,9 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     /^\s*(?:example|ejemplo)\b/im.test(c.text))
   const groupJump = /\bjump(?:s|ing)?\b|\bsuperjump(?:s|ing)?\b/i.test(question) &&
     /\b(?:fire[ -]?teams?|ft|links?|linked|coordinated|peripherals?|multiple troopers|controllers?)\b/i.test(question)
+  if(/\b(?:door(?:ways?)?s?|gates?|access width|access points?)\b/i.test(question)){
+    corpus.chunks.filter(c=>/access width|narrow gate/i.test(c.text)||['dodge','general movement rules'].includes(c.canonicalTerm)).forEach(add)
+  }
   corpus.automaticContext?.evidence.forEach(add)
   corpus.chunks.filter(c=>c.weaponEvidence).forEach(add)
   const priorityExamples = examples.filter(c => !c.requiresGroupJump || groupJump).map(c => {
@@ -297,6 +300,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const text = [
     'You are the rules assistant for Corvus Belli Infinity. A deterministic search selected the official evidence below; the search did not answer or interpret the question.',
     'Derive every rules conclusion from the official rules evidence only. You may use the separately labeled official Army model context only as factual profile data about a named model. Apply FAQ precedence and ITS rules only in ITS contexts.',
+    /\b(?:door(?:ways?)?s?|gates?|access width|access points?)\b/i.test(question)?'For scenery access, apply the access width and movement rules. Explain each access category if unspecified. Incidental scenery descriptions do not prevent giving the conditional rule.':'',
     automaticPolicy,
     'For every interaction, identify the specific rule, variant and exceptions for each participant. Apply applicable FAQ corrections and explicit overrides before general mechanics. Trace the actual sequence of declarations, eligibility checks, rolls, placement and effects in the order prescribed by those rules. On failure distinguish an already valid reaction from a trigger that never occurred. Cite the controlling timing clause. Give a definite answer when the supplied facts settle it. For genuinely missing facts identify exactly which fact changes the result. Never fill a truncated clause by guessing.',
     'Lead with the actionable ruling. State any assumption that changes it. Check FAQs, active and reactive timing, automatic skills, states, cancellation, and specific exceptions together. Distinguish who owns equipment from who uses it. Explain both branches of ambiguous questions. Cite the governing exception. If evidence is missing, say so and avoid a categorical guess.',
@@ -320,7 +324,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'Deployable Cover grants Partial Cover or a specified variant; Vitroferro replaces its ordinary +3 Saving Roll MOD with +6. Check No Cover before granting that benefit: a Trooper with No Cover cannot receive Partial Cover MODs, including Vitroferro. Nanoscreen has separate BS and Saving Roll MODs and does not itself grant permission to claim Partial Cover. Do not assume Nanoscreen overrides No Cover, or grant +9 without checking the actual profile and restrictions. Keep hypothetical profiles without No Cover and explicit scenario exceptions on the evidence path.',
     'Engineer cancels only states whose own cancellation rules permit Engineer, not every state affecting a STR Trooper. Read the named state’s cancellation conditions before granting a repair. Possessed is not canceled by Engineer or a GizmoKit: its ordinary cancellation methods are 1 Command Token during the owning player’s Tactical Phase Executive Use step, or the owning player’s Total Control causing a failed Saving Roll on the Possessed TAG. Total Control is the program; Possessed is the state. Do not confuse Possessed with Isolated or Immobilized.',
     'Check each declared Skill’s labels and apply every restriction that targets those labels. Permission to declare a Skill combination does not waive its movement restrictions. In particular, Dodge has the Movement label: during an Impetuous activation its movement must obey Impetuous priorities, including the enemy Deployment Zone exception. Do not extend Impetuous Phase restrictions to an ordinary Order or a reactive Dodge merely because the Trooper has Impetuous.',
-    'State restrictions apply to every Skill or ARO unless an explicit rule limits them to a Turn. IMM-A allows only Dodge (PH -6), including in the Active Turn; IMM-B allows only Reset (WIP -3). When both states apply simultaneously, intersect the allowed declarations: neither Dodge nor Reset is permitted. Do not reinterpret A and B together as separate alternatives.',
+    'Read each state restriction according to its operative verb. Declaration limits apply in both Turns unless explicitly limited. They restrict declarations only. Separately enforce explicit loss, cancellation or suppression of skills and equipment. IMM-A allows only Dodge (PH -6), including in the Active Turn; IMM-B allows only Reset (WIP -3). When both states apply simultaneously, intersect the allowed declarations: neither Dodge nor Reset is permitted. Do not reinterpret A and B together as separate alternatives.',
     'Impact templates: determine ALL attacker MODs from the Main Target, then compare the same attack Roll independently against every Secondary Target. A secondary target’s Dodge (-6) does not modify the attacker’s Success Value. Template Criticals count only against the Main Target; secondary targets face an ordinary success. MODs change the Attribute/Success Value, never the number rolled on the die: never turn a rolled 6 into 0 by subtracting 6. A template target without LoF Dodges at PH-3. In the reported Noctifer/Pandora example, the Noctifer crits model A on 6 and Pandora is secondary around the corner: Pandora’s PH12 becomes 9, her 14 fails, and the successful 6 hits her normally. She takes the weapon’s normal saves, with no additional Critical save. Check actual profile facts and other conditions in different cases. The blast must reach her from the Blast Focus; if scenery blocks that path, she is unaffected. Cite Impact Template Weapons, Template Weapons and Equipment, Dodge, and Rolls together rather than citing Dodge alone.',
     'Distinguish Dodge (-3), the profile Skill imposing a penalty on opponents when its user Dodges, from the -3 PH penalty for Dodging a Template without LoF. Speculative Attack excludes the former negative MOD on its attack roll, but does not remove the latter penalty on the defender’s Dodge.',
     'White Noise blocks LoF for all MSV levels and Marksmanship; ordinary Smoke and White Noise are different. Discover is not a BS Attack. The exception for a Trooper targeted by a BS Attack through a Zero Visibility or White Noise Zone does not activate merely because someone declares Discover. MSV1 cannot initiate a LoF-requiring shot through White Noise. Return fire requires being targeted by a BS Attack through the zone and only grants LoF to that attacker; the visor cannot reduce the resulting -6. This is normally Reactive Turn but can also allow the second Short Skill in Active Turn after receiving a BS Attack ARO. Do not call it Reactive-only. Apply the target’s Albedo MOD separately, together with other applicable MODs and the normal total MOD cap; if the targeted trooper has Sixth Sense, it cancels the resulting -6 visibility MOD, but never the separate Albedo MOD. Against Albedo (-3), that means -3 from these two effects, plus Range, Cover and other applicable MODs.',
@@ -619,7 +623,7 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
     const exampleCheck = groupExample ? '\nCheck the following selected evidence separately for each participant. '+groupExample.text+
       '\nKeep the non-users separate from users. Explain the non-users first. Explicitly state second Skill eligibility for Idle in a separate sentence, then for a Long Skill Jump. Do not infer a lost second Skill from a lack of movement.' : ''
     const instruction=evidence.text+exampleCheck+automaticScope(corpus.automaticContext,question)+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
-    const userQuestion=scopedQuestion(question)
+    const userQuestion=clarifyAutomatic(corpus.automaticContext,question,scopedQuestion(question))
     const reserve=cost(Buffer.byteLength(instruction+userQuestion)+256,MAX_OUTPUT_TOKENS)
     const spend=filter=>records.filter(filter).reduce((total,r)=>total+Number(r.cost),0)
     const hourly=Number(process.env.OPENAI_HOURLY_LIMIT_USD||process.env.DEEPSEEK_HOURLY_LIMIT_USD||1)
@@ -685,6 +689,8 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
       return openAICompletion({question,corpus,modelResolution},fetchImpl,
         '\nRecheck the Reactive Turn requirement of Targetless against the stated lack of sight. Do not change the scenario or conflate the right to react with satisfying this trait. Name the controlling trait in the answer.')
     }
+    if(answer?.conclusion==='UNRESOLVED'&&!correction&&/\b(?:doorways?|gates?|access width)\b/i.test(question)&&/access width/i.test(evidence.text))
+      return openAICompletion({question,corpus,modelResolution},fetchImpl,'\nCheck Access Width and the named movement skill. When multiple widths have different results, give each outcome explicitly.')
     if(answer?.conclusion==='UNRESOLVED')return reject('unresolved')
     const idleConflict = groupExample && /\bidle\b[^.!?\n]{0,100}\b(?:cannot|can.t|does not|do not|no|loses?|forfeits?|without|not eligible for|may not)\s+(?:(?:get|take|declare|perform|use|have)\s+)?(?:(?:a|the|its|their)\s+)?(?:second|2nd)\s+skill/i.test(answer?.answer || '')
     if (idleConflict && correction) return reject('contradiction with cited example')
