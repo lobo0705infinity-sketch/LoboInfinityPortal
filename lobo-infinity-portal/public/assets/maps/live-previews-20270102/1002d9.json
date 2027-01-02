@@ -1,0 +1,12 @@
+{
+  "slug": "saltwick-floodgate",
+  "name": "Saltwick Floodgate",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/1002d9.json",
+  "bagSha256": "9f5782925716a89619a81d0e85f776907f3d89a694c8984e783c7bc5438ee09e",
+  "views": {
+    "overhead": "1002d9-overhead.webp",
+    "angled": "1002d9-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "1002d9"
+}

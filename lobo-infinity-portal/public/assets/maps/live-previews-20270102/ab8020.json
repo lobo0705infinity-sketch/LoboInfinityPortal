@@ -1,0 +1,12 @@
+{
+  "slug": "lazarus-institute",
+  "name": "Lazarus Institute",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/ab8020.json",
+  "bagSha256": "a9dde9cb2819b92f6eb13da7624e0a6d36cfa67aac253b298407ac51f3581831",
+  "views": {
+    "overhead": "ab8020-overhead.webp",
+    "angled": "ab8020-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "ab8020"
+}

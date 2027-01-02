@@ -1,0 +1,12 @@
+{
+  "slug": "the-dig-2-satellite",
+  "name": "Old Quarter Excavation",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/810340.json",
+  "bagSha256": "804ef1bd7455cc665fb87eeeecd9c04361794a695b1111b82c2d3d6359cf2285",
+  "views": {
+    "overhead": "810340-overhead.webp",
+    "angled": "810340-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "810340"
+}

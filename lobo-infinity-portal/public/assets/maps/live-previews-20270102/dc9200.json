@@ -1,0 +1,12 @@
+{
+  "slug": "kitefall-ward",
+  "name": "Kitefall Ward",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/dc9200.json",
+  "bagSha256": "cfcbf35b48002ecfc2250ef8cfd6df7fcf6d863a98265d0eb795d944b7940f4a",
+  "views": {
+    "overhead": "dc9200-overhead.webp",
+    "angled": "dc9200-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "dc9200"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "annihilation-2",
+  "name": "Canopy Blacksite",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/100135.json",
+  "bagSha256": "d32ad73ee04812a2001da76c090cca59154a09614018a81f120886129eb159b4",
+  "views": {
+    "overhead": "100135-overhead.webp",
+    "angled": "100135-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100135"
+}

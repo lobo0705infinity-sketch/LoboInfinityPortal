@@ -1,0 +1,12 @@
+{
+  "slug": "imperial-curfew",
+  "name": "Imperial Curfew",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/da7700.json",
+  "bagSha256": "f5b8958b0b20612b6274c31daab2d58d2761b8e83a030d604646b6d9620c9c85",
+  "views": {
+    "overhead": "da7700-overhead.webp",
+    "angled": "da7700-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "da7700"
+}

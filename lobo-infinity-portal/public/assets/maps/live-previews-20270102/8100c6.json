@@ -1,0 +1,12 @@
+{
+  "slug": "corporate-appropriation-1-satellite",
+  "name": "Asterion Research Campus",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/8100c6.json",
+  "bagSha256": "24934b9ee996345c0e2f4e46c3085192c05acdfea7095ecf5a0a9da0d4015ec2",
+  "views": {
+    "overhead": "8100c6-overhead.webp",
+    "angled": "8100c6-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "8100c6"
+}

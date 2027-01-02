@@ -1,0 +1,12 @@
+{
+  "slug": "night-shift-at-the-spinner-impound",
+  "name": "Night Shift at the Spinner Impound",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/b44000.json",
+  "bagSha256": "e40a03a6f243ee60c2764f9fa719f93526fe6d784040701e6ed6480cf2c6ecc7",
+  "views": {
+    "overhead": "b44000-overhead.webp",
+    "angled": "b44000-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "b44000"
+}

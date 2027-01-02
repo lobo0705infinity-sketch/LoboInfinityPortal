@@ -1,0 +1,12 @@
+{
+  "slug": "provisioning-2-satellite",
+  "name": "Sirocco Wells",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/8102b2.json",
+  "bagSha256": "5555d587b89d4544a5a22e5b2a61f9e40be7354ffe42817643e47966f77fa63d",
+  "views": {
+    "overhead": "8102b2-overhead.webp",
+    "angled": "8102b2-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "8102b2"
+}

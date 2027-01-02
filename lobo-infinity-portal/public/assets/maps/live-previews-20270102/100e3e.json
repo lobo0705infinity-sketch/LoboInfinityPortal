@@ -1,0 +1,12 @@
+{
+  "slug": "outbreak-2",
+  "name": "Halcyon Thermal Baths",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/100e3e.json",
+  "bagSha256": "99c970c8c218d494eec82cc587bbca2f4d1afaadb78d53301bd7509f290d29b1",
+  "views": {
+    "overhead": "100e3e-overhead.webp",
+    "angled": "100e3e-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100e3e"
+}

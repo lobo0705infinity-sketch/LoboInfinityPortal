@@ -1,0 +1,12 @@
+{
+  "slug": "the-find-at-bore-03",
+  "name": "The Find at Bore 03",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/d73100.json",
+  "bagSha256": "9762a2de8b60e5954a4c6cb4013396f75448b02b19b034b44c276f4bcd865418",
+  "views": {
+    "overhead": "d73100-overhead.webp",
+    "angled": "d73100-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "d73100"
+}

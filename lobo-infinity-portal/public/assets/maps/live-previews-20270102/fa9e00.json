@@ -1,0 +1,12 @@
+{
+  "slug": "the-prawn-exchange",
+  "name": "The Prawn Exchange",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/fa9e00.json",
+  "bagSha256": "6411b3c076e0682acd6173743f5b295a7b25c0ad0bbb8eb086b1212e9dd19047",
+  "views": {
+    "overhead": "fa9e00-overhead.webp",
+    "angled": "fa9e00-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "fa9e00"
+}

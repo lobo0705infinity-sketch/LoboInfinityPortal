@@ -1,0 +1,12 @@
+{
+  "slug": "leviathans-wake",
+  "name": "Leviathan’s Wake",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/3d8c70fb27d834d5dcaa3667ea6be414db2c0f4c/r40/af0667.json",
+  "bagSha256": "4e95a0e4d8ad321e25cbee29f9d0628ac39e5717f4e3baeb221db95c005f10a6",
+  "views": {
+    "overhead": "af0667-overhead.webp",
+    "angled": "af0667-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "af0667"
+}

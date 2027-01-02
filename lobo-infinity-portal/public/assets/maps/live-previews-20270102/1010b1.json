@@ -1,0 +1,12 @@
+{
+  "slug": "uplink-center-2",
+  "name": "Verdant Exchange",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/1010b1.json",
+  "bagSha256": "681880a645bfac5a54364e7c7ca98fb4ea0073f09fcc31250536f0577a209c46",
+  "views": {
+    "overhead": "1010b1-overhead.webp",
+    "angled": "1010b1-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "1010b1"
+}

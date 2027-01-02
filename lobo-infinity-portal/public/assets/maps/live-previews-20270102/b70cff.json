@@ -1,0 +1,12 @@
+{
+  "slug": "long-watch",
+  "name": "Long Watch",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/2e0f8cdca32c713b945ef718431a0aa7cc64909e/r40/b70cff.json",
+  "bagSha256": "3964233a6dc0d61acc082d6ebef47d35f1565102b4e49aa21cb174ff9e2547d1",
+  "views": {
+    "overhead": "b70cff-overhead.webp",
+    "angled": "b70cff-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "b70cff"
+}

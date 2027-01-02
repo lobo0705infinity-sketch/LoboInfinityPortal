@@ -1,0 +1,12 @@
+{
+  "slug": "neutralization-1-satellite",
+  "name": "Vesper Glassworks",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/810241.json",
+  "bagSha256": "4848351f6ae5a8a3877df47cba3d04d84ba17b9a7500f52bd0d0a9b5cf00b202",
+  "views": {
+    "overhead": "810241-overhead.webp",
+    "angled": "810241-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "810241"
+}

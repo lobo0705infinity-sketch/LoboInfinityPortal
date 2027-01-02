@@ -1,0 +1,12 @@
+{
+  "slug": "double-bind-1",
+  "name": "Neon Shogunate",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/100993.json",
+  "bagSha256": "1353d251ada1a669051cbc9fff899c642001cc5a57ed83ece5a1c7e514b03531",
+  "views": {
+    "overhead": "100993-overhead.webp",
+    "angled": "100993-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100993"
+}

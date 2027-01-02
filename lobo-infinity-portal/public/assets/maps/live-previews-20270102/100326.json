@@ -1,0 +1,12 @@
+{
+  "slug": "battleground-1",
+  "name": "Cairnfall Sanctuary",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/100326.json",
+  "bagSha256": "aae553921aacc3217267ebb36575d1489575c76e266a3aa8493718ba3e021600",
+  "views": {
+    "overhead": "100326-overhead.webp",
+    "angled": "100326-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100326"
+}

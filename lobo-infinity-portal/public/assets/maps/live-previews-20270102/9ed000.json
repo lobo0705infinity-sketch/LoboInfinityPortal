@@ -1,0 +1,12 @@
+{
+  "slug": "the-ninth-redoubt",
+  "name": "The Ninth Redoubt",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/9ed000.json",
+  "bagSha256": "719e02d368825a6b4994a8c43e416dd7657a0d56c1f6ea8faaec64da806fde99",
+  "views": {
+    "overhead": "9ed000-overhead.webp",
+    "angled": "9ed000-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "9ed000"
+}

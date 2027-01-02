@@ -1,0 +1,12 @@
+{
+  "slug": "scarif-archive-seven",
+  "name": "Scarif: Archive Seven",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/ac7000.json",
+  "bagSha256": "2804215f4939c3c853ff4ed4d7d954810408915b54a4c2235f6b5e5b711bfa31",
+  "views": {
+    "overhead": "ac7000-overhead.webp",
+    "angled": "ac7000-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "ac7000"
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "poictesme",
+  "name": "Poictesme",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/c17e07.json",
+  "bagSha256": "3429f75892a25773ce033ea11cdd25b6a418d99bce5f56277d634eca0c59d1c8",
+  "views": {
+    "overhead": "c17e07-overhead.webp",
+    "angled": "c17e07-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "c17e07"
+}

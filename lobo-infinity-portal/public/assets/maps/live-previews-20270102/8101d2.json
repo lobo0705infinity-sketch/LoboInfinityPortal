@@ -1,0 +1,12 @@
+{
+  "slug": "hardlock-1-satellite",
+  "name": "Ironveil Complex",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/8101d2.json",
+  "bagSha256": "62095a06ef07dbe29cfc6134cf8476775c02bc67ca06589681d61adf4110b0b8",
+  "views": {
+    "overhead": "8101d2-overhead.webp",
+    "angled": "8101d2-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "8101d2"
+}

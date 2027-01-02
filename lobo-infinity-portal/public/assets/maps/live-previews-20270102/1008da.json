@@ -1,0 +1,12 @@
+{
+  "slug": "data-harvest-1-kestrel-orbital",
+  "name": "Kestrel Lunar Base",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/1008da.json",
+  "bagSha256": "6ba4cbe52775f2c2522f6415d7280a3d360c01bfc5f2e2ff1e6b194bf1b721ea",
+  "views": {
+    "overhead": "1008da-overhead.webp",
+    "angled": "1008da-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "1008da"
+}

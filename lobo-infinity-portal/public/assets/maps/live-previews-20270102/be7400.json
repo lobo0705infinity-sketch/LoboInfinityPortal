@@ -1,0 +1,12 @@
+{
+  "slug": "bellwether-incline",
+  "name": "Bellwether Incline",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/be7400.json",
+  "bagSha256": "7b1d34930afbc2e7a3e159f0ec222141f052932cf578799f056b347fcaf35de8",
+  "views": {
+    "overhead": "be7400-overhead.webp",
+    "angled": "be7400-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "be7400"
+}

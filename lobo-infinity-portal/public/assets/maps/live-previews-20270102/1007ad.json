@@ -1,0 +1,12 @@
+{
+  "slug": "cutthroat-1",
+  "name": "Redline Interchange",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/1007ad.json",
+  "bagSha256": "60aa97c28711824c687c69f88be334194a056faa1ccf469048c01abf866f5185",
+  "views": {
+    "overhead": "1007ad-overhead.webp",
+    "angled": "1007ad-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "1007ad"
+}

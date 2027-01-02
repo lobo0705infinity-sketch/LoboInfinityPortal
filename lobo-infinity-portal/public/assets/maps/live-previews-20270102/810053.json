@@ -1,0 +1,12 @@
+{
+  "slug": "vanta-customs-yard",
+  "name": "Vanta Customs Yard",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/810053.json",
+  "bagSha256": "debf4cf9ea6f6a39e73df2735ac44445b9f540d0f7d83958f8d300e1cdbafaeb",
+  "views": {
+    "overhead": "810053-overhead.webp",
+    "angled": "810053-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "810053"
+}

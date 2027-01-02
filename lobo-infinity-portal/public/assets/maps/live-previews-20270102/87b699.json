@@ -1,0 +1,12 @@
+{
+  "slug": "azure-palace",
+  "name": "Azure Palace",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/3d8c70fb27d834d5dcaa3667ea6be414db2c0f4c/r40/87b699.json",
+  "bagSha256": "4af7f13280db9d82b6279f18e36a04c0ab5d5bf1952ad6316296fafe6cc5bde4",
+  "views": {
+    "overhead": "87b699-overhead.webp",
+    "angled": "87b699-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "87b699"
+}

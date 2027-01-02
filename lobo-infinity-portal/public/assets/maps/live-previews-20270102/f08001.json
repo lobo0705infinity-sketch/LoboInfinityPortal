@@ -1,0 +1,12 @@
+{
+  "slug": "fort-frolic",
+  "name": "Fort Frolic",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/f08001.json",
+  "bagSha256": "945244c89d65cb3989956e08c527ac4ba3485c0f22dfcfb1a5ffca28d57abd16",
+  "views": {
+    "overhead": "f08001-overhead.webp",
+    "angled": "f08001-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "f08001"
+}

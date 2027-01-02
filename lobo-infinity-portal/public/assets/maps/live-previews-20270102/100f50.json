@@ -1,0 +1,12 @@
+{
+  "slug": "superiority-1",
+  "name": "Frostline Relay",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/3d8c70fb27d834d5dcaa3667ea6be414db2c0f4c/r40/100f50.json",
+  "bagSha256": "e60f14d472a769fcbfc7129991cdb777225ff8cc0dc7ef058c2b036ec57514f2",
+  "views": {
+    "overhead": "100f50-overhead.webp",
+    "angled": "100f50-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100f50"
+}

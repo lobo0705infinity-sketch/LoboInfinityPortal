@@ -1,0 +1,12 @@
+{
+  "slug": "port-meridian",
+  "name": "Port Meridian",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/3d8c70fb27d834d5dcaa3667ea6be414db2c0f4c/r40/100ca1.json",
+  "bagSha256": "a729b0b521c782f65c02b67643f22e8885fbade74fdc10f07c5c541b392eef30",
+  "views": {
+    "overhead": "100ca1-overhead.webp",
+    "angled": "100ca1-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100ca1"
+}

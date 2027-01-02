@@ -1,0 +1,12 @@
+{
+  "slug": "veyra-gate",
+  "name": "Veyra Gate",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/3d8c70fb27d834d5dcaa3667ea6be414db2c0f4c/r40/810108.json",
+  "bagSha256": "dc6ec6917a52959ca08c388e8a422952d6783c1a096186543ad528e2d9634ece",
+  "views": {
+    "overhead": "810108-overhead.webp",
+    "angled": "810108-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "810108"
+}

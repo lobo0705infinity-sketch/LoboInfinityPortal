@@ -1,0 +1,12 @@
+{
+  "slug": "meridian-exchange",
+  "name": "Meridian Exchange",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/3d8c70fb27d834d5dcaa3667ea6be414db2c0f4c/r40/1005e4.json",
+  "bagSha256": "349c0e89de819713431f09f44a0a973708b5464ef2f64dbfd7994bd3af2fafa2",
+  "views": {
+    "overhead": "1005e4-overhead.webp",
+    "angled": "1005e4-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "1005e4"
+}

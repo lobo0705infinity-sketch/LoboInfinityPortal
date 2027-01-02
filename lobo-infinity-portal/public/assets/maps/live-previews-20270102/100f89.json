@@ -1,0 +1,12 @@
+{
+  "slug": "superiority-2",
+  "name": "Switchback Quarter",
+  "bagUrl": "https://raw.githubusercontent.com/lobo0705infinity-sketch/LoboInfinityPortal/cf9c3dc21a38b451abe9fcdc55ba0444a6a7a01c/r40/100f89.json",
+  "bagSha256": "c62008ad5f80b0f3514848e02b249f84f4c49ed58319225a0d7d36e624f7cc3b",
+  "views": {
+    "overhead": "100f89-overhead.webp",
+    "angled": "100f89-angled.webp"
+  },
+  "renderer": "Blender Cycles",
+  "guid": "100f89"
+}
