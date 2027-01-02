@@ -1,3 +1,4 @@
+import {withAutomaticRules,automaticPolicy,automaticScope,missesAutomaticEffect} from './rules-automatic.mjs'
 import { withWeaponEvidence, reactiveTargetlessUse } from './weapon-traits.mjs'
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -12,7 +13,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v12-traits'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v13-automatic'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -62,7 +63,7 @@ export function scopedQuestion(question) {
 
 export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvidenceCharacters = MAX_EVIDENCE_CHARACTERS, modelResolution = null } = {}) {
   if (!corpus?.manifest?.sources?.length || !corpus?.chunks?.length) throw new Error('The complete rules corpus is unavailable.')
-  corpus = withWeaponEvidence(corpus,question)
+  corpus = withWeaponEvidence(withAutomaticRules(corpus,question),question)
   const sources = corpus.manifest.sources.map((source) => ({ id: source.id, title: source.title, version: source.version, officialUrl: source.officialUrl }))
   const searchable = corpus.chunks.map((chunk) => chunk.normalized ? chunk : { ...chunk, normalized: normalizeRuleText(`${chunk.section || ''} ${(chunk.headings || []).join(' ')} ${chunk.text || ''}`), headings: chunk.headings || [], authority: chunk.authority ?? 99, scope: chunk.scope || 'CORE' })
   const terminology = resolveRulesTerminology(corpus, question)
@@ -83,6 +84,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     /^\s*(?:example|ejemplo)\b/im.test(c.text))
   const groupJump = /\bjump(?:s|ing)?\b|\bsuperjump(?:s|ing)?\b/i.test(question) &&
     /\b(?:fire[ -]?teams?|ft|links?|linked|coordinated|peripherals?|multiple troopers|controllers?)\b/i.test(question)
+  corpus.automaticContext?.evidence.forEach(add)
   corpus.chunks.filter(c=>c.weaponEvidence).forEach(add)
   const priorityExamples = examples.filter(c => !c.requiresGroupJump || groupJump).map(c => {
     const heading = terms([c.section,...(c.headings || [])].join(' '))
@@ -295,7 +297,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   const text = [
     'You are the rules assistant for Corvus Belli Infinity. A deterministic search selected the official evidence below; the search did not answer or interpret the question.',
     'Derive every rules conclusion from the official rules evidence only. You may use the separately labeled official Army model context only as factual profile data about a named model. Apply FAQ precedence and ITS rules only in ITS contexts.',
-    'For Engaged, distinguish declarations from Automatic Skill effects. Check specific restrictions and timing. Announcing use of No Wound Incapacitation or applying Alert! does not spend an Order or ARO. Answer both declaration and use if confused.',
+    automaticPolicy,
     'For every interaction, identify the specific rule, variant and exceptions for each participant. Apply applicable FAQ corrections and explicit overrides before general mechanics. Trace the actual sequence of declarations, eligibility checks, rolls, placement and effects in the order prescribed by those rules. On failure distinguish an already valid reaction from a trigger that never occurred. Cite the controlling timing clause. Give a definite answer when the supplied facts settle it. For genuinely missing facts identify exactly which fact changes the result. Never fill a truncated clause by guessing.',
     'Lead with the actionable ruling. State any assumption that changes it. Check FAQs, active and reactive timing, automatic skills, states, cancellation, and specific exceptions together. Distinguish who owns equipment from who uses it. Explain both branches of ambiguous questions. Cite the governing exception. If evidence is missing, say so and avoid a categorical guess.',
     corpus.deskLanguage==='es' ? 'Write answer prose in Spanish. Preserve all JSON keys, enums, and source IDs.' : 'Write answer prose in English.',
@@ -353,7 +355,7 @@ export function createDeepSeekRulesAnswer({ fetchImpl = fetch, usagePath = proce
     const cleanQuestion = String(question || '').trim()
     if (!cleanQuestion) throw new Error('A rules question is required.')
     if (cleanQuestion.length > 1000) throw new Error('Rules question exceeds 1000 characters.')
-    corpus = withWeaponEvidence(corpus,cleanQuestion)
+    corpus = withWeaponEvidence(withAutomaticRules(corpus,cleanQuestion),cleanQuestion)
     const key = String(process.env.DEEPSEEK_API_KEY || '')
     const model = DEEPSEEK_RULES_MODEL
     const versions = buildVersions(corpus)
@@ -595,7 +597,7 @@ export function openAIRules(request, fetchImpl = fetch) {
 }
 
 async function openAICompletion({question, corpus, modelResolution}, fetchImpl, correction = "") {
-  corpus = withWeaponEvidence(corpus,question)
+  corpus = withWeaponEvidence(withAutomaticRules(corpus,question),question)
   const versions = buildVersions(corpus)
   const fail = reason => unavailable(question, versions, reason)
   const key = process.env.OPENAI_API_KEY?.trim()
@@ -616,7 +618,7 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
       : null
     const exampleCheck = groupExample ? '\nCheck the following selected evidence separately for each participant. '+groupExample.text+
       '\nKeep the non-users separate from users. Explain the non-users first. Explicitly state second Skill eligibility for Idle in a separate sentence, then for a Long Skill Jump. Do not infer a lost second Skill from a lack of movement.' : ''
-    const instruction=evidence.text+exampleCheck+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
+    const instruction=evidence.text+exampleCheck+automaticScope(corpus.automaticContext,question)+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
     const userQuestion=scopedQuestion(question)
     const reserve=cost(Buffer.byteLength(instruction+userQuestion)+256,MAX_OUTPUT_TOKENS)
     const spend=filter=>records.filter(filter).reduce((total,r)=>total+Number(r.cost),0)
@@ -673,6 +675,11 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
     }
     let answer
     try { answer=JSON.parse(choice.message.content) } catch { return reject('invalid JSON') }
+    if(missesAutomaticEffect(corpus.automaticContext,question,answer)){
+      if(correction)return reject('missing automatic effect analysis')
+      return openAICompletion({question,corpus,modelResolution},fetchImpl,
+        '\nYour answer only addressed declaration. Independently resolve whether the effect can actually be used and state that explicitly. If disabled, identify the concrete unmet requirement or disabling effect apart from the declaration list.')
+    }
     if(reactiveTargetlessUse(question) && (answer?.conclusion!=='NO' || !/targetless/i.test(answer?.answer||'') || !/^no\b/i.test(answer?.answer||''))){
       if(correction)return reject('contradiction with reactive trait requirement')
       return openAICompletion({question,corpus,modelResolution},fetchImpl,

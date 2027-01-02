@@ -1,3 +1,4 @@
+import { batchReader } from './rules-private-tests.mjs'
 import { readdir,readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createSync } from './rules-live.mjs'
@@ -31,7 +32,8 @@ export async function startLiveRules(){
     }
     console.log('LLH_REVIEW '+JSON.stringify(counts))
   }catch{console.warn('LLH_REVIEW unavailable')}
-  const sync=createSync({dir,base:base.entries,verify:async event=>{
+  const onHead=process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8'?batchReader(dir):undefined
+  const sync=createSync({dir,onHead,base:base.entries,verify:async event=>{
     for(const question of event.questions){
       const result=await retrieveRulesReference({question,its:true,deepSeek:async()=>{throw Error('unexpected-provider')}})
       if(result.benchmark?.id!==event.id || result.deepSeek?.answer!==event.answer ||
@@ -42,8 +44,4 @@ export async function startLiveRules(){
   void sync.poll()
   timer=setInterval(()=>void sync.poll(),8000)
   timer.unref()
-  if(process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8' && Date.now()<Date.parse('2027-01-02T09:30:00Z')){
-    setTimeout(()=>import('./rules-private-six.mjs').then(m=>m.run(join(dir,'..'))).catch(e=>console.warn('LLH_SIX_STOP',e.code||e.name)),12000).unref()
-  }
 }
-

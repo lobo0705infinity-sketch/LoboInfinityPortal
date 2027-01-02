@@ -13,6 +13,7 @@ export const RULES_COMMAND_DEFINITION = Object.freeze({ name: RULES_COMMAND, des
   {name:'its',description:'Include ITS rules (default on)',type:ApplicationCommandOptionType.Boolean},
   {name:'language',description:'Answer language where available',type:ApplicationCommandOptionType.String,choices:[{name:'English',value:'en'},{name:'Español',value:'es'}]},
   {name:'private',description:'Show the answer only to you (include the question option)',type:ApplicationCommandOptionType.Boolean},
+  {name:'test',description:'Owner only — private AI test without saved rulings or review submission',type:ApplicationCommandOptionType.Boolean},
   {name:'review',description:'Private Commissioner review queue',type:ApplicationCommandOptionType.Boolean}] })
 
 export async function ensureRulesCommand(client) {
@@ -520,8 +521,19 @@ function publicFireteamIdentityResult(question, corpus) {
   }
 }
 
+export async function blindRules({question,its=true,lang='en'}){
+  if(!question?.trim()||question.length>1000)throw Error('invalid question')
+  const full=await loadProductionRulesCorpus()
+  const corpus=its?full:{...full,revision:full.revision+'-core',contentRevision:full.contentRevision+'-core',
+    manifest:{...full.manifest,sources:full.manifest.sources.filter(s=>s.id!=='its-season-18')},
+    chunks:full.chunks.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18'),
+    ruleCatalog:full.ruleCatalog.filter(c=>c.scope!=='ITS'&&c.sourceId!=='its-season-18')}
+  const modelResolution=await resolveRulesModelMentions(question)
+  return openAIRules({question,corpus:lang==='es'?{...corpus,deskLanguage:'es'}:corpus,modelResolution})
+}
+
 export function createRulesInteractionHandler({ retrieve = retrieveRulesReference, logger = console, quickReplyMs = 1200 } = {}) {
-  return rulesDesk(retrieve,formatRulesDiscordResponse,logger,quickReplyMs)
+  return rulesDesk(retrieve,formatRulesDiscordResponse,logger,quickReplyMs,blindRules)
 }
 
 export function formatRulesDiscordResponse(result) {

@@ -94,7 +94,7 @@ async function readHead(){
     return hit[1]
   }
 }
-export function createSync({dir,base=[],head=readHead,fetcher=fetch,verify=async()=>{},log=console.log}){
+export function createSync({dir,onHead,base=[],head=readHead,fetcher=fetch,verify=async()=>{},log=console.log}){
   const file=join(dir,'live-v1.json')
   let last='',busy=false,errors=0,commit='',polls=0,failedRefs=0
   async function apply(raw,disk=false){
@@ -144,6 +144,7 @@ export function createSync({dir,base=[],head=readHead,fetcher=fetch,verify=async
         for await(const chunk of res.body){size+=chunk.length;requireValid(size<=max,'size');buffers.push(chunk)}
         await apply(Buffer.concat(buffers).toString('utf8'))
         commit=next
+        if(next&&onHead)void onHead(next).catch(()=>console.warn('LLH_BLIND request unavailable'))
         if(errors)log('LLH_LIVE recovered')
         errors=0
       }catch(e){

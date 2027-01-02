@@ -401,7 +401,21 @@ async function control(i,action,token){
     return i.update({...quiet,content:'Resolved. Run /rules review:True for the next report.',components:[],attachments:[]})
   }finally{busy.delete(lock)}
 }
-export function rulesDesk(retrieve,format,logger,quickReplyMs){
+export async function runPrivateTest(i,ask,{question,its,lang}){
+  await i.deferReply({flags:64})
+  const result=await ask({question,its,lang})
+  const answer=result.deepSeek?.answer||result.limitation||'No ruling returned.'
+  const payload=panel({id:'',result,answer,its,lang},false)
+  const embed=payload.embeds[0]
+  embed.title=result.deepSeek?.answer?'Private test • AI only':'Private test • '+embed.title
+  embed.footer={text:'No saved rulings or review submission • '+(its?'ITS included':'Core + FAQ')}
+  embed.description=embed.description.replace(/\n+Controls unavailable\.$/,'')
+  if(answer.length>1200)payload.files=[{attachment:Buffer.from(answer),name:'answer.txt'}]
+  await i.editReply(payload)
+  return result
+}
+
+export function rulesDesk(retrieve,format,logger,quickReplyMs,blind){
   return async i=>{
     const command=i?.isChatInputCommand?.()&&i.commandName==='rules'
     const match=/^rd:(\w+):([a-f0-9-]{32,36})$/.exec(i?.customId||'')
@@ -410,6 +424,13 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
       if(match&&match[1]!=='ask'){await control(i,match[1],match[2]);return true}
       const its=command?i.options.getBoolean?.('its')!==false:match[2][0]==='1'
       const lang=(command?i.options.getString('language'):match[2][1]==='1'?'es':'en')==='es'?'es':'en'
+      if(command&&i.options.get?.('test')?.value===true){
+        if(!await owner(i))return privateReply(i,'Only the bot owner can run private tests.')
+        const question=i.options.getString('question')?.trim()
+        if(!question||!blind)return privateReply(i,'Include a question for private testing.')
+        await runPrivateTest(i,blind,{question,its,lang})
+        return true
+      }
       if(command&&i.options.getBoolean?.('review')){await review(i);return true}
       const question=(command?i.options.getString('question'):i.fields.getTextInputValue('question'))?.trim()
       const privately=command && i.options.getBoolean?.('private')===true
