@@ -93,7 +93,7 @@ test('unauthenticated or forged actor rejected',()=>{state.auth={authenticated:f
 test('actual scheduling route rejects wrong opponent, accepts exact fixture and binds request',()=>{const p={eventId:EVENT,drawVersion:draw.drawVersion,fixtureId:match.id,opponent:b.name,proposedDate:round.start,proposedTime:'12:00'};assert.equal(context.createSchedulingRequest({...p,opponent:other.name}).success,false);assert.equal(state.schedule,0);assert.equal(context.createSchedulingRequest(p).success,true);assert.equal(state.schedule,1);assert.ok(state.lastSchedule.id.includes(match.id));});
 test('actual Portal route accepts only canonical fixture; one game with stable key and original map/date',()=>{const r=submit(base);assert.equal(r.success,true,JSON.stringify(r));assert.equal(games.rows.length,2);assert.equal(games.rows[1][26],context.season2SubmissionKey_(draw,match));assert.equal(games.rows[1][FORM.DATE],round.start);assert.equal(games.rows[1][FORM.WORKSHOP_MAP_SLUG],context.season2MapSlug_(round.maps[0]));assert.equal(state.automation,1);});
 test('retry same fixture idempotent, conflicting report refuses append',()=>{assert.equal(submit(base).success,true);assert.equal(games.rows.length,2);assert.equal(state.automation,1);assert.throws(()=>submit({...base,playerObjectivePoints:'9'}),/different result/);assert.equal(games.rows.length,2);});
-test('exact Form original response held before optional code, never auto-accepted',()=>{const named={"Played Date":[round.start],"LLH Game Code":["LLH-0000000000000000"]};responseSheet.rows=[['Timestamp','Played Date'],[new Date('2027-03-31T12:00:00Z'),new Date(round.start+'T12:00:00Z')]];context.handleLoboFormSubmit({range:responseSheet.getRange(2,1),namedValues:named,values:responseSheet.rows[1]});assert.equal(log.rows.at(-1)[4],'Season 2 Review Required');assert.equal(state.exchange,0);assert.equal(games.rows.length,2);});
+test('unidentified Form response held before optional code',()=>{const named={"Played Date":[round.start],"LLH Game Code":["LLH-0000000000000000"]};responseSheet.rows=[['Timestamp','Played Date'],[new Date('2027-03-31T12:00:00Z'),new Date(round.start+'T12:00:00Z')]];context.handleLoboFormSubmit({range:responseSheet.getRange(2,1),namedValues:named,values:responseSheet.rows[1]});assert.equal(log.rows.at(-1)[4],'Season 2 Review Required');assert.equal(state.exchange,0);assert.equal(games.rows.length,2);});
 test('reviewed Form cross-channel duplicate uses same key; conflict rejected; no second game',()=>{const submission={eventId:EVENT,formType:'league',timestamp:new Date('2027-03-31T12:00:00Z'),player:a.name,opponent:b.name,mission:round.missions[0].name,mapSlug:context.season2MapSlug_(round.maps[0]),playerFaction:'Faction A',opponentFaction:'Faction B',playerArmyCode:'armyA',opponentArmyCode:'armyB',playerTp:'5',opponentTp:'1',playerOp:'8',opponentOp:'2',playerVp:'180',opponentVp:'100',firstTurn:'Player',gameResult:'Player Victory',listExchangeCode:'',mapRating:''};const command={source:'google-form',workflow:'league',submission:{...submission},targetSpreadsheet:ss,importLog:log,responseKey:'777:3',season2Review:{authorized:true,reason:'synthetic owner review',playedDate:round.start}};const result=context.submitCanonicalGame(command);assert.equal(result.success,true);assert.equal(result.status,'Already Imported');assert.equal(games.rows.length,2);assert.throws(()=>context.submitCanonicalGame({...command,responseKey:'777:4',submission:{...submission,playerOp:'9'}}),/different result/);});
 test('actual owner review re-reads exact held native-date row, audits, and clears one-time receipt',()=>{
  const formValues={"Timestamp":new Date("2027-03-31T12:00:00Z"),"Played Date":new Date(round.start+"T12:00:00Z"),"Player":a.name,"Opponent":b.name,"Player Faction":"Faction A","Opponent Faction":"Faction B","Player Army Code":"armyA","Opponent Army Code":"armyB","Mission":round.missions[0].name,"Workshop Map":context.season2FormMapLabel_(round.maps[0],round),"Player TP":"5","Opponent TP":"1","Player OP":"8","Opponent OP":"2","Player VP":"180","Opponent VP":"100","First Turn":"Player","Game Result":"Player Victory","LLH Game Code":""};
@@ -157,6 +157,33 @@ test('first report from held original Form alone with direct codes; explicit ide
  const projected=context.season2ProjectDraw_(draw,games.rows.slice(1));
  assert.equal(projected.draw.fixtures.find(f=>f.id===fresh.id).status,"completed");assert.equal(projected.standings.find(x=>x.id===p.id).games,1);assert.equal(projected.standings.find(x=>x.id===p.id).tp,5);assert.equal(projected.standings.find(x=>x.id===q.id).games,1);assert.equal(projected.standings.find(x=>x.id===q.id).tp,1);
  props.set("LIF_SEASON2_FORM_REVIEW",JSON.stringify(receipt));assert.equal(context.reviewSeason2HeldLeagueForm().status,"Already Imported");assert.equal(games.rows.length,beforeRows+1);assert.equal(state.automation,beforeAutomation+1);assert.equal(props.has("LIF_SEASON2_FORM_REVIEW"),false);
+});
+
+test('scheduled form accepts once, holds mismatches and conflicting retries',()=>{
+ const f=draw.fixtures.find(f=>f.kind==="match"&&!games.rows.some(r=>r[26]===context.season2SubmissionKey_(draw,f)));
+ const r=draw.rounds.find(r=>r.id===f.roundId), name=id=>draw.players.find(p=>p.id===id).name;
+ const user={"Display Name":name(f.playerA),"Google Email":"scheduled@example.invalid",Enabled:"TRUE"};
+ sheets.set("Users",new Sheet());
+ const read=context.lifReadSheetObjects_;
+ context.lifReadSheetObjects_=(ss,n)=>n==="Users"?[user]:read(ss,n);
+ const send=patch=>{
+   const values={...Object.fromEntries(responseSheet.rows[0].map((k,i)=>[k,responseSheet.rows[5][i]])),
+     Player:name(f.playerA),Opponent:name(f.playerB),"Email Address":user["Google Email"],
+     "Played Date":new Date(r.start+"T12:00:00Z"),Mission:r.missions[0].name,
+     "Workshop Map":context.season2FormMapLabel_(r.maps[0],r),...patch};
+   responseSheet.rows.push(responseSheet.rows[0].map(k=>values[k]));
+   context.handleLoboFormSubmit({range:responseSheet.getRange(responseSheet.rows.length,1),namedValues:{"Played Date":[r.start]}});
+   return log.rows.at(-1)[4];
+ };
+ const before=games.rows.length;
+ for(const patch of [{"Email Address":"wrong@example.invalid"},{"Player OP":""},{"Game Result":"Draw"},
+   {"Played Date":new Date("2026-12-01")},{Mission:"unknown"},{"Workshop Map":"unknown"},{Opponent:user["Display Name"]}])
+   assert.equal(send(patch),"Season 2 Review Required");
+ assert.equal(games.rows.length,before);
+ assert.equal(send({}),"Imported");
+ assert.equal(send({}),"Duplicate");
+ assert.equal(send({"Player VP":"88"}),"Season 2 Review Required");
+ assert.equal(games.rows.length,before+1);
 });
 
 console.log('Season 2 production boundary checks: '+count+' passed; no actual external requests or writes.');

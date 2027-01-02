@@ -28,7 +28,7 @@ function handleLoboFormSubmit(e) {
       return;
     }
     if (formType === LIF_FORMS.TYPES.LEAGUE && season2IsCurrentLeagueForm_(target,namedValues)) {
-      season2HoldLeagueForm_(log,responseKey);
+      lifImportScheduledLeague_(sourceSheet,e.range.getRow(),target,log,responseKey);
       return;
     }
     const command = createSubmissionCommand({
@@ -298,4 +298,81 @@ function lifWasImported_(log, key) {
 
 function lifWriteImportLog_(log, key, type, row, status, message) {
   log.appendRow([key, type, new Date(), row, status, message]);
+}
+
+// The installable trigger already owns the game pipeline lock. Never take
+// approval, account identity or a fixture ID from a free-text form field.
+function lifSeason2ReporterMatches_(ss, player, email) {
+  const key = season2Key_(player), address = season2Key_(email);
+  if (!address || !key) return false;
+  const sources = [
+    ["Users", "Display Name", "Google Email"],
+    ["Players", "Player", "Google Email"],
+    ["Event Participants", "Player", "Email"],
+    ["Form Responses 2", "What is your Lobo Portal User Name?", "What is your email address?"]
+  ];
+  for (const [sheet, name, field] of sources) {
+    if (!ss.getSheetByName(sheet)) continue;
+    const records = lifReadSheetObjects_(ss, sheet).filter(r =>
+      sheet !== "Event Participants" || r["Event ID"] === SEASON2_EVENT_ID_);
+    const matches = records.filter(r => season2Key_(r[name]) === key);
+    if (sheet === "Users" && matches.some(r => season2Key_(r.Enabled) !== "true")) return false;
+    if (records.some(r => season2Key_(r[field]) === address && season2Key_(r[name]) !== key)) return false;
+    const addresses = new Set(matches.map(r => season2Key_(r[field])).filter(Boolean));
+    if (addresses.size) return addresses.size === 1 && addresses.has(address);
+  }
+  return false;
+}
+
+function lifImportScheduledLeague_(sheet, row, target, log, responseKey) {
+  if (lifWasImported_(log, responseKey)) return;
+  const type = LIF_FORMS.TYPES.LEAGUE;
+  const width = sheet.getLastColumn();
+  const headers = sheet.getRange(1,1,1,width).getDisplayValues()[0];
+  const dateColumn = headers.indexOf("Played Date");
+  const range = sheet.getRange(row,1,1,width);
+  let reason = "Missing or ambiguous report fields";
+  const hold = () => {
+    const status = season2HoldLeagueForm_(log,responseKey);
+    const last = log.getLastRow();
+    const receipt = log.getRange(last,1,1,5).getDisplayValues()[0];
+    if (receipt[0] === responseKey && receipt[4] === SEASON2_HELD_)
+      log.getRange(last,6).setValue(reason);
+    return status;
+  };
+  if (dateColumn < 0 || dateColumn !== headers.lastIndexOf("Played Date")) return hold();
+  let named;
+  try { named = lifCollapseCasualResponseColumns_(headers,range.getDisplayValues()[0]); }
+  catch (error) { return hold(); }
+  reason = "Reporter email does not uniquely match an active account or registration";
+  if (!lifSeason2ReporterMatches_(target,(named.Player||[])[0],(named["Email Address"]||[])[0])) return hold();
+  const playedDate = season2NormalizeDate_(sheet.getRange(row,dateColumn+1).getValue());
+  const timestamp = sheet.getRange(row,1).getValue();
+  const review = {authorized:true, playedDate, reason:"Matched reporter and approved Season 2 fixture"};
+  season2ReadApprovedDraw_(target,true);
+  let sub;
+  try {
+    reason = "Check participant and approved Workshop map";
+    sub = lifReadSubmission_(named,type,timestamp,target,true);
+    reason = "Check result, scores, factions, lists and first turn";
+    const outcome = Number(sub.playerTp)-Number(sub.opponentTp);
+    if (sub.gameResult !== (outcome > 0 ? "Player Victory" : outcome < 0 ? "Opponent Victory" : "Draw")) return hold();
+    const validation = validateCanonicalGame({source:"google-form",workflow:type,submission:sub});
+    // The canonical service resolves an LLH exchange and validates both actual lists before append.
+    if (!validation.valid && validation.errors.some(e =>
+      !sub.listExchangeCode || !/^(player|opponent)ArmyCode is required[.]$/.test(e))) return hold();
+    reason = "Check scheduled opponents, play date, mission, map and complete scores";
+    season2PrepareReviewedFormSubmission_(sub,review);
+  } catch (error) {
+    if (/Service|quota|timeout|spreadsheet|internal error/i.test(String(error))) throw error;
+    return hold();
+  }
+  try {
+    return submitCanonicalGame({source:"google-form",workflow:type,submission:sub,targetSpreadsheet:target,
+      importLog:log,responseKey,season2Review:review});
+  } catch (error) {
+    if (lifWasImported_(log,responseKey) || !/different result|list exchange|game code|LLH code/i.test(String(error))) throw error;
+    reason = "Conflicting previously reported result or invalid list exchange";
+    return hold();
+  }
 }
