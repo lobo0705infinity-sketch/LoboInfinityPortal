@@ -13,7 +13,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v14-effect-scope'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v15-subtype-transitions'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -61,9 +61,51 @@ export function scopedQuestion(question) {
   return question
 }
 
+
+// Supplement incomplete or interleaved PDF columns with scoped official wiki summaries.
+// Keep the same evidence IDs in retrieval, validation, retries and citation rendering.
+function interactionCorpus(input,q) {
+  const corpus=withWeaponEvidence(withAutomaticRules(input,q),q)
+  if(corpus.interactionSources || !corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))return corpus
+  const extra=[]
+  function source(section,page,slug,text){
+    extra.push({section,headings:[section],sourceId:'infinity-rules-n5.3',scope:'CORE',authority:1,
+      pdfPage:page,printedPage:String(page),exampleUrl:'https://infinitythewiki.com/'+slug,text,interactionClause:true})
+  }
+  if(/\b(?:ancillar(?:y|ies))\b/i.test(q))
+    source('Peripheral (Ancillary)',107,'Peripheral','Ancillary subtype only. An Ancillary starts off-table. Its Controller may deploy it using Place Deployable. The Controller is eligible for Fireteams and Coordinated Orders while the Ancillary is undeployed, Disconnected or in a Null State. Deployment or cancellation of the relevant disabling state automatically removes the Controller from the Fireteam. An active, connected Ancillary on the table prevents that membership. On later activations they activate together, without an operating distance limit.')
+  if(/\b(?:fire[ -]?teams?|links?|linked|ft)\b/i.test(q)){
+    source('Fireteam Integrity',134,'Fireteam_Integrity','A member leaving and cancellation of the Fireteam are separate events. The Fireteam is automatically cancelled if its Leader leaves, if the Leader becomes a Peripheral Controller, or if only one member remains. Other cancellation conditions also apply.')
+    if(!/\breactive turn\b/i.test(q))source('Fireteams in the Active Turn',132,'Fireteams_in_the_Active_Turn','During a Fireteam Order, members perform Movement-labelled Skills and Reset together. For other Skills the Leader performs the Skill and the remaining members Idle, subject to specific exceptions.')
+  }
+  if(/\bancillar(?:y|ies)\b/i.test(q) && /deploy|place|put/i.test(q))
+    source('Place Deployable',82,'Place_Deployable','For a Peripheral (Ancillary), the user places the model in Silhouette contact without rolling at the Conclusion of the Order. Placement must satisfy deployment restrictions. The new Peripheral cannot be targeted by AROs during that Order and can be used in subsequent Orders.')
+  return {...corpus,interactionSources:true,chunks:corpus.chunks.concat(extra)}
+}
+
+// Prefer explicitly named variants, then follow a bounded set of changes to
+// their governing conditions. Lexical matches select evidence, never verdicts.
+function interactionEvidence(chunks,asked,terms){
+  const score=(s,set)=>[...terms(s)].filter(w=>set.has(w)).length
+  const candidates=chunks.filter(c=>!c.requiresGroupJump && !c.interactionClause)
+  const direct=candidates.map(c=>{
+    const title=[c.canonicalTerm,c.section,...(c.headings||[])].filter(Boolean).join(' ')
+    const n=score(title,asked)
+    return {c,n:n?3*n+Number(/\b(?:except|unless|instead|only if|however|restriction)\b/i.test(c.text)):0}
+  }).filter(x=>x.n>=4).sort((a,b)=>b.n-a.n).slice(0,4).map(x=>x.c)
+  const changes=new Set()
+  for(const c of [...chunks.filter(c=>c.interactionClause),...direct])
+    for(const m of c.text.matchAll(/\b(?:enter\w*|become\w*|leave\w*|cancel\w*|remove\w*|replace\w*|activat\w*)\s+([^.!?\n]{3,85})/gi))
+      for(const w of terms(m[1]))if(!asked.has(w)&&w.length>=5)changes.add(w)
+  const next=changes.size?candidates.filter(c=>!direct.includes(c)&&/\b(?:if|when|whenever|automatically|cancellation)\b/i.test(c.text))
+    .map(c=>({c,n:score(c.canonicalTerm||c.section,changes),related:score(c.text,asked)}))
+    .filter(x=>x.n&&x.related).sort((a,b)=>b.n-a.n||b.related-a.related).slice(0,2).map(x=>x.c):[]
+  return [...direct,...next]
+}
+
 export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvidenceCharacters = MAX_EVIDENCE_CHARACTERS, modelResolution = null } = {}) {
   if (!corpus?.manifest?.sources?.length || !corpus?.chunks?.length) throw new Error('The complete rules corpus is unavailable.')
-  corpus = withWeaponEvidence(withAutomaticRules(corpus,question),question)
+  corpus = interactionCorpus(corpus,question)
   const sources = corpus.manifest.sources.map((source) => ({ id: source.id, title: source.title, version: source.version, officialUrl: source.officialUrl }))
   const searchable = corpus.chunks.map((chunk) => chunk.normalized ? chunk : { ...chunk, normalized: normalizeRuleText(`${chunk.section || ''} ${(chunk.headings || []).join(' ')} ${chunk.text || ''}`), headings: chunk.headings || [], authority: chunk.authority ?? 99, scope: chunk.scope || 'CORE' })
   const terminology = resolveRulesTerminology(corpus, question)
@@ -89,6 +131,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   }
   corpus.automaticContext?.evidence.forEach(add)
   corpus.chunks.filter(c=>c.weaponEvidence).forEach(add)
+  corpus.chunks.filter(c=>c.interactionClause).forEach(add)
   const priorityExamples = examples.filter(c => !c.requiresGroupJump || groupJump).map(c => {
     const heading = terms([c.section,...(c.headings || [])].join(' '))
     const body = terms(c.text.split(/^\s*(?:example|ejemplo)\b/im).at(-1))
@@ -262,6 +305,7 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
   if (/white noise/i.test(question)) {
     ;['white noise', 'white noise zone', 'visibility conditions', 'visibility zones', 'multispectral visor', 'discover', 'bs attack'].forEach((term) => interactionTerms.add(term))
   }
+  interactionEvidence(searchable,asked,terms).forEach(add)
   // Reserve the governing clauses before broad heading matches consume the budget.
   corpus.chunks.filter(chunk => interactionTerms.has(chunk.canonicalTerm)).forEach(add)
   corpus.chunks.filter((chunk) => [...interactionTerms].some((term) => normalizeRuleText((chunk.headings || []).join(' ')).includes(term))).forEach(add)
@@ -350,6 +394,8 @@ export function buildRulesEvidencePrompt(corpus, question, { limit = 18, maxEvid
     'For each weapon identify the exact mode and read its entire chart row. Apply all of its traits, labels, ammunition and skill requirements together. Never transfer traits between modes or weapons. Separate gaining an ARO from using it legally, and distinguish sight to the active trooper from sight to a chosen target or point. A waiver applies only to its own requirement. Check active versus reactive restrictions and explicit exceptions before deciding. Cite the profile and decisive rules. If modes differ explain each relevant outcome.',
     'Cite only entry IDs that directly support the answer. Never mention entry IDs in the prose answer.',
     JSON.stringify({ sources, entries }),
+    'Check each named subtype, mode, level or role before applying a parent prohibition. In requirementChecks cite the applicable variant condition and test it against the initial state. Distinguish initial deployment from subsequent activation or redeployment. Never use the resulting state to invalidate the initial action. Distinguish declaration from execution. After each change recheck triggered membership, cancellation, eligibility and other effects for the affected individual AND group until stable. Report the final outcome first with its timing and cite each decisive link. Do not import conditions from sibling variants or assume an unrelated trigger.',
+    ...entries.filter(e=>corpus.chunks[Number(e.id.slice(1))-1].interactionClause).map(e=>'Check scope and timing: '+e.id+' '+e.section+' — '+e.text),
   ].filter(Boolean).join('\n')
   return { text, evidenceIds: new Set(entries.map((entry) => entry.id)), entryCount: entries.length, characterCount: characters, terminology, modelResolution, modelSearchTerms }
 }
@@ -359,7 +405,7 @@ export function createDeepSeekRulesAnswer({ fetchImpl = fetch, usagePath = proce
     const cleanQuestion = String(question || '').trim()
     if (!cleanQuestion) throw new Error('A rules question is required.')
     if (cleanQuestion.length > 1000) throw new Error('Rules question exceeds 1000 characters.')
-    corpus = withWeaponEvidence(withAutomaticRules(corpus,cleanQuestion),cleanQuestion)
+    corpus = interactionCorpus(corpus,cleanQuestion)
     const key = String(process.env.DEEPSEEK_API_KEY || '')
     const model = DEEPSEEK_RULES_MODEL
     const versions = buildVersions(corpus)
@@ -601,7 +647,7 @@ export function openAIRules(request, fetchImpl = fetch) {
 }
 
 async function openAICompletion({question, corpus, modelResolution}, fetchImpl, correction = "") {
-  corpus = withWeaponEvidence(withAutomaticRules(corpus,question),question)
+  corpus = interactionCorpus(corpus,question)
   const versions = buildVersions(corpus)
   const fail = reason => unavailable(question, versions, reason)
   const key = process.env.OPENAI_API_KEY?.trim()
