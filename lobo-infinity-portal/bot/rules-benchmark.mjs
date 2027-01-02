@@ -1,3 +1,4 @@
+import {profiles} from './weapon-traits.mjs'
 import { rulesFileRevision } from './rules-answer-cache.mjs'
 import { readFile } from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -89,7 +90,7 @@ export async function findApprovedRulesAnswer(question, { benchmarkIndex, exactO
   if (exact) return result(exact, 1, corrected === normalized ? 'EXACT' : 'TYPO_CORRECTED_EXACT')
   // "Before using/requesting a Tacball" asks about a prerequisite.
   // Keep exact-only protection for other sequencing and compound questions.
-  if (exactOnly) {
+  if (exactOnly || profiles(question).length) {
     const prerequisite = question.replace(/\bbefore (?:using|requesting|i can (?:use|request)) (?:a |my )?tac ?ball[?.! ]*$/i, 'to use tacball')
     if (prerequisite === question || /\b(?:after|during|when|while|if|unless|until|still|already|instead|except|before|timing|sequence|fails?|failed|success|failure|and then)\b/i.test(prerequisite)) return null
     const family = tacballTeamOpsIntent(prerequisite)

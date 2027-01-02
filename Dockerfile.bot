@@ -11,6 +11,7 @@ RUN node scripts/rules-reported-interactions-check.mjs
 RUN node scripts/rules-friendly-fire-predator-check.mjs
 RUN node scripts/rules-em-shock-check.mjs
 RUN node scripts/rules-deepseek-check.mjs
+RUN node scripts/weapon-traits-check.mjs
 RUN npm run test:build-list
 RUN node scripts/team-ops-ratings-check.mjs
 RUN node scripts/tts-2d-export-check.mjs

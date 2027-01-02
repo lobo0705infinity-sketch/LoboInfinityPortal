@@ -8,7 +8,7 @@
       "reviewStatus": "APPROVED",
       "approvedAnswer": "No. Targetless requires Line of Fire to the active trooper in the Reactive Turn. Mirrorball’s No LoF label concerns the chosen target point. An activation within Zone of Control can grant an ARO, but without sight of that trooper you must choose another legal reaction.",
       "approvedConclusion": "NO",
-      "approvedCertainty": "EXPLICIT",
+      "approvedCertainty": "EXPLICIT RULES ANSWER",
       "approvedCitations": [
         {
           "sourceId": "infinity-rules-n5.3",

@@ -1,4 +1,3 @@
-import { profiles } from './weapon-traits.mjs'
 import { rulesDesk } from './rules-desk.mjs'
 import { ApplicationCommandOptionType } from 'discord.js'
 import { loadProductionRulesCorpus, normalizeRuleText } from './infinity-rules-service.mjs'
@@ -64,7 +63,7 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   // reach the full evidence path rather than an unrelated fuzzy match.
   const berserkJump = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
   const cautiousHidden = /\bcautious\s+mov(?:ement|e)\b/i.test(question) && /\bhidden[ -]deployment(?: state)?\b/i.test(question)
-  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(profiles(question).length || verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
+  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
   if (!berserkJump && !cautiousHidden && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
     return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}
@@ -603,7 +602,7 @@ async function checkPrivateTraits(){
   const match=await findApprovedRulesAnswer(question,{exactOnly:true})
   console.log('LLH_TRAITS_INDEX',match?.id,match?.matchType)
 }
-if(process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8'){
+if(typeof process!=='undefined' && typeof setTimeout==='function' && process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8'){
   setTimeout(async()=>{
     try {
       const {open}=await import('node:fs/promises')
