@@ -58,9 +58,45 @@ export function liveRuling(question,its=true){
   const r=(staging.getStore()||active).byQuestion.get(keyOf(question))
   return r&&(its||r.scope==='CORE')?r:null
 }
-export function createSync({dir,base=[],fetcher=fetch,verify=async()=>{},log=console.log}){
+
+// A moving raw branch URL can remain cached for minutes. Ask Git for
+// the one public ref first, then fetch the immutable JSON only on changes.
+const git='https://github.com/lobo0705infinity-sketch/LoboInfinityPortal.git'
+const ref='refs/heads/llh-live-rulings'
+const packet=s=>(4+Buffer.byteLength(s)).toString(16).padStart(4,'0')+s
+const request=packet('command=ls-refs\n')+'0001'+packet('ref-prefix '+ref+'\n')+'0000'
+export async function branchHead(fetcher=fetch){
+  const res=await fetcher(git+'/git-upload-pack',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(4500),
+    headers:{'git-protocol':'version=2','content-type':'application/x-git-upload-pack-request',accept:'application/x-git-upload-pack-result'},
+    body:request
+  })
+  requireValid(res.status===200,'git-'+res.status)
+  const body=await res.text()
+  for(let off=0;off<body.length;){
+    const len=parseInt(body.slice(off,off+4),16)
+    if(!(len>=4)||off+len>body.length)break
+    const [sha,name]=body.slice(off+4,off+len).trim().split(' ')
+    if(name===ref&&/^[0-9a-f]{40}$/.test(sha))return sha
+    off+=len
+  }
+  throw Error('missing-ref')
+}
+
+async function readHead(){
+  try{return await branchHead()}
+  catch{
+    // Older transports can advertise refs via upload-pack discovery.
+    const res=await fetch(git+'/info/refs?service=git-upload-pack',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(3500)})
+    requireValid(res.status===200,'discovery-'+res.status)
+    const hit=(await res.text()).match(/([a-f0-9]{40}) refs\/heads\/llh-live-rulings(?:\n|\x00)/)
+    requireValid(hit,'discovery-ref')
+    return hit[1]
+  }
+}
+export function createSync({dir,base=[],head=readHead,fetcher=fetch,verify=async()=>{},log=console.log}){
   const file=join(dir,'live-v1.json')
-  let last='',busy=false,errors=0
+  let last='',busy=false,errors=0,commit='',polls=0,failedRefs=0
   async function apply(raw,disk=false){
     requireValid(Buffer.byteLength(raw)<=max,'size')
     const fingerprint=hash(raw)
@@ -90,12 +126,24 @@ export function createSync({dir,base=[],fetcher=fetch,verify=async()=>{},log=con
       if(busy)return
       busy=true
       try{
-        const res=await fetcher(endpoint+'?slot='+Math.floor(Date.now()/8000),{redirect:'error',signal:AbortSignal.timeout(5500),cache:'no-store'})
+        let next=''
+        try{
+          next=await head()
+          if(failedRefs)log('LLH_REF restored')
+          failedRefs=0
+        }catch(e){
+          if(++failedRefs===1||failedRefs%75===0)log('LLH_REF degraded '+(/^[a-z0-9-]+$/.test(e.message)?e.message:e.name))
+        }
+        if(++polls%75===1)log('LLH_REF '+JSON.stringify({head:next,revision:active.events.length}))
+        if(next&&next===commit)return
+        const url=next?endpoint.replace('/llh-live-rulings/','/'+next+'/'):endpoint+'?slot='+Math.floor(Date.now()/8000)
+        const res=await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(5500),cache:'no-store'})
         requireValid(res.status===200,'http-'+res.status)
         let size=0
         const buffers=[]
         for await(const chunk of res.body){size+=chunk.length;requireValid(size<=max,'size');buffers.push(chunk)}
         await apply(Buffer.concat(buffers).toString('utf8'))
+        commit=next
         if(errors)log('LLH_LIVE recovered')
         errors=0
       }catch(e){

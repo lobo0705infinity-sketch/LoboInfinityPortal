@@ -1,3 +1,4 @@
+import { readdir,readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createSync } from './rules-live.mjs'
 import { loadRulesBenchmark } from './rules-benchmark.mjs'
@@ -11,6 +12,21 @@ export async function startLiveRules(){
   console.log('LLH_BASE '+JSON.stringify({cases:base.canonicalCases,entries:base.entries.length,exact:base.exact.size,interpretations:base.interpretations.size,checksum:base.contentRevision}))
   await auditApprovals().catch(()=>console.warn('LLH_APPROVALS index unavailable'))
   const dir=join(process.env.BOT_FEEDBACK_PATH||'/data/bot-feedback','rules-v1','live')
+  // Inspect only review metadata. Never log player text or identifiers.
+  try{
+    const reports=join(dir,'..','reports')
+    const counts={reviewed:0,open:0,dismissed:0,invalid:0}
+    for(const name of await readdir(reports).catch(e=>{if(e.code==='ENOENT')return [];throw e})){
+      if(!name.endsWith('.json'))continue
+      try{
+        const {action,closed}=JSON.parse(await readFile(join(reports,name),'utf8'))
+        if(action==='save'||action==='approve')counts.reviewed++
+        else if(closed)counts.dismissed++
+        else counts.open++
+      }catch{counts.invalid++}
+    }
+    console.log('LLH_REVIEW '+JSON.stringify(counts))
+  }catch{console.warn('LLH_REVIEW unavailable')}
   const sync=createSync({dir,base:base.entries,verify:async event=>{
     for(const question of event.questions){
       const result=await retrieveRulesReference({question,its:true,deepSeek:async()=>{throw Error('unexpected-provider')}})

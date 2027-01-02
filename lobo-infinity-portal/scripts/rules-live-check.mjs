@@ -2,15 +2,21 @@ import assert from 'node:assert/strict'
 import {mkdtemp,rm,readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {createSync,compileFeed,liveRuling} from '../bot/rules-live.mjs'
+import {branchHead,createSync,compileFeed,liveRuling} from '../bot/rules-live.mjs'
 import {loadRulesBenchmark} from '../bot/rules-benchmark.mjs'
+const sha='a'.repeat(40)
+const line=sha+' refs/heads/llh-live-rulings\n'
+assert.equal(await branchHead(async(url,options)=>{
+  assert.ok(options.body.includes('0014command=ls-refs'))
+  return new Response((line.length+4).toString(16).padStart(4,'0')+line+'0000')
+}),sha)
 const dir=await mkdtemp(join(tmpdir(),'llh-approval-'))
 const base=await loadRulesBenchmark(),original=JSON.stringify(base.entries)
 const question='Can a reacting model use this test item without sight of the active enemy?'
 const event={revision:1,id:'live-test-case',action:'approve',rules:'5.3',scope:'CORE',questions:[question],answer:'No. Test only.',conclusion:'NO',citations:[{sourceId:'infinity-rules-n5.3',section:'Traits',url:'https://infinitythewiki.com/Traits'}]}
 const doc=(...events)=>({schema:1,events})
 let input=doc(event),checks=0,fail=false
-const sync=createSync({dir,base:base.entries,log:()=>{},fetcher:async()=>new Response(JSON.stringify(input)),verify:async e=>{
+const sync=createSync({dir,head:async()=>'',base:base.entries,log:()=>{},fetcher:async()=>new Response(JSON.stringify(input)),verify:async e=>{
   checks++
   assert.equal(liveRuling(e.questions[0]).answer,e.answer)
   if(fail)throw Error('route')
