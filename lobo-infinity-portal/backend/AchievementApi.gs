@@ -284,7 +284,8 @@ function buildLeaguePlayerAchievements(playerName) {
         metrics
       );
 
-    if (evaluation.unlocked)
+    // Reuse the loaded award. Re-reading the whole sheet per earned award can time out form imports.
+    if (evaluation.unlocked && !recordMap[definition.id])
       recordMap[definition.id] =
         unlockAchievementForPlayer(
           player,
