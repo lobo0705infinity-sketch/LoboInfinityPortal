@@ -13,7 +13,7 @@ const V4_PRO_PRICING = Object.freeze({
 })
 const DEEPSEEK_RULES_MODEL = 'deepseek-v4-pro'
 export const OPENAI_RULES_MODEL='gpt-5.4-mini'
-export const RULES_AI_POLICY_VERSION='grounded-citations-v15-subtype-transitions'
+export const RULES_AI_POLICY_VERSION='grounded-citations-v16-definite-sequences'
 const MAX_OUTPUT_TOKENS = 8000
 const REQUEST_TIMEOUT_MS = 60000
 const ESTIMATED_TOKENS_PER_CHARACTER = 0.3
@@ -668,7 +668,8 @@ async function openAICompletion({question, corpus, modelResolution}, fetchImpl, 
       : null
     const exampleCheck = groupExample ? '\nCheck the following selected evidence separately for each participant. '+groupExample.text+
       '\nKeep the non-users separate from users. Explain the non-users first. Explicitly state second Skill eligibility for Idle in a separate sentence, then for a Long Skill Jump. Do not infer a lost second Skill from a lack of movement.' : ''
-    const instruction=evidence.text+exampleCheck+automaticScope(corpus.automaticContext,question)+"\n"+scenarioScope(question)+correction+'\nReturn JSON only.'
+    const outcomeCheck='\nFor an open question about what happens next, use questionType EXPLANATORY, requestedOutcomeApplies null, conclusion INTERPRETATION and empty materialAmbiguities when the sequence is settled. Certainty can still be EXPLICIT RULES ANSWER. State the final effect and when it occurs first. Preserve facts entailed by possessives and actions: a leader using its own item is the user, and putting its own off-table unit into play establishes who controls that unit and its prior absence. Do not invent alternate owners, failed actions, or interruptions. If an unstated event could interrupt the normal sequence, give the normal result with its trigger, not DEPENDS. Reserve DEPENDS for genuinely distinct outcomes of the stated situation. Recheck named subtype exceptions before broad restrictions. Follow any change to the group through cancellation and subsequent activation.'
+    const instruction=evidence.text+exampleCheck+automaticScope(corpus.automaticContext,question)+"\n"+scenarioScope(question)+outcomeCheck+correction+'\nReturn JSON only.'
     const userQuestion=clarifyAutomatic(corpus.automaticContext,question,scopedQuestion(question))
     const reserve=cost(Buffer.byteLength(instruction+userQuestion)+256,MAX_OUTPUT_TOKENS)
     const spend=filter=>records.filter(filter).reduce((total,r)=>total+Number(r.cost),0)
