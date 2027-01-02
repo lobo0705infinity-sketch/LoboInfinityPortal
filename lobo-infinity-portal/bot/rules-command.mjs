@@ -56,7 +56,7 @@ export async function retrieveRulesReference({ question, deepSeek = defaultProvi
   // any Commissioner correction against its actual evidence.
   const localRuling=loboBerserkFireteamRuling(question,corpus)
   const benchmarkIndex=await loadRulesBenchmark()
-  const candidate=benchmarkIndex.live?.(question,its)
+  const candidate=benchmarkIndex.live?.(question,its)||benchmarkIndex.live?.(question.replace(/^\s*question\s*:\s*/i,''),its)
   const live=candidate?.citations.every(c=>corpus.manifest.sources.some(s=>s.id===c.sourceId))?candidate:null
   const modelResolution=localRuling||live&&!prior?null:await resolveRulesModelMentions(question)
   const version=JSON.stringify(['rules-desk-v2',corpus.contentRevision,benchmarkIndex.contentRevision,modelResolution?.catalogRevision||(live?'live-ruling':'local-to-ruling'),OPENAI_RULES_MODEL,RULES_AI_POLICY_VERSION])
@@ -79,7 +79,7 @@ async function resolveDeskQuestion({question,deepSeek,corpus,its,lang,pending,ve
   // reach the full evidence path rather than an unrelated fuzzy match.
   const berserkJump = /\bberserk\b/i.test(question) && /\b(?:super[ -]?)?jump(?:ing)?\b/i.test(question)
   const cautiousHidden = /\bcautious\s+mov(?:ement|e)\b/i.test(question) && /\bhidden[ -]deployment(?: state)?\b/i.test(question)
-  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question, { benchmarkIndex, exactOnly: Boolean(verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
+  const benchmark = berserkFireteam || berserkJump || cautiousHidden ? null : await findApprovedRulesAnswer(question.replace(/^\s*question\s*:\s*/i,''), { benchmarkIndex, exactOnly: Boolean(verified || alert || /\b(?:before|after|during|when|while|if|unless|until|still|already|instead|except|fails?|failed|failure|succeeds?|successful|timing|sequence|simultaneous|antes|después|durante|cuando|si|falla)\b/i.test(question)), modelSpecificOnly: modelResolution.models.length > 0 })
   if (benchmark && (its || !benchmark.citations.some(c=>c.sourceId?.startsWith("its-")))) return benchmarkResult(question, benchmark, corpus)
   if (!berserkJump && !cautiousHidden && alert && corpus.manifest.sources.some(s=>s.id==='infinity-rules-n5.3'))
     return {...benchmarkResult(question,alert,corpus),status:'EVIDENCE-BOUNDED INTERPRETATION',answerSource:'EVIDENCE_BOUNDED_RULES'}

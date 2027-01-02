@@ -19,7 +19,7 @@ const scope = (guild,its,question) => digest(JSON.stringify([guild,its,question.
 
 const indexes=new Map()
 function alias(guild,its,q){
-  return scope(guild,its,q.normalize('NFC').toLowerCase().trim().replace(/\s*[?.]+$/,''))
+  return scope(guild,its,plain(q).normalize('NFC').toLowerCase().trim().replace(/\s*[?.]+$/,''))
 }
 function remember(map,k,key){
   map.set(k,map.has(k)&&map.get(k)!==key?null:key)
@@ -188,30 +188,152 @@ function panel(record,stored){
     fields:[],color:0x206d88,footer:{text:[its?'ITS included':'Core + FAQ',note,lang==='es'&&!pair&&!r.spanish?'English fallback':''].filter(Boolean).join(' • ')}}
   return {...quiet,embeds:[embed],components:stored?[row(button('sources',id,'View Sources'),button('full',id,'Full Explanation'),button('report',id,'Report Error',4))]:[]}
 }
+
+// Group only equivalent text. Preserve signs, numbers, negations, server,
+// language and ITS scope. A report is never classified by its question text.
+function plain(q){return q.trim().replace(/^question\s*:\s*/i,'')}
+function groupKey(r){return digest(JSON.stringify([alias(r.guild,r.its,plain(r.result.question)),r.lang||'en']))}
+function development(r){
+  return process.env.LLH_REVIEW_MODE==='development'||r.development===true || r.test===true || ['test','development','regression','fixture'].includes(r.origin) ||
+    (process.env.RAILWAY_SERVICE_ID && !/^\d{15,22}$/.test(String(r.guild)) && !process.env.BOT_FEEDBACK_PATH)
+}
+async function reports(){
+  const names=await readdir(join(root(),'reports')).catch(e=>{if(e.code==='ENOENT')return [];throw e})
+  const all=[]
+  for(const name of names)if(/^[a-f0-9-]{32,36}\.json$/.test(name)){
+    const item=await get('reports',name.slice(0,-5))
+    if(item&&item.id===name.slice(0,-5))all.push(item)
+  }
+  return all
+}
+export function reviewGroups(items,guild){
+  const groups=new Map()
+  for(const item of items){
+    if(item.closed||item.guild!==guild||development(item))continue
+    const key=groupKey(item)
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(item)
+  }
+  return [...groups.values()].map(rows=>{
+    rows.sort((a,b)=>Number(!!a.auto)-Number(!!b.auto)||b.reported-a.reported)
+    return {item:rows[0],rows,first:Math.min(...rows.map(r=>r.reported))}
+  }).sort((a,b)=>Number(!!a.item.auto)-Number(!!b.item.auto)||a.first-b.first)
+}
+let lookup
+export function connectReviewLookup(retrieve){lookup=retrieve}
+async function activeAnswer(item,withPrior=true){
+  if(!lookup)return null
+  const {guild,its,lang,key,result:{question}}=item
+  const prior=withPrior?await approvedFor(guild,its,question,key):undefined
+  // The pending callback ends the lookup before either the AI or its cache.
+  return lookup({question,its,lang,prior,cacheScope:guild,pending:async()=>({})})
+}
+export async function checkReview(item){
+  const current=await activeAnswer(item)
+  const answer=current?.deepSeek?.answer
+  if(!answer||!['COMMISSIONER','APPROVED_BENCHMARK','VERIFIED_RULES','LOBO_TO_RULING','EVIDENCE_BOUNDED_RULES'].includes(current.answerSource))return null
+  const same=answer.trim()===String(item.answer).trim()
+  return {answer,same,source:current.answerSource,label:same?'Already covered by current ruling':'Current ruling differs from saved answer'}
+}
+const batches=new Map()
 async function review(i){
   if(!await owner(i))return privateReply(i,'Only the bot owner can review rulings.')
   await i.deferReply({flags:64})
-  const pending=[]
-  for(const name of await readdir(join(root(),'reports')).catch(e=>{if(e.code==='ENOENT')return [];throw e})){
-    if(!name.endsWith('.json'))continue
-    const record=await get('reports',name.slice(0,-5))
-    if(record.guild===i.guildId&&!record.closed)pending.push(record)
-  }
-  const item=pending.sort((a,b)=>Number(!!a.auto)-Number(!!b.auto)||a.reported-b.reported)[0]
-  if(!item)return i.editReply({content:'No pending rules reports in this server.'})
+  const pending=reviewGroups(await reports(),i.guildId)
+  if(!pending.length)return i.editReply({content:'No pending rules reports in this server.'})
+  const {item,rows}=pending[0]
   const {id,result:r}=item
-  const file=[r.question,item.answer,details(r),JSON.stringify(r.versions),r.benchmark?.id,item.reason].join('\n\n')
-  return i.editReply({...quiet,content:pending.length+' pending • '+(item.its?'ITS included':'Core only')+'\n'+clip(r.question,400)+'\n\n'+clip(item.answer,650)+'\n\nReported issue\n'+clip(item.reason,600),
-    files:[{attachment:Buffer.from(file),name:'ruling.txt'}],components:[row(button('approve',id,'Approve Answer',3),button('correct',id,'Correct Answer',1),button('dismiss',id,'Dismiss Report'))]})
+  const current=await checkReview(item)
+  const differing=current?rows.filter(x=>x.answer?.trim()!==current.answer.trim()).length:0
+  const heading=current?current.label+' ('+current.source+') • '+differing+' differing answer(s)\n':''
+  const file=[heading,current?.answer,...rows.map((x,j)=>[
+    'Report '+(j+1)+(x.auto?' (automatic)':' (player report)'),current?(x.answer?.trim()===current.answer.trim()?'Matches current ruling':'Superseded or disputed — compare current ruling'):'',x.result.question,x.answer,details(x.result),
+    JSON.stringify(x.result.versions),x.result.benchmark?.id,x.reason].join('\n\n'))].filter(Boolean).join('\n\n')
+  // Freeze exactly which records the owner reviewed, even if new ones arrive.
+  const token=randomUUID()
+  for(const [k,v] of batches)if(v.until<Date.now())batches.delete(k)
+  batches.set(token,{id,ids:rows.map(x=>x.id),until:Date.now()+3600000})
+  const stale=!!current&&!current.same
+  const approve=button('approve',token,'Approve Answer',3)
+  if(stale)approve.disabled=true
+  return i.editReply({...quiet,content:pending.length+' pending • '+(item.its?'ITS included':'Core only')+' • '+rows.length+' report(s)\n'+heading+
+    clip(r.question,290)+'\n\n'+clip(item.answer,530)+(current?'\n\nCurrent ruling\n'+clip(current.answer,400):'')+
+    '\n\nReported issue\n'+clip(item.reason||'',290)+'\nActions apply to the attached group.',
+    files:[{attachment:Buffer.from(file),name:'ruling.txt'}],components:[row(approve,button('correct',token,'Correct Answer',1),button('dismiss',token,'Dismiss Report'))]})
+}
+// Owner-authorized batch, keyed by original report time and question digest.
+// Never infer a target from its position in a moving queue.
+const decisions=[[1798300584165,"9bd0827f8578ce369b64b34bfa1ff03110dc76329f3f8dbc840c808845e74dd6","dismiss"],[1797883850126,"6e5ccd6c5e7550d6ac8a4fc869fa7f070ecc149f1e6289dcdaf2d6fb29071ef2","dismiss"],[1797918622264,"a11e7f50c6517d8fc8fccab91c480219f93e331ff2b2d0423806fff068e3c7f4","dismiss"],[1798491665302,"c0eb8d3678126dacfd2ca4dda1750ea6caf7e0e40e44906adf8e491390e9cd36","approve"],[1798589163189,"d7f874fdff601e55f773423991c5285540f8ece82d50e746856823b142f79681","save"],[1798831717983,"0fc6c0f1b3e82a7772acabaade7e5daa32697b806f4337eb5151debce02a1490","dismiss"],[1798837198700,"6447e72d82ab2c3eeab2a0a8636dffde2072d7ca2deebfd95b91af34e602c9e1","dismiss"],[1798838319712,"6447e72d82ab2c3eeab2a0a8636dffde2072d7ca2deebfd95b91af34e602c9e1","dismiss"],[1798838927063,"6447e72d82ab2c3eeab2a0a8636dffde2072d7ca2deebfd95b91af34e602c9e1","dismiss"],[1798839544441,"6447e72d82ab2c3eeab2a0a8636dffde2072d7ca2deebfd95b91af34e602c9e1","approve"]]
+
+const batchId='commissioner-20270102'
+export async function applyReviewedBatch(){
+  if(await get('migrations',batchId))return
+  const all=await reports()
+  const map=await indexApprovals()
+  const selected=[]
+  for(const [i,[ts,hash,action]] of decisions.entries()){
+    const matches=all.filter(r=>r.reported===ts && digest(r.result.question.trim().replace(/\s+/g,' '))===hash)
+    if(matches.length!==1)throw Error('match-'+(i+1))
+    const item=matches[0]
+    if(!item.its||!!item.auto!==(i!==0)||item.key!==scope(item.guild,item.its,item.result.question)||
+      (item.closed&&item.batch!==batchId))throw Error('changed-'+(i+1))
+    const current=await activeAnswer(item,false)
+    if(!current?.deskVersion)throw Error('version-'+(i+1))
+    if(i===0&&!/^No\./i.test(current.deepSeek?.answer||''))throw Error('hidden')
+    if(i===1&&!/can still use Alert/i.test(current.deepSeek?.answer||''))throw Error('alert')
+    let approval
+    if(action!=='dismiss'){
+      const normalized=alias(item.guild,item.its,item.result.question)
+      const existing=await approvedFor(item.guild,item.its,item.result.question,item.key)
+      if(existing&&existing.batch!==batchId)throw Error('conflict-'+(i+1))
+      if(i===3&&current.benchmark?.id!=='speculative-attack-miss-dodge')throw Error('dodge')
+      if(i===4&&current.benchmark?.id!=='combat-jump-explosion-intended-dodge')throw Error('landing')
+      if(i===9&&!/Idle, that member is still eligible for the second Skill/i.test(item.answer))throw Error('jump')
+      const reference=i===9?'https://infinitythewiki.com/Fireteams_in_the_Active_Turn':i===4?
+        'https://infinitythewiki.com/Combat_Jump • https://infinitythewiki.com/Dodge':
+        'https://infinitythewiki.com/Speculative_Attack • https://infinitythewiki.com/Dodge'
+      const answer=i===9?item.answer:current.deepSeek.answer
+      approval=existing||{answer,reference,version:current.deskVersion,at:Date.now(),report:item.id,alias:normalized,batch:batchId}
+    }
+    selected.push({item,approval,action})
+  }
+  if(!await get('review-history',batchId))await save('review-history',batchId,selected.map(x=>x.item))
+  for(const {item,approval,action} of selected){
+    if(approval){
+      await save('approved',item.key,approval)
+      remember(map,approval.alias,item.key)
+    }
+    if(!item.closed)await save('reports',item.id,{...item,action,batch:batchId,closed:Date.now()})
+  }
+  let verified=0
+  for(const {item,approval,action} of selected){
+    const saved=await get('reports',item.id)
+    if(!saved.closed||saved.action!==action||saved.batch!==batchId)throw Error('readback')
+    if(approval){
+      const result=await activeAnswer(item)
+      if(result.answerSource!=='COMMISSIONER'||result.deepSeek.answer!==approval.answer)throw Error('routing')
+      verified++
+    }
+  }
+  const latest=selected.at(-1).item
+  const variants=selected.slice(5).filter(({item})=>item.guild===latest.guild)
+  for(const {item} of variants){
+    const routed=await activeAnswer(item)
+    if(routed.answerSource!=='COMMISSIONER'||routed.deepSeek?.answer!==latest.answer)throw Error('duplicate-route')
+  }
+  const receipt={fireteamVerified:variants.length,closed:10,approved:2,corrected:1,dismissed:7,verified,otherOpen:(await reports()).filter(r=>!r.closed).length}
+  await save('migrations',batchId,receipt)
+  console.log('LLH_DECISIONS '+JSON.stringify(receipt))
 }
 const generating=new Map()
-async function pendingAnswer({key,version,models,lang,its,guild},ask){
+async function pendingAnswer({key,version,models,lang,its,guild,origin},ask){
+  if(development({guild,origin}))return ask()
   const id=digest(JSON.stringify([key,version,models,lang])).slice(0,32)
   if(generating.has(id))return generating.get(id)
   const work=(async()=>{
     const old=await get('reports',id)
     if(old&&!old.closed)return old.result
-    if(old?.action==='dismiss')return {question:old.result.question,versions:old.result.versions,status:'INSUFFICIENT',limitation:'This suggestion was dismissed. No verified ruling is available.'}
+    if(old?.action==='dismiss'||old?.action==='merged')return {question:old.result.question,versions:old.result.versions,status:'INSUFFICIENT',limitation:'This suggestion was dismissed. No verified ruling is available.'}
     const result=await ask()
     if(result.answerSource==='PENDING_OPENAI'&&result.deepSeek.sources.length){
       const at=Date.now()
@@ -224,9 +346,12 @@ async function pendingAnswer({key,version,models,lang,its,guild},ask){
   try{return await work}finally{generating.delete(id)}
 }
 const busy=new Set()
-async function control(i,action,id){
+async function control(i,action,token){
   const admin=['approve','correct','dismiss','save'].includes(action)
   if(admin&&!await owner(i))return privateReply(i,'Only the bot owner can review rulings.')
+  const batch=admin?batches.get(token):null
+  if(admin&&(!batch||batch.until<Date.now()))return privateReply(i,'This item expired. Reopen the review queue.')
+  const id=admin?batch.id:token
   const item=await get(admin?'reports':'contexts',id)
   if(!item||item.guild!==i.guildId||item.closed||(!admin&&item.at<Date.now()-30*86400000))return privateReply(i,'This item expired or was resolved. Run /rules again.')
   const r=item.result
@@ -236,6 +361,7 @@ async function control(i,action,id){
   }
   if(action==='report')return i.showModal(modal('submit',id,'Report a rules error',input('What should we check?','reason',1000)))
   if(action==='submit'){
+    if(development(item))return privateReply(i,'Development checks are excluded from Commissioner review.')
     const reason=i.fields.getTextInputValue('reason').trim()
     if(!reason)return privateReply(i,'Please describe the problem.')
     const reportId=digest(id+i.user.id).slice(0,32)
@@ -243,12 +369,17 @@ async function control(i,action,id){
     await save('reports',reportId,{...item,id:reportId,reason,reported:Date.now()})
     return privateReply(i,'Sent privately for Commissioner review.')
   }
-  if(action==='correct')return i.showModal(modal('save',id,'Correct this exact question',input('Corrected ruling','answer',1800),input('Rule, page or official source','reference',500),input('EN / ES difference and sources, if any','difference',700,false)))
-  if(!admin||busy.has(id))return privateReply(i,'Please reopen the queue.')
-  busy.add(id)
+  if(action==='correct')return i.showModal(modal('save',token,'Correct this exact question',input('Corrected ruling','answer',1800),input('Rule, page or official source','reference',500),input('EN / ES difference and sources, if any','difference',700,false)))
+  const lock=admin?groupKey(item):id
+  if(!admin||busy.has(lock))return privateReply(i,'Please reopen the queue.')
+  busy.add(lock)
   try{
     if((await get('reports',id)).closed)return privateReply(i,'Already resolved.')
+    const rows=await Promise.all(batch.ids.map(k=>get('reports',k)))
+    if(rows.some(other=>!other||other.closed||other.guild!==i.guildId||groupKey(other)!==lock))return privateReply(i,'This group changed. Reopen the review queue.')
     if(action!=='dismiss'){
+      const live=await checkReview(item)
+      if(action==='approve'&&live&&!live.same)return privateReply(i,'A different ruling is active. Use Correct Answer to override it explicitly.')
       const map=await indexApprovals()
       const normalized=alias(item.guild,item.its,r.question)
       const dest=map.get(normalized)||item.key
@@ -260,12 +391,15 @@ async function control(i,action,id){
       if(!answer||!reference||(!r.deepSeek?.answer&&action==='approve'))return privateReply(i,'A ruling and source are required.')
       const discrepancy=action==='save'?i.fields.getTextInputValue('difference')?.trim():r.discrepancy
       if(current)await save('approval-history',digest(JSON.stringify([dest,current])),{key:dest,record:current})
-      await save('approved',dest,{answer,reference,discrepancy,version:item.version,at:Date.now(),report:id,alias:normalized})
+      const version=(await activeAnswer(item,false))?.deskVersion||item.version
+      await save('approved',dest,{answer,reference,discrepancy,version,at:Date.now(),report:id,alias:normalized})
       remember(map,normalized,dest)
     }
-    await save('reports',id,{...item,closed:Date.now(),action})
+    const closed=Date.now()
+    for(const other of rows)await save('reports',other.id,{...other,closed,action:other.id===id?action:'merged',resolvedWith:id,decision:action})
+    batches.delete(token)
     return i.update({...quiet,content:'Resolved. Run /rules review:True for the next report.',components:[],attachments:[]})
-  }finally{busy.delete(id)}
+  }finally{busy.delete(lock)}
 }
 export function rulesDesk(retrieve,format,logger,quickReplyMs){
   return async i=>{
@@ -290,11 +424,12 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
       let timer
       const task=(async()=>{
         const prior=await approvedFor(i.guildId,its,question,key).catch(e=>{if(e.code==='EACCES'||e.code==='EROFS')return undefined;throw e})
-        const pending=(version,models,ask)=>pendingAnswer({key,version,models,lang,its,guild:i.guildId},ask)
+        const origin=i.development||i.test?'development':i.origin
+        const pending=(version,models,ask)=>pendingAnswer({key,version,models,lang,its,guild:i.guildId,origin},ask)
         const result=await retrieve({question,its,lang,prior,pending,cacheScope:i.guildId})
         const answer=String(result.deepSeek?.answer||result.limitation||'No reliable answer available.').replace(/\bC\d{4}\b/g,'').trim()
         const profile=format(result).embeds[0].fields.find(f=>f.name==='OFFICIAL ARMY PROFILE')?.value
-        const record={id:randomUUID(),guild:i.guildId,at:Date.now(),its,lang,key,version:result.deskVersion,result,answer,profile}
+        const record={id:randomUUID(),guild:i.guildId,at:Date.now(),its,lang,origin,key,version:result.deskVersion,result,answer,profile}
         let stored=true
         try{await storeContext(record)}catch{stored=false;logger.error?.('Rules history unavailable')}
         return panel(record,stored)
@@ -315,13 +450,13 @@ export function rulesDesk(retrieve,format,logger,quickReplyMs){
   }
 }
 
-export async function webRuling(retrieve,{question,its,guild,ai,notify}) {
+export async function webRuling(retrieve,{question,its,guild,ai,notify,origin}) {
   const key=scope(guild,its,question)
   const prior=await approvedFor(guild,its,question,key)
   const pending=async(version,models,ask)=>{
     notify()
     if(!ai)return {needsAI:true}
-    return pendingAnswer({key,version,models,lang:'en',its,guild},ask)
+    return pendingAnswer({key,version,models,lang:'en',its,guild,origin},ask)
   }
   const r=await retrieve({question,its,lang:'en',prior,pending,cacheScope:guild})
   if(r.needsAI)return {needsAI:true}
