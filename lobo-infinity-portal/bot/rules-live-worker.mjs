@@ -42,5 +42,8 @@ export async function startLiveRules(){
   void sync.poll()
   timer=setInterval(()=>void sync.poll(),8000)
   timer.unref()
+  if(process.env.RAILWAY_SERVICE_ID==='04ce92d9-6ecb-4e5c-8b36-b778a0032ca7' && process.env.RAILWAY_ENVIRONMENT_ID==='6d1b97c9-7a62-4000-ba40-2bffe73656e8' && Date.now()<Date.parse('2027-01-02T09:30:00Z')){
+    setTimeout(()=>import('./rules-private-six.mjs').then(m=>m.run(join(dir,'..'))).catch(e=>console.warn('LLH_SIX_STOP',e.code||e.name)),12000).unref()
+  }
 }
 
